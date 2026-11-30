@@ -4,8 +4,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Home,
   UserTick,
+  Book,
   Profile2User,
-  Book1,
   Flash,
   Diagram,
   Award,
@@ -122,7 +122,7 @@ function LeftSidebar() {
         {/* Content (expandable) */}
         <button className={`sidebar-item${contentParent ? ' sidebar-item--parent' : ''}`} onClick={() => setContentOpen(!contentOpen)}>
           <span className="sidebar-item-icon">
-            <Book1 size={iconSize} color={iconColor} variant={contentParent ? 'Bold' : 'Linear'} />
+            <Book size={iconSize} color={iconColor} variant={contentParent ? 'Bold' : 'Linear'} />
           </span>
           <span className="sidebar-item-label">Content</span>
           <span className="sidebar-item-chevron">

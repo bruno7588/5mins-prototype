@@ -31,14 +31,12 @@ function YourCourses({ section = 'courses' }: { section?: Section }) {
           <div className="your-courses-headline">
             <h2 className="your-courses-title">{section === 'enrolments' ? 'Enrolments' : 'Your Courses'}</h2>
             <div className="your-courses-actions">
-              <Button variant={section === 'enrolments' ? 'filled' : 'outlined'} onClick={() => setAssignOpen(true)}>
+              <Button variant="outlined" onClick={() => setAssignOpen(true)}>
                 Assign Courses
               </Button>
-              {section === 'courses' && (
-                <Button icon={<Add size={20} color="currentColor" />} onClick={() => navigate('/create-course')}>
-                  Create Course
-                </Button>
-              )}
+              <Button icon={<Add size={20} color="currentColor" />} onClick={() => navigate('/create-course')}>
+                Create Course
+              </Button>
             </div>
           </div>
           <div className="page-header-divider" />
