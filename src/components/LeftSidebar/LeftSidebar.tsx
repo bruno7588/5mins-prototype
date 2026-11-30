@@ -3,7 +3,7 @@ import { setAdminMenuOpen, useAdminMenuOpen } from '@/components/TopNav/adminMen
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Home,
-  TaskSquare,
+  UserTick,
   Profile2User,
   Book1,
   Flash,
@@ -164,7 +164,7 @@ function LeftSidebar() {
           onClick={() => navigate('/enrolments')}
         >
           <span className="sidebar-item-icon">
-            <TaskSquare
+            <UserTick
               size={iconSize}
               color={activePage === '/enrolments' ? activeIconColor : iconColor}
               variant={activePage === '/enrolments' ? 'Bold' : 'Linear'}
