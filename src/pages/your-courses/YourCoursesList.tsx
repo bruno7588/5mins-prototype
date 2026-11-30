@@ -143,6 +143,14 @@ function YourCoursesList() {
         </div>
 
         <div className="courses-list-actions">
+          <Search
+            size="M"
+            value={search}
+            onChange={setSearch}
+            placeholder="Search for courses"
+            ariaLabel="Search for courses"
+            className="courses-list-search"
+          />
           <Dropdown
             label="Course status"
             labelPlacement="start"
@@ -152,14 +160,6 @@ function YourCoursesList() {
             onChange={setStatusFilter}
             iconLeft={<Sort size={20} color="var(--text-secondary)" variant="Linear" />}
             className="courses-list-status-dropdown"
-          />
-          <Search
-            size="M"
-            value={search}
-            onChange={setSearch}
-            placeholder="Search for courses"
-            ariaLabel="Search for courses"
-            className="courses-list-search"
           />
         </div>
 
