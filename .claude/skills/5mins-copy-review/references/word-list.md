@@ -49,10 +49,10 @@ Note "enrolment" takes a single L in British English. Keep this consistent with 
 
 ## 3. Capitalisation
 
-**Sentence case everywhere in-product.** Headings, subheadings, body text, form labels, helper text, button labels, menu and tab names, table column headers, empty states, toasts, tooltips, and error messages. Capitalise the first word and genuine proper nouns only.
+**Sentence case everywhere in-product, except buttons, navigation menu items and tabs.** Headings, subheadings, body text, form labels, helper text, action and dropdown menu options ("View progress", "Restart enrolment"), filter options, table column headers, empty states, toasts, tooltips, and error messages. Capitalise the first word and genuine proper nouns only.
 
-- Buttons: "Add learner", "Save changes", "Create automation", "Mark as complete". Not "Add Learner" or "Save Changes". (Note: the existing `buttons` skill shows Title Case examples; those should be aligned to sentence case - flag this if it comes up.)
-- Tabs and nav: "Learning records", "My team", "Reports", "Automations".
+- **Buttons are the one exception: Title Case**, on every surface (product, email CTAs, marketing CTAs): "Add Learner", "Save Changes", "Create Automation", "Mark as Complete". Short words (a, an, the, and, or, of, to, as, in, on, for) stay lowercase unless first. Not "Add learner" or "Save changes".
+- **Navigation menu items and tabs are Title Case**, same small-word rule as buttons: "Learning Records", "People & Teams", "Account & Settings", "My Team", "Active Enrolments", "Course Content".
 - Proper nouns keep their capitals mid-sentence: "Open AI Studio", "Ask Hugo", "the Roles & Mapping page".
 - Job-role names are lowercase unless part of a proper noun: "admin", "compliance lead", "learner".
 - Acronyms stay uppercase: SSO, SAML, HRIS, CPD, AI, OTP, PIN, QR, CSV, GDPR, AML. "Gen AI" - both words as shown.

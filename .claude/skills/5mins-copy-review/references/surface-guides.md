@@ -25,11 +25,11 @@ Checklist:
 - **Section descriptions** (one line under a header) state the purpose and, if useful, the payoff: "Set rules to enrol learners automatically when they join a role." Cut if the section is self-evident.
 - **Form labels** are short noun phrases in sentence case: "Course name", "Start date", "Assigned roles". **Helper text** sits below and explains constraints or consequences, not the obvious: good - "Learners get an email as soon as the automation is active." Bad - "Enter the name of the course."
 - **Empty states** do two jobs: say what would appear here, and give the one action that fills it. "No automations yet. Create one to enrol learners without manual work." Always pair with the action.
-- **Confirmation modals**: the title names the action as a question or statement ("Delete this automation?"); the body states exactly what happens and what, if anything, cannot be undone. Calm and specific, never alarmist. The primary button repeats the verb ("Delete automation"), never "Yes" or "OK".
+- **Confirmation modals**: the title names the action as a question or statement ("Delete this automation?"); the body states exactly what happens and what, if anything, cannot be undone. Calm and specific, never alarmist. The primary button repeats the verb ("Delete Automation"), never "Yes" or "OK".
 - **Destructive actions**: name the consequence in concrete terms ("Learners enrolled by this automation keep their progress; the automation stops running"). Use the danger button. Do not use "lost forever" or scare language; precision is the warning.
 - **Toasts** confirm in a short specific clause: "Automation activated", "Course assigned to 12 learners", "Changes saved". No exclamation marks for routine saves.
 - **Tooltips** add genuinely non-obvious information in under ~12 words. If the label is already clear, no tooltip.
-- **Tab and filter labels**: sentence case, parallel in grammar across a set ("Current", "Archived", "All").
+- **Tab labels and navigation menu items**: Title Case ("Active Enrolments", "Learning Records"). **Filter labels and options**: sentence case ("Due date", "Not answered"). Either way, keep a set parallel in grammar ("Current", "Archived", "All").
 - **Table column headers**: short noun phrases, sentence case.
 - **Error and validation**: name the field and the fix. "Choose a start date that is today or later", not "Invalid date".
 
@@ -49,7 +49,7 @@ Checklist:
 - **Brevity is non-negotiable on mobile.** Headings of a few words; body of one short sentence. If it does not fit a phone without truncating, cut it.
 - **No L&D jargon.** Not "competency", "modality", "learning objective". Say "skill", "lesson", "what you'll learn".
 - **Lesson and course cards**: a clear title and, if shown, a plain duration ("4 min") and a plain progress cue ("2 of 5 done").
-- **Calls to action** are inviting and concrete: "Start lesson", "Continue", "Take the quiz". Sentence case.
+- **Calls to action** are inviting and concrete: "Start Lesson", "Continue", "Take the Quiz". Title Case, like every button. On mobile say "tap", never "click".
 - **Progress, streaks, gamification**: warm and specific. "3-day streak - keep it going" / "You've earned 120 skill points". Exclamation marks allowed here, sparingly, for real milestones.
 - **Quiz and assessment results**: on a pass, be genuinely celebratory but brief. On a fail, be encouraging and blame-free, and point to the next step. The existing failed-course banner ("Not passed! Review your quizzes.") should drop the exclamation mark - a failure state is not a moment to celebrate; warm and calm lands better: "Not passed yet. Review your quiz answers and try again."
 - **Empty states**: encouraging, not apologetic. "Your lessons will appear here once your admin assigns them" beats "Nothing to see here".
@@ -87,7 +87,7 @@ Checklist:
 - **Subject line** states the value or action plainly, front-loaded, no clickbait, no ALL CAPS, no emoji stuffing. "Your 5Mins training is due Friday" / "Reset your 5Mins password" / "You've been invited to 5Mins".
 - **Preheader** (the preview snippet) extends the subject with the next most useful detail; never repeats it and never left as boilerplate.
 - **Opening line** gets to the point in one sentence. No "We hope this email finds you well."
-- **One primary CTA**, as a button, with a named action ("Accept invite", "Reset password", "View your training"). Any secondary link is plainly subordinate.
+- **One primary CTA**, as a button, with a named action in Title Case ("Accept Invite", "Reset Password", "View Your Training"). Any secondary link is plainly subordinate.
 - **Deadlines are explicit and unambiguous**: a real date and, where relevant, a day ("due Friday 30 May"). Not "soon" or "shortly".
 - **Sender identity** is clear - it is from 5Mins, and if a person or company is relevant, name them ("[Company] uses 5Mins for training").
 - **No marketing fluff** in a transactional email: no stats, no feature pitches, no "did you know".
@@ -125,7 +125,7 @@ Checklist:
 - **Headlines** lead with an outcome and, where possible, a number. The supporting line explains the mechanism. "Cut training time by 60-80%" then "AI turns your content into bite-sized lessons your team finishes."
 - **Proof everywhere**: real stats, named customers, real case-study outcomes. A claim without proof nearby is a weak claim.
 - **Benefit before feature.** Name the customer's pain or gain first; introduce the feature as the answer.
-- **CTAs** are consistent with the live site: primary "Start free trial" and "Get a demo" (sentence case; note the site currently uses Title Case "Start Free Trial" / "Get Your Demo" - flag for alignment, do not silently follow). Each section ends with a clear next step.
+- **CTAs** are consistent with the live site: primary "Start Free Trial" and "Get a Demo" (Title Case, like every button; the site's "Get Your Demo" should align to "Get a Demo"). Each section ends with a clear next step.
 - **Scannability**: short paragraphs, meaningful subheads, fragments where they punch. A buyer should get the gist from headings alone.
 - **No empty superlatives** (see `word-list.md`). The site's credibility comes from specifics, not adjectives.
 - **Consistency with the product**: feature names on marketing pages must match their in-product names exactly.
