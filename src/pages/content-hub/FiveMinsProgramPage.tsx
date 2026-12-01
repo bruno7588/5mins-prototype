@@ -51,9 +51,9 @@ function activityMeta(step: ActivityStep): string {
   const label = ACTIVITY_LABEL[step.assessmentType]
   if (step.assessmentType === 'situational-test') {
     const n = (step.data as SituationalTestData).questions.length
-    return `Activity · ${label} · ${plural(n, 'question')}`
+    return `${label} · ${plural(n, 'question')}`
   }
-  return `Activity · ${label}`
+  return label
 }
 
 /** One course or activity inside an open outcome, as a course-page lesson card
