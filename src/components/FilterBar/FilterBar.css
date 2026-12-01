@@ -86,8 +86,10 @@
 }
 
 /* Library Chevron component: 32px disc in Page-background-hover. */
+/* The bar is a card, so the hover is the card's: --page-background-hover is the card
+   colour itself in dark mode and could not be seen. */
 .filter-bar__chevron-btn:hover {
-  background: var(--page-background-hover);
+  background: var(--cards-background-hover);
 }
 
 .filter-bar__chevron {

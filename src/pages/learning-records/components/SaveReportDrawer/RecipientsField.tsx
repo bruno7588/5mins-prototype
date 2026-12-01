@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sms } from 'iconsax-react'
 import Avatar from '@/components/Avatar/Avatar'
+import Badge from '@/components/Badge/Badge'
 import { searchOrgUsers, orgUserByEmail } from '@/data/orgUsers'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -133,22 +134,13 @@ function RecipientsField({ recipients, onChange, error, onPendingEmailChange }: 
         {recipients.map((email, i) => {
           const user = orgUserByEmail(email)
           return (
-          <span className="rcp-chip" key={email}>
-            <span className="rcp-chip-label" title={email}>{user ? user.name : email}</span>
-            <button
-              type="button"
-              className="rcp-chip-remove"
-              aria-label={`Remove ${user ? user.name : email}`}
-              onClick={(ev) => {
-                ev.stopPropagation()
-                removeAt(i)
-              }}
-            >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M14 6L6 14M6 6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </button>
-          </span>
+          <Badge
+            key={email}
+            type="informative"
+            label={<span title={email}>{user ? user.name : email}</span>}
+            dismissLabel={`Remove ${user ? user.name : email}`}
+            onDismiss={() => removeAt(i)}
+          />
           )
         })}
         <input

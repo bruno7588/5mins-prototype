@@ -7,6 +7,17 @@
   line-height: 1.5;
 }
 
+/* Search over the list of report cards. */
+.rl-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.rl-search {
+  width: 100%;
+}
+
 .rl-list {
   display: flex;
   flex-direction: column;

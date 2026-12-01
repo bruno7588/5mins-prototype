@@ -371,3 +371,14 @@
   width: 360px;
   max-width: 100%;
 }
+
+/* Reports menu button: the chevron rests --text-secondary and takes the button's
+   colour on hover and while pressed, like its label. */
+.lrp-reports-chevron {
+  color: var(--text-secondary);
+}
+
+.ds-btn:hover .lrp-reports-chevron,
+.ds-btn:active .lrp-reports-chevron {
+  color: inherit;
+}

@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Search from '@/components/Search/Search'
+import EmptyState from '@/components/EmptyState/EmptyState'
+import noResults from '@/assets/empty-state-illustrations/no-results.svg'
 import { Calendar, Clock, ArrowRight } from 'iconsax-react'
 import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal'
 import Tooltip from '../../../../components/Tooltip/Tooltip'
@@ -68,6 +71,13 @@ function ReportsListDrawer({
 }: ReportsListDrawerProps) {
   // Report whose full recipient list is shown in the "Recipients" modal.
   const [recipientsReport, setRecipientsReport] = useState<SavedReport | null>(null)
+  // Search by report name; each opening starts from the full list.
+  const [query, setQuery] = useState('')
+  useEffect(() => {
+    if (open) setQuery('')
+  }, [open])
+  const q = query.trim().toLowerCase()
+  const shown = q ? reports.filter((r) => r.name.toLowerCase().includes(q)) : reports
 
   return (
     <>
@@ -80,8 +90,23 @@ function ReportsListDrawer({
         {reports.length === 0 ? (
           <p className="rl-empty">No saved reports yet. Build a filter view and choose “Save Report”.</p>
         ) : (
+          <div className="rl-body">
+          <Search
+            value={query}
+            onChange={setQuery}
+            placeholder="Search reports"
+            ariaLabel="Search reports"
+            className="rl-search"
+          />
+          {shown.length === 0 ? (
+            <EmptyState
+              illustration={<img src={noResults} alt="" width={72} height={72} />}
+              title="No results"
+              description="Try a different report name."
+            />
+          ) : (
           <div className="rl-list">
-            {reports.map((r) => (
+            {shown.map((r) => (
               <div className="rl-item" key={r.id}>
                 <div className="rl-item-header">
                   <button
@@ -146,6 +171,8 @@ function ReportsListDrawer({
                 </div>
               </div>
             ))}
+          </div>
+          )}
           </div>
         )}
       </SideDrawer>

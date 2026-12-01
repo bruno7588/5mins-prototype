@@ -270,7 +270,8 @@ export function nextReportLabel(frequency: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-const REPORTS_KEY = '5mins.lr-reports-v4'
+// v5: six seeded reports, so the Reports menu shows its search and View All.
+const REPORTS_KEY = '5mins.lr-reports-v5'
 
 /**
  * Seed reports shown on a fresh load — one per row state: a scheduled report
@@ -316,6 +317,21 @@ export const DEFAULT_REPORTS: SavedReport[] = [
     createdAt: '2026-03-01T09:00:00.000Z',
     createdBy: 'hannah.lee@example.com',
   },
+  /* Enough reports for the Reports menu to show its search and View All. */
+  ...[
+    ['report-seed-food-safety', 'Food safety expiring this month', '2026-03-08'],
+    ['report-seed-managers', 'Managers not started', '2026-03-15'],
+    ['report-seed-licensing', 'Licensing renewals', '2026-03-22'],
+  ].map(([id, name, date]) => ({
+    id,
+    name,
+    filters: [{ id: 'enrolment-history', value: 'current' }],
+    scheduled: false,
+    recipients: [],
+    frequency: 'monthly' as const,
+    createdAt: `${date}T09:00:00.000Z`,
+    createdBy: 'hannah.lee@example.com',
+  })),
 ]
 
 export function readReports(): SavedReport[] {

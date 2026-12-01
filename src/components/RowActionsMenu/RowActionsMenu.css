@@ -159,6 +159,34 @@
   background: var(--border-elevated);
 }
 
+/* Footer actions: DS Text buttons lined up with the items' text, the first at the
+   start and any second at the end. */
+.ram-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-sm);
+}
+
+/* The embedded Search row, pinned above the items (listbox.md: 240px). */
+.ram-search {
+  width: 240px;
+  min-width: 100%;
+  margin-bottom: var(--space-xs);
+}
+
+.ram-search .search {
+  width: 100%;
+}
+
+.ram-empty {
+  margin: 0;
+  padding: var(--space-s) var(--space-sm);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
 /* Two-line item: label + supporting text (listbox.md, Figma People 8572:654). */
 .ram-item--stacked {
   align-items: flex-start;

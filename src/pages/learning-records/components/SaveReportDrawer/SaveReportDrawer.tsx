@@ -402,7 +402,7 @@ function SaveReportDrawer({ open, onClose, onSave, initial, currentFilters, onDo
             </Button>
             {isEditing && onDownload && (
               <Button
-                variant="outlined-2"
+                variant="outlined"
                 icon={<CsvIcon size={20} color="currentColor" />}
                 onClick={() =>
                   onDownload(buildReport({ scheduled, recipients: scheduled ? recipients : [] }))

@@ -110,7 +110,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-s) var(--space-sm);
+  padding: var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--input-background);
 }
@@ -425,7 +425,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   min-height: 48px;
   padding: var(--space-s) var(--space-sm);
   border: 1px solid var(--border-elevated);
@@ -447,46 +447,6 @@
 
 .rcp--error {
   border-color: var(--danger-500);
-}
-
-.rcp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  max-width: 100%;
-  padding: var(--space-xss) var(--space-xss) var(--space-xss) var(--space-ssm);
-  border-radius: var(--radius-full);
-  background: var(--cards-background-hover, var(--neutral-50));
-  font-size: var(--font-size-md);
-  line-height: 1;
-  color: var(--text-primary);
-}
-
-.rcp-chip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rcp-chip-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-tertiary);
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.rcp-chip-remove:hover {
-  background: var(--input-background);
-  color: var(--text-error);
 }
 
 .rcp-input {

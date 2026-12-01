@@ -7,7 +7,7 @@ import ExternalTraining from '@/pages/account/components/ExternalTraining/Extern
 import { isFullAdmin } from '@/data/externalTraining'
 import Button from '@/components/Button/Button'
 import Table, { type Column } from '@/components/Table/Table'
-import { Calendar, ImportCurve, Note1 } from 'iconsax-react'
+import { Add, ArrowDown2, Calendar, ImportCurve, Note1 } from 'iconsax-react'
 import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
 import { useCourseRules, validUntil } from '@/data/courseValidity'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
@@ -25,6 +25,9 @@ import FilterListbox, { FILTER_BY_ID, filterControl, filterOptions, OPERATOR_OPT
 import FilterMultiSelect from './components/FilterControls/FilterMultiSelect'
 import ReportsListDrawer from './components/ReportsListDrawer/ReportsListDrawer'
 import SaveReportDrawer from './components/SaveReportDrawer/SaveReportDrawer'
+
+/** Reports listed in the Reports menu; past this it gets search and View All. */
+const MENU_REPORTS = 5
 import {
   readReports,
   saveReport,
@@ -288,11 +291,12 @@ function LearningRecords() {
       applyReport(report)
       setEditingReport(report)
       setViewingName(null)
-      setDrawerInstant(true)
+      // From the list drawer it swaps in place; from the Reports menu it slides in.
+      setDrawerInstant(reportsListOpen)
       setReportsListOpen(false)
       setReportDrawerOpen(true)
     },
-    [applyReport],
+    [applyReport, reportsListOpen],
   )
 
   // Persist (upsert). The drawer drives closing — step 1 saves and may continue to
@@ -675,29 +679,48 @@ function LearningRecords() {
               className="lrp-search"
             />
             <div className="lrp-head-actions">
-              {/* Quick export — download the current table view without saving a report */}
-              <Button variant="outlined-2" icon={<CsvIcon size={20} color="currentColor" />} onClick={downloadCurrentView}>
+              {/* Saved reports and saving the current view, in one menu. A report opens
+                  in the table with its drawer (download, schedule, delete). Never
+                  disabled: with no reports the menu still offers to save one. */}
+              <RowActionsMenu
+                ariaLabel={`Reports (${reports.length})`}
+                caret={false}
+                triggerClassName="ds-btn ds-btn--md ds-btn--outlined-2 ds-btn--has-icon ds-btn--has-trailing"
+                triggerContent={
+                  <>
+                    <span className="ds-btn__icon">
+                      <Note1 size={20} color="currentColor" variant="Linear" />
+                    </span>
+                    <span className="ds-btn__label">Reports ({reports.length})</span>
+                    <span className="ds-btn__icon lrp-reports-chevron">
+                      <ArrowDown2 size={20} color="currentColor" variant="Linear" />
+                    </span>
+                  </>
+                }
+                items={reports.map((r) => ({ key: r.id, label: r.name }))}
+                /* Past five reports the menu gets a search row, which searches every
+                   report and lists the first five matches, and ends its list with
+                   "View all reports (N)" (the list drawer, which has its own search).
+                   Saving stays alone below. */
+                search={reports.length > MENU_REPORTS ? { placeholder: 'Search reports' } : undefined}
+                maxItems={MENU_REPORTS}
+                moreAction={
+                  reports.length > MENU_REPORTS ? { key: 'all', label: `View all reports (${reports.length})` } : undefined
+                }
+                footerActions={[
+                  { key: 'new', label: 'Save New Report', icon: <Add size={20} color="currentColor" variant="Linear" /> },
+                ]}
+                onSelect={(key) => {
+                  if (key === 'new') return openCreateReport()
+                  if (key === 'all') return setReportsListOpen(true)
+                  const report = reports.find((r) => r.id === key)
+                  if (report) openEditReport(report)
+                }}
+              />
+              {/* Quick export: download the current table view without saving a report */}
+              <Button icon={<CsvIcon size={20} color="currentColor" />} onClick={downloadCurrentView}>
                 Download Report
               </Button>
-              {/* Saved reports — opens the list side drawer; disabled until one exists */}
-              <Tooltip
-                icon={false}
-                position="Bottom"
-                disabled={reports.length > 0}
-                text="No saved reports yet. Build a filter view and choose “Save Report”."
-              >
-                <Button
-                  variant="outlined-2"
-                  aria-haspopup="dialog"
-                  disabled={reports.length === 0}
-                  onClick={() => setReportsListOpen(true)}
-                  icon={<Note1 size={20} color="currentColor" variant="Linear" />}
-                >
-                  Reports ({reports.length})
-                </Button>
-              </Tooltip>
-              {/* Save the current filter view as a report */}
-              <Button onClick={openCreateReport}>Save New Report</Button>
             </div>
           </div>
           </>)}

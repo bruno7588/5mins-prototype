@@ -2,6 +2,8 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type Rea
 import { createPortal } from 'react-dom'
 import MoreIcon from '@/components/icons/MoreIcon'
 import Tooltip from '@/components/Tooltip/Tooltip'
+import Button from '@/components/Button/Button'
+import Search from '@/components/Search/Search'
 import './RowActionsMenu.css'
 
 export interface RowMenuItem {
@@ -44,6 +46,18 @@ interface RowActionsMenuProps {
    *  (default, for a kebab), centred under it (a wide trigger such as Attach Media), or
    *  from its left edge (a button at the start of a row, such as Change File). */
   align?: 'end' | 'center' | 'start'
+  /** Actions that aren't a row (e.g. Save New Report, View All), shown as DS Text
+   *  buttons under the items, after a divider when there are items: the first at the
+   *  start, any second at the end. */
+  footerActions?: { key: string; label: string; icon?: ReactNode }[]
+  /** A long list: the embedded Search row pinned at the top (listbox.md). It filters
+   *  every item by label, before `maxItems` cuts the list. */
+  search?: { placeholder: string }
+  /** Show at most this many items (after search); pair it with `moreAction`. */
+  maxItems?: number
+  /** "View all …": a plain row right after the items, never filtered or cut, that
+   *  opens the full list elsewhere (a drawer or page). */
+  moreAction?: { key: string; label: string }
 }
 
 /**
@@ -62,8 +76,16 @@ function RowActionsMenu({
   caret = true,
   menuClassName,
   align = 'end',
+  footerActions,
+  search,
+  maxItems,
+  moreAction,
 }: RowActionsMenuProps) {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const matches = q ? items.filter((item) => item.label.toLowerCase().includes(q)) : items
+  const shown = maxItems ? matches.slice(0, maxItems) : matches
   const btnRef = useRef<HTMLButtonElement>(null)
   const reasonId = useId()
   const menuRef = useRef<HTMLDivElement>(null)
@@ -132,7 +154,10 @@ function RowActionsMenu({
         aria-label={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setQuery('')
+          setOpen((o) => !o)
+        }}
       >
         {triggerContent ?? <MoreIcon size={20} color="var(--text-primary)" />}
       </button>
@@ -163,7 +188,13 @@ function RowActionsMenu({
             }}
           >
             {caret && <span className={`ram-caret ram-caret--${placement === 'top' || flipped ? 'bottom' : 'top'}${startAligned ? ' ram-caret--start' : ''}`} aria-hidden="true" />}
-            {items.map((item) => (
+            {search && (
+              <div className="ram-search">
+                <Search value={query} onChange={setQuery} placeholder={search.placeholder} ariaLabel={search.placeholder} elevated />
+              </div>
+            )}
+            {search && q && shown.length === 0 && <p className="ram-empty">No results for “{query.trim()}”</p>}
+            {shown.map((item) => (
               <Fragment key={item.key}>
                 {item.dividerBefore && <div className="ram-divider" role="separator" />}
                 {item.disabled && item.title ? (
@@ -223,6 +254,23 @@ function RowActionsMenu({
                 )}
               </Fragment>
             ))}
+            {moreAction && (
+              <button type="button" role="menuitem" className="ram-item" onClick={() => handleSelect(moreAction.key)}>
+                <span className="ram-item-label">{moreAction.label}</span>
+              </button>
+            )}
+            {footerActions && footerActions.length > 0 && (
+              <>
+                {items.length > 0 && <div className="ram-divider" role="separator" />}
+                <div className="ram-footer">
+                  {footerActions.map((action) => (
+                    <Button key={action.key} variant="text" role="menuitem" icon={action.icon} onClick={() => handleSelect(action.key)}>
+                      {action.label}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>,
           document.body,
         )}
