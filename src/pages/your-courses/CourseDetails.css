@@ -189,7 +189,7 @@
   max-width: 400px;
 }
 
-/* Narrow: search and Download Report move above the selection controls */
+/* Narrow: search and Download move above the selection controls */
 @media (max-width: 1200px) {
   .cd-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

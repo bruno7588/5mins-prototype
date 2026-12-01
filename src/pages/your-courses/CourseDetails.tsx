@@ -33,6 +33,7 @@ import Radio from '@/components/Radio/Radio'
 import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import MoreIcon from '../../components/icons/MoreIcon'
 import CsvIcon from '@/components/icons/CsvIcon'
+import PdfIcon from '@/components/icons/PdfIcon'
 import RowActionsMenu, { type RowMenuItem } from '@/components/RowActionsMenu/RowActionsMenu'
 import { COURSE_MENU_ITEMS, DeleteCourseDialog, duplicateCourse, editCourseState } from './components/CourseActions/CourseActions'
 import BulkActionBar from '@/components/BulkActionBar/BulkActionBar'
@@ -707,27 +708,42 @@ function CourseDetails() {
                 ariaLabel="Search for learners"
                 className="cd-search"
               />
-              <Button
-                variant="outlined-2"
-                className="cd-download-btn"
-                onClick={downloadReport}
-                icon={<CsvIcon size={20} color="currentColor" />}
-              >
-                Download Report
-              </Button>
-              <Tooltip text="Nobody has a certificate yet" icon={false} disabled={certsAll > 0}>
-                {/* The modal only asks about deactivated people; with none, download straight away. */}
-                <Button
-                  variant="outlined"
-                  className="cd-download-btn"
-                  disabled={certsAll === 0}
-                  loading={certBusy && !certOpen}
-                  onClick={() => (DEACTIVATED_CERTS > 0 ? setCertOpen(true) : downloadCerts(certsActive))}
-                  icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
-                >
-                  Download Certificates
-                </Button>
-              </Tooltip>
+              {/* One Download menu replaces the two buttons: the enrolment report first, as
+                 the download people reach for most; certificates greyed until someone has one. */}
+              <RowActionsMenu
+                ariaLabel="Download"
+                caret={false}
+                align="end"
+                /* Certificates downloading without the modal: the trigger shows the DS loading state. */
+                triggerClassName={`ds-btn ds-btn--md ds-btn--outlined ds-btn--has-icon ds-btn--has-trailing cd-download-btn${certBusy && !certOpen ? ' ds-btn--loading' : ''}`}
+                triggerContent={
+                  <>
+                    <span className="ds-btn__icon">
+                      <ImportCurve size={20} color="currentColor" variant="Linear" />
+                    </span>
+                    <span className="ds-btn__label">Download</span>
+                    <span className="ds-btn__icon">
+                      <ArrowDown2 size={20} color="currentColor" variant="Linear" />
+                    </span>
+                    {certBusy && !certOpen && <span className="ds-btn__spinner" aria-hidden="true" />}
+                  </>
+                }
+                items={[
+                  { key: 'report', label: 'Enrolment report', icon: <CsvIcon size={20} color="var(--text-primary)" /> },
+                  {
+                    key: 'certificates',
+                    label: 'Certificates',
+                    icon: <PdfIcon size={20} color="var(--text-primary)" />,
+                    disabled: certsAll === 0,
+                    title: certsAll === 0 ? 'Nobody has a certificate yet' : undefined,
+                  },
+                ]}
+                onSelect={(key) => {
+                  if (key === 'report') downloadReport()
+                  else if (DEACTIVATED_CERTS > 0) setCertOpen(true)
+                  else downloadCerts(certsActive)
+                }}
+              />
             </div>
 
             {/* Table */}
