@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1848 960" width="1848" height="960" role="img" aria-label="DES-374 user journey: an admin opens the 5Mins Content Hub, picks a program, evaluates it on the outcome-first program page, then either enrols it with Enrol People or duplicates it into Your Programs and adapts the copy." font-family="Poppins, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+      <path d="M0 0 L4 2 L0 4 Z" fill="#454C5E"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1848" height="960" fill="#F9F9FA"/>
+
+  <text x="64" y="92" font-size="32" font-weight="700" fill="#20222A">DES-374 user journey: find, evaluate and enrol a 5Mins program</text>
+  <text font-size="16" fill="#454C5E"><tspan x="64" y="136">When an admin is looking for training for a team, they want to find a 5Mins program, understand what learners will be able to do by the end, and enrol it</tspan><tspan x="64" y="160">(or adapt a copy), so they can roll out outcome-based training without building it themselves.</tspan></text>
+
+  <g font-size="14" font-weight="700" fill="#008393">
+    <text x="64" y="224">1 Trigger</text>
+    <text x="424" y="224">2 Orient</text>
+    <text x="784" y="224">3 Decide</text>
+    <text x="1144" y="224">4 Act</text>
+    <text x="1504" y="224">5 Confirm</text>
+  </g>
+
+  <g fill="none" stroke="#454C5E" stroke-width="2" stroke-linecap="round">
+    <path d="M 344 340 L 419 340" marker-end="url(#arrow)"/>
+    <path d="M 704 340 L 779 340" marker-end="url(#arrow)"/>
+    <path d="M 1064 340 L 1139 340" marker-end="url(#arrow)"/>
+    <path d="M 1424 340 L 1499 340" marker-end="url(#arrow)"/>
+    <path d="M 924 432 L 924 620 L 1139 620" stroke-linejoin="round" marker-end="url(#arrow)"/>
+    <path d="M 1424 620 L 1499 620" marker-end="url(#arrow)"/>
+  </g>
+  <text x="1034" y="606" font-size="13" text-anchor="middle" fill="#454C5E">Duplicate Program</text>
+  <text x="1104" y="326" font-size="11" text-anchor="middle" fill="#454C5E">Enrol</text>
+
+  <!-- Main cards -->
+  <g font-size="14" fill="#454C5E">
+    <rect x="64" y="248" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text><tspan x="80" y="300" font-weight="700" fill="#20222A">Sidebar: Content ›</tspan><tspan x="80" y="320" font-weight="700" fill="#20222A">5Mins Content Hub</tspan><tspan x="80" y="344">Opens the hub</tspan><tspan x="80" y="380" font-style="italic">"Is there ready-made</tspan><tspan x="80" y="400" font-style="italic">training for this?"</tspan></text>
+
+    <rect x="424" y="248" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text><tspan x="440" y="300" font-weight="700" fill="#20222A">5Mins Content Hub</tspan><tspan x="440" y="324">Scans the Programs row (newest</tspan><tspan x="440" y="344">first) above Course Catalogue,</tspan><tspan x="440" y="364">or searches</tspan><tspan x="440" y="396" font-style="italic">"Which of these fits my team?"</tspan></text>
+
+    <rect x="784" y="248" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#00CEE6" stroke-width="2"/>
+    <text><tspan x="800" y="284" font-weight="700" fill="#20222A">Program page (outcome-first)</tspan><tspan x="800" y="308">Watches the intro video,</tspan><tspan x="800" y="328">expands outcomes to see courses</tspan><tspan x="800" y="348">and activities, checks the</tspan><tspan x="800" y="368">certificate rule</tspan><tspan x="800" y="400" font-style="italic">"What will my people be able</tspan><tspan x="800" y="420" font-style="italic">to do?"</tspan></text>
+
+    <rect x="1144" y="248" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text><tspan x="1160" y="300" font-weight="700" fill="#20222A">Enrol People drawer</tspan><tspan x="1160" y="324">Picks people or cohorts and</tspan><tspan x="1160" y="344">a start date</tspan><tspan x="1160" y="380" font-style="italic">"Who gets it, and when?"</tspan></text>
+
+    <rect x="1504" y="248" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#18A957" stroke-width="2"/>
+    <text><tspan x="1520" y="300" font-weight="700" fill="#20222A">Launch success + toast</tspan><tspan x="1520" y="324">Says "is live" or "is scheduled";</tspan><tspan x="1520" y="344">Track Progress opens it in</tspan><tspan x="1520" y="364">Your Programs (5Mins badge)</tspan><tspan x="1520" y="400" font-style="italic">"Did it go out?"</tspan></text>
+
+    <rect x="1144" y="528" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text><tspan x="1160" y="572" font-weight="700" fill="#20222A">Program builder, "(Copy)"</tspan><tspan x="1160" y="596">Edits activities in the existing</tspan><tspan x="1160" y="616">editors, adds or reorders steps,</tspan><tspan x="1160" y="636">sets the certificate rule</tspan><tspan x="1160" y="672" font-style="italic">"Can I make this ours?"</tspan></text>
+
+    <rect x="1504" y="528" width="280" height="184" rx="12" fill="#FFFFFF" stroke="#18A957" stroke-width="2"/>
+    <text><tspan x="1520" y="580" font-weight="700" fill="#20222A">Your Programs</tspan><tspan x="1520" y="604">Toast; the copy is saved as a</tspan><tspan x="1520" y="624">draft, ready for Enrol People</tspan><tspan x="1520" y="660" font-style="italic">"Is my version saved?"</tspan></text>
+  </g>
+
+  <text font-size="14" fill="#454C5E"><tspan x="64" y="560" font-weight="700" fill="#20222A">Two ways to act.</tspan><tspan x="64" y="584">Top row: enrol the locked 5Mins program as it is.</tspan><tspan x="64" y="608">Bottom row: duplicate it into Your Programs and adapt the copy.</tspan><tspan x="64" y="632">Grey dashed cards are branches and open questions.</tspan></text>
+
+  <!-- Branches -->
+  <g font-size="13" fill="#454C5E">
+    <rect x="424" y="800" width="280" height="96" rx="12" fill="#EFF0F2" stroke="#9EA4B3" stroke-dasharray="6 4"/>
+    <text><tspan x="440" y="836" font-weight="700" fill="#20222A">Already enrolled</tspan><tspan x="440" y="856">Card and page show "In Your Programs";</tspan><tspan x="440" y="874">Enrol People adds to the same program</tspan></text>
+
+    <rect x="784" y="800" width="280" height="96" rx="12" fill="#EFF0F2" stroke="#9EA4B3" stroke-dasharray="6 4"/>
+    <text><tspan x="800" y="828" font-weight="700" fill="#20222A">Locked</tspan><tspan x="800" y="848">Content is locked; release and due</tspan><tspan x="800" y="866">dates stay editable. Duplicate</tspan><tspan x="800" y="884">Program to change the content</tspan></text>
+
+    <rect x="1144" y="800" width="280" height="96" rx="12" fill="#EFF0F2" stroke="#9EA4B3" stroke-dasharray="6 4"/>
+    <text><tspan x="1160" y="828" font-weight="700" fill="#20222A">Close</tspan><tspan x="1160" y="848">X closes the Enrol drawer, no change.</tspan><tspan x="1160" y="866">No name in builder: error, back</tspan><tspan x="1160" y="884">to Details</tspan></text>
+
+    <rect x="1504" y="800" width="280" height="96" rx="12" fill="#EFF0F2" stroke="#9EA4B3" stroke-dasharray="6 4"/>
+    <text><tspan x="1520" y="836" font-weight="700" fill="#20222A">Leave without saving</tspan><tspan x="1520" y="856">The toast on Duplicate says the copy</tspan><tspan x="1520" y="874">is saved as a draft in Your Programs</tspan></text>
+  </g>
+</svg>

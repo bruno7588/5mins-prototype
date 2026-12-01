@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Add, Danger, Edit2, Routing, Trash } from 'iconsax-react'
+import { Add, Calendar, Copy, Danger, Edit2, Routing, Trash } from 'iconsax-react'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import Table, { type Column } from '../../components/Table/Table'
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
 import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import ProgramStatusBadge from './components/ProgramStatusBadge/ProgramStatusBadge'
+import Badge from '../../components/Badge/Badge'
 import {
   deleteProgram,
+  duplicateProgram,
+  removeFiveMinsProgram,
   getAdminProgramRows,
   programLifecycle,
   type AdminProgramRow,
@@ -19,14 +22,14 @@ import Button from '@/components/Button/Button'
 
 const fmtDay = (iso: string) => {
   try {
-    return `${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })},`
+    return `${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })},`
   } catch {
     return iso
   }
 }
 const fmtYear = (iso: string) => {
   try {
-    return String(new Date(iso).getFullYear())
+    return String(new Date(iso).getUTCFullYear())
   } catch {
     return ''
   }
@@ -54,6 +57,7 @@ function ProgramsAdmin() {
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [confirmInput, setConfirmInput] = useState('')
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   const openMenu = (rowId: string, e: React.MouseEvent) => {
@@ -67,9 +71,12 @@ function ProgramsAdmin() {
   }
 
   // Toast handed over by another page (e.g. delete from the program details page).
+  const handoverShown = useRef(false)
   useEffect(() => {
     const toast = (location.state as { toast?: string } | null)?.toast
-    if (!toast) return
+    // Once only: StrictMode runs mount effects twice in dev, which stacked two toasts.
+    if (!toast || handoverShown.current) return
+    handoverShown.current = true
     show('success', toast)
     navigate('.', { replace: true, state: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,11 +88,18 @@ function ProgramsAdmin() {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) closeMenu()
     }
     const onReflow = () => closeMenu()
+    // Keyboard: focus moves into the menu when it opens, and Escape closes it.
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu()
+    }
+    document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onDown)
     window.addEventListener('scroll', onReflow, true)
     window.addEventListener('resize', onReflow)
     return () => {
       document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', onReflow, true)
       window.removeEventListener('resize', onReflow)
     }
@@ -97,6 +111,23 @@ function ProgramsAdmin() {
   )
 
   const deletingProgram = rows.find((r) => r.id === confirmDeleteId) ?? null
+  const removingProgram = rows.find((r) => r.id === confirmRemoveId) ?? null
+  const menuRow = rows.find((r) => r.id === openMenuId) ?? null
+
+  const confirmRemove = () => {
+    if (!removingProgram) return
+    removeFiveMinsProgram(removingProgram.id)
+    setRows(getAdminProgramRows())
+    setConfirmRemoveId(null)
+    show('success', `${removingProgram.title} removed from Your Programs`)
+  }
+
+  const duplicate = (rowId: string) => {
+    const newId = duplicateProgram(rowId)
+    navigate(`/programs/builder/${newId}`, {
+      state: { toast: 'Program duplicated. Your copy is saved in Your Programs' },
+    })
+  }
 
   const closeDelete = () => {
     setConfirmDeleteId(null)
@@ -131,6 +162,7 @@ function ProgramsAdmin() {
           >
             {row.title}
           </button>
+          {row.source === '5mins' && <Badge type="informative" icon={false} label="5Mins" />}
         </span>
       ),
     },
@@ -184,7 +216,7 @@ function ProgramsAdmin() {
       <main className="programs-main">
         <header className="programs-header">
           <div className="programs-header-top">
-            <h2 className="programs-title">Programs</h2>
+            <h2 className="programs-title">Your Programs</h2>
             <div className="programs-header-actions">
               <Search
                 size="M"
@@ -273,6 +305,31 @@ function ProgramsAdmin() {
         )}
       </ConfirmModal>
 
+      <ConfirmModal open={!!confirmRemoveId} onClose={() => setConfirmRemoveId(null)} ariaLabel="Remove program">
+        {removingProgram && (
+          <>
+            <div className="confirm-modal-header confirm-modal-header--center">
+              <div className="confirm-modal-icon">
+                <Danger size={72} color="var(--danger-500)" variant="Linear" />
+              </div>
+              <h2 className="confirm-modal-title">Remove program</h2>
+              <p className="confirm-modal-body">
+                Remove <strong>{removingProgram.title}</strong> from Your Programs? Enrolled learners lose access and
+                your release and due dates are cleared. The program stays in the 5Mins Content Hub.
+              </p>
+            </div>
+            <div className="confirm-modal-actions">
+              <Button variant="outlined-2" onClick={() => setConfirmRemoveId(null)}>
+                Cancel
+              </Button>
+              <Button semantic="danger" onClick={confirmRemove}>
+                Remove Program
+              </Button>
+            </div>
+          </>
+        )}
+      </ConfirmModal>
+
       {openMenuId &&
         menuPos &&
         createPortal(
@@ -282,28 +339,69 @@ function ProgramsAdmin() {
             role="menu"
             style={{ position: 'fixed', top: menuPos.top, right: menuPos.right, zIndex: 1000 }}
           >
-            <button
-              className="programs-kebab-item"
-              role="menuitem"
-              onClick={() => {
-                navigate(`/programs/builder/${openMenuId}`)
-                closeMenu()
-              }}
-            >
-              <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
-              Edit
-            </button>
-            <button
-              className="programs-kebab-item programs-kebab-item--danger"
-              role="menuitem"
-              onClick={() => {
-                setConfirmDeleteId(openMenuId)
-                closeMenu()
-              }}
-            >
-              <Trash size={20} color="var(--danger-500)" variant="Linear" />
-              Delete
-            </button>
+            {menuRow?.source === '5mins' ? (
+              /* 5Mins content is locked (DES-374): schedule, copy or remove. */
+              <>
+                <button
+                  className="programs-kebab-item"
+                  role="menuitem"
+                  onClick={() => {
+                    navigate(`/programs/builder/${openMenuId}`)
+                    closeMenu()
+                  }}
+                >
+                  <Calendar size={20} color="var(--text-primary)" variant="Linear" />
+                  Edit schedule
+                </button>
+                <button
+                  className="programs-kebab-item"
+                  role="menuitem"
+                  onClick={() => {
+                    duplicate(openMenuId)
+                    closeMenu()
+                  }}
+                >
+                  <Copy size={20} color="var(--text-primary)" variant="Linear" />
+                  Duplicate program
+                </button>
+                <button
+                  className="programs-kebab-item programs-kebab-item--danger"
+                  role="menuitem"
+                  onClick={() => {
+                    setConfirmRemoveId(openMenuId)
+                    closeMenu()
+                  }}
+                >
+                  <Trash size={20} color="var(--danger-500)" variant="Linear" />
+                  Remove program
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="programs-kebab-item"
+                  role="menuitem"
+                  onClick={() => {
+                    navigate(`/programs/builder/${openMenuId}`)
+                    closeMenu()
+                  }}
+                >
+                  <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
+                  Edit
+                </button>
+                <button
+                  className="programs-kebab-item programs-kebab-item--danger"
+                  role="menuitem"
+                  onClick={() => {
+                    setConfirmDeleteId(openMenuId)
+                    closeMenu()
+                  }}
+                >
+                  <Trash size={20} color="var(--danger-500)" variant="Linear" />
+                  Delete
+                </button>
+              </>
+            )}
           </div>,
           document.body,
         )}

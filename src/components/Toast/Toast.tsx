@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useRef, useState, type ComponentType } from 'react'
 import { TickCircle, InfoCircle, Danger } from 'iconsax-react'
 import './Toast.css'
 
@@ -90,11 +90,10 @@ export function useToast() {
     timersRef.current.set(id, fadeTimer)
   }
 
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach(clearTimeout)
-    }
-  }, [])
+  /* Timers are left to run out: under StrictMode the dev-only unmount and remount
+     cleared them while the toast stayed in state, so a toast shown from a mount
+     effect (a hand-over from another page) never went away. A timer firing after a
+     real unmount only sets state on a component that is gone, which is a no-op. */
 
   return { toasts, show }
 }

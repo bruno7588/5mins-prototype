@@ -1,0 +1,302 @@
+/* DES-374: 5Mins program page (admin). Outcome-first: header, intro video, numbered
+   outcomes that expand to their courses and activities, certificate card.
+   No Figma design; built from DS tokens after the Programs moodboard. */
+
+.pgp-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.pgp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-ml) var(--space-l);
+}
+
+/* ── Header (headers.md Page Header) ─────────────────────────────────────── */
+.pgp-header {
+  margin-top: var(--space-s); /* 24px below the breadcrumb with the 16px page gap */
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-l);
+  flex-wrap: wrap;
+}
+
+.pgp-headline {
+  flex: 999 1 420px;
+  min-width: 0;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.pgp-badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-xs);
+}
+
+.pgp-title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.pgp-desc {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.pgp-cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* ── Body ────────────────────────────────────── */
+.pgp-columns {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-l);
+  padding-top: var(--space-l); /* with the 16px page gap: 40px above the first section */
+}
+
+.pgp-content {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+
+/* ── Intro video card ────────────────────────────────────────────────────── */
+/* Intro video: a contained preview beside the audience. The player's slot is 280px
+   tall, so the column is sized to a 16:9 frame at that height and never letterboxes. */
+.pgp-about {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+
+.pgp-video {
+  flex: 0 1 498px;
+  min-width: 0;
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* Summary stats (summary-stat.md): one row of tiles under the header. */
+.pgp-stats {
+  margin-top: var(--space-s); /* 24px below the header with the 16px page gap */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-m);
+}
+
+/* Values here are words as often as numbers ("On completion"), so they take H3, not the tile's H2. */
+.pgp-stats .ds-stat__value {
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ── Outcomes ────────────────────────────────────────────────────────────── */
+.pgp-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.pgp-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-m);
+  margin-bottom: var(--space-xs); /* 20px to the first section with the 16px section gap */
+}
+
+.pgp-section-title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.pgp-section-desc {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ── Who this program is for ─────────────────────────────────────────────── */
+.pgp-audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pgp-about .pgp-audience {
+  flex: 1 1 320px;
+}
+
+/* Beside the video the three cards stack and share its height. */
+.pgp-audience--stacked {
+  grid-template-columns: 1fr;
+}
+
+.pgp-audience--stacked .pgp-audience__card {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-m);
+}
+
+.pgp-audience--stacked .pgp-audience__card svg {
+  flex: 0 0 auto;
+}
+
+.pgp-audience__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-l);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+}
+
+.pgp-audience__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.pgp-audience__title {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.pgp-audience__detail {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Instructor cards (cards.md Instructor card), laid out as on the Saved page. */
+.pgp-instructors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(404px, 100%), 1fr));
+  gap: var(--space-l);
+}
+
+.pgp-outcome-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The numbered rail: a number per outcome, joined by the Stepper's line (stepper.md):
+   1px --border-elevated, 8px clear of the badge at each end. */
+.pgp-outcome {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.pgp-outcome:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--icon-size-xl) + var(--space-s));
+  bottom: calc(var(--space-s) - var(--space-m));
+  left: calc(var(--icon-size-xl) / 2);
+  border-left: 1px solid var(--border-elevated);
+}
+
+.pgp-outcome__number {
+  flex: 0 0 var(--icon-size-xl);
+  height: var(--icon-size-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--input-background);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.pgp-outcome__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.pgp-outcome__heading {
+  margin: 0;
+}
+
+/* The section header comes from the course page; it only needs a keyboard ring here. */
+.pgp-outcome__trigger {
+  border-radius: var(--radius-s);
+  font-family: inherit;
+}
+
+/* Outcome titles are semibold on this page only; the course page keeps its bold section names. */
+.pgp-outcome__trigger .pcd-section__name {
+  font-weight: 600;
+}
+
+.pgp-outcome__trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Course thumbnail size from the program builder outline (64x40), not the lesson
+   card's 80px square; activity art sits in the same slot so titles line up. */
+/* Scoped under .pcd-lesson so it always beats the lesson card's own 80px rule,
+   whichever stylesheet happens to load last. */
+.pcd-lesson .pgp-step__thumb,
+.pcd-lesson .pgp-step__art {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 40px;
+}
+
+.pcd-lesson .pgp-step__art {
+  object-fit: contain;
+}
+
+@media (max-width: 720px) {
+  .pgp-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+

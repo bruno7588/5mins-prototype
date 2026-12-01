@@ -6,6 +6,10 @@ import {
   type CourseStatus,
 } from '../workspace/mockItems'
 import { fiveMinsCourses } from './coursesCatalog'
+import { FIVE_MINS_PROGRAMS } from './fiveMinsPrograms'
+import type { SituationalTestData } from '../your-courses/components/SituationalTestDrawer/SituationalTestDrawer'
+import type { AssessmentData } from '../your-courses/components/AssessmentModal/AssessmentModal'
+import type { ScenarioMediaData } from '@/data/scenarioMedia'
 import defaultBanner from '../../assets/programs/unsplash_GP5EziJ_Cdo.jpg'
 import courseThumb1 from '../../assets/programs/course-1.png'
 import courseThumb2 from '../../assets/programs/course-2.png'
@@ -38,7 +42,18 @@ export const MOCK_LIBRARY: LibraryCourse[] = [
  * `toWorkspaceProgram` so the existing learner pages render them unchanged.
  */
 
-export type StepType = 'course' | 'email' | 'review'
+export type StepType = 'course' | 'email' | 'review' | 'activity'
+
+/** DES-374: the activities that can sit between a program's courses. Each one is an
+ *  existing course assessment: a situational test, an Exercise (file upload) or a
+ *  Short Text question (the "reflection"). */
+export type ActivityType = 'situational-test' | 'exercise' | 'short-text'
+
+export const ACTIVITY_LABEL: Record<ActivityType, string> = {
+  'situational-test': 'Situational test',
+  exercise: 'Exercise',
+  'short-text': 'Short text',
+}
 
 export type ReleaseRule =
   | { kind: 'on-start' } // available as soon as the program starts
@@ -79,13 +94,64 @@ export interface ReviewStep extends StepBase {
   sourceStepIds?: string[]
 }
 
-export type ProgramStep = CourseStep | EmailStep | ReviewStep
+export interface ActivityStep extends StepBase {
+  type: 'activity'
+  assessmentType: ActivityType
+  /** What the existing editor saved: `SituationalTestData` for a situational test,
+   *  `AssessmentData` for an Exercise or Short Text. */
+  data: SituationalTestData | AssessmentData
+}
+
+export type ProgramStep = CourseStep | EmailStep | ReviewStep | ActivityStep
+
+/** DES-374: what learners will be able to do, and the steps that get them there.
+ *  Every step of a 5Mins program belongs to exactly one outcome. */
+export interface ProgramOutcome {
+  id: string
+  title: string
+  detail: string
+  stepIds: string[]
+}
+
+export interface ProgramIntroVideo {
+  title: string
+  durationLabel: string
+  media: ScenarioMediaData
+}
 
 export interface ProgramCertificate {
   enabled: boolean
   template?: 'classic' | 'minimal'
   /** Months until the certificate expires; omit for no expiry. */
   expiryMonths?: number
+  /** DES-374: what earns it. Completion (default) = every course complete. Pass score =
+   *  every course complete and each graded activity (situational tests) at `passScore`. */
+  rule?: 'completion' | 'pass-score'
+  passScore?: number
+}
+
+export const DEFAULT_PASS_SCORE = 80
+
+/** One sentence for the certificate rule, as the program page and the builder say it. */
+export function certificateRuleText(c: ProgramCertificate): string {
+  if (!c.enabled) return 'No certificate'
+  return c.rule === 'pass-score'
+    ? `Learners earn the certificate when they complete every course and score ${c.passScore ?? DEFAULT_PASS_SCORE}% or more on each situational test.`
+    : 'Learners earn the certificate when they complete every course and activity.'
+}
+
+/** One group of people a 5Mins program is written for. */
+export interface ProgramAudience {
+  title: string
+  detail: string
+}
+
+/** An instructor on a 5Mins program; `skills` are skill names (up to two are shown). */
+export interface ProgramInstructor {
+  name: string
+  bio: string
+  photo?: string
+  skills?: string[]
 }
 
 export interface ProgramDraft {
@@ -98,6 +164,17 @@ export interface ProgramDraft {
   certificate: ProgramCertificate
   status: 'draft' | 'published'
   lastModified: string
+  /** DES-374: '5mins' = authored by 5Mins, content locked, open to every tenant.
+   *  Absent or 'tenant' = the admin's own program. */
+  source?: '5mins' | 'tenant'
+  outcomes?: ProgramOutcome[]
+  introVideo?: ProgramIntroVideo
+  /** Who the program is for, shown on the 5Mins program page (DES-374). */
+  audience?: ProgramAudience[]
+  /** The people who teach the program, shown on the 5Mins program page (DES-374). */
+  instructors?: ProgramInstructor[]
+  /** When 5Mins added it to the catalogue (ISO). Drives newest-first and the New badge. */
+  addedAt?: string
 }
 
 const STORAGE_KEY = '5mins-programs'
@@ -216,7 +293,11 @@ export const SEED_DRAFTS: ProgramDraft[] = [
 
 /** A draft's source of truth: a saved draft (localStorage) wins over the seed draft. */
 function getDraftSource(id: string): ProgramDraft | undefined {
-  return getStoredProgramById(id) ?? SEED_DRAFTS.find((d) => d.id === id)
+  return (
+    getStoredProgramById(id) ??
+    SEED_DRAFTS.find((d) => d.id === id) ??
+    FIVE_MINS_PROGRAMS.find((d) => d.id === id)
+  )
 }
 
 function formatDueDate(iso: string): string {
@@ -286,10 +367,13 @@ export function getAllPrograms(): WorkspaceProgram[] {
   const hidden = new Set(loadHidden())
   const storedIds = new Set(stored.map((p) => p.id))
   const published = stored
-    .filter((p) => p.status === 'published' && !hidden.has(p.id))
+    .filter((p) => p.status === 'published' && !hidden.has(p.id) && !isFiveMinsProgram(p))
     .map(toWorkspaceProgram)
   const mock = workspacePrograms.filter((p) => !storedIds.has(p.id) && !hidden.has(p.id))
-  return [...published, ...mock]
+  // 5Mins programs reach learners once the tenant has enrolled people (courses only for now).
+  const enrolments = loadFiveMinsEnrolments()
+  const fiveMins = getFiveMinsPrograms().filter((p) => enrolments[p.id]).map(toWorkspaceProgram)
+  return [...fiveMins, ...published, ...mock]
 }
 
 /** Build an editable draft from a seed program (for Edit / Duplicate of mock rows). */
@@ -337,6 +421,9 @@ export function duplicateProgram(id: string): string {
     id: makeId('prog'),
     title: `${src.title} (Copy)`,
     status: 'draft',
+    // A copy is the tenant's own program: editable, and no longer updated by 5Mins.
+    source: 'tenant',
+    addedAt: undefined,
     lastModified: new Date().toISOString(),
   }
   saveProgram(copy)
@@ -349,12 +436,19 @@ export function duplicateProgram(id: string): string {
  *  is in the future, and Live once that date has arrived. */
 export type ProgramLifecycle = 'ready' | 'scheduled' | 'live'
 
+/** A start date as local time. The Enrol drawer hands over a bare yyyy-mm-dd, which
+ *  `new Date()` reads as UTC midnight: a day early for anyone west of Greenwich. */
+export function parseStartDate(iso: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso)
+}
+
 /** Derive the lifecycle from enrolment + start date. A program is launched by its
  *  first enrolment: with no enrolments it is Ready to Launch; once launched a future
  *  `startsAt` is Scheduled, otherwise Live. */
 export function programLifecycle(input: { learnerCount: number; startsAt?: string }): ProgramLifecycle {
   if (input.learnerCount <= 0) return 'ready'
-  if (input.startsAt && new Date(input.startsAt).getTime() > Date.now()) return 'scheduled'
+  if (input.startsAt && parseStartDate(input.startsAt).getTime() > Date.now()) return 'scheduled'
   return 'live'
 }
 
@@ -371,6 +465,8 @@ export interface AdminProgramRow {
   startsAt?: string
   /** ISO timestamp of the last edit (drafts) or seed display date. */
   updatedAt: string
+  /** DES-374: a 5Mins program the tenant has enrolled people in. */
+  source?: '5mins' | 'tenant'
 }
 
 /** Display start dates for the seed/mock programs (no real schedule). The first
@@ -389,7 +485,10 @@ export function getAdminProgramRows(): AdminProgramRow[] {
   const hidden = new Set(loadHidden())
   const storedIds = new Set(stored.map((p) => p.id))
   // Saved drafts + built-in seed drafts (saved wins over seed of the same id).
-  const draftSources = [...stored, ...SEED_DRAFTS.filter((d) => !storedIds.has(d.id))]
+  // 5Mins programs are listed separately below, and only once enrolled.
+  const draftSources = [...stored, ...SEED_DRAFTS.filter((d) => !storedIds.has(d.id))].filter(
+    (d) => !isFiveMinsProgram(d),
+  )
   const draftRows: AdminProgramRow[] = draftSources
     .filter((d) => !hidden.has(d.id))
     .map((d) => ({
@@ -415,5 +514,122 @@ export function getAdminProgramRows(): AdminProgramRow[] {
       startsAt: MOCK_STARTS[p.id] ?? DEFAULT_MOCK_START,
       updatedAt: MOCK_UPDATED[p.id] ?? '2026-06-01T00:00:00.000Z',
     }))
-  return [...draftRows, ...mockRows]
+  const enrolments = loadFiveMinsEnrolments()
+  const fiveMinsRows: AdminProgramRow[] = getFiveMinsPrograms()
+    .filter((p) => enrolments[p.id])
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      image: p.image,
+      thumbnailGradient: p.thumbnailGradient,
+      courseCount: p.steps.filter((s) => s.type === 'course').length,
+      learnerCount: enrolments[p.id].learnerCount,
+      status: 'published',
+      startsAt: enrolments[p.id].startsAt,
+      updatedAt: p.lastModified,
+      source: '5mins',
+    }))
+  return [...fiveMinsRows, ...draftRows, ...mockRows]
+}
+
+/* ── 5Mins programs (DES-374) ────────────────────────────────────────────── */
+
+const ENROLLED_KEY = '5mins-programs-enrolled'
+
+/** A tenant's enrolment in a 5Mins program: one per program, however often they enrol. */
+export interface FiveMinsEnrolment {
+  startsAt: string
+  learnerCount: number
+}
+
+export const isFiveMinsProgram = (p: Pick<ProgramDraft, 'source'>): boolean => p.source === '5mins'
+
+/** The 5Mins catalogue, newest first. A tenant's saved schedule for an enrolled
+ *  program (same id, still source 5mins) wins over the seed. */
+export function getFiveMinsPrograms(): ProgramDraft[] {
+  return FIVE_MINS_PROGRAMS.map((p) => getStoredProgramById(p.id) ?? p).sort(
+    (a, b) => (b.addedAt ?? '').localeCompare(a.addedAt ?? ''),
+  )
+}
+
+export function getFiveMinsProgram(id?: string): ProgramDraft | undefined {
+  return id ? getFiveMinsPrograms().find((p) => p.id === id) : undefined
+}
+
+/** Added to the catalogue in the last 30 days. */
+export function isNewProgram(p: Pick<ProgramDraft, 'addedAt'>, now: number = Date.now()): boolean {
+  if (!p.addedAt) return false
+  const age = now - new Date(p.addedAt).getTime()
+  return age >= 0 && age <= 30 * 24 * 60 * 60 * 1000
+}
+
+export function loadFiveMinsEnrolments(): Record<string, FiveMinsEnrolment> {
+  try {
+    const raw = localStorage.getItem(ENROLLED_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, FiveMinsEnrolment>) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function getFiveMinsEnrolment(id: string): FiveMinsEnrolment | undefined {
+  return loadFiveMinsEnrolments()[id]
+}
+
+/** Enrol people in a 5Mins program. The first enrolment sets the start date; later
+ *  ones add people to the same program, so a tenant never has two rows for it. */
+export function enrolFiveMinsProgram(id: string, startsAt: string, addLearners: number): FiveMinsEnrolment {
+  const all = loadFiveMinsEnrolments()
+  const prev = all[id]
+  const next: FiveMinsEnrolment = prev
+    ? { startsAt: prev.startsAt, learnerCount: prev.learnerCount + addLearners }
+    : { startsAt, learnerCount: addLearners }
+  all[id] = next
+  try {
+    localStorage.setItem(ENROLLED_KEY, JSON.stringify(all))
+  } catch {
+    /* non-fatal */
+  }
+  return next
+}
+
+/** Take a 5Mins program out of Your Programs: drops the enrolment and the tenant's
+ *  saved schedule. The program itself stays in the 5Mins Content Hub. */
+export function removeFiveMinsProgram(id: string): void {
+  const all = loadFiveMinsEnrolments()
+  delete all[id]
+  const stored = loadPrograms().filter((p) => p.id !== id)
+  try {
+    localStorage.setItem(ENROLLED_KEY, JSON.stringify(all))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
+  } catch {
+    /* non-fatal */
+  }
+}
+
+/** Courses, activities and total minutes, for the program meta line. */
+export function programCounts(p: Pick<ProgramDraft, 'steps'>): { courses: number; activities: number; minutes: number } {
+  const courses = p.steps.filter((s): s is CourseStep => s.type === 'course')
+  return {
+    courses: courses.length,
+    activities: p.steps.filter((s) => s.type === 'activity').length,
+    minutes: courses.reduce((sum, s) => sum + (s.durationMinutes || 0), 0),
+  }
+}
+
+/** "1h 20m" / "45 mins". */
+export function durationLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'min' : 'mins'}`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m ? `${h}h ${m}m` : `${h}h`
+}
+
+/** Removing a step also takes it out of the outcome it belonged to. */
+export function removeStepFromDraft(draft: ProgramDraft, stepId: string): ProgramDraft {
+  return {
+    ...draft,
+    steps: draft.steps.filter((s) => s.id !== stepId),
+    outcomes: draft.outcomes?.map((o) => ({ ...o, stepIds: o.stepIds.filter((sid) => sid !== stepId) })),
+  }
 }

@@ -34,6 +34,10 @@ import ProgramDetails from './pages/programs/ProgramDetails'
 import ProgramsAdmin from './pages/programs/ProgramsAdmin'
 import ProgramAdminDetails from './pages/programs/ProgramAdminDetails'
 import ProgramBuilder from './pages/programs/ProgramBuilder'
+import ContentHub from './pages/content-hub/ContentHub'
+import ContentHubPrograms from './pages/content-hub/ContentHubPrograms'
+import FiveMinsProgramPage from './pages/content-hub/FiveMinsProgramPage'
+import ProgramCardsPrototype from './pages/prototypes/program-cards/ProgramCardsPrototype'
 import CourseFeed from './pages/course-feed/CourseFeed'
 import ProgramCourseDetails from './pages/courses/ProgramCourseDetails'
 import Events from './pages/events/Events'
@@ -132,6 +136,10 @@ function App() {
             <div className="app-body">
               <Routes>
                 <Route path="/" element={<Navigate to="/workspace" replace />} />
+                <Route path="/content-hub" element={<ContentHub />} />
+                <Route path="/content-hub/programs" element={<ContentHubPrograms />} />
+                <Route path="/content-hub/programs/:id" element={<FiveMinsProgramPage />} />
+                <Route path="/prototypes/program-cards" element={<ProgramCardsPrototype />} />
                 <Route path="/programs" element={<ProgramsAdmin />} />
                 <Route path="/programs/:id/overview" element={<ProgramAdminDetails />} />
                 <Route path="/content-library" element={<YourContent />} />

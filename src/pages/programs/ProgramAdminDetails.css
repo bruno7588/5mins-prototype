@@ -520,3 +520,22 @@
 .pad-menu__list--fit {
   min-width: 0;
 }
+
+/* DES-374: an activity between courses on the Courses tab. The artwork sits in the
+   course thumbnail's 72x40 slot so titles stay aligned down the column. */
+.pad-activity-art {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pad-row__kind {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-secondary);
+}

@@ -138,9 +138,19 @@ interface Props {
   open: boolean
   onClose: () => void
   onTrackProgress: () => void
+  /** DES-374: says what happened, e.g. "AI Fluency is scheduled". Defaults to the
+   *  launch wording. */
+  title?: string
+  sub?: string
 }
 
-function LaunchSuccessModal({ open, onClose, onTrackProgress }: Props) {
+function LaunchSuccessModal({
+  open,
+  onClose,
+  onTrackProgress,
+  title = 'Success!',
+  sub = 'Your program is now live.',
+}: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [raining, setRaining] = useState(true)
   useOverlayA11y(panelRef, open, { onEscape: onClose })
@@ -161,7 +171,7 @@ function LaunchSuccessModal({ open, onClose, onTrackProgress }: Props) {
       className="lsm-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Program launched"
+      aria-label={title === 'Success!' ? 'Program launched' : title}
       tabIndex={-1}
     >
       <MotionConfig reducedMotion="user">
@@ -184,8 +194,8 @@ function LaunchSuccessModal({ open, onClose, onTrackProgress }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.35, ease: 'easeOut' }}
           >
-            <h2 className="lsm-title">Success!</h2>
-            <p className="lsm-sub">Your program is now live.</p>
+            <h2 className="lsm-title">{title}</h2>
+            <p className="lsm-sub">{sub}</p>
           </motion.div>
           {/* motion wraps the DS Button — .lsm-content centers flex children,
              so the wrapper shrinks to the button and the entrance still plays. */}

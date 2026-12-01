@@ -1,0 +1,147 @@
+/* ── Function card (Figma 3649:70426) ────────────────────────────────────── */
+.hub-function-card {
+  position: relative;
+  flex: 0 0 300px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-l);
+  border-radius: var(--radius-s);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: background 150ms ease-out;
+}
+
+.hub-function-card:hover {
+  background: var(--cards-background-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-function-card {
+    transition: none;
+  }
+}
+
+/* 80px circle blurred out to 280px, centred behind the content. */
+.hub-function-card__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: hard-light;
+  pointer-events: none;
+}
+
+.hub-function-card__icon {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+}
+
+.hub-function-card__info {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.hub-function-card__name {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.hub-function-card__count {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ── Skill type card (Figma 3649:70180) ──────────────────────────────────── */
+.hub-skill-card {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+  height: 262px;
+  display: flex;
+  padding: var(--space-xxl) var(--space-xxl);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.hub-skill-card__blur {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px);
+  opacity: 0.32;
+}
+
+.hub-skill-card__image {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Scrim over the image so the white label reads on any artwork (Neutral-900 at 50%). */
+.hub-skill-card__image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- sits on a photo under a fixed dark scrim, so it must not flip with the theme */
+  background: var(--neutral-900);
+  opacity: 0.5;
+}
+
+.hub-skill-card__info {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hub-skill-card__name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* On a photo under a fixed dark scrim: the label stays light in both themes. */
+.hub-skill-card__name {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  line-height: 1.5;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- sits on a photo under a fixed dark scrim, so it must not flip with the theme */
+  color: var(--neutral-25);
+  white-space: nowrap;
+}
+
+.hub-skill-card__count {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.5;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- sits on a photo under a fixed dark scrim, so it must not flip with the theme */
+  color: var(--neutral-100);
+  white-space: nowrap;
+}

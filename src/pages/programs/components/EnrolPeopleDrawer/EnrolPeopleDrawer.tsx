@@ -126,6 +126,15 @@ function EnrolPeopleDrawer({ open, onClose, launched, onEnrol }: Props) {
   const startPopRef = useRef<HTMLDivElement>(null)
   const [calPos, setCalPos] = useState<{ right: number; bottom: number } | null>(null)
 
+  // The calendar opens above its field. Where there is not enough room it would run off
+  // the top of the screen and hide the month and its arrows, so it is nudged back down.
+  useLayoutEffect(() => {
+    const pop = startPopRef.current
+    if (!pop || !calPos) return
+    const top = pop.getBoundingClientRect().top
+    if (top < 8) setCalPos({ right: calPos.right, bottom: calPos.bottom - (8 - top) })
+  }, [calPos, startCalOpen])
+
   // Selection state, kept independent per mode.
   const [allSelected, setAllSelected] = useState(false)
   const [selectedPeople, setSelectedPeople] = useState<Set<string>>(new Set())

@@ -293,3 +293,67 @@
 .co-add:hover {
   background: var(--input-background-hover);
 }
+
+/* ── DES-374: activities between courses, and the locked (5Mins) outline ── */
+.co-actions {
+  gap: var(--space-sm);
+}
+
+/* Activity artwork sits in the course thumbnail's 64x40 slot so titles line up. */
+.co-activity-art {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.co-activity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.co-activity .co-title {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.co-title--link {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.co-title--link:hover {
+  color: var(--text-button-hover);
+}
+
+.co-title--link:focus-visible,
+.co-remove:focus-visible,
+.co-add:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.co-activity__kind {
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+/* Edit shares the remove button's shape but not its destructive hover. */
+.co-remove--edit:hover {
+  color: var(--text-primary);
+}
+
+.co-row--locked {
+  cursor: default;
+}

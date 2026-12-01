@@ -210,3 +210,14 @@
   color: var(--text-secondary);
   max-width: 360px;
 }
+
+/* DES-374: keyboard focus on the program action menus and schedule cells (DS ring). */
+.programs-kebab-btn:focus-visible,
+.programs-kebab-item:focus-visible,
+.programs-row-title:focus-visible,
+.pad-icon-btn:focus-visible,
+.pad-menu__item:focus-visible,
+.co-cell__trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

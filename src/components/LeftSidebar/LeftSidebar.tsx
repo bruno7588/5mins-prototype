@@ -37,7 +37,9 @@ function LeftSidebar() {
   const activePage = location.pathname
 
   const isPeopleSection = activePage === '/people' || activePage === '/user-fields' || activePage === '/roles'
-  const isContentSection = activePage === '/programs' || activePage === '/content-library' || activePage === '/your-courses'
+  const isContentHub = activePage.startsWith('/content-hub')
+  const isContentSection =
+    isContentHub || activePage.startsWith('/programs') || activePage === '/content-library' || activePage === '/your-courses'
   const isRecordsSection = activePage.startsWith('/learning-records')
 
   const [peopleOpen, setPeopleOpen] = useState(isPeopleSection)
@@ -135,13 +137,13 @@ function LeftSidebar() {
         </button>
         <Collapse open={contentOpen}>
           <div className="sidebar-sub-items">
+            {/* DES-374: smallest unit upward, 5Mins catalogue first. */}
             <button
-              className={`sidebar-sub-item${activePage === '/programs' ? ' sidebar-sub-item--active' : ''}`}
-              onClick={() => navigate('/programs')}
+              className={`sidebar-sub-item${isContentHub ? ' sidebar-sub-item--active' : ''}`}
+              onClick={() => navigate('/content-hub')}
             >
-              Programs
+              5Mins Content Hub
             </button>
-            <button className="sidebar-sub-item ui-disabled" disabled>5Mins Courses</button>
             <button
               className={`sidebar-sub-item${activePage === '/content-library' ? ' sidebar-sub-item--active' : ''}`}
               onClick={() => navigate('/content-library')}
@@ -153,6 +155,12 @@ function LeftSidebar() {
               onClick={() => navigate('/your-courses')}
             >
               Your Courses
+            </button>
+            <button
+              className={`sidebar-sub-item${activePage.startsWith('/programs') ? ' sidebar-sub-item--active' : ''}`}
+              onClick={() => navigate('/programs')}
+            >
+              Your Programs
             </button>
           </div>
         </Collapse>

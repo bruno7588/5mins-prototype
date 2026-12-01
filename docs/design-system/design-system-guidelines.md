@@ -62,6 +62,8 @@ Every component doc follows `_template.md`: Usage, then Figma to code. Read the 
 | `progress-bar.md` | Progress bar (`ProgressBar`) | Lesson, course, program or skill progress on cards, tables, headers |
 | `answer-charts.md` | Answer charts (`AnswerCharts`) | How learners answered an assessment: Assessments tab and View Answers |
 | `collapse.md` | Animated expand/collapse | Any accordion or revealed section |
+| `carousel.md` | Carousel: one scrolling row of cards with arrows | A row of cards that can run past the page width |
+| `content-hub.md` | Content Hub and 5Mins program page: program, function and skill type cards, outcome list | The hub, a 5Mins program page, or any list of programs for admins |
 | `avatars.md` | Avatar and avatar group | Any person photo or stack |
 | `empty-state.md` | Empty state with illustration | Empty lists, tables, searches |
 | `navigation.md` | Top nav, side panel, breadcrumb, mobile tab bar | App shell and navigation |

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown2, ArrowLeft2, ArrowRight2, Clock, Danger, Edit2, Eye, Link2, More, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
+import { ArrowDown2, ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, More, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
@@ -9,7 +9,23 @@ import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import LearnerProgressDrawer from './components/LearnerProgressDrawer/LearnerProgressDrawer'
 import EnrolPeopleDrawer from './components/EnrolPeopleDrawer/EnrolPeopleDrawer'
 import LaunchSuccessModal from './components/LaunchSuccessModal/LaunchSuccessModal'
-import { deleteProgram, loadDraftForBuilder, programLifecycle, type CourseStep, type ProgramStep } from './programStore'
+import {
+  ACTIVITY_LABEL,
+  durationLabel,
+  deleteProgram,
+  duplicateProgram,
+  enrolFiveMinsProgram,
+  getFiveMinsEnrolment,
+  isFiveMinsProgram,
+  loadDraftForBuilder,
+  programLifecycle,
+  removeFiveMinsProgram,
+  type ActivityStep,
+  type CourseStep,
+  type ProgramStep,
+} from './programStore'
+import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
+import Badge from '@/components/Badge/Badge'
 import ProgramStatusBadge from './components/ProgramStatusBadge/ProgramStatusBadge'
 import coursesIcon from '../../assets/programs/courses-icon.svg'
 import avatar1 from '../../assets/programs/avatar-1.png'
@@ -144,7 +160,8 @@ function ProgramAdminDetails() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams<{ id: string }>()
-  const [tab, setTab] = useState('Courses')
+  // The 5Mins program page hands over to the Enrolments tab after a first enrolment.
+  const [tab, setTab] = useState(() => (location.state as { tab?: string } | null)?.tab ?? 'Courses')
   const [page, setPage] = useState(0)
   const [learnerQuery, setLearnerQuery] = useState('')
   const [learners, setLearners] = useState(LEARNERS)
@@ -158,25 +175,38 @@ function ProgramAdminDetails() {
   }
   const [unenrolTarget, setUnenrolTarget] = useState<Learner | null>(null)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
-  const [enrolled, setEnrolled] = useState(false)
-  const [programStart, setProgramStart] = useState<string | null>(null)
+  // DES-374: a 5Mins program keeps its enrolment in the store (one per tenant); the
+  // tenant's own programs still hold it in page state.
+  const fiveMinsEnrolment = id ? getFiveMinsEnrolment(id) : undefined
+  const [enrolled, setEnrolled] = useState(!!fiveMinsEnrolment)
+  const [programStart, setProgramStart] = useState<string | null>(fiveMinsEnrolment?.startsAt ?? null)
+  const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [successOpen, setSuccessOpen] = useState(false)
   const { toasts, show: showToast } = useToast()
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Toast handed over from the builder after saving ("Changes saved" / "Program created").
+  const handoverShown = useRef(false)
   useEffect(() => {
     const toast = (location.state as { toast?: string } | null)?.toast
-    if (!toast) return
+    // Once only: StrictMode runs mount effects twice in dev, which stacked two toasts.
+    if (!toast || handoverShown.current) return
+    handoverShown.current = true
     showToast('success', toast)
     navigate('.', { replace: true, state: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const draft = useMemo(() => loadDraftForBuilder(id), [id])
+  const fiveMins = isFiveMinsProgram(draft)
   const courseSteps = draft.steps.filter((s): s is CourseStep => s.type === 'course')
-  const visibleSteps = courseSteps.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
+  // The Courses tab lists what learners meet, in order: courses and the activities between them.
+  const outlineSteps = draft.steps.filter(
+    (s): s is CourseStep | ActivityStep => s.type === 'course' || s.type === 'activity',
+  )
+  const activityCount = outlineSteps.length - courseSteps.length
+  const visibleSteps = outlineSteps.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
   const totalMins = courseSteps.reduce((sum, s) => sum + s.durationMinutes, 0)
   const title = draft.title || 'Untitled program'
 
@@ -220,6 +250,19 @@ function ProgramAdminDetails() {
     navigate('/programs', { state: { toast: `“${title}” has been deleted` } })
   }
 
+  const confirmRemove = () => {
+    removeFiveMinsProgram(draft.id)
+    setConfirmRemoveOpen(false)
+    navigate('/programs', { state: { toast: `${title} removed from Your Programs` } })
+  }
+
+  const handleDuplicate = () => {
+    const newId = duplicateProgram(draft.id)
+    navigate(`/programs/builder/${newId}`, {
+      state: { toast: 'Program duplicated. Your copy is saved in Your Programs' },
+    })
+  }
+
   const copyLink = () => {
     const url = `${window.location.origin}/programs/${draft.id}`
     navigator.clipboard?.writeText(url).catch(() => {})
@@ -234,7 +277,8 @@ function ProgramAdminDetails() {
   const handleEnrol = (summary: string, startDate: string) => {
     const launching = !enrolled
     setEnrolled(true)
-    setProgramStart(startDate)
+    // A 5Mins program keeps its first start date; later enrolments add people to it.
+    setProgramStart(fiveMins ? enrolFiveMinsProgram(draft.id, startDate, launching ? LEARNERS.length : 0).startsAt : startDate)
     setLearners(LEARNERS)
     setPage(0)
     setDrawerOpen(false)
@@ -267,7 +311,7 @@ function ProgramAdminDetails() {
       {/* Breadcrumb */}
       <nav className="pad-crumb" aria-label="Breadcrumb">
         <button type="button" className="pad-crumb__link" onClick={() => navigate('/programs')}>
-          Programs
+          Your Programs
         </button>
         <ArrowRight2 size={16} color="var(--text-tertiary)" variant="Linear" />
         <span className="pad-crumb__current">{title}</span>
@@ -283,9 +327,15 @@ function ProgramAdminDetails() {
               <img src={coursesIcon} alt="" width={16} height={16} />
               {courseSteps.length} {courseSteps.length === 1 ? 'course' : 'courses'}
             </span>
+            {activityCount > 0 && (
+              <span className="pad-meta__item">
+                <TaskSquare size={16} color="var(--text-tertiary)" variant="Linear" />
+                {activityCount} {activityCount === 1 ? 'activity' : 'activities'}
+              </span>
+            )}
             <span className="pad-meta__item">
               <Clock size={16} color="var(--text-tertiary)" variant="Linear" />
-              {totalMins} {totalMins === 1 ? 'min' : 'mins'}
+              {durationLabel(totalMins)}
             </span>
             {enrolledCount > 0 && (
               <AvatarGroup size={24} remaining={enrolledCount - 3}>
@@ -298,6 +348,7 @@ function ProgramAdminDetails() {
               {enrolledCount} {enrolledCount === 1 ? 'learner' : 'learners'}
             </span>
             <ProgramStatusBadge status={lifecycle} />
+            {fiveMins && <Badge type="informative" icon={false} label="5Mins program" />}
           </div>
         </div>
 
@@ -321,27 +372,61 @@ function ProgramAdminDetails() {
             </button>
             {openMenuId === 'header-more' && (
               <div className="pad-menu__list pad-menu__list--fit" role="menu">
-                <button
-                  type="button"
-                  className="pad-menu__item"
-                  role="menuitem"
-                  onClick={() => navigate(`/programs/builder/${draft.id}`)}
-                >
-                  <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="pad-menu__item pad-menu__item--danger"
-                  role="menuitem"
-                  onClick={() => {
-                    setConfirmDeleteOpen(true)
-                    setOpenMenuId(null)
-                  }}
-                >
-                  <Trash size={20} color="var(--text-error)" variant="Linear" />
-                  Delete
-                </button>
+                {fiveMins ? (
+                  /* 5Mins content is locked: the schedule can change, the content
+                     only through a copy. */
+                  <>
+                    <button
+                      type="button"
+                      className="pad-menu__item"
+                      role="menuitem"
+                      onClick={() => navigate(`/programs/builder/${draft.id}`)}
+                    >
+                      <Calendar size={20} color="var(--text-primary)" variant="Linear" />
+                      Edit schedule
+                    </button>
+                    <button type="button" className="pad-menu__item" role="menuitem" onClick={handleDuplicate}>
+                      <Copy size={20} color="var(--text-primary)" variant="Linear" />
+                      Duplicate program
+                    </button>
+                    <button
+                      type="button"
+                      className="pad-menu__item pad-menu__item--danger"
+                      role="menuitem"
+                      onClick={() => {
+                        setConfirmRemoveOpen(true)
+                        setOpenMenuId(null)
+                      }}
+                    >
+                      <Trash size={20} color="var(--text-error)" variant="Linear" />
+                      Remove program
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="pad-menu__item"
+                      role="menuitem"
+                      onClick={() => navigate(`/programs/builder/${draft.id}`)}
+                    >
+                      <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="pad-menu__item pad-menu__item--danger"
+                      role="menuitem"
+                      onClick={() => {
+                        setConfirmDeleteOpen(true)
+                        setOpenMenuId(null)
+                      }}
+                    >
+                      <Trash size={20} color="var(--text-error)" variant="Linear" />
+                      Delete
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -364,12 +449,12 @@ function ProgramAdminDetails() {
 
       {/* ── Courses ── */}
       {tab === 'Courses' &&
-        (courseSteps.length === 0 ? (
+        (outlineSteps.length === 0 ? (
           <div className="pad-empty">No courses in this program yet.</div>
         ) : (
           <div className="pad-table">
             <div className="pad-thead">
-              <span className="pad-thead__course">Course</span>
+              <span className="pad-thead__course">{activityCount > 0 ? 'Courses and activities' : 'Course'}</span>
               <span className="pad-thead__col">Enrolment</span>
               <span className="pad-thead__col">Due date</span>
             </div>
@@ -379,11 +464,25 @@ function ProgramAdminDetails() {
                 <div key={step.id} className="pad-row">
                   <div className="pad-row__course">
                     <span className="pad-counter">{page * PAGE_SIZE + i + 1}</span>
-                    <span
-                      className="pad-thumb"
-                      style={{ backgroundImage: step.thumbnail ? `url(${step.thumbnail})` : undefined }}
-                    />
-                    <span className="pad-row__title">{step.title}</span>
+                    {step.type === 'activity' ? (
+                      <>
+                        <span className="pad-activity-art">
+                          <img src={getAssessmentIllustration(step.assessmentType, 'desktop')} alt="" width={40} height={40} />
+                        </span>
+                        <span className="pad-row__title">
+                          {step.title}
+                          <span className="pad-row__kind">Activity · {ACTIVITY_LABEL[step.assessmentType]}</span>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          className="pad-thumb"
+                          style={{ backgroundImage: step.thumbnail ? `url(${step.thumbnail})` : undefined }}
+                        />
+                        <span className="pad-row__title">{step.title}</span>
+                      </>
+                    )}
                   </div>
                   <div className="pad-row__col">
                     <span className="pad-cell__title">{enrol.title}</span>
@@ -395,7 +494,7 @@ function ProgramAdminDetails() {
                 </div>
               )
             })}
-            <TablePagination page={page} total={courseSteps.length} onPage={setPage} />
+            <TablePagination page={page} total={outlineSteps.length} onPage={setPage} />
           </div>
         ))}
 
@@ -626,6 +725,28 @@ function ProgramAdminDetails() {
           </Button>
           <Button semantic="danger" onClick={confirmDelete}>
             Delete Program
+          </Button>
+        </div>
+      </ConfirmModal>
+
+      {/* Remove a 5Mins program from Your Programs (DES-374). */}
+      <ConfirmModal open={confirmRemoveOpen} onClose={() => setConfirmRemoveOpen(false)} ariaLabel="Remove program">
+        <div className="confirm-modal-header confirm-modal-header--center">
+          <div className="confirm-modal-icon">
+            <Danger size={72} color="var(--danger-500)" variant="Linear" />
+          </div>
+          <h2 className="confirm-modal-title">Remove program</h2>
+          <p className="confirm-modal-body">
+            Remove <strong>{title}</strong> from Your Programs? Enrolled learners lose access and your release and
+            due dates are cleared. The program stays in the 5Mins Content Hub.
+          </p>
+        </div>
+        <div className="confirm-modal-actions">
+          <Button variant="outlined-2" onClick={() => setConfirmRemoveOpen(false)}>
+            Cancel
+          </Button>
+          <Button semantic="danger" onClick={confirmRemove}>
+            Remove Program
           </Button>
         </div>
       </ConfirmModal>

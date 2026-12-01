@@ -1,0 +1,183 @@
+/* DES-374: 5Mins Content Hub. The production 5Mins Courses page rebuilt from DS
+   parts, with a Programs row above the course sections. */
+
+.hub-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub-header {
+  padding: var(--space-ml) var(--space-l) 0;
+}
+
+.hub-header--crumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.hub-title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.hub-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+
+.hub-divider {
+  height: 1px;
+  margin-top: var(--space-m);
+  background: var(--border);
+}
+
+.hub-header--crumb .hub-divider {
+  margin-top: 0;
+}
+
+.hub-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding: var(--space-l);
+}
+
+.hub-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.hub-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+}
+
+/* Carousel track: cards 24px apart; room so card shadows and focus rings aren't clipped. */
+.hub-track {
+  gap: var(--space-l);
+  padding: var(--space-xs);
+  margin: calc(-1 * var(--space-xs));
+}
+
+/* Arrows sit over the ends of the row, inside the page (production Functions row),
+   not hanging into the sidebar or past the content edge. */
+.hub-section .carousel__chevron--left {
+  left: 0;
+}
+
+.hub-section .carousel__chevron--right {
+  right: 0;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 300px));
+  gap: var(--space-l);
+}
+
+.hub-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-l);
+}
+
+/* ── Course rows (search results, public courses) ────────────────────────── */
+.hub-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-course-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-m);
+  border-radius: var(--radius-sm);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+}
+
+.hub-course-row__thumb {
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: var(--radius-s);
+  background-color: var(--page-background-hover);
+  background-size: cover;
+  background-position: center;
+}
+
+.hub-course-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-course-row__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.hub-course-row__meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+/* ── Programs list (View All) ────────────────────────────────────────────── */
+.hub-row-title {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.hub-row-title:hover {
+  color: var(--text-button-hover);
+}
+
+.hub-row-title:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hub-row-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  }
+
+/* A chevron with nowhere to go is left out here: a short row (three programs) would
+   otherwise show two dead arrows over its first and last cards. */
+.hub-section .carousel__chevron:disabled {
+  display: none;
+}

@@ -43,3 +43,10 @@
   color: var(--text-disabled);
   cursor: default;
 }
+
+/* Keyboard focus: the DS ring on the arrows and on the scrolling track. */
+.carousel__chevron:focus-visible,
+.carousel__track:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

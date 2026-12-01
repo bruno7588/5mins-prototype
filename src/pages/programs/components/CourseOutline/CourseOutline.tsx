@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
-import { Add, ArrowDown2, Trash } from 'iconsax-react'
-import type { CourseStep, ProgramStep, ReleaseRule } from '../../programStore'
+import { Add, ArrowDown2, Edit2, Trash } from 'iconsax-react'
+import { ACTIVITY_LABEL, type ActivityStep, type ActivityType, type CourseStep, type ProgramStep, type ReleaseRule } from '../../programStore'
+import RowActionsMenu from '../../../../components/RowActionsMenu/RowActionsMenu'
+import { assessmentTypeIcon } from '../../../your-courses/components/assessmentTypeIcons'
+import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
 import Tooltip from '../../../../components/Tooltip/Tooltip'
 import ReleasePopover from './ReleasePopover'
 import DueDatePopover from '../../../automations/DueDatePopover'
@@ -13,7 +16,16 @@ interface Props {
   onRemove: (stepId: string) => void
   onPatch: (stepId: string, patch: Partial<ProgramStep>) => void
   onAddCourse: () => void
+  /** DES-374: open an activity in its editor / add one of a type. Omit both on a
+   *  locked outline. */
+  onEditActivity?: (step: ActivityStep) => void
+  onAddActivity?: (type: ActivityType) => void
+  /** DES-374: a 5Mins program. Content is locked (no reorder, remove or add); only
+   *  the Enrolment and Due date cells stay editable. */
+  locked?: boolean
 }
+
+const ACTIVITY_TYPES: ActivityType[] = ['situational-test', 'exercise', 'short-text']
 
 /* ── Display helpers ─────────────────────────────────────────────────────── */
 
@@ -127,7 +139,17 @@ function DueCell({ dueDays, onChange }: { dueDays?: number; onChange: (dueDays?:
   )
 }
 
-function CourseOutline({ steps, onReorder, onRemove, onPatch, onAddCourse }: Props) {
+function CourseOutline({
+  steps,
+  onReorder,
+  onRemove,
+  onPatch,
+  onAddCourse,
+  onEditActivity,
+  onAddActivity,
+  locked = false,
+}: Props) {
+  const hasActivities = steps.some((s) => s.type === 'activity')
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
 
@@ -135,7 +157,7 @@ function CourseOutline({ steps, onReorder, onRemove, onPatch, onAddCourse }: Pro
     <div className="co-outline">
       <div className="co-table">
         <div className="co-head">
-          <span className="co-head__course">Course</span>
+          <span className="co-head__course">{hasActivities ? 'Courses and activities' : 'Course'}</span>
           <span className="co-head__col">Enrolment</span>
           <span className="co-head__col">Due date</span>
         </div>
@@ -145,8 +167,8 @@ function CourseOutline({ steps, onReorder, onRemove, onPatch, onAddCourse }: Pro
           return (
             <div
               key={step.id}
-              className={`co-row${overIndex === i && dragIndex !== null && dragIndex !== i ? ' co-row--drop' : ''}${dragIndex === i ? ' co-row--dragging' : ''}`}
-              draggable
+              className={`co-row${locked ? ' co-row--locked' : ''}${overIndex === i && dragIndex !== null && dragIndex !== i ? ' co-row--drop' : ''}${dragIndex === i ? ' co-row--dragging' : ''}`}
+              draggable={!locked}
               onDragStart={() => setDragIndex(i)}
               onDragOver={(e) => {
                 e.preventDefault()
@@ -162,18 +184,53 @@ function CourseOutline({ steps, onReorder, onRemove, onPatch, onAddCourse }: Pro
                 setOverIndex(null)
               }}
             >
-              <span className="co-grip" aria-hidden="true">
-                <DragGrip />
-              </span>
+              {!locked && (
+                <span className="co-grip" aria-hidden="true">
+                  <DragGrip />
+                </span>
+              )}
 
               <div className="co-card">
                 <div className="co-card__course">
                   <span className="co-counter">{i + 1}</span>
-                  <span
-                    className="co-thumb"
-                    style={{ backgroundImage: course.thumbnail ? `url(${course.thumbnail})` : undefined }}
-                  />
-                  <span className="co-title">{step.title}</span>
+                  {step.type === 'activity' ? (
+                    <>
+                      <span className="co-activity-art">
+                        <img src={getAssessmentIllustration(step.assessmentType, 'desktop')} alt="" width={40} height={40} />
+                      </span>
+                      <span className="co-activity">
+                        {onEditActivity && !locked ? (
+                          <button type="button" className="co-title co-title--link" onClick={() => onEditActivity(step)}>
+                            {step.title}
+                          </button>
+                        ) : (
+                          <span className="co-title">{step.title}</span>
+                        )}
+                        <span className="co-activity__kind">Activity · {ACTIVITY_LABEL[step.assessmentType]}</span>
+                      </span>
+                      {/* Inside the card, so the Enrolment and Due date columns stay aligned. */}
+                      {!locked && onEditActivity && (
+                        <Tooltip text="Edit" position="Top" icon={false}>
+                          <button
+                            type="button"
+                            className="co-remove co-remove--edit"
+                            aria-label={`Edit activity: ${step.title}`}
+                            onClick={() => onEditActivity(step)}
+                          >
+                            <Edit2 size={16} color="currentColor" variant="Linear" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span
+                        className="co-thumb"
+                        style={{ backgroundImage: course.thumbnail ? `url(${course.thumbnail})` : undefined }}
+                      />
+                      <span className="co-title">{step.title}</span>
+                    </>
+                  )}
                 </div>
                 <div className="co-card__col">
                   <EnrolmentCell release={step.release} onChange={(r) => onPatch(step.id, { release: r })} />
@@ -183,22 +240,53 @@ function CourseOutline({ steps, onReorder, onRemove, onPatch, onAddCourse }: Pro
                 </div>
               </div>
 
-              <Tooltip text="Remove" position="Top" icon={false}>
-                <button type="button" className="co-remove" aria-label="Remove course" onClick={() => onRemove(step.id)}>
-                  <Trash size={16} color="currentColor" variant="Linear" />
-                </button>
-              </Tooltip>
+              {!locked && (
+                <Tooltip text="Remove" position="Top" icon={false}>
+                  <button
+                    type="button"
+                    className="co-remove"
+                    aria-label={`Remove ${step.type === 'activity' ? 'activity' : 'course'}: ${step.title}`}
+                    onClick={() => onRemove(step.id)}
+                  >
+                    <Trash size={16} color="currentColor" variant="Linear" />
+                  </button>
+                </Tooltip>
+              )}
             </div>
           )
         })}
       </div>
 
-      <div className="co-actions">
-        <button type="button" className="co-add" onClick={onAddCourse}>
-          <Add size={20} color="var(--text-primary)" variant="Linear" />
-          Add Courses
-        </button>
-      </div>
+      {!locked && (
+        <div className="co-actions">
+          <button type="button" className="co-add" onClick={onAddCourse}>
+            <Add size={20} color="var(--text-primary)" variant="Linear" />
+            Add Courses
+          </button>
+          {onAddActivity && (
+            /* The existing assessment types that can sit between courses. A new
+               activity lands at the end of the list; drag it into place. */
+            <RowActionsMenu
+              ariaLabel="Add Activity"
+              align="start"
+              caret={false}
+              triggerClassName="co-add"
+              triggerContent={
+                <>
+                  <Add size={20} color="var(--text-primary)" variant="Linear" />
+                  Add Activity
+                </>
+              }
+              items={ACTIVITY_TYPES.map((t) => ({
+                key: t,
+                label: ACTIVITY_LABEL[t],
+                icon: assessmentTypeIcon(t),
+              }))}
+              onSelect={(key) => onAddActivity(key as ActivityType)}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }
