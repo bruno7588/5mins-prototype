@@ -447,10 +447,16 @@ export async function PATCH(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
   const route = str(body?.route, MAX_ROUTE)
   const id = str(body?.id, 64)
-  // Either resolve / reopen a thread, or edit a comment's text (no accounts: anyone can, like deleting).
+  // Resolve / reopen a thread, edit a comment's text, or move its pin when the element it
+  // was placed on is redesigned away (no accounts: anyone can, like deleting).
   const text = typeof body?.text === 'string' ? str(body.text, MAX_TEXT) : null
-  if (!route || !id || (typeof body?.resolved !== 'boolean' && !text)) {
-    return json({ error: 'route, id and resolved or text are required' }, 400)
+  const rawAnchor = body?.anchor as Record<string, unknown> | undefined
+  const anchor =
+    rawAnchor && typeof rawAnchor.selector === 'string'
+      ? { selector: str(rawAnchor.selector, MAX_SELECTOR), xPct: num(rawAnchor.xPct), yPct: num(rawAnchor.yPct) }
+      : null
+  if (!route || !id || (typeof body?.resolved !== 'boolean' && !text && !anchor?.selector)) {
+    return json({ error: 'route, id and resolved, text or anchor are required' }, 400)
   }
   const raw = (await redis('HGET', keyFor(route), id)) as string | null
   if (!raw) return json({ error: 'Not found' }, 404)
@@ -458,7 +464,9 @@ export async function PATCH(request: Request) {
   const comment: StoredComment =
     text
       ? { ...stored, text, editedAt: new Date().toISOString() }
-      : { ...stored, resolved: body!.resolved as boolean }
+      : anchor?.selector
+        ? { ...stored, anchor, steps: [] }
+        : { ...stored, resolved: body!.resolved as boolean }
   await redis('HSET', keyFor(route), id, JSON.stringify(comment))
   return json({ comment: publicView(comment) })
 }
