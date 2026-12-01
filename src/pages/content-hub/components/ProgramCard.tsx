@@ -38,10 +38,11 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
         </span>
       </Link>
       {/* Badges sit outside the link text so the link's name stays the program title. */}
-      <div className="hub-program-card__badges">
-        {program.certificate.enabled && <Badge type="informative" icon={false} label="Certificate" />}
-        {enrolled && <Badge type="success" label="In Your Programs" />}
-      </div>
+      {enrolled && (
+        <div className="hub-program-card__badges">
+          <Badge type="success" label="In Your Programs" />
+        </div>
+      )}
     </article>
   )
 }
