@@ -36,6 +36,7 @@ import {
   type SavedReport,
 } from '../../utils/lrSavedFilters'
 import ExternalTrainingRecords from './components/ExternalTraining/ExternalTrainingRecords'
+import { useDownload } from '@/hooks/useDownload'
 import './LearningRecords.css'
 
 type TabKey = '5mins' | 'external'
@@ -265,18 +266,18 @@ function LearningRecords() {
     [showToast],
   )
 
-  // Download the report now (prototype: confirms the action).
+  // Download a saved report (prototype: the caller showed the loading state; this confirms it).
   const downloadReport = useCallback(
     (_report: SavedReport) => {
-      showToast('success', 'Downloading CSV')
+      showToast('success', 'Report downloaded')
     },
     [showToast],
   )
 
-  // Quick export of the current table view, without saving a report (prototype).
-  const downloadCurrentView = useCallback(() => {
-    showToast('success', 'Downloading CSV')
-  }, [showToast])
+  // Quick export of the current table view, without saving a report (prototype):
+  // the button loads while the file is prepared, then a toast confirms it.
+  const download = useDownload(useCallback((message: string) => showToast('success', message), [showToast]))
+  const downloadCurrentView = () => download.start('view', 'Report downloaded')
 
   const openCreateReport = useCallback(() => {
     setEditingReport(null)
@@ -718,7 +719,7 @@ function LearningRecords() {
                 }}
               />
               {/* Quick export: download the current table view without saving a report */}
-              <Button icon={<CsvIcon size={20} color="currentColor" />} onClick={downloadCurrentView}>
+              <Button icon={<CsvIcon size={20} color="currentColor" />} loading={download.isBusy('view')} loadingLabel="Download Report" onClick={downloadCurrentView}>
                 Download Report
               </Button>
             </div>

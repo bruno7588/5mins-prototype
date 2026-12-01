@@ -11,6 +11,7 @@ import CsvIcon from '../../../../components/icons/CsvIcon'
 import MoreIcon from '../../../../components/icons/MoreIcon'
 import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
+import { useDownload } from '@/hooks/useDownload'
 import { Eye, Trash, Danger } from 'iconsax-react'
 import { FILTER_BY_ID, filterOptions } from '../FilterListbox/FilterListbox'
 import { orgUserByEmail, CURRENT_USER_EMAIL } from '@/data/orgUsers'
@@ -197,6 +198,8 @@ function SaveReportDrawer({ open, onClose, onSave, initial, currentFilters, onDo
   const menuRef = useRef<HTMLDivElement>(null)
 
   const [name, setName] = useState('')
+  // Download Report loads while the file is prepared; the page then confirms it with a toast.
+  const download = useDownload()
   const [scheduled, setScheduled] = useState(false)
   const [frequency, setFrequency] = useState('monthly')
   const [recipients, setRecipients] = useState<string[]>([])
@@ -404,8 +407,12 @@ function SaveReportDrawer({ open, onClose, onSave, initial, currentFilters, onDo
               <Button
                 variant="outlined"
                 icon={<CsvIcon size={20} color="currentColor" />}
+                loading={download.isBusy('report')}
+                loadingLabel="Download Report"
                 onClick={() =>
-                  onDownload(buildReport({ scheduled, recipients: scheduled ? recipients : [] }))
+                  download.start('report', '', () =>
+                    onDownload(buildReport({ scheduled, recipients: scheduled ? recipients : [] })),
+                  )
                 }
               >
                 Download Report

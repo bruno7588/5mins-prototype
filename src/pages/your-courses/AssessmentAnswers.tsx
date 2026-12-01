@@ -37,6 +37,7 @@ import {
   type VoteResponse,
 } from './components/AssessmentsTab/assessmentResults'
 import { COURSE_TITLE } from './courseTitle'
+import { useDownload } from '@/hooks/useDownload'
 import './components/AssessmentsTab/AssessmentGrid.css'
 import './AssessmentAnswers.css'
 
@@ -255,6 +256,7 @@ function AssessmentAnswers() {
   const navigate = useNavigate()
   const location = useLocation()
   const { toasts, show: showToast } = useToast()
+  const fileDownload = useDownload((message) => showToast('success', message))
 
   const [query, setQuery] = useState('')
   const [answer, setAnswer] = useState(ALL)
@@ -673,7 +675,9 @@ function AssessmentAnswers() {
                   <Button
                     variant="outlined-2"
                     icon={<CsvIcon size={20} color="currentColor" />}
-                    onClick={download}
+                    loading={fileDownload.isBusy('responses')}
+                    loadingLabel="Download Responses"
+                    onClick={() => fileDownload.start('responses', 'Responses downloaded', download)}
                     disabled={a.responses.length === 0}
                   >
                     Download Responses

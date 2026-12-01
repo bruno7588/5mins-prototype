@@ -5,6 +5,7 @@ import { Sort } from 'iconsax-react'
 import CsvIcon from '@/components/icons/CsvIcon'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import Button from '@/components/Button/Button'
+import { useDownload } from '@/hooks/useDownload'
 import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { GENERATABLE_TYPES, typeLabel } from '@/data/aiAssessmentGeneration'
@@ -49,7 +50,9 @@ function ResultCell({ a }: { a: AssessmentResult }) {
   return <span className="asm-result__none">—</span>
 }
 
-function AssessmentsTab() {
+/** `showToast` confirms a finished download (the page owns the toast stack). */
+function AssessmentsTab({ showToast }: { showToast?: (type: 'success', message: string) => void }) {
+  const download = useDownload((message) => showToast?.('success', message))
   const navigate = useNavigate()
   const location = useLocation()
   const [types, setTypes] = useState<string[]>([])
@@ -205,7 +208,9 @@ function AssessmentsTab() {
           />
           <Button
             variant="outlined-2"
-            onClick={downloadCsv}
+            loading={download.isBusy('responses')}
+            loadingLabel="Download Responses"
+            onClick={() => download.start('responses', 'Responses downloaded', downloadCsv)}
             icon={<CsvIcon size={20} color="currentColor" />}
           >
             Download Responses

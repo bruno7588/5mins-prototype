@@ -19,6 +19,7 @@ import {
   useExternalTraining,
   type ExternalRecord,
 } from '@/data/externalTraining'
+import { useDownload } from '@/hooks/useDownload'
 import './ExternalTrainingTab.css'
 
 /* Person profile > External Training (DES-336 Phase 3, PRD 3.1-3.5).
@@ -39,6 +40,7 @@ interface Props {
 }
 
 function ExternalTrainingTab({ personId, personName, viewer, showToast, addButtonTarget }: Props) {
+  const download = useDownload((message) => showToast('success', message))
   const { records } = useExternalTraining()
   /* Stays set while the drawer plays its exit; key remounts it fresh on each open. */
   const [drawer, setDrawer] = useState<{ record: ExternalRecord | null; open: boolean; key: number } | null>(null)
@@ -73,7 +75,9 @@ function ExternalTrainingTab({ personId, personName, viewer, showToast, addButto
         variant={canAddTraining && !addButtonTarget ? 'outlined-2' : 'outlined'}
         icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
         disabled={!withCertificate}
-        onClick={() => showToast('success', `Downloading ${withCertificate} certificate${withCertificate === 1 ? '' : 's'}`)}
+        loading={download.isBusy('certs')}
+        loadingLabel="Download Certificates"
+        onClick={() => download.start('certs', `${withCertificate} certificate${withCertificate === 1 ? '' : 's'} downloaded`)}
       >
         Download Certificates
       </Button>

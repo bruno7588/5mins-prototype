@@ -24,6 +24,7 @@ import {
 import '../people/People.css'
 import './Roles.css'
 import Button from '@/components/Button/Button'
+import { useDownload } from '@/hooks/useDownload'
 
 /* ─── Mock learner names for prototype ──────────────────── */
 const mockLearnerNames = [
@@ -72,6 +73,7 @@ function Roles() {
   const [companyRoles, setCompanyRoles] = useState<CompanyRole[]>(initialCompanyRoles)
   const [panelMode, setPanelMode] = useState<PanelMode | null>(null)
   const { toasts, show: showToast } = useToast()
+  const download = useDownload((message) => showToast('success', message))
   const [deleteRole, setDeleteRole] = useState<CompanyRole | null>(null)
   const [deleteConfirmInput, setDeleteConfirmInput] = useState('')
 
@@ -363,7 +365,14 @@ function Roles() {
                 Close
               </Button>
               <Button className="roles-download-list-btn"
-                onClick={() => downloadLearnersCsv(deleteRole.name, getMockLearnersForRole(deleteRole.name, deleteRole.employeeCount))}
+                loading={download.isBusy('list')}
+                loadingLabel="Download List"
+                onClick={() => {
+                  const role = deleteRole
+                  download.start('list', 'List downloaded', () =>
+                    downloadLearnersCsv(role.name, getMockLearnersForRole(role.name, role.employeeCount)),
+                  )
+                }}
               >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <g clipPath="url(#clip0_dl)">

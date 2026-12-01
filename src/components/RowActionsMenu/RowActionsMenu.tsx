@@ -58,6 +58,8 @@ interface RowActionsMenuProps {
   /** "View all …": a plain row right after the items, never filtered or cut, that
    *  opens the full list elsewhere (a drawer or page). */
   moreAction?: { key: string; label: string }
+  /** Disables the trigger, e.g. while the action it started is running (a download). */
+  triggerDisabled?: boolean
 }
 
 /**
@@ -80,6 +82,7 @@ function RowActionsMenu({
   search,
   maxItems,
   moreAction,
+  triggerDisabled,
 }: RowActionsMenuProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -154,6 +157,8 @@ function RowActionsMenu({
         aria-label={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={open}
+        disabled={triggerDisabled}
+        aria-busy={triggerDisabled || undefined}
         onClick={() => {
           setQuery('')
           setOpen((o) => !o)

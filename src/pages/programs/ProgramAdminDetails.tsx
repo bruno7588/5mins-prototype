@@ -39,6 +39,7 @@ import AvatarGroup from '@/components/AvatarGroup/AvatarGroup'
 import Tabs from '@/components/Tabs/Tabs'
 import StatTile from '@/components/StatTile/StatTile'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
+import { useDownload } from '@/hooks/useDownload'
 
 const TABS = ['Courses', 'Enrolments', 'Settings']
 const PAGE_SIZE = 10
@@ -184,6 +185,7 @@ function ProgramAdminDetails() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [successOpen, setSuccessOpen] = useState(false)
   const { toasts, show: showToast } = useToast()
+  const download = useDownload((message) => showToast('success', message))
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Toast handed over from the builder after saving ("Changes saved" / "Program created").
@@ -271,7 +273,7 @@ function ProgramAdminDetails() {
 
   const downloadReport = (label: string) => {
     setOpenMenuId(null)
-    showToast('success', `Downloading ${label} (CSV)`)
+    download.start('report', `${label === 'Snapshot' ? 'Snapshot' : 'Progress report'} downloaded`)
   }
 
   const handleEnrol = (summary: string, startDate: string) => {
@@ -540,6 +542,8 @@ function ProgramAdminDetails() {
               {/* Download Report dropdown — Figma 2422:10883 / listbox 2422:11594 */}
               <div className="pad-menu" ref={openMenuId === 'dl-report' ? menuRef : undefined}>
                 <Button variant="outlined-2"
+                  loading={download.isBusy('report')}
+                  loadingLabel="Download Report"
                   aria-haspopup="menu"
                   aria-expanded={openMenuId === 'dl-report'}
                   onClick={() => setOpenMenuId((cur) => (cur === 'dl-report' ? null : 'dl-report'))}

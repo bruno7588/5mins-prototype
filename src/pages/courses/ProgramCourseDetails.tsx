@@ -56,6 +56,7 @@ import {
   signOffState,
   useSignOff,
 } from '@/data/trainerSignOff'
+import { useDownload } from '@/hooks/useDownload'
 
 function LessonCard({ lesson, started, onOpen }: { lesson: CourseLesson; started?: boolean; onOpen?: () => void }) {
   const isLocked = lesson.state === 'locked'
@@ -140,6 +141,7 @@ function ProgramCourseDetails() {
   const [tab, setTab] = useState<'course' | 'about' | 'resources'>('course')
   const resources = course.resources ?? []
   const { toasts, show: showToast } = useToast()
+  const download = useDownload((message) => showToast('success', message))
   /* The prototype has no files behind these cards, so a download is a toast; links open. */
   const openResource = (resource: CourseResourceItem) =>
     resource.url
@@ -478,7 +480,9 @@ function ProgramCourseDetails() {
           variant="filled"
           className="pcd-cert-modal__cta"
           data-autofocus
-          onClick={() => showToast('success', 'Downloading certificate')}
+          loading={download.isBusy('certificate')}
+          loadingLabel="Download Certificate"
+          onClick={() => download.start('certificate', 'Certificate downloaded')}
         >
           Download Certificate
         </Button>

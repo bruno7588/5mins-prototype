@@ -34,6 +34,7 @@ import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import MoreIcon from '../../components/icons/MoreIcon'
 import CsvIcon from '@/components/icons/CsvIcon'
 import PdfIcon from '@/components/icons/PdfIcon'
+import { useDownload } from '@/hooks/useDownload'
 import RowActionsMenu, { type RowMenuItem } from '@/components/RowActionsMenu/RowActionsMenu'
 import { COURSE_MENU_ITEMS, DeleteCourseDialog, duplicateCourse, editCourseState } from './components/CourseActions/CourseActions'
 import BulkActionBar from '@/components/BulkActionBar/BulkActionBar'
@@ -332,6 +333,9 @@ function CourseDetails() {
   const [certOpen, setCertOpen] = useState(false)
   const [certScope, setCertScope] = useState<CertScope>('active')
   const [certBusy, setCertBusy] = useState(false)
+  // Enrolment report: the Download button loads while the CSV is prepared, then a toast confirms it.
+  const reportDownload = useDownload((message) => showToast('success', message))
+  const dlBusy = !!reportDownload.busy || (certBusy && !certOpen)
   /* Counted from the live list, so "Mark as completed" adds a certificate. */
   const certsActive = learnerList.filter((l) => l.status === 'completed').length
   const certsAll = certsActive + DEACTIVATED_CERTS
@@ -712,20 +716,25 @@ function CourseDetails() {
                  the download people reach for most; certificates greyed until someone has one. */}
               <RowActionsMenu
                 ariaLabel="Download"
+                triggerDisabled={dlBusy}
                 caret={false}
                 align="end"
-                /* Certificates downloading without the modal: the trigger shows the DS loading state. */
-                triggerClassName={`ds-btn ds-btn--md ds-btn--outlined ds-btn--has-icon ds-btn--has-trailing cd-download-btn${certBusy && !certOpen ? ' ds-btn--loading' : ''}`}
+                /* While a file is prepared (report, or certificates without the modal) the trigger
+                   keeps its label and swaps the leading icon for the spinner. */
+                triggerClassName={`ds-btn ds-btn--md ds-btn--outlined ds-btn--has-icon ds-btn--has-trailing cd-download-btn${dlBusy ? ' ds-btn--loading-labelled' : ''}`}
                 triggerContent={
                   <>
                     <span className="ds-btn__icon">
-                      <ImportCurve size={20} color="currentColor" variant="Linear" />
+                      {dlBusy ? (
+                        <span className="ds-btn__spinner ds-btn__spinner--inline" aria-hidden="true" />
+                      ) : (
+                        <ImportCurve size={20} color="currentColor" variant="Linear" />
+                      )}
                     </span>
                     <span className="ds-btn__label">Download</span>
                     <span className="ds-btn__icon">
                       <ArrowDown2 size={20} color="currentColor" variant="Linear" />
                     </span>
-                    {certBusy && !certOpen && <span className="ds-btn__spinner" aria-hidden="true" />}
                   </>
                 }
                 items={[
@@ -739,7 +748,7 @@ function CourseDetails() {
                   },
                 ]}
                 onSelect={(key) => {
-                  if (key === 'report') downloadReport()
+                  if (key === 'report') reportDownload.start('report', 'Report downloaded', downloadReport)
                   else if (DEACTIVATED_CERTS > 0) setCertOpen(true)
                   else downloadCerts(certsActive)
                 }}
@@ -764,7 +773,7 @@ function CourseDetails() {
 
           </section>
         ) : activeTab === 'assessments' ? (
-          <AssessmentsTab />
+          <AssessmentsTab showToast={showToast} />
         ) : activeTab === 'signoff' ? (
           <SignOffTab />
         ) : activeTab === 'settings' ? (

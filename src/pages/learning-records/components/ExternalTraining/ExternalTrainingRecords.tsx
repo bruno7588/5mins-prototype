@@ -24,6 +24,7 @@ import AddExternalTrainingDrawer from './AddExternalTrainingDrawer'
 import CsvIcon from '@/components/icons/CsvIcon'
 import BulkUploadRecordsDrawer from './BulkUploadRecordsDrawer'
 import ExternalRecordsTable from './ExternalRecordsTable'
+import { useDownload } from '@/hooks/useDownload'
 import './ExternalTraining.css'
 
 /* Learning Records > External Training (PRD 2.9), the admin's list of every
@@ -61,6 +62,7 @@ interface Props {
 }
 
 function ExternalTrainingRecords({ showToast }: Props) {
+  const download = useDownload((message) => showToast('success', message))
   const { records } = useExternalTraining()
   /* Stays set while the drawer plays its exit; key remounts it fresh on each open. */
   const [drawer, setDrawer] = useState<{ record: ExternalRecord | null; open: boolean; key: number } | null>(null)
@@ -231,7 +233,9 @@ function ExternalTrainingRecords({ showToast }: Props) {
           <Button
             variant="outlined-2"
             icon={<CsvIcon size={20} color="currentColor" />}
-            onClick={() => showToast('success', 'Downloading CSV')}
+            loading={download.isBusy('report')}
+            loadingLabel="Download Report"
+            onClick={() => download.start('report', 'Report downloaded')}
           >
             Download Report
           </Button>

@@ -24,6 +24,7 @@ import {
 } from '@/data/externalTraining'
 import { getCourseRule, validUntil } from '@/data/courseValidity'
 import { teamProfiles } from './MyTeam'
+import { useDownload } from '@/hooks/useDownload'
 import './LearningRecordsTab.css'
 
 type ChipType = '5mins' | 'external'
@@ -408,6 +409,7 @@ const RESULT_OPTIONS: Option[] = [
 ]
 
 function LearningRecordsTab({ showToast }: { showToast: (type: 'success', message: string) => void }) {
+  const download = useDownload((message) => showToast('success', message))
   const [activeChip, setActiveChip] = useState<ChipType>('5mins')
   const [query, setQuery] = useState('')
   const { records } = useExternalTraining()
@@ -492,7 +494,13 @@ function LearningRecordsTab({ showToast }: { showToast: (type: 'success', messag
             ariaLabel="Search learning records"
             className="lr__search"
           />
-          <Button variant="outlined-2" icon={<CsvIcon size={20} color="currentColor" />}>
+          <Button
+            variant="outlined-2"
+            icon={<CsvIcon size={20} color="currentColor" />}
+            loading={download.isBusy('report')}
+            loadingLabel="Download Report"
+            onClick={() => download.start('report', 'Report downloaded')}
+          >
             Download Report
           </Button>
           {activeChip === 'external' && (
@@ -502,7 +510,9 @@ function LearningRecordsTab({ showToast }: { showToast: (type: 'success', messag
                 variant="outlined"
                 icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
                 disabled={!withCertificate}
-                onClick={() => showToast('success', `Downloading ${withCertificate} certificate${withCertificate === 1 ? '' : 's'}`)}
+                loading={download.isBusy('certs')}
+                loadingLabel="Download Certificates"
+                onClick={() => download.start('certs', `${withCertificate} certificate${withCertificate === 1 ? '' : 's'} downloaded`)}
               >
                 Download Certificates
               </Button>
