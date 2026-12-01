@@ -14,10 +14,15 @@
   align-items: center;
   gap: var(--space-m);
   flex-shrink: 0;
-  height: 72px;
-  padding: 0 var(--space-xl);
+  padding: var(--space-ml) var(--space-xl);
   border-bottom: 1px solid var(--border);
   background: var(--page-background);
+}
+
+/* Figma 17119:47434 draws the top bar's close at 32px, not the 44px fullscreen default. */
+.cf-topbar .close-btn--fullscreen {
+  width: var(--space-xl);
+  height: var(--space-xl);
 }
 
 .cf-topbar__title {
@@ -43,7 +48,7 @@
 .cf-topbar__progresslabel {
   font-size: var(--font-size-sm);
   line-height: 1.2;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 .cf-ring {
@@ -71,7 +76,7 @@
 }
 
 .cf-ring__value {
-  stroke: var(--secondary-400);
+  stroke: var(--primary-600);
   stroke-linecap: round;
 }
 
@@ -80,7 +85,7 @@
   /* stylelint-disable-next-line -- Figma 17024:82016 draws the ring's value at 10px, below the type scale; 12px does not fit "100%" inside the 40px ring */
   font-size: 10px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 /* ---- Body: the feed, then the details panel ---- */
@@ -196,14 +201,28 @@
   padding-right: var(--cf-gutter);
 }
 
-/* The scenario card (DES-371), on the question column, while the details panel is
-   closed. Collapse animates it in and out. */
+/* The scenario card (DES-371) at the top of every question; View Brief expands the
+   media and brief below it (Collapse animates it). */
 .cf-quiz__brief {
   flex-shrink: 0;
 }
 
 .cf-quiz__brief .scbrief {
   margin: var(--space-m) var(--cf-gutter) 0;
+}
+
+.cf-quiz__briefbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin: var(--space-m) var(--cf-gutter) 0;
+}
+
+.cf-quiz__brieftext {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .cf-quiz .ql-footer {
@@ -283,10 +302,6 @@
   flex-direction: column;
   gap: var(--space-s);
   padding: 0 var(--space-l);
-}
-
-.cf-panel__details--brief {
-  gap: var(--space-m);
 }
 
 .cf-panel__title {

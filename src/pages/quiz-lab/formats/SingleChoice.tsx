@@ -3,7 +3,7 @@ import { CloseCircle, TickCircle } from 'iconsax-react'
 import Checkbox from '@/components/Checkbox/Checkbox'
 import Radio from '@/components/Radio/Radio'
 import { gradeImageChoice, type SingleChoiceQuestion } from '../quizData'
-import FeedbackFooter, { QuizAdvanceContext, QuizFooterLayoutContext } from '../components/FeedbackFooter'
+import FeedbackFooter, { QuizAdvanceContext } from '../components/FeedbackFooter'
 import ResultBanner from '../components/ResultBanner'
 import type { FeedbackStatus } from '../components/FeedbackFooter'
 import { cue } from '../quizSound'
@@ -46,8 +46,6 @@ function SingleChoice({ question }: { question: SingleChoiceQuestion }) {
   const graded = question.correctIndex >= 0
   const locked = status !== 'idle'
   const multiple = graded && !!question.multipleCorrect
-  // As on Image Choice: on the web the result sits beside Continue; at phone width it stays under the options.
-  const inFooter = useContext(QuizFooterLayoutContext) === 'hug'
 
   function select(index: number) {
     if (locked) return
@@ -147,7 +145,7 @@ function SingleChoice({ question }: { question: SingleChoiceQuestion }) {
           </div>
         )}
 
-        {graded && !inFooter && result}
+        {graded && result}
       </div>
 
       <div className="ql-sr-only" role="status" aria-live="polite">
@@ -157,7 +155,6 @@ function SingleChoice({ question }: { question: SingleChoiceQuestion }) {
       {/* A poll has nothing to check, so its one action is the one that moves on. */}
       {graded ? (
         <FeedbackFooter
-          result={result}
           status={status}
           checkDisabled={picked.length === 0}
           onCheck={check}

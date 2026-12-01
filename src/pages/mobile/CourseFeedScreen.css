@@ -41,14 +41,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-m);
+  padding: var(--space-s) var(--space-m);
 }
 
 .m-cfeed__back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-s);
+  padding: var(--space-xs);
   border: none;
   border-radius: var(--radius-full);
   background: var(--input-background);
@@ -59,7 +59,7 @@
 .m-cfeed__pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-s);
   padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-sm);
   border: none;
   border-radius: var(--radius-full);
@@ -80,7 +80,7 @@
 
 /* Balances the back button so the pill sits centred. */
 .m-cfeed__slot {
-  width: 40px;
+  width: var(--space-xl);
 }
 
 .m-cfeed__body {

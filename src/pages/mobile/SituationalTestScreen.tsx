@@ -1,4 +1,4 @@
-import { useState, type MutableRefObject } from 'react'
+import { useState, type MutableRefObject, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { MobileStatusBar } from '@/components/mobile/TopNav/TopNav'
 import QuizHeader from '@/pages/quiz-lab/components/QuizHeader'
@@ -30,7 +30,11 @@ export function MobileSituationalQuestions({
   onResult,
   onClose,
   onComplete,
+  header,
 }: {
+  /** Top nav to show above the question header in place of the bare status bar; its
+   *  back asks first, like the close. */
+  header?: (onBack: () => void) => ReactNode
   questions: SituationalQuestion[]
   /** The header's counter, e.g. "Question 1/4" or "Lesson Quiz (1/2)". */
   label: (n: number, total: number) => string
@@ -61,7 +65,7 @@ export function MobileSituationalQuestions({
       exit={{ opacity: 0 }}
       transition={arriveTransition(reduce)}
     >
-      <MobileStatusBar />
+      {header ? header(() => setLeaveOpen(true)) : <MobileStatusBar />}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={index}

@@ -1,5 +1,5 @@
 /* Scenario brief card (DES-371): the scenario kept within reach at the top of each
-   question, in the app and on web when the details panel is closed. Prefixed .scbrief. */
+   question, in the app and on web. Prefixed .scbrief. */
 
 .scbrief {
   display: flex;
@@ -17,8 +17,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 52px;
+  width: 72px;
+  height: 44px;
   border-radius: var(--radius-s);
   overflow: hidden;
   background: var(--input-background);

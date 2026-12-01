@@ -117,11 +117,11 @@ function CourseFeedScreen({ courseId, startIndex = 0, onExit }: { courseId: stri
     setInQuestions(true)
   }
 
-  const header = (overlay: boolean) => (
+  const header = (overlay: boolean, onBack: () => void = onExit) => (
     <div className={`m-cfeed__top${overlay ? ' m-cfeed__top--overlay' : ''}`}>
       <MobileStatusBar transparent={overlay} />
       <div className="m-cfeed__header">
-        <button type="button" className="m-cfeed__back" aria-label="Back" onClick={onExit}>
+        <button type="button" className="m-cfeed__back" aria-label="Back" onClick={onBack}>
           <ArrowLeft size={24} color="var(--text-primary)" variant="Linear" />
         </button>
         <button type="button" className="m-cfeed__pill" aria-haspopup="dialog" onClick={() => setOutlineOpen(true)}>
@@ -235,6 +235,7 @@ function CourseFeedScreen({ courseId, startIndex = 0, onExit }: { courseId: stri
             key="questions"
             questions={item.kind === 'situational-test' ? item.test.questions : []}
             label={(n, total) => `Question ${n}/${total}`}
+            header={(onBack) => header(false, onBack)}
             brief={
               item.kind === 'situational-test'
                 ? { title: item.test.title, text: item.test.brief, media: item.test.media, mediaPosition }

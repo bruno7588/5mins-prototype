@@ -78,7 +78,7 @@
 }
 
 .st-brief--web .ds-btn {
-  align-self: flex-start;
+  align-self: flex-end;
 }
 
 /* Mobile app: compact type and the 12px card radius. */

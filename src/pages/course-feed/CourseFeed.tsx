@@ -1,4 +1,4 @@
-import { useRef, useState, type MutableRefObject } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown2, ArrowUp2, SidebarLeft, SidebarRight } from 'iconsax-react'
@@ -75,25 +75,10 @@ function ProgressRing({ value }: { value: number }) {
 }
 
 /** What the details panel says about the item on screen (Figma 17024:82055, 17024:82609). */
-function PanelDetails({
-  item,
-  inQuestions,
-  mediaPosition,
-}: {
-  item: CourseFeedItem
-  inQuestions: boolean
-  mediaPosition: MutableRefObject<number>
-}) {
+function PanelDetails({ item }: { item: CourseFeedItem }) {
   if (item.kind === 'situational-test') {
-    /* While answering, the scenario stays beside the question: title, media where it
-       was left, then the brief (DES-371). */
-    return inQuestions ? (
-      <div className="cf-panel__details cf-panel__details--brief">
-        <p className="cf-panel__title">{item.test.title}</p>
-        {item.test.media ? <ScenarioMedia media={item.test.media} position={mediaPosition} /> : null}
-        <p className="cf-panel__text">{item.test.brief}</p>
-      </div>
-    ) : (
+    /* The brief opens on the question itself, from the scenario card (DES-371). */
+    return (
       <div className="cf-panel__details">
         <p className="cf-panel__title">Assessment</p>
         <p className="cf-panel__text">Situational test</p>
@@ -149,6 +134,8 @@ function CourseFeed() {
   const [dir, setDir] = useState(1)
   const [done, setDone] = useState<Set<string>>(new Set())
   const [panelOpen, setPanelOpen] = useState(true)
+  /* The brief expanded under the scenario card, kept open across an attempt's questions. */
+  const [briefOpen, setBriefOpen] = useState(false)
   /* The furthest item the learner has got to; it decides what the outline unlocks. */
   const [reached, setReached] = useState(startAt)
   const [outlineOpen, setOutlineOpen] = useState(false)
@@ -192,6 +179,7 @@ function CourseFeed() {
 
   const startAttempt = () => {
     setResults([])
+    setBriefOpen(false)
     setDir(1)
     setScreen(1)
   }
@@ -297,19 +285,25 @@ function CourseFeed() {
                           total={FEED_ATTEMPTS}
                           showAttempts={false}
                         />
-                        {/* The scenario at the top of the question while the details panel,
-                            which holds the brief, is closed (DES-371). */}
+                        {/* The scenario at the top of every question; View Brief expands the
+                            media, where it was left, and the brief below it (DES-371). */}
                         {item.kind === 'situational-test' ? (
-                          <Collapse open={!panelOpen} className="cf-quiz__brief">
+                          <div className="cf-quiz__brief">
                             <ScenarioBriefCard
                               media={item.test.media}
                               title={item.test.title}
-                              onOpen={() => {
-                                setOutlineOpen(false)
-                                setPanelOpen(true)
-                              }}
+                              expanded={briefOpen}
+                              onOpen={() => setBriefOpen((open) => !open)}
                             />
-                          </Collapse>
+                            <Collapse open={briefOpen}>
+                              <div className="cf-quiz__briefbody">
+                                {item.test.media ? (
+                                  <ScenarioMedia media={item.test.media} position={mediaPosition} />
+                                ) : null}
+                                <p className="cf-quiz__brieftext">{item.test.brief}</p>
+                              </div>
+                            </Collapse>
+                          </div>
                         ) : null}
                         <SituationalQuestionScreen question={question} />
                       </div>
@@ -458,7 +452,7 @@ function CourseFeed() {
                   </div>
                 </Collapse>
                 <Collapse open={!outlineOpen}>
-                  <PanelDetails item={item} inQuestions={!!question} mediaPosition={mediaPosition} />
+                  <PanelDetails item={item} />
                 </Collapse>
               </div>
             </motion.aside>

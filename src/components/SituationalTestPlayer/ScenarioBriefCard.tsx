@@ -13,9 +13,19 @@ const clock = (seconds: number) => {
 /**
  * The scenario kept within reach at the top of every question (DES-371): a thumbnail
  * of the media, the brief's title, and View Brief. In the app it opens the brief sheet;
- * on web it opens the details panel, and the card shows only while that panel is closed.
+ * on web it expands the brief below the card, and `expanded` turns the button into Hide Brief.
  */
-function ScenarioBriefCard({ media, title, onOpen }: { media?: ScenarioMediaData; title: string; onOpen: () => void }) {
+function ScenarioBriefCard({
+  media,
+  title,
+  onOpen,
+  expanded,
+}: {
+  media?: ScenarioMediaData
+  title: string
+  onOpen: () => void
+  expanded?: boolean
+}) {
   const [duration, setDuration] = useState(0)
   const onMeta = (e: SyntheticEvent<HTMLMediaElement>) => setDuration(e.currentTarget.duration || 0)
 
@@ -44,8 +54,8 @@ function ScenarioBriefCard({ media, title, onOpen }: { media?: ScenarioMediaData
       <div className="scbrief__text">
         <p className="scbrief__title">{title}</p>
       </div>
-      <Button variant="outlined" size="sm" onClick={onOpen}>
-        View Brief
+      <Button variant="outlined-2" size="sm" onClick={onOpen} aria-expanded={expanded}>
+        {expanded ? 'Hide Brief' : 'View Brief'}
       </Button>
     </div>
   )

@@ -1,9 +1,9 @@
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import { CloseCircle, TickCircle } from 'iconsax-react'
 import Checkbox from '@/components/Checkbox/Checkbox'
 import Radio from '@/components/Radio/Radio'
 import { gradeImageChoice, type ImageChoiceQuestion } from '../quizData'
-import FeedbackFooter, { QuizFooterLayoutContext } from '../components/FeedbackFooter'
+import FeedbackFooter from '../components/FeedbackFooter'
 import ResultBanner from '../components/ResultBanner'
 import type { FeedbackStatus } from '../components/FeedbackFooter'
 import { cue } from '../quizSound'
@@ -28,8 +28,6 @@ function ImageChoice({ question }: { question: ImageChoiceQuestion }) {
   const [picked, setPicked] = useState<number[]>([])
   const [status, setStatus] = useState<FeedbackStatus>('idle')
   const [announce, setAnnounce] = useState('')
-  // On the web the result sits beside Continue (FeedbackFooter); at phone width it stays under the images.
-  const inFooter = useContext(QuizFooterLayoutContext) === 'hug'
   const locked = status !== 'idle'
   const multiple = question.multipleCorrect ?? question.correctIndices.length > 1
 
@@ -143,7 +141,7 @@ function ImageChoice({ question }: { question: ImageChoiceQuestion }) {
           )}
         </div>
 
-        {!inFooter && result}
+        {result}
       </div>
 
       <div className="ql-sr-only" role="status" aria-live="polite">
@@ -151,7 +149,6 @@ function ImageChoice({ question }: { question: ImageChoiceQuestion }) {
       </div>
 
       <FeedbackFooter
-        result={result}
         status={status}
         checkDisabled={picked.length === 0}
         onCheck={check}
