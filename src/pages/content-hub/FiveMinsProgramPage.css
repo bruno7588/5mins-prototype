@@ -31,7 +31,7 @@
   max-width: 720px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
+  gap: var(--space-s);
 }
 
 .pgp-badges {
@@ -63,6 +63,11 @@
   gap: var(--space-sm);
 }
 
+/* The same actions again at the end of the page, centred. */
+.pgp-cta--end {
+  justify-content: center;
+}
+
 /* ── Body ────────────────────────────────────── */
 .pgp-columns {
   display: flex;
@@ -81,36 +86,13 @@
 }
 
 /* ── Intro video card ────────────────────────────────────────────────────── */
-/* Intro video: a contained preview beside the audience. The player's slot is 280px
-   tall, so the column is sized to a 16:9 frame at that height and never letterboxes. */
-.pgp-about {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: var(--space-m);
-}
-
+/* Intro video: a contained preview. The player's slot is 280px tall, so the frame is
+   sized to 16:9 at that height and never letterboxes. */
 .pgp-video {
-  flex: 0 1 498px;
-  min-width: 0;
-  align-self: flex-start;
+  width: min(498px, 100%);
+  align-self: center;
   border-radius: var(--radius-sm);
   overflow: hidden;
-}
-
-/* Summary stats (summary-stat.md): one row of tiles under the header. */
-.pgp-stats {
-  margin-top: var(--space-s); /* 24px below the header with the 16px page gap */
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-m);
-}
-
-/* Values here are words as often as numbers ("On completion"), so they take H3, not the tile's H2. */
-.pgp-stats .ds-stat__value {
-  font-size: var(--font-size-h3);
-  font-weight: 700;
-  line-height: 1.5;
 }
 
 /* ── Outcomes ────────────────────────────────────────────────────────────── */
@@ -143,63 +125,101 @@
   color: var(--text-secondary);
 }
 
-/* ── Who this program is for ─────────────────────────────────────────────── */
-.pgp-audience {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-m);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pgp-about .pgp-audience {
-  flex: 1 1 320px;
-}
-
-/* Beside the video the three cards stack and share its height. */
-.pgp-audience--stacked {
-  grid-template-columns: 1fr;
-}
-
-.pgp-audience--stacked .pgp-audience__card {
-  flex-direction: row;
+/* ── Certificate preview (Figma 4297:172891) ─────────────────────────────── */
+.pgp-cert {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: var(--space-m);
+  gap: var(--space-l);
+  text-align: center;
 }
 
-.pgp-audience--stacked .pgp-audience__card svg {
-  flex: 0 0 auto;
-}
-
-.pgp-audience__card {
+.pgp-cert__intro {
   display: flex;
   flex-direction: column;
+  gap: var(--space-s);
+}
+
+.pgp-cert__intro .pgp-section-desc {
+  margin: 0;
+}
+
+/* The certificate is a printed document drawn at Figma's scale: its artwork (paper,
+   medallion, frame, logos) is one image and only the words are live. Colours are
+   mode-invariant palette tokens, because the paper stays light in dark mode. Its tiny
+   type sizes are the document's, not UI text, so they sit outside the type scale. */
+.pgp-cert__paper {
+  position: relative;
+  width: 426px;
+  max-width: 100%;
+  aspect-ratio: 853 / 504;
+  background: url('@/assets/programs/certificate/certificate-preview.png') center / contain no-repeat;
+  color: var(--neutral-800);
+}
+
+.pgp-cert__body {
+  position: absolute;
+  top: 45%;
+  left: 5.6%;
+  right: 5.6%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pgp-cert__body p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pgp-cert__label {
+  /* stylelint-disable-next-line -- certificate document type, see above */
+  font-size: 7.5px;
+  color: var(--neutral-400);
+}
+
+.pgp-cert__body .pgp-cert__title {
+  margin-bottom: var(--space-xss);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.pgp-cert__name {
+  /* stylelint-disable-next-line -- certificate document type, see above */
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.pgp-cert__footer {
+  position: absolute;
+  top: 85.7%;
+  left: 5.6%;
+  display: flex;
   gap: var(--space-sm);
-  padding: var(--space-l);
-  border-radius: var(--radius-sm);
-  background: var(--input-background);
-}
-
-.pgp-audience__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.pgp-audience__title {
   margin: 0;
-  font-size: var(--font-size-h4);
+  text-align: left;
+  /* stylelint-disable-next-line -- certificate document type, see above */
+  font-size: 6px;
+  line-height: 1.5;
+}
+
+.pgp-cert__footer dt {
+  color: var(--neutral-400);
+}
+
+.pgp-cert__footer dd {
+  margin: 0;
   font-weight: 600;
-  line-height: 1.5;
-  color: var(--text-primary);
+  color: var(--neutral-500);
 }
 
-.pgp-audience__detail {
-  margin: 0;
-  font-size: var(--font-size-md);
-  line-height: 1.5;
-  color: var(--text-secondary);
+.pgp-cert__powered {
+  position: absolute;
+  top: 81.7%;
+  left: 85.9%;
+  /* stylelint-disable-next-line -- certificate document type, see above */
+  font-size: 6px;
+  line-height: 1.4;
+  color: var(--neutral-400);
 }
 
 /* Instructor cards (cards.md Instructor card), laid out as on the Saved page. */
@@ -291,6 +311,53 @@
 
 .pcd-lesson .pgp-step__art {
   object-fit: contain;
+}
+
+/* Course card that expands to its lessons: the card keeps the lesson-card surface,
+   the header row is the toggle and the lessons open inside the same card. */
+.pcd-lesson.pgp-course {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.pgp-course__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  width: 100%;
+  padding: var(--space-m);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pgp-course__header .pcd-lesson__info {
+  gap: var(--space-xs);
+}
+
+.pgp-course__header:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Lesson icons line up with the course title: card padding, the 64px thumbnail and its gap,
+   less the outline row's own padding. */
+.pgp-course__lessons {
+  padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) + 64px + var(--space-m) - var(--space-sm));
+}
+
+/* Read-only rows: the outline list's hover and pointer belong to rows that open. */
+.pgp-course .cfo-row {
+  cursor: default;
+}
+
+.pgp-course .cfo-row:hover {
+  background: transparent;
 }
 
 @media (max-width: 720px) {

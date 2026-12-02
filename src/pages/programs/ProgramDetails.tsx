@@ -16,7 +16,7 @@ import '../my-team/MyTeam.css'
 import '../workspace/Workspace.css'
 import './ProgramDetails.css'
 import { type CourseStatus } from '../workspace/mockItems'
-import { getAllPrograms } from './programStore'
+import { getAllPrograms, getFiveMinsPrograms, toWorkspaceProgram } from './programStore'
 import avatar1 from '../../assets/programs/avatar-1.png'
 import avatar2 from '../../assets/programs/avatar-2.png'
 import avatar3 from '../../assets/programs/avatar-3.png'
@@ -43,7 +43,9 @@ function ProgramDetails() {
   const { toasts, show: showToast } = useToast()
 
   const programs = getAllPrograms()
-  const program = programs.find((p) => p.id === id)
+  // A 5Mins program the tenant has not enrolled yet still opens here, as the admin Preview from the Content Hub.
+  const fiveMinsPreview = getFiveMinsPrograms().find((p) => p.id === id)
+  const program = programs.find((p) => p.id === id) ?? (fiveMinsPreview && toWorkspaceProgram(fiveMinsPreview))
   if (!program) return <Navigate to="/workspace" replace />
   const outline = program.outline
 

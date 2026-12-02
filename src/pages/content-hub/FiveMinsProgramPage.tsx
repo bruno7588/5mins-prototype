@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowUp2, Book1, Clock, MedalStar, TaskSquare, User } from 'iconsax-react'
+import { ArrowUp2, Eye, PlayCircle } from 'iconsax-react'
+import AssessmentIcon from '@/components/icons/AssessmentIcon'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Button from '@/components/Button/Button'
 import Badge from '@/components/Badge/Badge'
-import StatTile from '@/components/StatTile/StatTile'
 import InstructorCard from '@/components/InstructorCard/InstructorCard'
 import { getSkillIllustrationByName } from '@/assets/skill-icons'
 import Collapse from '@/components/Collapse/Collapse'
@@ -16,7 +16,6 @@ import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
 import EnrolPeopleDrawer from '../programs/components/EnrolPeopleDrawer/EnrolPeopleDrawer'
 import LaunchSuccessModal from '../programs/components/LaunchSuccessModal/LaunchSuccessModal'
-import ProgramCertificate from '../programs/components/ProgramCertificate/ProgramCertificate'
 import {
   ACTIVITY_LABEL,
   certificateRuleText,
@@ -26,7 +25,6 @@ import {
   getFiveMinsProgram,
   isNewProgram,
   parseStartDate,
-  programCounts,
   type ActivityStep,
   type CourseStep,
   type ProgramOutcome,
@@ -35,10 +33,15 @@ import {
 import type { SituationalTestData } from '../your-courses/components/SituationalTestDrawer/SituationalTestDrawer'
 import '../programs/ProgramsAdmin.css' // .programs-layout shell
 import '../courses/ProgramCourseDetails.css' // .pcd-section / .pcd-lesson: the course page's sections UI
+import '@/components/CourseOutlineList/CourseOutlineList.css' // .cfo- lesson rows
 import './FiveMinsProgramPage.css'
 
 /** Mock headcount a first enrolment brings in (the overview's seeded learner table). */
 const ENROLLED_HEADCOUNT = 28
+
+/** Sample learner and date on the certificate preview (the signed-in learner, today). */
+const CERT_LEARNER = 'Anthonny Wallace'
+const CERT_DATE = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -74,16 +77,69 @@ function StepRow({ step }: { step: ProgramStep }) {
       </article>
     )
   }
-  const course = step as CourseStep
+  return <CourseRow course={step as CourseStep} />
+}
+
+/** Placeholder outline: course steps carry a lesson count and total time, not lesson titles.
+ *  An assessment follows every third lesson, as in a course outline. */
+function courseOutline(course: CourseStep) {
+  const minutes = Math.max(1, Math.round(course.durationMinutes / course.lessonCount))
+  const items: { id: string; kind: 'lesson' | 'assessment'; title: string; meta: string }[] = []
+  for (let i = 1; i <= course.lessonCount; i++) {
+    items.push({ id: `${course.id}-l${i}`, kind: 'lesson', title: `${course.title}: part ${i}`, meta: `Lesson · ${durationLabel(minutes)}` })
+    if (i % 3 === 0 && i < course.lessonCount) {
+      items.push({ id: `${course.id}-a${i / 3}`, kind: 'assessment', title: `Check your understanding ${i / 3}`, meta: 'Assessment · 5 questions' })
+    }
+  }
+  return items
+}
+
+/** A course card that opens, inside the same card, to its lessons. Read-only: 5Mins content is locked. */
+function CourseRow({ course }: { course: CourseStep }) {
+  const [open, setOpen] = useState(false)
+  const panelId = `pgp-course-${course.id}`
   return (
-    <article className="pcd-lesson">
-      <div className="pcd-lesson__thumb pgp-step__thumb">{course.thumbnail && <img src={course.thumbnail} alt="" />}</div>
-      <div className="pcd-lesson__info">
-        <h5 className="pcd-lesson__title">{course.title}</h5>
-        <span className="pcd-lesson__metatext">
-          {plural(course.lessonCount, 'lesson')} · {durationLabel(course.durationMinutes)}
+    <article className="pcd-lesson pgp-course">
+      <button
+        type="button"
+        className="pgp-course__header"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <div className="pcd-lesson__thumb pgp-step__thumb">{course.thumbnail && <img src={course.thumbnail} alt="" />}</div>
+        <div className="pcd-lesson__info">
+          <h5 className="pcd-lesson__title">{course.title}</h5>
+          <span className="pcd-lesson__metatext">
+            {plural(course.lessonCount, 'lesson')} · {durationLabel(course.durationMinutes)}
+          </span>
+        </div>
+        <span className={`pcd-section__chevron${open ? '' : ' pcd-section__chevron--closed'}`}>
+          <ArrowUp2 size={20} color="var(--text-secondary)" variant="Linear" />
         </span>
-      </div>
+      </button>
+      <Collapse open={open}>
+        {/* The Course Outline list (CourseOutlineList, .cfo-), read-only: no row opens. */}
+        <ol className="cfo-list pgp-course__lessons" id={panelId}>
+          {courseOutline(course).map((l) => (
+            <li key={l.id} className="cfo-item cfo-item--open">
+              <div className="cfo-row">
+                <span className="cfo-row__icon" aria-hidden="true">
+                  {l.kind === 'lesson' ? (
+                    <PlayCircle size={16} color="var(--text-secondary)" variant="Bold" />
+                  ) : (
+                    <AssessmentIcon size={16} color="var(--text-secondary)" variant="Bold" />
+                  )}
+                </span>
+                <span className="cfo-row__info">
+                  <span className="cfo-row__title">{l.title}</span>
+                  <span className="cfo-row__meta">{l.meta}</span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Collapse>
     </article>
   )
 }
@@ -160,9 +216,7 @@ function FiveMinsProgramPage() {
     )
   }
 
-  const counts = programCounts(program)
   const outcomes = program.outcomes ?? []
-  const audience = program.audience ?? []
   const stepsById = new Map(program.steps.map((s) => [s.id, s]))
   const allOpen = outcomes.length > 0 && outcomes.every((o) => openIds.has(o.id))
 
@@ -183,6 +237,25 @@ function FiveMinsProgramPage() {
   }
 
   const scheduled = enrolment ? isFuture(enrolment.startsAt) : false
+
+  /** The page actions, shown in the header and again at the end of the page. */
+  const actions = (
+    <>
+      {enrolment && (
+        <Button hierarchy="link" onClick={() => navigate(`/programs/${program.id}/overview`)}>
+          In Your Programs
+        </Button>
+      )}
+      <Button
+        hierarchy="secondary"
+        icon={<Eye size={20} color="currentColor" variant="Linear" />}
+        onClick={() => navigate(`/programs/${program.id}`)}
+      >
+        Preview
+      </Button>
+      <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
+    </>
+  )
 
   return (
     <div className="programs-layout">
@@ -208,69 +281,16 @@ function FiveMinsProgramPage() {
               <p className="pgp-desc">{program.description}</p>
             </div>
 
-            <div className="pgp-cta">
-              {enrolment && (
-                <Button variant="link" onClick={() => navigate(`/programs/${program.id}/overview`)}>
-                  In Your Programs
-                </Button>
-              )}
-              <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
-            </div>
+            <div className="pgp-cta">{actions}</div>
           </header>
-
-          <div className="pgp-stats">
-            <StatTile
-              icon={<Book1 color="var(--course-assessments)" variant="Linear" />}
-              label="Courses"
-              value={counts.courses}
-            />
-            <StatTile
-              icon={<TaskSquare color="var(--lesson-quiz)" variant="Linear" />}
-              label="Activities"
-              value={counts.activities}
-            />
-            <StatTile
-              icon={<Clock color="var(--text-warning)" variant="Linear" />}
-              label="Time to complete"
-              value={durationLabel(counts.minutes)}
-            />
-            {program.certificate.enabled && (
-              <StatTile
-                icon={<MedalStar color="var(--primary-600)" variant="Linear" />}
-                label="Credentials"
-                value={program.certificate.rule === 'pass-score' ? 'Certificate' : 'On completion'}
-              />
-            )}
-          </div>
 
           <div className="pgp-columns">
             <div className="pgp-content">
-              {/* Intro video and audience share one band: both answer "is this for my team?".
-                  The video is a contained preview beside the audience, not a full-width banner. */}
-              {(program.introVideo || audience.length > 0) && (
-                <section className="pgp-outcomes" aria-labelledby="pgp-audience-title">
-                  <h3 className="pgp-section-title" id="pgp-audience-title">
-                    {audience.length > 0 ? 'Who this program is for' : 'About this program'}
-                  </h3>
-                  <div className="pgp-about">
-                    {program.introVideo && (
-                      <div className="pgp-video" role="group" aria-label={program.introVideo.title}>
-                        <ScenarioMedia media={program.introVideo.media} />
-                      </div>
-                    )}
-                    {audience.length > 0 && (
-                      <ul className={`pgp-audience${program.introVideo ? ' pgp-audience--stacked' : ''}`}>
-                        {audience.map((a) => (
-                          <li key={a.title} className="pgp-audience__card">
-                            <User size={24} color="var(--certificate-quiz)" variant="Linear" />
-                            <div className="pgp-audience__text">
-                              <h4 className="pgp-audience__title">{a.title}</h4>
-                              <p className="pgp-audience__detail">{a.detail}</p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+              {/* The intro video says what the program is about. */}
+              {program.introVideo && (
+                <section className="pgp-outcomes" aria-label="About this program">
+                  <div className="pgp-video" role="group" aria-label={program.introVideo.title}>
+                    <ScenarioMedia media={program.introVideo.media} />
                   </div>
                 </section>
               )}
@@ -279,21 +299,11 @@ function FiveMinsProgramPage() {
                 <div className="pgp-section-head">
                   <div>
                     <h3 className="pgp-section-title" id="pgp-outcomes-title">
-                      Syllabus
+                      What's inside
                     </h3>
-                    <p className="pgp-section-desc">
-                      {[
-                        plural(outcomes.length, 'outcome'),
-                        plural(counts.courses, 'course'),
-                        plural(counts.activities, 'activity', 'activities'),
-                        program.certificate.enabled ? '1 certificate' : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
                   </div>
                   <Button
-                    variant="text"
+                    hierarchy="text"
                     onClick={() => setOpenIds(allOpen ? new Set() : new Set(outcomes.map((o) => o.id)))}
                   >
                     {allOpen ? 'Collapse All' : 'Expand All'}
@@ -313,12 +323,44 @@ function FiveMinsProgramPage() {
                           open={openIds.has(o.id)}
                           onToggle={() => toggle(o.id)}
                         />
-                        {i < outcomes.length - 1 ? <div className="pcd-divider" /> : null}
                       </div>
                     </li>
                   ))}
                 </ol>
               </section>
+
+              {/* Certificate preview (Figma 4297:172891): the program name on the certificate a learner earns. */}
+              {program.certificate.enabled && (
+                <section className="pgp-cert" aria-labelledby="pgp-cert-title">
+                  <div className="pgp-cert__intro">
+                    <h3 className="pgp-section-title" id="pgp-cert-title">
+                      Turn your learning into an official credential
+                    </h3>
+                    <p className="pgp-section-desc">{certificateRuleText(program.certificate)}</p>
+                  </div>
+                  <div className="pgp-cert__paper" role="img" aria-label={`Program certificate: ${program.title}`}>
+                    <div className="pgp-cert__body" aria-hidden="true">
+                      <p className="pgp-cert__label">Program Certificate</p>
+                      <p className="pgp-cert__title">{program.title}</p>
+                      <p className="pgp-cert__label">Issued to</p>
+                      <p className="pgp-cert__name">{CERT_LEARNER}</p>
+                    </div>
+                    <dl className="pgp-cert__footer" aria-hidden="true">
+                      <div>
+                        <dt>Date of issue</dt>
+                        <dd>{CERT_DATE}</dd>
+                      </div>
+                      <div>
+                        <dt>Certificate ID</dt>
+                        <dd>7897hkiyu79479hf</dd>
+                      </div>
+                    </dl>
+                    <span className="pgp-cert__powered" aria-hidden="true">
+                      Powered by
+                    </span>
+                  </div>
+                </section>
+              )}
 
               {program.instructors && program.instructors.length > 0 && (
                 <section className="pgp-outcomes" aria-labelledby="pgp-instructors-title">
@@ -339,17 +381,7 @@ function FiveMinsProgramPage() {
                 </section>
               )}
 
-              {program.certificate.enabled && (
-                <section className="pgp-outcomes" aria-labelledby="pgp-cert-title">
-                  <div>
-                    <h3 className="pgp-section-title" id="pgp-cert-title">
-                      Certification
-                    </h3>
-                    <p className="pgp-section-desc">{certificateRuleText(program.certificate)}</p>
-                  </div>
-                  <ProgramCertificate unlocked={false} lockedTitle="Program certificate" />
-                </section>
-              )}
+              <div className="pgp-cta pgp-cta--end">{actions}</div>
             </div>
           </div>
         </div>
