@@ -26,6 +26,10 @@ import avatar2 from '../../assets/avatars/avatar-2.jpg'
 import avatar3 from '../../assets/avatars/avatar-3.jpg'
 import avatar4 from '../../assets/avatars/avatar-4.jpg'
 import introVideo from '../../assets/gemini_generated_video_e0ecc952.mp4'
+import serviceBanner from '../../assets/programs/course-thumbs/course-thumb-3.jpg'
+import financeBanner from '../../assets/programs/course-thumbs/course-thumb-5.jpg'
+import wellbeingBanner from '../../assets/programs/course-thumbs/course-thumb-7.jpg'
+import privacyBanner from '../../assets/programs/course-thumbs/course-thumb-9.jpg'
 
 const thumb = (i: number) => CATALOG_COURSES[i % CATALOG_COURSES.length].thumb
 
@@ -299,6 +303,177 @@ const care = build('fm-care', [
   },
 ])
 
+const service = build('fm-service', [
+  {
+    title: 'Welcome every guest so they feel expected',
+    detail: 'Greet, use names and read what each guest needs in the first minute of contact.',
+    steps: [
+      course('First Impressions in Hospitality', 4, 16),
+      course('Reading What Guests Need', 4, 14),
+      shortText('Describe a guest you welcomed this week and one thing you did to make them feel expected.'),
+    ],
+  },
+  {
+    title: 'Turn a complaint into a guest who comes back',
+    detail: 'Listen, apologise and fix the problem, then follow up so the guest leaves satisfied.',
+    steps: [
+      course('Handling Guest Complaints', 5, 19),
+      situational(
+        'The cold breakfast',
+        'A guest at the breakfast buffet tells you, loudly, that their eggs are cold for the second morning in a row. Other guests are watching.',
+        [
+          {
+            text: 'What do you do first?',
+            options: [
+              'Explain that the buffet is refilled every 20 minutes',
+              'Apologise, offer to have fresh eggs cooked now and bring them to the table',
+              'Tell them to speak to the manager at reception',
+            ],
+            correctIndex: 1,
+            explanation: 'Own the problem and fix it on the spot. Explanations and hand-offs make the guest feel unheard.',
+          },
+        ],
+      ),
+    ],
+  },
+  {
+    title: 'Work as one team across front and back of house',
+    detail: 'Pass on guest requests and handovers so nothing falls between shifts or departments.',
+    steps: [
+      course('Shift Handovers That Work', 3, 12),
+      exercise('Upload a handover note from your last shift, with anything you would add now.'),
+    ],
+  },
+])
+
+const finance = build('fm-fincrime', [
+  {
+    title: 'Spot the signs of money laundering',
+    detail: 'Recognise the customer behaviour and transaction patterns that should make you look twice.',
+    steps: [
+      course('Anti-Money Laundering Essentials', 6, 24),
+      course('Red Flags in Customer Transactions', 4, 16),
+    ],
+  },
+  {
+    title: 'Report a suspicion the right way',
+    detail: 'Raise a suspicious activity report internally without tipping off the customer.',
+    steps: [
+      course('Suspicious Activity Reporting', 4, 15),
+      situational(
+        'The split deposits',
+        'A customer you know well has made five cash deposits of just under the reporting threshold this week. Today they ask why the bank needs to know where the money came from.',
+        [
+          {
+            text: 'What do you do?',
+            options: [
+              'Tell them the deposits look suspicious so they can explain',
+              'Answer the question normally and report your suspicion to your nominated officer',
+              'Refuse the deposit until they show proof of the source',
+            ],
+            correctIndex: 1,
+            explanation: 'Report internally and keep serving the customer as usual. Telling them could be tipping off, which is an offence.',
+          },
+        ],
+      ),
+    ],
+  },
+  {
+    title: 'Apply sanctions and fraud checks every time',
+    detail: 'Run the right checks before you act, and know what to do when a match comes back.',
+    steps: [
+      course('Sanctions Screening in Practice', 3, 13),
+      course('Preventing Payment Fraud', 4, 17),
+      shortText('Describe a check you ran this month that changed what you did next.'),
+    ],
+  },
+])
+
+const wellbeing = build('fm-wellbeing', [
+  {
+    title: 'Notice when stress is building',
+    detail: 'Recognise the early signs of stress in yourself and in the people around you.',
+    steps: [
+      course('Understanding Stress at Work', 4, 15),
+      shortText('Name one early sign of stress you have noticed in yourself, and what usually sets it off.'),
+    ],
+  },
+  {
+    title: 'Build habits that keep you resilient',
+    detail: 'Use simple daily routines for focus, rest and boundaries that hold up on busy weeks.',
+    steps: [
+      course('Building Personal Resilience', 5, 18),
+      course('Managing Your Energy, Not Just Your Time', 4, 14),
+      exercise('Upload a one-week plan with the two habits you will try, and how you will know they worked.'),
+    ],
+  },
+  {
+    title: 'Start a supportive conversation with a colleague',
+    detail: 'Check in with someone who is struggling, listen well and point them to the right support.',
+    steps: [
+      course('Having a Wellbeing Conversation', 3, 12),
+      situational(
+        'The quiet colleague',
+        'A colleague who is usually chatty has been quiet for two weeks, is missing deadlines and left early twice. You are not their manager.',
+        [
+          {
+            text: 'What is the best first step?',
+            options: [
+              'Tell their manager they are underperforming',
+              'Ask privately how they are doing, and listen without trying to fix it',
+              'Leave it, as it is not your place',
+            ],
+            correctIndex: 1,
+            explanation: 'A private, open question gives them room to talk. You can point them to support once you know more.',
+          },
+        ],
+      ),
+    ],
+  },
+])
+
+const privacy = build('fm-privacy', [
+  {
+    title: 'Know what counts as personal data',
+    detail: 'Recognise personal and special category data in the records and messages you handle every day.',
+    steps: [
+      course('Data Protection Essentials', 5, 19),
+      course('Special Category Data', 3, 11),
+    ],
+  },
+  {
+    title: 'Handle and share data safely',
+    detail: 'Collect only what you need, store it securely and share it only with people entitled to see it.',
+    steps: [
+      course('Handling Personal Data Day to Day', 4, 15),
+      situational(
+        'The wrong recipient',
+        'You email a spreadsheet of customer contact details to a supplier. A minute later you notice the address autocompleted to someone outside the company with a similar name.',
+        [
+          {
+            text: 'What do you do now?',
+            options: [
+              'Send a recall request and hope it works',
+              'Report it to your data protection lead straight away, with what was sent and to whom',
+              'Email the recipient asking them to delete it, and leave it there',
+            ],
+            correctIndex: 1,
+            explanation: 'A personal data breach must be reported internally at once. The 72-hour clock for telling the regulator may already be running.',
+          },
+        ],
+      ),
+    ],
+  },
+  {
+    title: 'Respond to a data request on time',
+    detail: 'Recognise a subject access request in any form and pass it on the same day.',
+    steps: [
+      course('Subject Access Requests', 3, 12),
+      shortText('Describe how a customer could make a data request to your team, and who you would pass it to.'),
+    ],
+  },
+])
+
 const INTRO_MEDIA = { kind: 'video' as const, src: introVideo, name: 'Program introduction' }
 
 export const FIVE_MINS_PROGRAMS: ProgramDraft[] = [
@@ -309,6 +484,7 @@ export const FIVE_MINS_PROGRAMS: ProgramDraft[] = [
       'Your team learns to get useful work out of AI tools, check what comes back and keep company data safe.',
     thumbnailGradient: 'linear-gradient(135deg, #00afc4, #6368db)',
     image: aiBanner,
+    theme: 4,
     steps: aiFluency.steps,
     outcomes: aiFluency.outcomes,
     certificate: { enabled: true, rule: 'pass-score', passScore: 80 },
@@ -334,6 +510,7 @@ export const FIVE_MINS_PROGRAMS: ProgramDraft[] = [
       'First-time managers learn to give feedback, handle hard conversations and set a direction their team can follow.',
     thumbnailGradient: 'linear-gradient(135deg, #6368db, #8158ec)',
     image: leadershipBanner,
+    theme: 1,
     steps: leadership.steps,
     outcomes: leadership.outcomes,
     certificate: { enabled: true, rule: 'pass-score', passScore: 80 },
@@ -359,6 +536,7 @@ export const FIVE_MINS_PROGRAMS: ProgramDraft[] = [
       'Care staff learn to safeguard the people they support, communicate with dignity and keep records others can rely on.',
     thumbnailGradient: 'linear-gradient(135deg, #18a957, #00afc4)',
     image: careBanner,
+    theme: 3,
     steps: care.steps,
     outcomes: care.outcomes,
     certificate: { enabled: true, rule: 'completion' },
@@ -376,5 +554,73 @@ export const FIVE_MINS_PROGRAMS: ProgramDraft[] = [
     source: '5mins',
     addedAt: '2026-08-20T00:00:00.000Z',
     lastModified: '2026-08-20T00:00:00.000Z',
+  },
+  {
+    id: 'fm-guest-service',
+    title: 'Guest Service Excellence',
+    description:
+      'Front-line hospitality teams learn to welcome every guest, turn complaints around and hand over without gaps.',
+    thumbnailGradient: 'linear-gradient(135deg, #eda30d, #e8506b)',
+    image: serviceBanner,
+    theme: 2,
+    steps: service.steps,
+    outcomes: service.outcomes,
+    certificate: { enabled: true, rule: 'pass-score', passScore: 80 },
+    introVideo: { title: 'What your hosts will gain', durationLabel: '10 sec', media: INTRO_MEDIA },
+    status: 'published',
+    source: '5mins',
+    addedAt: '2026-11-25T00:00:00.000Z',
+    lastModified: '2026-11-25T00:00:00.000Z',
+  },
+  {
+    id: 'fm-financial-crime',
+    title: 'Financial Crime Prevention',
+    description:
+      'Customer-facing finance teams learn to spot money laundering, report suspicion correctly and run sanctions and fraud checks.',
+    thumbnailGradient: 'linear-gradient(135deg, #1e3a8a, #00afc4)',
+    image: financeBanner,
+    theme: 5,
+    steps: finance.steps,
+    outcomes: finance.outcomes,
+    certificate: { enabled: true, rule: 'pass-score', passScore: 80 },
+    introVideo: { title: 'What your team will gain', durationLabel: '10 sec', media: INTRO_MEDIA },
+    status: 'published',
+    source: '5mins',
+    addedAt: '2026-09-14T00:00:00.000Z',
+    lastModified: '2026-09-14T00:00:00.000Z',
+  },
+  {
+    id: 'fm-wellbeing-resilience',
+    title: 'Wellbeing and Resilience at Work',
+    description:
+      'Everyone learns to notice stress early, build habits that hold up on busy weeks and support a colleague who is struggling.',
+    thumbnailGradient: 'linear-gradient(135deg, #18a957, #8158ec)',
+    image: wellbeingBanner,
+    theme: 6,
+    steps: wellbeing.steps,
+    outcomes: wellbeing.outcomes,
+    certificate: { enabled: true, rule: 'completion' },
+    introVideo: { title: 'What your people will gain', durationLabel: '10 sec', media: INTRO_MEDIA },
+    status: 'published',
+    source: '5mins',
+    addedAt: '2026-07-30T00:00:00.000Z',
+    lastModified: '2026-07-30T00:00:00.000Z',
+  },
+  {
+    id: 'fm-data-protection',
+    title: 'Data Protection Essentials',
+    description:
+      'Your team learns what counts as personal data, how to handle and share it safely and what to do when someone asks for theirs.',
+    thumbnailGradient: 'linear-gradient(135deg, #6368db, #00afc4)',
+    image: privacyBanner,
+    theme: 1,
+    steps: privacy.steps,
+    outcomes: privacy.outcomes,
+    certificate: { enabled: true, rule: 'pass-score', passScore: 80 },
+    introVideo: { title: 'What your team will gain', durationLabel: '10 sec', media: INTRO_MEDIA },
+    status: 'published',
+    source: '5mins',
+    addedAt: '2026-06-12T00:00:00.000Z',
+    lastModified: '2026-06-12T00:00:00.000Z',
   },
 ]

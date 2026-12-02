@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowUp2, Award, Clock, Eye, Link21, MedalStar, PlayCircle } from 'iconsax-react'
 import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
@@ -10,6 +10,7 @@ import Collapse from '@/components/Collapse/Collapse'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import noResults from '@/assets/empty-state-illustrations/no-results.svg'
 import ScenarioMedia from '@/components/ScenarioMedia/ScenarioMedia'
+import { DEFAULT_PROGRAM_THEME, PROGRAM_THEMES } from '../programs/programThemes'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
 import EnrolPeopleDrawer from '../programs/components/EnrolPeopleDrawer/EnrolPeopleDrawer'
@@ -238,6 +239,12 @@ function FiveMinsProgramPage() {
 
   /** The page actions, shown in the header and again at the end of the page. */
   const counts = programCounts(program)
+  // The program's onboarding gradient, read by the header and the certificate (CSS).
+  const theme = PROGRAM_THEMES[program.theme ?? DEFAULT_PROGRAM_THEME]
+  const themeVars = {
+    '--pgp-theme-light': `url(${theme.light})`,
+    '--pgp-theme-dark': `url(${theme.dark})`,
+  } as CSSProperties
   const actions = (
     <>
       {enrolment && (
@@ -260,7 +267,7 @@ function FiveMinsProgramPage() {
     <div className="programs-layout">
       <LeftSidebar />
       <main className="pgp-main">
-        <div className="pgp">
+        <div className="pgp" style={themeVars}>
           <Breadcrumb
             items={[
               { label: '5Mins Content Hub', onClick: () => navigate('/content-hub') },

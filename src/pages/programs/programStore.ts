@@ -7,6 +7,7 @@ import {
 } from '../workspace/mockItems'
 import { fiveMinsCourses } from './coursesCatalog'
 import { FIVE_MINS_PROGRAMS } from './fiveMinsPrograms'
+import type { ProgramTheme } from './programThemes'
 import type { SituationalTestData } from '../your-courses/components/SituationalTestDrawer/SituationalTestDrawer'
 import type { AssessmentData } from '../your-courses/components/AssessmentModal/AssessmentModal'
 import type { ScenarioMediaData } from '@/data/scenarioMedia'
@@ -175,6 +176,8 @@ export interface ProgramDraft {
   instructors?: ProgramInstructor[]
   /** When 5Mins added it to the catalogue (ISO). Drives newest-first and the New badge. */
   addedAt?: string
+  /** DES-374: the onboarding gradient behind the program page header and certificate. */
+  theme?: ProgramTheme
 }
 
 const STORAGE_KEY = '5mins-programs'

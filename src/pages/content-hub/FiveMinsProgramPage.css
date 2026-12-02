@@ -16,9 +16,9 @@
 }
 
 /* ── Header (headers.md Page Header) ─────────────────────────────────────── */
-/* Hero card (Figma 4301:175981). Light mode uses the Programs gradient; dark mode uses the
-   onboarding dark mesh (Onboarding 9427:7349), full width and anchored to the top as the
-   light one sits in its frame. */
+/* Hero card (Figma 4301:175981). The background is the program's theme (programThemes.ts):
+   an onboarding mesh gradient, light or dark with the mode, full width and anchored to the
+   top as it sits in the Figma frame. The page sets --pgp-theme-light / --pgp-theme-dark. */
 .pgp-header {
   margin-top: var(--space-s); /* 24px below the breadcrumb with the 16px page gap */
   display: flex;
@@ -27,14 +27,12 @@
   gap: var(--space-l);
   padding: var(--space-l);
   border-radius: var(--radius-sm);
-  background: var(--cards-background) url('@/assets/programs/program-hero-bg.png') center / cover no-repeat;
+  background: var(--cards-background) var(--pgp-theme-light) center top / 100% auto no-repeat;
   box-shadow: var(--shadow-card);
 }
 
 :root[data-theme='dark'] .pgp-header {
-  background-image: url('@/assets/programs/program-hero-bg-dark.jpg');
-  background-size: 100% auto;
-  background-position: center top;
+  background-image: var(--pgp-theme-dark);
 }
 
 .pgp-hero__main {
@@ -240,12 +238,15 @@
   width: 426px;
   max-width: 100%;
   aspect-ratio: 853 / 504;
-  /* The artwork includes its pale 6px frame; the radius (9px card + 6px frame) clips the
-     square corners the export leaves outside it. */
+  /* The overlay (frame, medal, logos) sits on the program's light theme gradient, placed as
+     in Figma: 453x255 at -9.4/-1.5 inside the 426x252 box, i.e. 106.2% wide at 35.2% / 50%.
+     The radius (9px card + 6px frame) keeps the gradient inside the frame's rounded corners. */
   /* stylelint-disable-next-line -- certificate document radius, see above */
   border-radius: 15px;
   overflow: hidden;
-  background: url('@/assets/programs/certificate/certificate-preview.png') center / contain no-repeat;
+  background:
+    url('@/assets/programs/certificate/certificate-overlay.png') center / contain no-repeat,
+    var(--pgp-theme-light) 35.2% 50% / 106.2% auto no-repeat;
   color: var(--neutral-800);
 }
 
