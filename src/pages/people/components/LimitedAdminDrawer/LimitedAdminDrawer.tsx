@@ -114,14 +114,14 @@ function LimitedAdminDrawer({ open, person: livePerson, fields, onClose, onSave,
       footer={
         <>
           <Button
-            variant="filled"
+            hierarchy="primary"
             disabled={!canSave}
             onClick={() => canSave && onSave(scope)}
           >
             {saveLabel}
           </Button>
           {isEditing && (
-            <Button className="lad-remove" semantic="danger" onClick={onRemove}>
+            <Button className="lad-remove" intent="danger" onClick={onRemove}>
               Remove Limited Admin
             </Button>
           )}

@@ -59,7 +59,7 @@ function AssessmentList({ rows, resultCell, onView, pagination }: Props) {
                 <span className="asl-of">of {a.enrolled}</span>
               </span>
               <span className="asl-cell asl-c-action">
-                <Button variant="outlined-2" size="sm" onClick={() => onView(a)}>
+                <Button hierarchy="tertiary" size="sm" onClick={() => onView(a)}>
                   View Responses
                 </Button>
               </span>

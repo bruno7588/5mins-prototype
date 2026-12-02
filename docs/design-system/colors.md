@@ -268,7 +268,7 @@ Backgrounds, borders, and button fills.
 |---|---|---|---|
 | `--selected-tint` | `rgba(237, 163, 13, 0.15)` | `rgba(255, 187, 56, 0.15)` | Highlight fill derived from `--selected` (table rows use `--selected-row`) |
 | `--selected-tint-hover` | `rgba(237, 163, 13, 0.24)` | `rgba(255, 187, 56, 0.24)` | Hover state of `--selected-tint` rows |
-| `--primary-button-background-ghost` | Primary-500 @ 16% | same | Library Surface colours `Primary-Button-background-ghost`: Outlined and Outlined-2 hover fill, In progress badge |
+| `--primary-button-background-ghost` | Primary-500 @ 16% | same | Library Surface colours `Primary-Button-background-ghost`: Outlined and Tertiary hover fill, In progress badge |
 | `--alert-background` | Warning-500 @ 12% | same | Library Surface colours `Alert-background`: Alert banner |
 | `--badge-success-background` / `--badge-warning-background` / `--badge-danger-background` | Success-500 / Warning-500 / Danger-500 @ 16% | same | Library Surface colours `Badge-success-background` / `Badge-warning-background` / `Badge-danger-background`: Success, Warning and Error badge fills |
 | `--success-tint` / `--warning-tint` / `--primary-tint` / `--danger-tint` / `--ai-tint` / `--course-assessments-tint` | the 500 colour (Blaze, Course assessments) @ 16% | same | Status backgrounds behind badges, chips and callouts. For another opacity use `color-mix(in srgb, var(--success-500) 32%, transparent)` |

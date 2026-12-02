@@ -279,7 +279,7 @@ function GradientLab() {
                   <FocalPad x={lab.recipe.offsetX} y={lab.recipe.offsetY} onChange={setOffset} />
                   <div className="gl-focal-actions">
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       size="sm"
                       icon={<Shuffle size={16} variant="Linear" color="currentColor" />}
                       onClick={randomizeFraming}
@@ -287,7 +287,7 @@ function GradientLab() {
                       Randomise Framing
                     </Button>
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       size="sm"
                       icon={<Gps size={16} variant="Linear" color="currentColor" />}
                       disabled={lab.recipe.offsetX === 0 && lab.recipe.offsetY === 0}
@@ -359,7 +359,7 @@ function GradientLab() {
                   <FocalPad label="Icon position" x={lab.recipe.iconX} y={lab.recipe.iconY} onChange={setIconPlace} />
                   <div className="gl-focal-actions">
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       size="sm"
                       icon={<DocumentUpload size={16} variant="Linear" color="currentColor" />}
                       onClick={() => iconInput.current?.click()}
@@ -367,7 +367,7 @@ function GradientLab() {
                       {lab.recipe.icon ? 'Replace SVG' : 'Upload SVG'}
                     </Button>
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       size="sm"
                       icon={<Gps size={16} variant="Linear" color="currentColor" />}
                       disabled={!lab.recipe.icon || (lab.recipe.iconX === 0 && lab.recipe.iconY === 0)}
@@ -376,7 +376,7 @@ function GradientLab() {
                       Centre Icon
                     </Button>
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       size="sm"
                       icon={<Trash size={16} variant="Linear" color="currentColor" />}
                       disabled={!lab.recipe.icon}

@@ -231,7 +231,7 @@ function ExternalTrainingRecords({ showToast }: Props) {
         />
         <div className="lret-toolbar__ctas">
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             icon={<CsvIcon size={20} color="currentColor" />}
             loading={download.isBusy('report')}
             loadingLabel="Download Report"
@@ -301,11 +301,11 @@ function ExternalTrainingRecords({ showToast }: Props) {
               <p className="confirm-modal-body">The record will be removed and can't be recovered.</p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={() => setToDelete(null)}>
+              <Button hierarchy="tertiary" onClick={() => setToDelete(null)}>
                 Cancel
               </Button>
               <Button
-                semantic="danger"
+                intent="danger"
                 onClick={() => {
                   deleteRecord(toDelete.id)
                   showToast('success', 'Course deleted')

@@ -482,7 +482,7 @@ function CourseFeed() {
           <p className="confirm-modal-body">{LEAVE_BODY}</p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined" onClick={backToCourse}>
+          <Button hierarchy="secondary" onClick={backToCourse}>
             {item.kind === 'lesson' ? 'Exit Course' : 'Exit'}
           </Button>
           <Button onClick={() => setLeaveOpen(false)}>{item.kind === 'lesson' ? 'Resume Quiz' : 'Resume'}</Button>

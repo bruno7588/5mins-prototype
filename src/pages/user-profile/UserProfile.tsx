@@ -734,7 +734,7 @@ function UserProfile() {
                   What it opens is not designed yet. */}
               {(isOwn || externalViewer === 'admin') && (
                 <div className="up-ctas">
-                  <Button variant="filled">
+                  <Button hierarchy="primary">
                     Edit Profile
                   </Button>
                 </div>
@@ -782,7 +782,7 @@ function UserProfile() {
                 Assign Courses flow with this person already chosen (Courses → Review). */}
             <div className="up-view-ctas">
               {!isLearnerView && (
-                <Button variant="outlined" onClick={() => setAssignOpen(true)}>
+                <Button hierarchy="secondary" onClick={() => setAssignOpen(true)}>
                   Assign Courses
                 </Button>
               )}
@@ -923,10 +923,10 @@ function UserProfile() {
           </div>
         </div>
         <div className="confirm-modal-actions up-unenrol-actions">
-          <Button variant="outlined-2" onClick={() => setUnenrolTarget(null)}>
+          <Button hierarchy="tertiary" onClick={() => setUnenrolTarget(null)}>
             Cancel
           </Button>
-          <Button semantic="danger" onClick={confirmUnenrol}>
+          <Button intent="danger" onClick={confirmUnenrol}>
             Unenrol
           </Button>
         </div>

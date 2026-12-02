@@ -30,7 +30,7 @@ function CourseCertificateCard({ unlocked, onGetCertificate }: CourseCertificate
         </p>
       </div>
       {unlocked ? (
-        <Button variant="filled" onClick={onGetCertificate}>
+        <Button hierarchy="primary" onClick={onGetCertificate}>
           Get Certificate
         </Button>
       ) : (

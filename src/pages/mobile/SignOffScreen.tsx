@@ -139,12 +139,12 @@ function SignOffScreen({ courseId, onClose, onSigned }: SignOffScreenProps) {
 
       <footer className="m-signoff__footer">
         {step === 'handover' ? (
-          <Button variant="filled" size="lg" className="m-signoff__cta" onClick={() => setStep('form')}>
+          <Button hierarchy="primary" size="lg" className="m-signoff__cta" onClick={() => setStep('form')}>
             Continue as Licence Holder
           </Button>
         ) : step === 'form' ? (
           <Button
-            variant="filled"
+            hierarchy="primary"
             size="lg"
             className="m-signoff__cta"
             disabled={!form.complete}
@@ -160,11 +160,11 @@ function SignOffScreen({ courseId, onClose, onSigned }: SignOffScreenProps) {
             Review Details
           </Button>
         ) : step === 'done' ? (
-          <Button variant="filled" size="lg" className="m-signoff__cta" disabled={!form.agreed} onClick={signOff}>
+          <Button hierarchy="primary" size="lg" className="m-signoff__cta" disabled={!form.agreed} onClick={signOff}>
             {DONE_ACTION}
           </Button>
         ) : (
-          <Button variant="filled" size="lg" className="m-signoff__cta" onClick={onSigned}>
+          <Button hierarchy="primary" size="lg" className="m-signoff__cta" onClick={onSigned}>
             {handbackAction(form.learnerName)}
           </Button>
         )}

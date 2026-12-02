@@ -108,7 +108,7 @@ export function MobileSituationalQuestions({
               <p className="m-sittest__leavebody">{LEAVE_BODY}</p>
             </div>
             <div className="m-sittest__leaveactions">
-              <Button variant="outlined" size="md" onClick={onClose}>
+              <Button hierarchy="secondary" size="md" onClick={onClose}>
                 Exit
               </Button>
               <Button size="md" onClick={() => setLeaveOpen(false)}>

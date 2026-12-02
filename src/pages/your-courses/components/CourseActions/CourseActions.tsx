@@ -52,10 +52,10 @@ export function DeleteCourseDialog({
             <p className="confirm-modal-body">The course will be removed and can't be recovered.</p>
           </div>
           <div className="confirm-modal-actions">
-            <Button variant="outlined-2" onClick={onCancel}>
+            <Button hierarchy="tertiary" onClick={onCancel}>
               Cancel
             </Button>
-            <Button semantic="danger" onClick={onConfirm}>
+            <Button intent="danger" onClick={onConfirm}>
               Delete Course
             </Button>
           </div>

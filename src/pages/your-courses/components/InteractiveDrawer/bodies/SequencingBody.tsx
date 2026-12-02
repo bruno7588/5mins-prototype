@@ -192,7 +192,7 @@ function SequencingBody({ draft, onChange, readOnly = false }: BodyProps<Sequenc
       {!readOnly && (
       <div className="iq-drawer__row-actions">
         <Button
-          variant="text"
+          hierarchy="text"
           className="iq-drawer__add-btn"
           icon={<Add size={20} color="currentColor" variant="Linear" />}
           onClick={() => setSteps([...steps, makeRow()])}

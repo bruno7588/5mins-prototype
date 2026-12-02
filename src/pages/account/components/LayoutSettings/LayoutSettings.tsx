@@ -135,7 +135,7 @@ function LayoutSettings() {
             Edit Theme
           </Button>
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             disabled={!brandTheme}
             onClick={() => {
               setBrandTheme(null)
@@ -173,14 +173,14 @@ function LayoutSettings() {
                 }}
               />
               <Button
-                variant="outlined"
+                hierarchy="secondary"
                 icon={<Eye size={20} color="currentColor" variant="Linear" />}
                 onClick={() => setPreviewOpen(true)}
               >
                 Preview
               </Button>
               <Button
-                variant="outlined-2"
+                hierarchy="tertiary"
                 disabled={company.image.kind === 'default'}
                 onClick={() => {
                   setCompanyDefault('default-01')

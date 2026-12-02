@@ -578,7 +578,7 @@ function AddExternalTrainingDrawer({ open, lockedPersonId, record: initialRecord
                   </p>
                   <div className="aetd-cert-actions">
                     <Button
-                      variant="outlined-2"
+                      hierarchy="tertiary"
                       onClick={() => certInputRef.current?.click()}
                     >
                       {certificate ? 'Change File' : 'Upload Certificate'}

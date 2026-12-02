@@ -471,7 +471,7 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
       icon={false}
       disabled={!draftMatchesCommitted}
     >
-      <Button variant="outlined" size="md" disabled={draftMatchesCommitted} onClick={() => onCommit([...draftIds], leftOut)}>
+      <Button hierarchy="secondary" size="md" disabled={draftMatchesCommitted} onClick={() => onCommit([...draftIds], leftOut)}>
         {draftIds.size === 0 ? 'Select People' : `Select ${draftIds.size} ${draftIds.size === 1 ? 'Person' : 'People'}`}
       </Button>
     </Tooltip>

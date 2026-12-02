@@ -269,7 +269,7 @@ function RowActionsMenu({
                 {items.length > 0 && <div className="ram-divider" role="separator" />}
                 <div className="ram-footer">
                   {footerActions.map((action) => (
-                    <Button key={action.key} variant="text" role="menuitem" icon={action.icon} onClick={() => handleSelect(action.key)}>
+                    <Button key={action.key} hierarchy="text" role="menuitem" icon={action.icon} onClick={() => handleSelect(action.key)}>
                       {action.label}
                     </Button>
                   ))}

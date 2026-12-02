@@ -124,7 +124,7 @@ function ExtendDueDateModal({ count, courseName, onClose, onApply }: ExtendDueDa
         />
       </div>
 
-      <Button variant="filled" onClick={apply} disabled={!canApply} className="edd__cta">
+      <Button hierarchy="primary" onClick={apply} disabled={!canApply} className="edd__cta">
         Update Due Date
       </Button>
     </ConfirmModal>

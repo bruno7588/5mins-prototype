@@ -193,7 +193,7 @@ function InteractiveDrawer({ type, initial = null, onSave, onDirtyChange }: Prop
               keeps it in place and disables it until there is something to show,
               rather than letting the footer change shape as the form fills in. */}
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             disabled={!previewQuestion}
             onClick={() => setPreviewing(true)}
           >

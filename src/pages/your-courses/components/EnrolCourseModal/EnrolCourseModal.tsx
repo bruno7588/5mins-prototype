@@ -184,7 +184,7 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
         action={action}
         backAction={
           step !== 'people' && (
-            <Button variant="outlined-2" size="lg" onClick={() => setStep(ORDER[ORDER.indexOf(step) - 1])}>
+            <Button hierarchy="tertiary" size="lg" onClick={() => setStep(ORDER[ORDER.indexOf(step) - 1])}>
               Back
             </Button>
           )
@@ -278,11 +278,11 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
           <p className="confirm-modal-body">The people, dates and sponsor you've chosen will be lost if you exit now.</p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setConfirmDiscard(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmDiscard(false)}>
             Keep Editing
           </Button>
           <Button
-            semantic="warning"
+            intent="warning"
             onClick={() => {
               setConfirmDiscard(false)
               onClose()

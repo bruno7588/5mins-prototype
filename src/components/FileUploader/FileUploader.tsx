@@ -105,7 +105,7 @@ export function FileUploader({
   /* One label in every state, as in the Library. stopPropagation: the zone behind it
      opens the picker too, and both firing opened it twice. */
   const selectButton = buttonVariant === 'text' ? (
-    <Button variant="text" size="sm" onClick={e => { e.stopPropagation(); openPicker() }}>
+    <Button hierarchy="text" size="sm" onClick={e => { e.stopPropagation(); openPicker() }}>
       {buttonLabel}
     </Button>
   ) : (

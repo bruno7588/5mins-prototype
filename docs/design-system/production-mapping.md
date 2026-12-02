@@ -35,7 +35,7 @@ Figma `10825:3269` · Prototype `Button` · Doc [buttons.md](buttons.md) · **`@
 
 | Figma property | Figma values | Prototype | `@web/ui` prop / value | Status | Notes |
 |---|---|---|---|---|---|
-| Variant | Filled / Outlined / Outlined-2 / Text / Link | `variant` `filled` / `outlined` / `outlined-2` / `text` / `link` | | | |
+| Variant | Filled / Outlined / Tertiary / Text / Link | `variant` `filled` / `outlined` / `outlined-2` / `text` / `link` | | | |
 | Semantic | Primary / Danger / Warning / Success / AI | `semantic` `primary` / `danger` / `warning` / `success` / `ai` | | | AI only with Filled and Outlined |
 | Size | Large / Medium / Small | `size` `lg` / `md` / `sm` | | | Figma default Large |
 | State | Enabled / Hover / Pressed / Focus | CSS | | | Focus: 2px ring, 2px offset |

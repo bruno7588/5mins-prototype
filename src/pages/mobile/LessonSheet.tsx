@@ -65,7 +65,7 @@ function LessonSheet({ lesson, onClose, onOpenLink, onDownload, hidden }: Lesson
                 />
               ))}
               {lesson.deepDiveUrl && (
-                <Button variant="link" className="m-lsheet__link" icon={<Link21 size={16} color="currentColor" variant="Linear" />} onClick={() => onOpenLink(lesson.deepDiveUrl!, 'deep-dive')}>
+                <Button hierarchy="link" className="m-lsheet__link" icon={<Link21 size={16} color="currentColor" variant="Linear" />} onClick={() => onOpenLink(lesson.deepDiveUrl!, 'deep-dive')}>
                   {deepDiveLabel}
                 </Button>
               )}

@@ -60,7 +60,7 @@ function SignOffCard({ state, record, onStart }: SignOffCardProps) {
                     : 'Find your personal licence holder and hand them your device. They fill in their licence details.'}
                 </p>
               </div>
-              <Button variant="filled" disabled={state === 'locked'} onClick={onStart}>
+              <Button hierarchy="primary" disabled={state === 'locked'} onClick={onStart}>
                 Sign-Off
               </Button>
             </>

@@ -112,7 +112,7 @@ function CompanyRolesTab({ roles, onCreateRole, onEditRole, onDuplicateRole, onD
           <p className="roles-empty-state__description">Create your first role or copy one from the 5Mins library.</p>
         </div>
         <div className="roles-empty-state__cta">
-          <Button variant="outlined" onClick={onBrowseLibrary}>
+          <Button hierarchy="secondary" onClick={onBrowseLibrary}>
             Browse 5Mins Roles
           </Button>
           <Button icon={<Add size={20} color="currentColor" />} onClick={onCreateRole}>Create New Role

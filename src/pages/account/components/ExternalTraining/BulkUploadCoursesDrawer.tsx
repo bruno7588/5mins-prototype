@@ -179,7 +179,7 @@ function BulkUploadCoursesDrawer({ open, onClose, onAdded }: Props) {
             <h3 className="aet-step__title">Use our template</h3>
             <p className="aet-text">
               Download our CSV file and fill it in following the template.{' '}
-              <Button variant="link" onClick={() => setPreview((p) => !p)} aria-expanded={preview}>
+              <Button hierarchy="link" onClick={() => setPreview((p) => !p)} aria-expanded={preview}>
                 {preview ? 'Hide Preview' : 'Preview'}
               </Button>
             </p>
@@ -190,7 +190,7 @@ function BulkUploadCoursesDrawer({ open, onClose, onAdded }: Props) {
             </Collapse>
             <div className="aet-step__action">
               <Button
-                variant="text"
+                hierarchy="text"
                 icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
                 onClick={() => download('approved-courses-template.csv', TEMPLATE)}
               >
@@ -249,7 +249,7 @@ function BulkUploadCoursesDrawer({ open, onClose, onAdded }: Props) {
           {filter === 'error' && count('error') > 0 && (
             <div>
               <Button
-                variant="text"
+                hierarchy="text"
                 icon={<DocumentDownload size={20} color="currentColor" variant="Linear" />}
                 onClick={() =>
                   download(

@@ -139,7 +139,7 @@ function EditThemeModal({ open, initialMode, onClose, onApply }: EditThemeModalP
       </div>
 
       <div className="confirm-modal-actions acl-edit__actions">
-        <Button variant="outlined-2" onClick={onClose}>
+        <Button hierarchy="tertiary" onClick={onClose}>
           Cancel
         </Button>
         <Button onClick={() => onApply(draft)}>Apply Changes</Button>

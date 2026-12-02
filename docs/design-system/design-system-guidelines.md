@@ -116,7 +116,7 @@ Every component doc follows `_template.md`: Usage, then Figma to code. Read the 
 | Avatars, badges, chips, icon-button hover / Side Drawer | `--radius-full` (square company / instructor avatar `--radius-sm`) / none (flush) |
 
 ### What overlay for…
-- Delete or hard-to-undo confirmation, quick yes/no → **Dialog** (`semantic="danger"` when destructive)
+- Delete or hard-to-undo confirmation, quick yes/no → **Dialog** (`intent="danger"` when destructive)
 - Feedback after an action → **Toast**
 - Short form on one record, content preview → **Modal**
 - Long form, editing many fields, settings, detail view → **Side Drawer**

@@ -495,7 +495,7 @@ function LearningRecordsTab({ showToast }: { showToast: (type: 'success', messag
             className="lr__search"
           />
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             icon={<CsvIcon size={20} color="currentColor" />}
             loading={download.isBusy('report')}
             loadingLabel="Download Report"
@@ -507,7 +507,7 @@ function LearningRecordsTab({ showToast }: { showToast: (type: 'success', messag
             /* Every certificate the table lists, as one ZIP. The prototype stores no files, so it confirms with a toast. */
             <Tooltip text="No certificates to download" icon={false} disabled={withCertificate > 0}>
               <Button
-                variant="outlined"
+                hierarchy="secondary"
                 icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
                 disabled={!withCertificate}
                 loading={download.isBusy('certs')}

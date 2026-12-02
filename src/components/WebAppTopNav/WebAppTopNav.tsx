@@ -37,10 +37,10 @@ function WebAppTopNav({ live = false }: WebAppTopNavProps) {
         <Logo size={22} />
       </button>
       <div className="mt-topnav__right">
-        <Button variant="text-2" icon={<Mobile size={20} color="currentColor" variant="Linear" />} {...inert}>
+        <Button hierarchy="text-2" icon={<Mobile size={20} color="currentColor" variant="Linear" />} {...inert}>
           Get App
         </Button>
-        <Button variant="outlined-2" icon={<Add size={20} color="currentColor" variant="Linear" />} {...inert}>
+        <Button hierarchy="tertiary" icon={<Add size={20} color="currentColor" variant="Linear" />} {...inert}>
           Create
         </Button>
         <div className="mt-topnav__icons">

@@ -95,7 +95,7 @@ function SituationalTestPreview({ title, brief, questions, media, onClose }: Pro
                   total={questions.length}
                   showHearts={false}
                   action={
-                    <Button variant="text" size="sm" onClick={() => setBriefOpen(true)}>
+                    <Button hierarchy="text" size="sm" onClick={() => setBriefOpen(true)}>
                       View Brief
                     </Button>
                   }

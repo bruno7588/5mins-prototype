@@ -130,7 +130,7 @@ function YourCoursesList() {
           <div className="courses-list-headline">
             <h2 className="courses-list-title">Your Courses</h2>
             <div className="courses-list-cta">
-              <Button variant="outlined" onClick={() => setAssignOpen(true)}>
+              <Button hierarchy="secondary" onClick={() => setAssignOpen(true)}>
                 Assign Courses
               </Button>
               <Button icon={<Add size={20} color="currentColor" />} onClick={() => navigate('/create-course')}>

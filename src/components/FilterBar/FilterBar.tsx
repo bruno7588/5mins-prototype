@@ -56,7 +56,7 @@ export const FilterBarAddButton = forwardRef<
     <div className="filter-bar__add" ref={ref}>
       <Tooltip text={disabledReason} position="Top" icon={false} disabled={!disabled}>
         <Button
-          variant="text"
+          hierarchy="text"
           size="md"
           icon={<Add size={20} color="currentColor" variant="Linear" />}
           aria-haspopup="listbox"
@@ -150,7 +150,7 @@ function FilterBar({
           <div className="filter-bar__actions">
             {renderAddFilter('actions')}
             <Tooltip text="No filters to clear" position="Top" icon={false} disabled={count > 0}>
-              <Button variant="text" size="md" className="filter-bar__clear" disabled={count === 0} onClick={onClearAll}>
+              <Button hierarchy="text" size="md" className="filter-bar__clear" disabled={count === 0} onClick={onClearAll}>
                 Clear All
               </Button>
             </Tooltip>

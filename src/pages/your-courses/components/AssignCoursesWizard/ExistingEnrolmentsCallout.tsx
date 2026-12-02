@@ -55,7 +55,7 @@ function ExistingEnrolmentsCallout({
               </label>
             )}
           </div>
-          <Button variant="text" size="md" className="acw-existing__view" onClick={() => setViewing(true)}>
+          <Button hierarchy="text" size="md" className="acw-existing__view" onClick={() => setViewing(true)}>
             View People
           </Button>
         </div>

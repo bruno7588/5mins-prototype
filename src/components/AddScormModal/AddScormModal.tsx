@@ -57,7 +57,7 @@ function AddScormModal({ onClose, editRow, onPreview, onPublish }: AddScormModal
               <div className="add-scorm-header-actions">
                 {isEdit ? (
                   <>
-                    <Button size="lg" variant="outlined" icon={<Eye size={20} color="currentColor" variant="Linear" />} onClick={onPreview}>
+                    <Button size="lg" hierarchy="secondary" icon={<Eye size={20} color="currentColor" variant="Linear" />} onClick={onPreview}>
                       Preview
                     </Button>
                     <Button size="lg" onClick={onClose}>Update SCORM</Button>
@@ -104,7 +104,7 @@ function AddScormModal({ onClose, editRow, onPreview, onPublish }: AddScormModal
                 <p className="add-scorm-thumbnail-desc">
                   Upload a 256 x 256 px image, PNG or JPEG format. This image shows up in your lesson thumbnails.
                 </p>
-                <Button variant="outlined-2" onClick={() => setImageModalOpen(true)}>
+                <Button hierarchy="tertiary" onClick={() => setImageModalOpen(true)}>
                   {thumbnailUrl ? 'Change Thumbnail' : 'Add Thumbnail'}
                 </Button>
               </div>

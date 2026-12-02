@@ -570,8 +570,8 @@ function AddImageModal({
                 <>
                   {/* DS AI Outlined, Medium (Library 11210:5329). */}
                   <Button
-                    semantic="ai"
-                    variant="outlined"
+                    intent="ai"
+                    hierarchy="secondary"
                     icon={<SparkleIcon size={20} gradient />}
                     onClick={handleGenerate}
                   >
@@ -581,7 +581,7 @@ function AddImageModal({
                 </>
               ) : (
                 <Button
-                  semantic="ai"
+                  intent="ai"
                   icon={<SparkleIcon size={20} />}
                   onClick={handleGenerate}
                   disabled={prompt.trim().length === 0}
@@ -679,7 +679,7 @@ function AddImageModal({
 
       {tab === 'upload' && upload.confirm && (
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={onClose}>Cancel</Button>
+          <Button hierarchy="tertiary" onClick={onClose}>Cancel</Button>
           <Button disabled={!staged} onClick={handleStagedSave}>Save</Button>
         </div>
       )}

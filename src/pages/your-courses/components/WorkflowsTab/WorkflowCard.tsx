@@ -60,7 +60,7 @@ function WorkflowCard({
           </div>
           <p className="workflow-card__desc">
             Send each manager an email of their team's courses, due in the next 30 days.{' '}
-            <Button variant="link" onClick={onPreview}>
+            <Button hierarchy="link" onClick={onPreview}>
               Preview Email Template
             </Button>
           </p>

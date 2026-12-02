@@ -159,7 +159,7 @@ function FiveMinsRolesTab({ onCopy, onCreateRole }: Props) {
       width: '0 0 104px',
       align: 'right',
       render: (role) => (
-        <Button variant="outlined"
+        <Button hierarchy="secondary"
           onClick={() => onCopy(role)}
         >
           Copy

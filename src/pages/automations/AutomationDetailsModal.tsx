@@ -640,11 +640,11 @@ function AutomationDetailsModal({
           </p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setConfirmDiscard(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmDiscard(false)}>
             Keep Editing
           </Button>
           <Button
-            semantic="warning"
+            intent="warning"
             onClick={() => {
               setConfirmDiscard(false)
               onClose()
@@ -676,11 +676,11 @@ function AutomationDetailsModal({
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
           {/* Names what staying keeps, not a bare Cancel (5mins-copy-review). */}
-          <Button variant="outlined-2" onClick={() => setPendingActionType(null)}>
+          <Button hierarchy="tertiary" onClick={() => setPendingActionType(null)}>
             Keep {actionType === 'programs' ? 'Program' : 'Courses'}
           </Button>
           <Button
-            semantic="warning"
+            intent="warning"
             onClick={() => {
               if (pendingActionType) onActionTypeChange?.(automation.id, pendingActionType)
               setPendingActionType(null)
@@ -763,7 +763,7 @@ function AutomationDetailsModal({
         )}
 
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={() => setReviewing(false)}>
+          <Button hierarchy="tertiary" onClick={() => setReviewing(false)}>
             Back to Edit
           </Button>
           <Button

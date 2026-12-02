@@ -138,14 +138,14 @@ function ActionButton({ tab, state }: { tab: CalendarTab; state: CalendarItem['a
   }
   if (state === 'attended') {
     return (
-      <Button semantic="success" icon={<TickCircle size={20} color="currentColor" variant="Linear" />}>
+      <Button intent="success" icon={<TickCircle size={20} color="currentColor" variant="Linear" />}>
         Attended
       </Button>
     )
   }
   if (state === 'missed') {
     return (
-      <Button semantic="danger" icon={<CloseCircle size={20} color="currentColor" variant="Bold" />}>
+      <Button intent="danger" icon={<CloseCircle size={20} color="currentColor" variant="Bold" />}>
         Didn’t Attend
       </Button>
     )

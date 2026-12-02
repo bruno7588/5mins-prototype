@@ -27,7 +27,7 @@ The floating pill at the bottom centre of the page that, once rows are selected,
 **Do**
 - Mount it unconditionally and let `count` drive it; the bar animates itself in above 0 and out at 0.
 - Pass `onClear` that empties the selection, and a `label` noun when "selected" alone is vague ("enrolments selected").
-- Render filled actions with the shared `Button` (`src/components/Button`): default for the primary action, `semantic="danger"` for destructive ones, leading icons through its `icon` prop.
+- Render filled actions with the shared `Button` (`src/components/Button`): default for the primary action, `intent="danger"` for destructive ones, leading icons through its `icon` prop.
 - Order actions by how the flow reads; there is no fixed position for the filled action (People puts Reactivate before Delete).
 - Group several actions behind an "Actions" dropdown: a `RowActionsMenu` with `placement="top"`, `caret={false}` and `triggerClassName="bulk-bar-btn bulk-bar-btn--outlined bulk-bar-trigger"`, with an `ArrowDown2` chevron in `.bulk-bar-trigger-chevron`.
 - Route destructive bulk actions through a `ConfirmModal` ([doc](confirm-modal.md)) before they run.
@@ -46,7 +46,7 @@ The Library component draws its actions with `Buttons` (Medium) and `Dropdown` i
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
 | Count (text) | "3 selected" | `count`, `label` | `number`, `string` | rendered as `{count} {label}` |
-| Actions | Buttons | children | `<Button>` / `<Button semantic="danger">` | shared Button, Medium |
+| Actions | Buttons | children | `<Button>` / `<Button intent="danger">` | shared Button, Medium |
 | Actions | Menu | child class | `.bulk-bar-btn--outlined` + `.bulk-bar-trigger` | Dropdown look on a `RowActionsMenu` trigger |
 
 - **Figma only:** none.

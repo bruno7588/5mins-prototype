@@ -147,7 +147,7 @@ function ProgramBuilder() {
         primaryAction={
           activeTab === 'Courses' && !scheduleOnly ? (
             <Button
-              variant="outlined-2"
+              hierarchy="tertiary"
               icon={<Add size={20} color="currentColor" variant="Linear" />}
               onClick={() => setPickerOpen(true)}
             >

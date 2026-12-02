@@ -179,7 +179,7 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
         action={action}
         backAction={
           step !== 'courses' && (
-            <Button variant="outlined-2" size="lg" onClick={() => setStep(step === 'review' && !preset ? 'people' : 'courses')}>
+            <Button hierarchy="tertiary" size="lg" onClick={() => setStep(step === 'review' && !preset ? 'people' : 'courses')}>
               Back
             </Button>
           )
@@ -224,11 +224,11 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
           </p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setConfirmDiscard(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmDiscard(false)}>
             Keep Editing
           </Button>
           <Button
-            semantic="warning"
+            intent="warning"
             onClick={() => {
               setConfirmDiscard(false)
               onClose()

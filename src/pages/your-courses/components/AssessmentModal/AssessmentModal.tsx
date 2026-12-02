@@ -423,7 +423,7 @@ function AssessmentModal({ type, initial = null, onClose, onAdd, sidebarIcons, v
               {images.length < MAX_IMAGE_OPTIONS && (
               <div className="assessment-modal-image-add-row">
                 <Button
-                  variant="text"
+                  hierarchy="text"
                   className="assessment-modal-image-add"
                   icon={<Add size={20} color="currentColor" variant="Linear" />}
                   onClick={handleAddImageOption}
@@ -516,7 +516,7 @@ function AssessmentModal({ type, initial = null, onClose, onAdd, sidebarIcons, v
             {/* As in the interactive drawer: beside Save, disabled until there is
                 something to show. */}
             {(type === 'single-choice' || isImageMode) && (
-              <Button variant="outlined-2" disabled={!previewQuestion} onClick={() => setPreviewing(true)}>
+              <Button hierarchy="tertiary" disabled={!previewQuestion} onClick={() => setPreviewing(true)}>
                 Preview
               </Button>
             )}

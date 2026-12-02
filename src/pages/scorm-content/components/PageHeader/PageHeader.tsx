@@ -16,7 +16,7 @@ function PageHeader() {
       <div className="sc-page-header-top">
         <h2 className="sc-page-header-title">Create course</h2>
         <div className="sc-page-header-actions">
-          <Button variant="outlined" disabled>Save Draft</Button>
+          <Button hierarchy="secondary" disabled>Save Draft</Button>
           <Button disabled>Create Course</Button>
           <CloseButton variant="fullscreen" className="sc-page-header-close" />
         </div>

@@ -88,7 +88,7 @@ function AccountSettingsScreen({ onLogOut }: { onLogOut: () => void }) {
       ))}
 
       <Button
-        variant="outlined"
+        hierarchy="secondary"
         size="md"
         className="m-acct__logout"
         icon={<LogoutCurve size={20} color="currentColor" variant="Linear" />}

@@ -290,8 +290,8 @@ function AIGenerateDrawer({ open, onComplete, lessonTitle }: AIGenerateDrawerPro
               transition={arriveTransition(reduce)}
             >
               <Button onClick={handleSave}>Save</Button>
-              <Button variant="outlined" onClick={handleDiscard}>Discard</Button>
-              <Button variant="outlined-2" onClick={() => setPreviewing(true)}>Preview</Button>
+              <Button hierarchy="secondary" onClick={handleDiscard}>Discard</Button>
+              <Button hierarchy="tertiary" onClick={() => setPreviewing(true)}>Preview</Button>
               <ToastContainer toasts={toasts} className="ai-drawer-toasts" />
             </motion.div>
           ) : undefined

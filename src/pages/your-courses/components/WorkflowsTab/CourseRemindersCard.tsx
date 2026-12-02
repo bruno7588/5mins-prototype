@@ -164,7 +164,7 @@ function CourseRemindersCard({ enabled, reminders, onToggle, onChange }: Props) 
                     </span>
                     <span className="course-reminders-row__actions">
                       <Button
-                        variant="text-2"
+                        hierarchy="text-2"
                         icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
                         onClick={() => setModal({ mode: 'edit', id: r.id })}
                         disabled={!enabled}
@@ -199,7 +199,7 @@ function CourseRemindersCard({ enabled, reminders, onToggle, onChange }: Props) 
                   <span className="course-reminders-row__text">before due date</span>
                   <span className="course-reminders-row__actions">
                     <Button
-                      variant="text-2"
+                      hierarchy="text-2"
                       icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
                       onClick={() => setModal({ mode: 'edit', id: r.id })}
                       disabled={!enabled}
@@ -229,7 +229,7 @@ function CourseRemindersCard({ enabled, reminders, onToggle, onChange }: Props) 
       {/* Add Reminder eases in and out with the card toggle (Collapse). */}
       <Collapse open={enabled}>
         <div ref={addWrapRef} className={`course-reminders-add-wrap${customReminders.length > 0 ? ' course-reminders-add-wrap--after-custom' : ''}`}>
-          <Button icon={<Add size={20} color="currentColor" variant="Linear" />} variant="text"
+          <Button icon={<Add size={20} color="currentColor" variant="Linear" />} hierarchy="text"
             className="course-reminders-add"
             onClick={() => setModal({ mode: 'add' })}
           >Add Reminder
@@ -264,12 +264,12 @@ function CourseRemindersCard({ enabled, reminders, onToggle, onChange }: Props) 
               </p>
             </div>
             <div className="confirm-modal-actions confirm-modal-actions--center">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => setDeletingId(null)}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 onClick={() => {
                   handleRemove(deleting.id)
                   setDeletingId(null)

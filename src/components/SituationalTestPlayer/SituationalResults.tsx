@@ -71,7 +71,7 @@ export function SituationalResults({ score, attemptsLeft, variant, onReview, onR
   const actions = (
     <div className="st-res__actions">
       {canRetake ? (
-        <Button variant="outlined" size={size} onClick={onRetake}>
+        <Button hierarchy="secondary" size={size} onClick={onRetake}>
           {variant === 'mobile' ? 'Retake Situational Test' : 'Retake Test'}
         </Button>
       ) : null}

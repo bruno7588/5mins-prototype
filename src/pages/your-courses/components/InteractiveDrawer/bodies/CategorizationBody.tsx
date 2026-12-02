@@ -154,7 +154,7 @@ function CategorizationBody({ draft, onChange, readOnly = false }: BodyProps<Cat
                 })}
                 {!readOnly && (
                   <Button
-                    variant="text"
+                    hierarchy="text"
                     className="iq-drawer__add-btn"
                     icon={<Add size={20} color="currentColor" variant="Linear" />}
                     onClick={() => onChange({ ...draft, items: [...items, makeRow('', category.id)] })}

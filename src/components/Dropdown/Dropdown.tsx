@@ -432,7 +432,7 @@ function Dropdown({
           {footerLink && (
             <li className="dropdown-footer">
               <Button
-                variant={footerLink.icon ? 'text-2' : 'link'}
+                hierarchy={footerLink.icon ? 'text-2' : 'link'}
                 icon={footerLink.icon}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {

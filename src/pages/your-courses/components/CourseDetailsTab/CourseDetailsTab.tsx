@@ -80,7 +80,7 @@ function CourseDetailsTab({ draft, onChange }: Props) {
               {/* Same button as the lesson editor's thumbnail row (LessonEditorModal),
                   down to the leading Linear sparkle, so the two read as one control. */}
               <Button
-                variant="outlined-2"
+                hierarchy="tertiary"
                 icon={<SparkleIcon size={20} variant="Linear" color="currentColor" />}
                 onClick={() => setImageModalOpen(true)}
               >

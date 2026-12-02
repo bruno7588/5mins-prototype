@@ -28,7 +28,7 @@ Colours are semantic tokens resolving per mode (see `colors.md`).
 
 **Do**
 - Mount it once in the app shell (`App.tsx`), never per page.
-- Keep Exit Admin as the Outlined-2 `Button`, size Small (`size="sm"`, Bold 12).
+- Keep Exit Admin as the Tertiary `Button`, size Small (`size="sm"`, Bold 12).
 - Icon-only buttons: 36px, circular `var(--radius-full)` hover on `--page-background-hover`, 20px glyphs in `--text-primary` (Moon/Sun Bold, Logout Bold), with a Tooltip naming the action. They sit flush in one group, so the hover circles carry the 16px spacing between glyphs.
 - Hide an icon button's tooltip while its menu is open.
 - Give the icon buttons an `aria-label`; the theme toggle also carries `aria-pressed`.
@@ -37,7 +37,7 @@ Colours are semantic tokens resolving per mode (see `colors.md`).
 - Don't add page-specific actions to the top nav.
 - Don't use a squared hover on the icon buttons.
 
-**Canonical spec:** height 70px; `var(--page-background)` with a `1px solid var(--border)` bottom edge; padding `var(--space-s) var(--space-l) var(--space-s) var(--space-xl)` (the right 24px plus the icon button's 8px inset puts the last glyph 32px from the edge, where Figma's 32px right padding puts its bare 20px glyph, so the visible edge matches; do not raise it to 32px); logo 102×22; Exit Admin Small Outlined-2; 16px from Exit Admin to the first glyph and between glyphs; icon buttons 36px, `var(--radius-full)`, 20px `--text-primary` glyphs. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5385:20137` (Admin large `5385:20161`).
+**Canonical spec:** height 70px; `var(--page-background)` with a `1px solid var(--border)` bottom edge; padding `var(--space-s) var(--space-l) var(--space-s) var(--space-xl)` (the right 24px plus the icon button's 8px inset puts the last glyph 32px from the edge, where Figma's 32px right padding puts its bare 20px glyph, so the visible edge matches; do not raise it to 32px); logo 102×22; Exit Admin Small Tertiary; 16px from Exit Admin to the first glyph and between glyphs; icon buttons 36px, `var(--radius-full)`, 20px `--text-primary` glyphs. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5385:20137` (Admin large `5385:20161`).
 
 **Prototype:** `src/components/TopNav/TopNav.tsx`
 - No props. Logo and Exit Admin go to `/workspace`; the Moon/Sun button calls `useTheme().toggle`; the Logout button opens a menu (Log Out, Mobile App).
@@ -318,10 +318,10 @@ Shared elements:
 | Variant | Left | Right (CTA cluster) |
 |---|---|---|
 | **Web app · large** | Logo (content column is centred at 1536px, `padding-left: 32px`) | gap 24: **Get App** text button (Bold 14 `--text-secondary` + 20px `Mobile` icon, 4px gap) · **Create** outlined button (Bold 14 `--text-primary`, 1px `--text-primary` border, `8px 16px`, radius 8, + 20px `Add` icon) · icon group gap 16: `FlashCircle` 24px (4px padding) + events/calendar 24px with an 8px `--danger-500` notification dot at its top-right |
-| **Admin · large** | Logo, with a 16px-gap slot before it for the sidebar expand/collapse control | gap 16: **Exit Admin** Outlined-2 Small button (Bold **12** `--text-primary`, 1px `--border-elevated` border, `8px 16px`, radius 12) · `Moon` (theme toggle) · `Logout` (Bold), both `--text-primary`, 20px as in Figma |
+| **Admin · large** | Logo, with a 16px-gap slot before it for the sidebar expand/collapse control | gap 16: **Exit Admin** Tertiary Small button (Bold **12** `--text-primary`, 1px `--border-elevated` border, `8px 16px`, radius 12) · `Moon` (theme toggle) · `Logout` (Bold), both `--text-primary`, 20px as in Figma |
 | **Admin · small** (375) | Hamburger menu icon 32px | gap 12: **Exit Admin** (same as large) · 34×34 icon button (radius 4) with 21px logout icon |
 
-- The Exit Admin button is the **Outlined-2** family (border follows text colour, not primary); see `buttons.md`.
+- The Exit Admin button is the **Tertiary** family (border follows text colour, not primary); see `buttons.md`.
 - Icon-only buttons take the standard circular hover backdrop (`--page-background-hover`, radius-full).
 
 ### Menu items
@@ -443,7 +443,7 @@ The learner **course-inside-a-program** header uses this component as the first 
 
 ## Related
 
-- `buttons.md` - Outlined / Outlined-2 / text buttons in the top nav
+- `buttons.md` - Outlined / Tertiary / text buttons in the top nav
 - `alerts-toast.md` - the Tooltip spec (collapsed-hover flyout)
 - `iconography.md` - Iconsax Bold (Web app) vs Linear (Admin) icon variants
 - `5mins-colors` (colors.md) - `--text-selected` ramp and surface tokens

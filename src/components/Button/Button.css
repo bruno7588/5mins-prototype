@@ -417,3 +417,10 @@
   .ds-btn { transition: none; }
   .ds-btn__spinner { animation-duration: 1.6s; }
 }
+
+/* ── Chevron (Library Chevron=true) — Tertiary rests it in Text-secondary; hover and
+   press hand it the label colour. Other hierarchies inherit the label colour. ── */
+.ds-btn--outlined-2 .ds-btn__chevron { color: var(--text-secondary); }
+.ds-btn--outlined-2:hover:not(:disabled) .ds-btn__chevron,
+.ds-btn--outlined-2:active:not(:disabled) .ds-btn__chevron,
+.ds-btn--outlined-2:disabled .ds-btn__chevron { color: inherit; }

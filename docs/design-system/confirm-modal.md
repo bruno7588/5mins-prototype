@@ -33,8 +33,8 @@ The Dialog spec itself (types, icons, button colours per type) lives in [overlay
 - Pass `ariaLabel` naming the dialog ("Extend due date", "Confirm mark as completed").
 - For a dialog, leave `closable` off: no close X, and only the buttons close it. For a short modal, pass `closable` (close X, Escape and backdrop close).
 - Compose the content from `.confirm-modal-header` (add `--center` for icon dialogs), `.confirm-modal-icon`, `.confirm-modal-title`, `.confirm-modal-body` and `.confirm-modal-actions`.
-- End with `<Button variant="outlined-2">Cancel</Button>` followed by the commit button, both Medium.
-- Use `semantic="danger"` for destructive commits and `semantic="warning"` for discarding unsaved changes.
+- End with `<Button hierarchy="tertiary">Cancel</Button>` followed by the commit button, both Medium.
+- Use `intent="danger"` for destructive commits and `intent="warning"` for discarding unsaved changes.
 - Block closing while the commit is running (`onClose={() => !busy && cancel()}`) and show `loading` on the commit button.
 - Set the width of a short modal through `className` (e.g. `.edd { width: 600px; }`), not by restyling `.confirm-modal`.
 
@@ -51,7 +51,7 @@ The Dialog spec itself (types, icons, button colours per type) lives in [overlay
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
 | Component | Dialog / Modal | `closable` | `false` (default) / `true` | Dialog: no close X, buttons only. Modal: close X, Escape and backdrop close |
-| Dialog > Type | Error / Warning / Info / Success | n/a | composed | No `type` prop. The type is the icon you put in `.confirm-modal-icon` and the commit `Button`: Error `semantic="danger"`, Warning `semantic="warning"`, Info and Success the default primary |
+| Dialog > Type | Error / Warning / Info / Success | n/a | composed | No `type` prop. The type is the icon you put in `.confirm-modal-icon` and the commit `Button`: Error `intent="danger"`, Warning `intent="warning"`, Info and Success the default primary |
 | Dialog > Icon | True / False | n/a | composed | Include or omit the `.confirm-modal-icon` child |
 | Dialog > Secondary text | True / False | n/a | composed | Include or omit `.confirm-modal-body` |
 | Dialog > Info (slot) | content | `children` | `ReactNode` | Title, body and action row |
@@ -87,7 +87,7 @@ The Dialog spec itself (types, icons, button colours per type) lives in [overlay
    │  ├─ .confirm-modal-icon   optional, rendered at 56px by the shared CSS whatever size the call site passes
    │  ├─ .confirm-modal-title
    │  └─ .confirm-modal-body
-   └─ .confirm-modal-actions   Cancel (Outlined-2) + commit
+   └─ .confirm-modal-actions   Cancel (Tertiary) + commit
 ```
 
 - **Portal:** renders into `document.body`. A confirm opened from inside a panel with its own `z-index` (the automations details modal is 90) would otherwise be trapped in that stacking context, under the top nav at 100.
@@ -136,5 +136,5 @@ See the Dialog and Modal samples in [overlays.md](overlays.md#examples).
 ## Related
 
 - [overlays.md](overlays.md) - Dialog, Modal, Side Drawer and Bottom Sheet spec
-- [buttons.md](buttons.md) - Outlined-2 Cancel and semantic commit buttons
+- [buttons.md](buttons.md) - Tertiary Cancel and semantic commit buttons
 - [alerts-toast.md](alerts-toast.md) - Toast, for feedback after an action

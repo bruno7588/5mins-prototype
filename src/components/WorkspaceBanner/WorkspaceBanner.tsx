@@ -275,7 +275,7 @@ function CourseSlide({
       </div>
 
       <div className="wsb__footer">
-        <Button variant="outlined-2" onClick={onViewCourses}>
+        <Button hierarchy="tertiary" onClick={onViewCourses}>
           View My Courses
         </Button>
         <Button onClick={onOpen}>Start Course</Button>

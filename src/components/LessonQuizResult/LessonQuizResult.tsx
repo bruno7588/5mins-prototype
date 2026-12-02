@@ -63,7 +63,7 @@ function LessonQuizResult({ results, points, attemptsLeft, variant, onRetake, on
       </div>
       <div className="lqr__actions">
         {canRetake ? (
-          <Button variant="outlined" size={size} onClick={onRetake}>
+          <Button hierarchy="secondary" size={size} onClick={onRetake}>
             Retake Quiz
           </Button>
         ) : null}

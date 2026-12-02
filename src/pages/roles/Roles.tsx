@@ -328,12 +328,12 @@ function Roles() {
               </p>
             </div>
             <div className="confirm-modal-actions confirm-modal-actions--center">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => setHrisRemoveTarget(null)}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 onClick={() => removeMappingNow(hrisRemoveTarget)}
               >
                 Remove Mapping
@@ -359,7 +359,7 @@ function Roles() {
               </p>
             </div>
             <div className="confirm-modal-actions confirm-modal-actions--center">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => { setDeleteRole(null); setDeleteConfirmInput('') }}
               >
                 Close
@@ -410,12 +410,12 @@ function Roles() {
               />
             </div>
             <div className="confirm-modal-actions confirm-modal-actions--center">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => { setDeleteRole(null); setDeleteConfirmInput('') }}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 disabled={deleteConfirmInput !== 'Delete'}
                 onClick={handleDeleteConfirm}
               >

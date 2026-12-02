@@ -76,7 +76,7 @@ function EventDetailsDrawer({ open, event: liveEvent, onClose }: Props) {
             ) : null}
           </div>
           <div className="event-drawer__actions">
-            <Button variant="outlined-2" icon={<CalendarAdd size={20} color="currentColor" variant="Linear" />}>
+            <Button hierarchy="tertiary" icon={<CalendarAdd size={20} color="currentColor" variant="Linear" />}>
               Add to Calendar
             </Button>
             <Button>Register</Button>

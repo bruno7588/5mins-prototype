@@ -457,8 +457,8 @@ function ContentTable({ variant = 'lessons', onLessonClick, onAddContent, aiQuiz
               />
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeDeleteModal}>Cancel</Button>
-              <Button semantic="danger"
+              <Button hierarchy="tertiary" onClick={closeDeleteModal}>Cancel</Button>
+              <Button intent="danger"
                 disabled={confirmInput !== 'Delete'}
                 onClick={confirmDelete}
               >

@@ -380,7 +380,7 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
                     )}
                   </div>
                   <div className="roles-btn-tooltip-wrapper">
-                    <Button variant="outlined"
+                    <Button hierarchy="secondary"
                       disabled={!name.trim() || isDuplicateName}
                       onClick={handleSkipToManual}
                     >
@@ -424,7 +424,7 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
                   >
                     {isCopy ? 'Copy Role' : 'Create Role'}
                   </Button>
-                  <Button variant="outlined-2"
+                  <Button hierarchy="tertiary"
                     onClick={onClose}
                   >
                     Cancel
@@ -806,12 +806,12 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
             />
           </div>
           <div className="confirm-modal-actions confirm-modal-actions--center">
-            <Button variant="outlined-2"
+            <Button hierarchy="tertiary"
               onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmInput('') }}
             >
               Cancel
             </Button>
-            <Button semantic="danger"
+            <Button intent="danger"
               disabled={deleteConfirmInput !== 'Delete'}
               onClick={handleDelete}
             >

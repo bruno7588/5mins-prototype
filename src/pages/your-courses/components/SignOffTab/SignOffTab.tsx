@@ -227,7 +227,7 @@ function SignOffTab() {
           ariaLabel="Search for learners or licence holders"
           className="cd-signoff-search"
         />
-        <Button variant="outlined-2" onClick={downloadCsv} icon={<CsvIcon size={20} color="currentColor" />}>
+        <Button hierarchy="tertiary" onClick={downloadCsv} icon={<CsvIcon size={20} color="currentColor" />}>
           Download CSV
         </Button>
       </div>

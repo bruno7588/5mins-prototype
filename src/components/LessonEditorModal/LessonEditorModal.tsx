@@ -160,7 +160,7 @@ function LessonEditorModal({ lesson, isNew, onClose, onPublish, onQuizReviewed, 
                     {isVideo ? 'the first frame of the video' : 'a default image'} as lesson thumbnail.
                   </p>
                   <Button
-                    variant="outlined-2"
+                    hierarchy="tertiary"
                     icon={<SparkleIcon size={20} variant="Linear" color="currentColor" />}
                   >
                     Change Thumbnail

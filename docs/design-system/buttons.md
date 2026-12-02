@@ -1,15 +1,17 @@
 ---
 name: 5mins-buttons
-description: Button component system for 5Mins.ai - Filled, Outlined, Outlined-2, Text, and Link variants; Danger/Warning/Success semantic families (filled, outlined, text); AI gradient buttons; three sizes; Enabled/Hover/Pressed/Disabled/Loading states; leading-icon support. Use when implementing any button, CTA, or clickable action.
+description: Button component system for 5Mins.ai - Hierarchy Primary, Secondary, Tertiary, Text and Link; Intent Default/Danger/Warning/Success (Primary, Secondary, Text) and AI gradient buttons; trailing Chevron for menu buttons; three sizes; Enabled/Hover/Pressed/Disabled/Loading states; leading-icon support. Use when implementing any button, CTA, or clickable action.
 ---
 
 # Buttons
 
-Triggers a single action, with the variant telling the user how important or how risky that action is.
+Triggers a single action. **Hierarchy** tells the user how important the action is; **Intent** tells them what kind of action it is (Library rename, 2026-12-01: Variant → Hierarchy, Semantic → Intent).
 
 **Code:** `import Button from '@/components/Button/Button'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `10825:3269` (parent frame `5453:38273`)
-**Last verified:** 2026-09-29
+**Last verified:** 2026-12-01
+
+**Naming (Library 2026-12-01):** Hierarchy Primary = filled, Secondary = outlined, Tertiary = neutral outlined (not text-only); Text and Link unchanged. Intent Default / Danger / Warning / Success / AI. The appearance sections below still describe the look as "filled" and "outlined".
 
 All colours are semantic tokens. Both light- and dark-mode resolutions are listed because the two modes use different state ladders.
 
@@ -18,10 +20,11 @@ All colours are semantic tokens. Both light- and dark-mode resolutions are liste
 **Intent:** triggers a single action the user chooses to take, with the variant telling them how important or how risky that action is.
 
 **Use when**
-- The user commits, saves, submits or starts something (filled primary).
-- A secondary action sits beside the primary one, such as Save Draft or Add Content (outlined).
-- The user backs out of a dialog, modal or drawer (Cancel, outlined-2).
-- The action destroys or removes something (`semantic="danger"`), or is a Hugo AI action (`semantic="ai"`).
+- The user commits, saves, submits or starts something (Primary).
+- A secondary action sits beside the primary one, such as Save Draft or Add Content (Secondary).
+- The user backs out of a dialog, modal or drawer (Cancel, Tertiary).
+- The button opens a menu of actions, such as Download ▾ or Reports (N) ▾ (`chevron`).
+- The action destroys or removes something (`intent="danger"`), or is a Hugo AI action (`intent="ai"`).
 
 **Don't use when**
 - The action applies to one row of a table or list → use the row kebab menu ([doc](row-actions-menu.md))
@@ -30,13 +33,13 @@ All colours are semantic tokens. Both light- and dark-mode resolutions are liste
 
 **Do**
 - Use the shared component: `import Button from '@/components/Button/Button'`.
-- Keep Filled for the one most important action in the view.
-- Pair Cancel as `variant="outlined-2"`. In dialogs Cancel comes before the filled or danger commit button; in side-drawer footers the filled primary comes first, then Cancel.
-- Use `variant="outlined"` for secondary actions (Save Draft, Add Content), not for Cancel.
-- Use `semantic="danger"` for the commit button of a destructive confirmation.
+- Keep Primary for the one most important action in the view.
+- Pair Cancel as `hierarchy="tertiary"`. In dialogs Cancel comes before the filled or danger commit button; in side-drawer footers the filled primary comes first, then Cancel.
+- Use `hierarchy="secondary"` for secondary actions (Save Draft, Add Content), not for Cancel.
+- Use `intent="danger"` for the commit button of a destructive confirmation.
 - Keep modal, dialog and drawer footers at the default Medium size; use `size="sm"` in table rows and compact lists.
 - Put icons in the leading `icon` slot: Iconsax at 16/20/24px with `color="currentColor"`.
-- Keep `trailingIcon` for disclosure controls whose Figma shows a trailing chevron.
+- Use `chevron` for a button that opens a menu (Intent Default; Primary, Secondary or Tertiary). Keep `trailingIcon` for other disclosure glyphs.
 - Show async work with `loading`; add `loadingLabel` ("Marking…", "Generating…") when the wait is long enough that a bare spinner leaves the user guessing.
 - Where it helps, name what the commit button acts on (the count or the person), so it reads differently from the button that opened the dialog.
 - Write labels in Title Case ("Save Changes", "Delete Report").
@@ -50,18 +53,20 @@ All colours are semantic tokens. Both light- and dark-mode resolutions are liste
 - Don't use `--text-button-foreground` for semantic filled labels; they stay `--neutral-25` in both modes.
 - Don't use `--primary-500` as text on white, and don't write raw hex or px values; use the tokens below.
 
-### Variant selection
+### Hierarchy selection
 
-- **Filled** - primary CTA, form submits, the one most-important action on the page
-- **Outlined** - secondary actions (Save Draft, Download, Add Content), not Cancel
-- **Outlined-2** - Cancel (paired with Filled, including every dialog footer) and other neutral actions that shouldn't read as brand-coloured at rest
+- **Primary** (filled) - primary CTA, form submits, the one most-important action on the page
+- **Secondary** (outlined) - secondary actions (Save Draft, Download, Add Content), not Cancel
+- **Tertiary** (neutral outlined, not text-only) - Cancel (paired with Primary, including every dialog footer) and other neutral actions that shouldn't read as brand-coloured at rest
 - **Text** - inline, subtle actions
 - **Text-2** - the neutral Text: inline actions inside forms (e.g. "Add Provider" under a field) that shouldn't read as brand-coloured at rest; `--text-primary` at rest, the Text hover and pressed ladder on interaction
 - **Link** - navigation-like actions within content
 
-### Semantic selection
+### Intent selection
 
-**Primary (Cyan):** default · **Danger (Red):** delete/destructive · **Warning (Orange):** consequence-laden actions · **Success (Green):** confirm/complete · **AI (Gradient):** Hugo AI and AI-powered features
+Independent of Hierarchy.
+
+**Default (Cyan):** default · **Danger (Red):** delete/destructive · **Warning (Orange):** consequence-laden actions · **Success (Green):** confirm/complete · **AI (Gradient):** Hugo AI and AI-powered features
 
 ### Size selection
 
@@ -69,25 +74,27 @@ All colours are semantic tokens. Both light- and dark-mode resolutions are liste
 
 ### Quick reference
 
-| Action | Variant | Semantic | Size |
-|--------|---------|----------|------|
-| Main CTA | Filled | Primary | Large |
-| Form submit | Filled | Primary | Medium |
-| Cancel | Outlined-2 | Primary | Medium |
-| Delete | Filled | Danger | Medium |
-| Neutral tertiary | Outlined-2 | Primary | Medium |
-| Inline link | Link | Primary | n/a |
-| AI feature | Filled (gradient) | AI | Medium |
-| Mark complete | Filled | Success | Medium |
+| Action | Hierarchy | Intent | Size |
+|--------|-----------|--------|------|
+| Main CTA | Primary | Default | Large |
+| Form submit | Primary | Default | Medium |
+| Cancel | Tertiary | Default | Medium |
+| Delete | Primary | Danger | Medium |
+| Neutral action | Tertiary | Default | Medium |
+| Menu button (Download ▾, Reports ▾) | Primary / Secondary / Tertiary + Chevron | Default | Medium |
+| Inline link | Link | Default | n/a |
+| AI feature | Primary (gradient) | AI | Medium |
+| Mark complete | Primary | Success | Medium |
 
-**Canonical spec:** height Small 32px / Medium 41px / Large 48px; radius `var(--radius-sm)` (12px); Poppins Bold 12px / 14px / 16px (H6 / H5 / H4); Link is Paragraph S / M / L medium, underlined; Medium padding 10px `var(--space-ml)` (20px); icon gap `var(--space-xs)` (4px) Small, `var(--space-s)` (8px) Medium and Large; Text buttons use 4px at Medium too. Filled `var(--primary-button-background)` with `var(--text-button-foreground)` label; Outlined-2 `var(--border-elevated)` 1px border with `var(--text-primary)` label; disabled `var(--button-background-disabled)` + `var(--text-button-disabled)`; focus 2px `var(--focus-ring)` outline, 2px offset. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `10825:3269` (parent frame `5453:38273`).
+**Canonical spec:** height Small 32px / Medium 41px / Large 48px; radius `var(--radius-sm)` (12px); Poppins Bold 12px / 14px / 16px (H6 / H5 / H4); Link is Paragraph S / M / L medium, underlined; Medium padding 10px `var(--space-ml)` (20px); icon gap `var(--space-xs)` (4px) Small, `var(--space-s)` (8px) Medium and Large; Text buttons use 4px at Medium too. Filled `var(--primary-button-background)` with `var(--text-button-foreground)` label; Tertiary `var(--border-elevated)` 1px border with `var(--text-primary)` label; disabled `var(--button-background-disabled)` + `var(--text-button-disabled)`; focus 2px `var(--focus-ring)` outline, 2px offset. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `10825:3269` (parent frame `5453:38273`).
 
 ## Figma to code
 
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
-| Variant | Filled / Outlined / Outlined-2 / Text / Link | `variant` | `filled` (default) / `outlined` / `outlined-2` / `text` / `text-2` / `link` | one-to-one; `text-2` is code-only so far (neutral Text, 2026-11-05), not yet in the Library |
-| Semantic | Primary / Danger / Warning / Success / AI | `semantic` | `primary` (default) / `danger` / `warning` / `success` / `ai` | one-to-one. AI exists only with Filled and Outlined, and the props type rejects `semantic="ai"` with any other variant; `variant="outlined-2"` with a semantic renders the Outlined treatment, `variant="link"` with a semantic renders the Text treatment |
+| Hierarchy | Primary / Secondary / Tertiary / Text / Link | `hierarchy` | `primary` (default) / `secondary` / `tertiary` / `text` / `text-2` / `link` | one-to-one; `text-2` is code-only so far (neutral Text, 2026-11-05), not yet in the Library |
+| Intent | Default / Danger / Warning / Success / AI | `intent` | `default` (default) / `danger` / `warning` / `success` / `ai` | one-to-one. AI exists only with Primary and Secondary, and the props type rejects `intent="ai"` with any other hierarchy; `hierarchy="tertiary"` with an intent renders the Secondary treatment, `hierarchy="link"` with an intent renders the Text treatment |
+| Chevron | false / true | `chevron` | `true` / omitted | trailing ArrowDown2 (16/20/24 by size) for a button that opens a menu. Library has it for Intent Default × Primary / Secondary / Tertiary. On Tertiary it rests `--text-secondary` and takes the label colour on hover and press (`.ds-btn__chevron`) |
 | Size | Large / Medium / Small | `size` | `lg` / `md` (default) / `sm` | Figma default is Large; code default is `md` |
 | State | Enabled / Hover / Pressed / Focus | n/a | CSS `:hover`, `:active`, `:focus-visible` | states are CSS, not props. Focus draws a 2px `Primary-500` ring 2px outside the button (a `Focus ring` layer) |
 | State | Loading | `loading` | `true` / `false` | |
@@ -97,33 +104,34 @@ All colours are semantic tokens. Both light- and dark-mode resolutions are liste
 | Icon glyph (instance swap) | any Iconsax icon | `icon` | `<Add size={20} color="currentColor" />` | swap the glyph in Figma; code takes the matching Iconsax node |
 | Label (text) | free text | `children` | Title Case string | |
 
-The component composes one appearance class from `(semantic, variant)`: `ds-btn--filled`, `ds-btn--danger-outlined`, `ds-btn--ai`, etc. Semantic families (danger/warning/success) mirror filled/outlined/text; AI is filled + outlined only. See `Button.css` for the full class matrix.
+The component composes one appearance class from `(intent, hierarchy)`. The CSS class names keep the earlier Variant names (Primary → `ds-btn--filled`, Secondary → `ds-btn--outlined`, Tertiary → `ds-btn--outlined-2`), so hand-built menu triggers that borrow them keep working: `ds-btn--filled`, `ds-btn--danger-outlined`, `ds-btn--ai`, etc. Intent families (danger/warning/success) mirror Primary/Secondary/Text; AI is Primary + Secondary only. See `Button.css` for the full class matrix.
 
 - **Figma only:** the `State=n/a` value exists only to pair with `Disabled=true`.
-- **Code only:** `trailingIcon` (disclosure controls only), `loadingLabel` (labelled loading, see States).
+- **Code only:** `trailingIcon` (disclosure glyphs other than the chevron), `loadingLabel` (labelled loading, see States).
 
 **Props**
 
 ```tsx
 import Button from '@/components/Button/Button';
 
-type ButtonVariant = 'filled' | 'outlined' | 'outlined-2' | 'text' | 'link';
-type ButtonSemantic = 'primary' | 'danger' | 'warning' | 'success' | 'ai';
+type ButtonHierarchy = 'primary' | 'secondary' | 'tertiary' | 'text' | 'text-2' | 'link';
+type ButtonIntent = 'default' | 'danger' | 'warning' | 'success' | 'ai';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;    // default 'filled'
-  semantic?: ButtonSemantic;  // default 'primary'
+  hierarchy?: ButtonHierarchy; // default 'primary'
+  intent?: ButtonIntent;       // default 'default'
   size?: ButtonSize;          // default 'md'
   icon?: ReactNode;           // leading icon, rendered BEFORE the label
-  trailingIcon?: ReactNode;   // AFTER the label, disclosure controls only
+  chevron?: boolean;          // trailing ArrowDown2, a button that opens a menu
+  trailingIcon?: ReactNode;   // AFTER the label, other disclosure glyphs
   loading?: boolean;
   loadingLabel?: string;      // word shown beside the spinner while loading
   children?: ReactNode;
 }
 ```
 
-**Size and state coverage in Figma.** One component set serves both modes. Primary variants (Filled/Outlined/Outlined-2/Text/Link) and AI/AI-Outlined cover all three sizes. Semantic coverage:
+**Size and state coverage in Figma.** One component set serves both modes. Primary variants (Filled/Outlined/Tertiary/Text/Link) and AI/AI-Outlined cover all three sizes. Semantic coverage:
 
 | Family | Sizes in Figma |
 |--------|----------------|
@@ -167,7 +175,7 @@ Any call site that visually relies on a trailing icon should be re-checked again
 
 ## Variants
 
-### Filled (default)
+### Primary (filled, default)
 
 The ladder is **mode-aware**: light gets darker on interaction, dark gets *lighter* on hover, and the label flips to dark on the bright dark-mode fill. Token values are in [Tokens](#tokens).
 
@@ -182,7 +190,7 @@ The ladder is **mode-aware**: light gets darker on interaction, dark gets *light
 .btn-filled:disabled { background: var(--button-background-disabled); color: var(--text-button-disabled); }
 ```
 
-### Outlined
+### Secondary (outlined)
 
 **Transparent at rest.** Fill ladder: transparent → **16% Primary-500 tint on hover** → transparent on press. Border and text share one colour per state:
 
@@ -193,7 +201,7 @@ The ladder is **mode-aware**: light gets darker on interaction, dark gets *light
 | Pressed | transparent | `--primary-button-background-pressed` | Primary-900 `#002C31` | Primary-600 `#00AFC4` |
 | Disabled | transparent | `--text-disabled` | Neutral-300 | Neutral-400 |
 
-Hover steps the chrome along the filled ladder (light Primary-800, dark Primary-400) on top of the 16% fill. Outlined-2 disabled keeps its `--border-elevated` border with a `--text-disabled` label.
+Hover steps the chrome along the filled ladder (light Primary-800, dark Primary-400) on top of the 16% fill. Tertiary disabled keeps its `--border-elevated` border with a `--text-disabled` label.
 
 ```css
 .btn-outlined {
@@ -218,7 +226,7 @@ Hover steps the chrome along the filled ladder (light Primary-800, dark Primary-
 }
 ```
 
-### Outlined-2
+### Tertiary (neutral outlined)
 
 Neutral at rest: `--border-elevated` hairline + `--text-primary` label, transparent fill. Hover/Pressed are **identical to Outlined** (16% cyan tint on hover, brand chrome). Use for tertiary actions where the brand colour should only surface on interaction. Has Loading in all three sizes.
 
@@ -245,7 +253,7 @@ No background, border, or padding, just the label. Same chrome ladder as Outline
 .btn-text:disabled { color: var(--text-disabled); }        /* note: --text-disabled, not --text-button-disabled */
 ```
 
-**Text-2** (`variant="text-2"`) is the same box-less button with a neutral rest colour, as Outlined-2 is to Outlined: `color: var(--text-primary)` at rest; hover, pressed and disabled as Text. Added 2026-11-05 at Bruno's request; not yet in the Library.
+**Text-2** (`hierarchy="text-2"`) is the same box-less button with a neutral rest colour, as Tertiary is to Outlined: `color: var(--text-primary)` at rest; hover, pressed and disabled as Text. Added 2026-11-05 at Bruno's request; not yet in the Library.
 
 ### Link
 
@@ -277,7 +285,7 @@ Use for navigation-like actions within content. No box, no padding, no icon. Lin
 .btn-link.btn-sm   { line-height: 1.2; }  /* Paragraph S medium */
 ```
 
-### Semantic variants
+### Intent variants
 
 Semantic **filled labels are always `Neutral-25`** (`--neutral-25`, both modes); do **not** use `--text-button-foreground`, which flips dark in dark mode. Semantic **outlined** follows the same fill ladder as primary Outlined but with a **24%** hover tint (vs 16% for primary). The semantic families (Danger, Warning, Success) all darken on hover in both modes; only the primary filled button lightens on dark hover. Semantic-text variants (Danger/Warning/Success-text) are first-class, and Loading exists for the semantic-outlined families.
 
@@ -552,18 +560,18 @@ Everything else is the plain Loading state: disabled background, 20px `currentCo
 
 ```tsx
 {/* Primary + secondary pair */}
-<Button variant="outlined-2">Cancel</Button>
-<Button variant="filled">Save Changes</Button>
+<Button hierarchy="tertiary">Cancel</Button>
+<Button hierarchy="primary">Save Changes</Button>
 
 {/* Destructive confirmation */}
-<Button variant="outlined-2">Cancel</Button>
-<Button semantic="danger">Delete Course</Button>
+<Button hierarchy="tertiary">Cancel</Button>
+<Button intent="danger">Delete Course</Button>
 
 {/* AI action */}
-<Button semantic="ai" icon={<AiGenerateIcon size={20} />}>Generate</Button>
+<Button intent="ai" icon={<AiGenerateIcon size={20} />}>Generate</Button>
 
 {/* Labelled loading */}
-<Button semantic="ai" loading={busy} loadingLabel="Generating" icon={<SparkleIcon />}>
+<Button intent="ai" loading={busy} loadingLabel="Generating" icon={<SparkleIcon />}>
   Generate Insights
 </Button>
 ```

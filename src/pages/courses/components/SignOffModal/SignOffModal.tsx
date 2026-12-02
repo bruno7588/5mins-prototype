@@ -95,7 +95,7 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
 
   const action =
     step === 'handover' ? (
-      <Button size="lg" variant="filled" data-autofocus onClick={() => setStep('form')}>
+      <Button size="lg" hierarchy="primary" data-autofocus onClick={() => setStep('form')}>
         Continue as Licence Holder
       </Button>
     ) : step === 'form' ? (
@@ -103,7 +103,7 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
       <Tooltip text={form.missingHint} position="Top" alignment="End" icon={false} disabled={form.complete}>
         <Button
           size="lg"
-          variant="filled"
+          hierarchy="primary"
           disabled={!form.complete}
           loading={form.busy}
           loadingLabel="Loading..."
@@ -120,12 +120,12 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
     ) : step === 'done' ? (
       /* Disabled until the licence holder ticks the declaration above it. */
       <Tooltip text="Tick the confirmation." position="Top" alignment="End" icon={false} disabled={form.agreed}>
-        <Button size="lg" variant="filled" disabled={!form.agreed} onClick={signOff}>
+        <Button size="lg" hierarchy="primary" disabled={!form.agreed} onClick={signOff}>
           {DONE_ACTION}
         </Button>
       </Tooltip>
     ) : (
-      <Button size="lg" variant="filled" autoFocus onClick={handBack}>
+      <Button size="lg" hierarchy="primary" autoFocus onClick={handBack}>
         {handbackAction(form.learnerName)}
       </Button>
     )
@@ -143,11 +143,11 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
       action={action}
       backAction={
         step === 'done' ? (
-          <Button size="lg" variant="outlined-2" onClick={() => setStep('form')}>
+          <Button size="lg" hierarchy="tertiary" onClick={() => setStep('form')}>
             Edit Details
           </Button>
         ) : step === 'handback' ? null : (
-          <Button size="lg" variant="outlined-2" disabled={form.busy} onClick={close}>
+          <Button size="lg" hierarchy="tertiary" disabled={form.busy} onClick={close}>
             Cancel
           </Button>
         )

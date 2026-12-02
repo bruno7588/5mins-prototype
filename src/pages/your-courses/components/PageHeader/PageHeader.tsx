@@ -74,7 +74,7 @@ function PageHeader({
         <div className="page-header-actions">
           {leadingAction}
           {!hideSecondary && (
-            <Button variant="outlined" disabled={secondaryDisabled} onClick={onSecondary}>
+            <Button hierarchy="secondary" disabled={secondaryDisabled} onClick={onSecondary}>
               {secondaryLabel}
             </Button>
           )}

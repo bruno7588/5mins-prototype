@@ -39,8 +39,8 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 **Do**
 - Build it on `ConfirmModal` ([doc](confirm-modal.md)) without `closable`; it portals to `<body>` and traps focus.
 - Let the action buttons be the only way out: no Close (×), no backdrop click, no Escape.
-- End with an Outlined-2 Cancel followed by the commit button, both Medium.
-- Use `semantic="danger"` for destructive commits and `semantic="warning"` for discarding unsaved changes.
+- End with an Tertiary Cancel followed by the commit button, both Medium.
+- Use `intent="danger"` for destructive commits and `intent="warning"` for discarding unsaved changes.
 
 **Don't**
 - Don't render a dialog inside a panel that sets its own `z-index`; it gets trapped under that stacking context. `ConfirmModal` portals for this reason.
@@ -91,7 +91,7 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 **Do**
 - Make it 720px wide, full height, with `role="dialog"` and `aria-modal="true"`.
 - Build it with `SideDrawer`: it puts the `CloseButton` top-right, closes on backdrop press, and ignores Escape. Escape still closes menus, tooltips and pickers inside the drawer.
-- Pin the footer: a divider, then the filled primary button followed by the Outlined-2 Cancel.
+- Pin the footer: a divider, then the filled primary button followed by the Tertiary Cancel.
 - Open confirmations from a drawer with `ConfirmModal`; its overlay sits above drawers.
 
 **Don't**
@@ -131,7 +131,7 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
 | Dialog (component) | n/a | `ConfirmModal` `closable` | `false` (default) | Buttons are the only way out |
-| Dialog > Type | Error / Warning / Info / Success | n/a | composed | No `type` prop: the type icon goes in `.confirm-modal-icon`; commit `Button` Error `semantic="danger"`, Warning `semantic="warning"`, Info and Success default primary |
+| Dialog > Type | Error / Warning / Info / Success | n/a | composed | No `type` prop: the type icon goes in `.confirm-modal-icon`; commit `Button` Error `intent="danger"`, Warning `intent="warning"`, Info and Success default primary |
 | Dialog > Icon | True / False | n/a | composed | Include or omit `.confirm-modal-icon` |
 | Dialog > Secondary text | True / False | n/a | composed | Include or omit `.confirm-modal-body` |
 | Dialog > Info (slot) | content | `ConfirmModal` `children` | `ReactNode` | |
@@ -234,7 +234,7 @@ A compact, centered overlay for critical decisions. Dialogs block the page until
 │   Secondary text of the dialog      │  ← Paragraph L (16px Regular), optional
 │                                     │
 │     ┌──────────┐  ┌──────────┐      │
-│     │  Cancel   │  │  Action  │      │  ← Outlined-2 Cancel + filled buttons
+│     │  Cancel   │  │  Action  │      │  ← Tertiary Cancel + filled buttons
 │     └──────────┘  └──────────┘      │
 │                                     │
 └─────────────────────────────────────┘
@@ -286,7 +286,7 @@ A compact, centered overlay for critical decisions. Dialogs block the page until
 }
 ```
 
-**CTA row:** always two buttons side by side, an Outlined-2 Cancel (`<Button variant="outlined-2">`) and a filled (primary) button; colours per type are under Variants.
+**CTA row:** always two buttons side by side, an Tertiary Cancel (`<Button hierarchy="tertiary">`) and a filled (primary) button; colours per type are under Variants.
 
 ```css
 .dialog__cta {
@@ -401,7 +401,7 @@ A centered overlay panel for focused tasks with moderate content. Modals include
 }
 ```
 
-**CTA row:** two centred buttons, an Outlined-2 Cancel (`<Button variant="outlined-2">`) then a filled primary, `var(--space-m)` (16px) apart (Figma Modal `7479:4350`). In code a `closable` ConfirmModal gets `.confirm-modal--modal`, which sets `.confirm-modal-actions` to that 16px gap.
+**CTA row:** two centred buttons, an Tertiary Cancel (`<Button hierarchy="tertiary">`) then a filled primary, `var(--space-m)` (16px) apart (Figma Modal `7479:4350`). In code a `closable` ConfirmModal gets `.confirm-modal--modal`, which sets `.confirm-modal-actions` to that 16px gap.
 
 ```css
 .modal__cta {
@@ -490,7 +490,7 @@ A right-anchored panel that slides in from the edge of the viewport. The drawer 
 }
 ```
 
-The Side Drawer CTA section uses **two buttons** side by side: a filled primary button followed by an Outlined-2 Cancel (`<Button variant="outlined-2">`).
+The Side Drawer CTA section uses **two buttons** side by side: a filled primary button followed by an Tertiary Cancel (`<Button hierarchy="tertiary">`).
 
 ```css
 /* Filled primary (prefer <Button>) */
@@ -507,7 +507,7 @@ The Side Drawer CTA section uses **two buttons** side by side: a filled primary 
   cursor: pointer;
 }
 
-/* Outlined-2 Cancel (prefer <Button variant="outlined-2">) */
+/* Tertiary Cancel (prefer <Button hierarchy="tertiary">) */
 .side-drawer__btn-secondary {
   background: transparent;
   color: var(--text-primary);
@@ -549,10 +549,10 @@ All four icons render at 56×56px; the Info icon sits inside a plain flex wrappe
 
 | Type | Cancel Button | Filled Button |
 |------|----------------|---------------|
-| **Error** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Outlined-2) | `background: var(--danger-500)` / text `var(--neutral-25)` |
-| **Warning** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Outlined-2) | `background: var(--button-warning-background)` / text `var(--neutral-25)` |
-| **Info** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Outlined-2) | `background: var(--primary-button-background, #00AFC4)` / text `var(--text-button-foreground, #F9F9FA)` |
-| **Success** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Outlined-2) | `background: var(--primary-button-background, #00AFC4)` / text `var(--text-button-foreground, #F9F9FA)` |
+| **Error** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Tertiary) | `background: var(--danger-500)` / text `var(--neutral-25)` |
+| **Warning** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Tertiary) | `background: var(--button-warning-background)` / text `var(--neutral-25)` |
+| **Info** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Tertiary) | `background: var(--primary-button-background, #00AFC4)` / text `var(--text-button-foreground, #F9F9FA)` |
+| **Success** | `border: 1px solid var(--border-elevated)` / text `var(--text-primary)` (Tertiary) | `background: var(--primary-button-background, #00AFC4)` / text `var(--text-button-foreground, #F9F9FA)` |
 
 **Pattern:** Error and Warning use high-contrast/urgent colors. Info and Success share the primary cyan brand color, reinforcing positive or neutral actions.
 
@@ -575,7 +575,7 @@ All four icons render at 56×56px; the Info icon sits inside a plain flex wrappe
 | **Backdrop click** | Does nothing | Closes | Closes |
 | **Escape key** | Does nothing | Closes | Does nothing |
 | **Header style** | Centered, type icon | Left-aligned, section header | Left-aligned, section header |
-| **CTA buttons** | 2 (type-colored) | 2 (Outlined-2 Cancel + primary, centred, 16px gap) | 2 (primary, sticky footer) |
+| **CTA buttons** | 2 (type-colored) | 2 (Tertiary Cancel + primary, centred, 16px gap) | 2 (primary, sticky footer) |
 | **Scrollable content** | No | Optional | Yes (flex body) |
 
 ## States
@@ -668,8 +668,8 @@ import Button from '@/components/Button/Button'
     <p className="confirm-modal-body">This can't be undone. Recipients will stop receiving it.</p>
   </div>
   <div className="confirm-modal-actions">
-    <Button variant="outlined-2" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button semantic="danger" loading={busy} onClick={handleDelete}>Delete Report</Button>
+    <Button hierarchy="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
+    <Button intent="danger" loading={busy} onClick={handleDelete}>Delete Report</Button>
   </div>
 </ConfirmModal>
 ```
@@ -704,7 +704,7 @@ import Button from '@/components/Button/Button'
   footer={
     <>
       <Button onClick={handleSave}>Save</Button>
-      <Button variant="outlined-2" onClick={() => setOpen(false)}>Cancel</Button>
+      <Button hierarchy="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
     </>
   }
 >
@@ -729,6 +729,6 @@ import Button from '@/components/Button/Button'
 ## Related
 
 - [confirm-modal.md](confirm-modal.md) - the shell behind Dialog and centred Modal
-- [buttons.md](buttons.md) - Outlined-2 Cancel and semantic commit buttons
+- [buttons.md](buttons.md) - Tertiary Cancel and semantic commit buttons
 - [alerts-toast.md](alerts-toast.md) - Toast, for feedback after an action
 - [layout.md](layout.md) - scrim values

@@ -55,7 +55,7 @@ function ProviderModal({ open, provider, onClose, onSaved }: Props) {
           helperText={submitted && error ? error : undefined}
         />
         <div className="aet-modal__actions">
-          <Button variant="outlined-2" onClick={onClose}>
+          <Button hierarchy="tertiary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit">{provider ? 'Save Changes' : 'Save Provider'}</Button>

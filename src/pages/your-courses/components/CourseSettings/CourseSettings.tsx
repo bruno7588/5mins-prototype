@@ -166,7 +166,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
             <>
               Add this course to a relevant category (e.g., Compliance, Marketing). These courses would show up in
               the &ldquo;Your Workspace&rdquo; page. You can edit these categories from{' '}
-              <Button variant="link" onClick={() => window.open('https://app.5mins.ai/admin/account-settings?tab=5', '_blank', 'noreferrer')}>
+              <Button hierarchy="link" onClick={() => window.open('https://app.5mins.ai/admin/account-settings?tab=5', '_blank', 'noreferrer')}>
                 Account &amp; Settings
               </Button>{' '}
               page.
@@ -200,7 +200,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
               Set the minimum quiz score required to pass the course. The quiz score is the average of all lesson
               quizzes and assessments in the course. We recommend not changing the pass score once it has been set.
               Read more about it{' '}
-              <Button variant="link" onClick={() => window.open('https://5mins.featurebase.app/en/help/articles/6973225-pass-score-for-courses', '_blank', 'noreferrer')}>
+              <Button hierarchy="link" onClick={() => window.open('https://5mins.featurebase.app/en/help/articles/6973225-pass-score-for-courses', '_blank', 'noreferrer')}>
                 here
               </Button>
               .
@@ -329,7 +329,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
           description: (
             <>
               Add a certificate for completion.{' '}
-              <Button variant="link" className="ui-disabled" aria-disabled="true">
+              <Button hierarchy="link" className="ui-disabled" aria-disabled="true">
                 Read
               </Button>{' '}
               how certification works.
@@ -446,7 +446,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
           <h2 className="cs-title">Course settings</h2>
           <div className="cs-header-actions">
             <Button
-              variant="outlined-2"
+              hierarchy="tertiary"
               icon={<Clock size={20} color="currentColor" variant="Linear" />}
               onClick={openSettingsHistory}
             >

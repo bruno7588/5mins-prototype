@@ -201,7 +201,7 @@ function HrisMappingTab({
           </span>
         </>
       ) : (
-        <Button variant="outlined"
+        <Button hierarchy="secondary"
           onClick={() => onEditMapping(mapping)}
         >
           Map Role

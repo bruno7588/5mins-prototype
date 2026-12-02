@@ -74,7 +74,7 @@ function FeedbackFooter({
     if (!showCheck) return null
     return (
       <div className={footerClass}>
-        <Button semantic="primary" size={size} disabled={checkDisabled} onClick={onCheck}>
+        <Button intent="default" size={size} disabled={checkDisabled} onClick={onCheck}>
           {checkLabel}
         </Button>
       </div>
@@ -86,7 +86,7 @@ function FeedbackFooter({
   return (
     <div className={`${footerClass} ql-footer--graded${withResult ? ' ql-footer--with-result' : ''}`}>
       {withResult && result}
-      <Button semantic={correct ? 'success' : 'danger'} size={size} onClick={() => {
+      <Button intent={correct ? 'success' : 'danger'} size={size} onClick={() => {
           report?.(correct)
           ;(advance ?? onContinue)()
         }}

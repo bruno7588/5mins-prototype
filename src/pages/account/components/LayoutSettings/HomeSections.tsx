@@ -270,7 +270,7 @@ function HomeSections({ onSaved, onReset }: { onSaved: () => void; onReset: () =
           Save Changes
         </Button>
         <Button
-          variant="outlined-2"
+          hierarchy="tertiary"
           disabled={isDefault && sameHomeSections(saved, defaultHomeSections())}
           onClick={() => {
             // Resetting saves straight away; no Save Changes needed.

@@ -190,7 +190,7 @@ function ResourceForm({ initial, variant = 'drawer', onSave, onCancel }: Props) 
           {initial ? 'Save Changes' : 'Save Resource'}
         </Button>
         {onCancel && (
-          <Button variant="text" onClick={onCancel}>
+          <Button hierarchy="text" onClick={onCancel}>
             Cancel
           </Button>
         )}

@@ -170,7 +170,7 @@ function GenerateAssessmentsDrawer({
      The empty type list is how the generator is told the composition is its call. */
   const generateButton = (
     <Button
-      semantic="ai"
+      intent="ai"
       icon={<SparkleIcon size={20} color="currentColor" />}
       onClick={() =>
         onGenerate([], {
@@ -260,7 +260,7 @@ function GenerateAssessmentsDrawer({
                       keeps it, as drawn — the label is the only thing naming what is being
                       waited for, and the working card above is already the progress. */}
                   <Button
-                    semantic="ai"
+                    intent="ai"
                     disabled
                     aria-busy
                     icon={<span className="gen-drawer__cta-spinner" aria-hidden="true" />}
@@ -730,11 +730,11 @@ function AssessmentReview({
             <Button disabled={!draft} onClick={() => advance('save')}>
               Save
             </Button>
-            <Button variant="outlined" disabled={!draft} onClick={() => advance('discard')}>
+            <Button hierarchy="secondary" disabled={!draft} onClick={() => advance('discard')}>
               Discard
             </Button>
             {/* The learner's view of this one, as the course assessment drawers offer. */}
-            <Button variant="outlined-2" disabled={!question} onClick={() => setPreviewing(true)}>
+            <Button hierarchy="tertiary" disabled={!question} onClick={() => setPreviewing(true)}>
               Preview
             </Button>
             <ToastContainer toasts={toasts} className="gen-drawer__toasts" />

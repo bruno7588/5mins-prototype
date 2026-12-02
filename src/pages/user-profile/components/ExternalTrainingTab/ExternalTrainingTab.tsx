@@ -72,7 +72,7 @@ function ExternalTrainingTab({ personId, personName, viewer, showToast, addButto
     <Tooltip text="No certificates to download" icon={false} disabled={withCertificate > 0}>
       <Button
         /* Outlined-2 beside the Outlined Add Training; Outlined when it stands alone. */
-        variant={canAddTraining && !addButtonTarget ? 'outlined-2' : 'outlined'}
+        hierarchy={canAddTraining && !addButtonTarget ? 'tertiary' : 'secondary'}
         icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
         disabled={!withCertificate}
         loading={download.isBusy('certs')}
@@ -91,7 +91,7 @@ function ExternalTrainingTab({ personId, personName, viewer, showToast, addButto
         const addButton = (
           /* Filled on the learner Profile's tabs row; outlined on the admin profile. */
           <Button
-            variant={addButtonTarget ? 'filled' : 'outlined'}
+            hierarchy={addButtonTarget ? 'primary' : 'secondary'}
             icon={<Add size={20} color="currentColor" variant="Linear" />}
             onClick={() => openDrawer(null)}
           >
@@ -170,11 +170,11 @@ function ExternalTrainingTab({ personId, personName, viewer, showToast, addButto
               <p className="confirm-modal-body">The record will be removed and can't be recovered.</p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={() => setToDelete(null)}>
+              <Button hierarchy="tertiary" onClick={() => setToDelete(null)}>
                 Cancel
               </Button>
               <Button
-                semantic="danger"
+                intent="danger"
                 onClick={() => {
                   deleteRecord(toDelete.id)
                   showToast('success', `${recordTrainingName(toDelete)} deleted`)

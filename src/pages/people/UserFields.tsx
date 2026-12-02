@@ -86,7 +86,7 @@ function UserFields() {
                 <h3 className="user-fields-empty-title">Create a new custom field to get started!</h3>
                 <p className="user-fields-empty-desc">Customize user profiles with unique fields.</p>
               </div>
-              <Button variant="outlined" onClick={handleOpenDrawer}>
+              <Button hierarchy="secondary" onClick={handleOpenDrawer}>
                 New Custom Field
               </Button>
             </div>
@@ -159,12 +159,12 @@ function UserFields() {
                 />
               </div>
               <div className="confirm-modal-actions confirm-modal-actions--center">
-                <Button variant="outlined-2"
+                <Button hierarchy="tertiary"
                   onClick={() => { setDeleteField(null); setConfirmInput('') }}
                 >
                   Cancel
                 </Button>
-                <Button semantic="danger"
+                <Button intent="danger"
                   disabled={confirmInput !== 'Delete'}
                   onClick={handleDeleteConfirm}
                 >

@@ -405,7 +405,7 @@ function SaveReportDrawer({ open, onClose, onSave, initial, currentFilters, onDo
             </Button>
             {isEditing && onDownload && (
               <Button
-                variant="outlined"
+                hierarchy="secondary"
                 icon={<CsvIcon size={20} color="currentColor" />}
                 loading={download.isBusy('report')}
                 loadingLabel="Download Report"
@@ -576,12 +576,12 @@ function SaveReportDrawer({ open, onClose, onSave, initial, currentFilters, onDo
               </p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => setConfirmDelete(false)}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 onClick={() => {
                   setConfirmDelete(false)
                   onDelete?.(initial.id)

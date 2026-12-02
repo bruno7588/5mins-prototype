@@ -115,7 +115,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
                 </div>
                 <span className="course-reminders-row__actions">
                   <Button
-                    variant="text-2"
+                    hierarchy="text-2"
                     icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
                     onClick={() => setEditing(e.key)}
                     aria-label={`Edit ${e.name}`}

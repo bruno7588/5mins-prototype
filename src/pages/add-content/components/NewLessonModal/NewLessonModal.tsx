@@ -155,7 +155,7 @@ function NewLessonModal({ kind, onClose, onPublish }: NewLessonModalProps) {
           <p className="lesson-editor-thumb-copy">
             Upload image or generate with AI. If you don't add one, we'll use {fallback}.
           </p>
-          <Button variant="outlined-2" icon={<SparkleIcon size={20} variant="Linear" color="currentColor" />}>
+          <Button hierarchy="tertiary" icon={<SparkleIcon size={20} variant="Linear" color="currentColor" />}>
             Add Thumbnail
           </Button>
         </div>

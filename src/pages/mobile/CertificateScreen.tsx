@@ -52,7 +52,7 @@ function CertificateScreen({ courseId, onClose, onDownload }: CertificateScreenP
       </div>
 
       <footer className="m-cert-screen__footer">
-        <Button variant="filled" size="lg" className="m-cert-screen__cta" onClick={onDownload}>
+        <Button hierarchy="primary" size="lg" className="m-cert-screen__cta" onClick={onDownload}>
           Download Certificate
         </Button>
       </footer>

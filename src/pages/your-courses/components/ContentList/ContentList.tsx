@@ -849,7 +849,7 @@ function ContentList({
                mode it targets the single section; once sectioned it targets the
                Unsectioned (loose) bucket, which is created on demand if absent. */}
             <Button
-              variant="outlined-2"
+              hierarchy="tertiary"
               icon={<Add size={20} color="currentColor" variant="Linear" />}
               onClick={(e) => onAddContent?.(isFlatMode ? onlySection!.id : UNSECTIONED_ID, e.currentTarget)}
             >

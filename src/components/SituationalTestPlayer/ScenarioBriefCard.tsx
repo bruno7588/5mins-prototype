@@ -54,7 +54,7 @@ function ScenarioBriefCard({
       <div className="scbrief__text">
         <p className="scbrief__title">{title}</p>
       </div>
-      <Button variant="outlined-2" size="sm" onClick={onOpen} aria-expanded={expanded}>
+      <Button hierarchy="tertiary" size="sm" onClick={onOpen} aria-expanded={expanded}>
         {expanded ? 'Hide Brief' : 'View Brief'}
       </Button>
     </div>

@@ -335,7 +335,7 @@ function InviteModal({ onClose, onInvite, userFields }: InviteModalProps) {
 
         {/* Footer CTAs */}
         <div className="invite-modal-footer">
-          <Button variant="outlined" onClick={onClose}>
+          <Button hierarchy="secondary" onClick={onClose}>
             Cancel
           </Button>
           <div className="invite-modal-btn-wrapper">

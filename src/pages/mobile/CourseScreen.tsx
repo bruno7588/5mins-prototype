@@ -211,7 +211,7 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
                       </>
                     )}
                     {state === 'ready' ? (
-                      <Button variant="filled" size="sm" onClick={onStartSignOff} className="m-course__signoff-cta">
+                      <Button hierarchy="primary" size="sm" onClick={onStartSignOff} className="m-course__signoff-cta">
                         Sign-Off
                       </Button>
                     ) : null}
@@ -244,7 +244,7 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
                       : 'Complete all lessons to unlock your certificate.'}
                 </p>
                 {certUnlocked ? (
-                  <Button variant="filled" size="sm" onClick={onGetCertificate} className="m-course__signoff-cta">
+                  <Button hierarchy="primary" size="sm" onClick={onGetCertificate} className="m-course__signoff-cta">
                     Get Certificate
                   </Button>
                 ) : null}

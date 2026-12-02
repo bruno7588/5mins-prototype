@@ -31,7 +31,7 @@ function YourCourses({ section = 'courses' }: { section?: Section }) {
           <div className="your-courses-headline">
             <h2 className="your-courses-title">{section === 'enrolments' ? 'Enrolments' : 'Your Courses'}</h2>
             <div className="your-courses-actions">
-              <Button variant="outlined" onClick={() => setAssignOpen(true)}>
+              <Button hierarchy="secondary" onClick={() => setAssignOpen(true)}>
                 Assign Courses
               </Button>
               <Button icon={<Add size={20} color="currentColor" />} onClick={() => navigate('/create-course')}>

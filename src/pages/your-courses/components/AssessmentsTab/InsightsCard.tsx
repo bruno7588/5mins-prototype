@@ -178,7 +178,7 @@ function InsightsCard({ responseCount, autoStart, onClose, stats }: Props) {
                     <Refresh size={20} color="var(--text-secondary)" variant="Linear" />
                   </button>
                 </Tooltip>
-                <Button variant="text" className="asmi-clear" onClick={clear}>
+                <Button hierarchy="text" className="asmi-clear" onClick={clear}>
                   Clear
                 </Button>
                 <button
@@ -222,7 +222,7 @@ function InsightsCard({ responseCount, autoStart, onClose, stats }: Props) {
             </p>
           ) : null}
           <Button
-            semantic="ai"
+            intent="ai"
             onClick={generate}
             disabled={empty}
             loading={phase === 'generating'}

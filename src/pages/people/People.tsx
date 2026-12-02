@@ -901,7 +901,7 @@ function People() {
             </div>
           )}
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             className="ui-disabled"
             disabled
             icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
@@ -958,7 +958,7 @@ function People() {
       {!isDeactivatedTab && (
         <BulkActionBar count={selectedIds.size} onClear={() => setSelectedIds(new Set())}>
           <Button
-            semantic="danger"
+            intent="danger"
             onClick={() => setModal({ type: 'deactivate-bulk', persons: selectedPeoplePersons })}
           >
             Deactivate {selectedIds.size} {selectedIds.size === 1 ? 'User' : 'Users'}
@@ -975,7 +975,7 @@ function People() {
             Reactivate {selectedIds.size} {selectedIds.size === 1 ? 'User' : 'Users'}
           </Button>
           <Button
-            semantic="danger"
+            intent="danger"
             onClick={() => setModal({ type: 'delete-bulk', persons: selectedPersons })}
           >
             Delete {selectedIds.size} Permanently
@@ -1035,7 +1035,7 @@ function People() {
               </label>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeModal}>Cancel</Button>
+              <Button hierarchy="tertiary" onClick={closeModal}>Cancel</Button>
               <Button onClick={() => handleDeactivate(modal.person)}>Deactivate 1 User</Button>
             </div>
           </>
@@ -1082,7 +1082,7 @@ function People() {
               </label>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeModal}>Cancel</Button>
+              <Button hierarchy="tertiary" onClick={closeModal}>Cancel</Button>
               <Button onClick={() => handleDeactivateBulk(modal.persons)}>Deactivate {modal.persons.length} {modal.persons.length === 1 ? 'User' : 'Users'}</Button>
             </div>
           </>
@@ -1118,7 +1118,7 @@ function People() {
                 </p>
               </div>
               <div className="confirm-modal-actions">
-                <Button variant="outlined-2" onClick={closeModal}>
+                <Button hierarchy="tertiary" onClick={closeModal}>
                   Cancel
                 </Button>
                 <Button
@@ -1161,9 +1161,9 @@ function People() {
               />
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeModal}>Cancel</Button>
+              <Button hierarchy="tertiary" onClick={closeModal}>Cancel</Button>
               <Button
-                semantic="danger"
+                intent="danger"
                 disabled={confirmInput !== 'Delete'}
                 onClick={() => handleDeleteSingle(modal.person)}
               >
@@ -1200,9 +1200,9 @@ function People() {
               />
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeModal}>Cancel</Button>
+              <Button hierarchy="tertiary" onClick={closeModal}>Cancel</Button>
               <Button
-                semantic="danger"
+                intent="danger"
                 disabled={confirmInput !== 'Delete'}
                 onClick={() => handleDeleteBulk(modal.persons)}
               >
@@ -1271,8 +1271,8 @@ function People() {
           )}
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setRemoveAdminPerson(null)}>Cancel</Button>
-          <Button semantic="danger" onClick={handleRemoveLimitedAdmin}>Remove Limited Admin</Button>
+          <Button hierarchy="tertiary" onClick={() => setRemoveAdminPerson(null)}>Cancel</Button>
+          <Button intent="danger" onClick={handleRemoveLimitedAdmin}>Remove Limited Admin</Button>
         </div>
       </ConfirmModal>
 

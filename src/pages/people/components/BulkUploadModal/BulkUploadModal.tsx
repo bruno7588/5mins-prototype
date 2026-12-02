@@ -576,7 +576,7 @@ function BulkUploadModal({ onClose }: BulkUploadModalProps) {
                         <Button icon={<ImportCurve size={20} color="currentColor" />} onClick={handleDownloadTemplate}>
                           Download CSV template
                         </Button>
-                        <Button variant="outlined" className="ui-disabled" disabled>
+                        <Button hierarchy="secondary" className="ui-disabled" disabled>
                           Download Available Roles
                         </Button>
                         <button className="bulk-upload-btn-text ui-disabled" disabled>
@@ -740,7 +740,7 @@ function BulkUploadModal({ onClose }: BulkUploadModalProps) {
 
               {/* Action bar */}
               <div className="bulk-preview-actions">
-                <Button variant="outlined" onClick={handleBackToUpload}>
+                <Button hierarchy="secondary" onClick={handleBackToUpload}>
                   Back To Upload
                 </Button>
                 <div className="bulk-preview-btn-wrapper">

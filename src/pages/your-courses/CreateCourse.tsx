@@ -1135,11 +1135,11 @@ function CreateCourse() {
           <p className="confirm-modal-body">{discardCopy.body}</p>
         </div>
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={() => setConfirmDiscard(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmDiscard(false)}>
             {discardCopy.keep}
           </Button>
           <Button
-            semantic="warning"
+            intent="warning"
             onClick={() => {
               setConfirmDiscard(false)
               closeDrawer()

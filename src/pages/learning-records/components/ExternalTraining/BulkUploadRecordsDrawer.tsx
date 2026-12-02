@@ -387,7 +387,7 @@ function BulkUploadRecordsDrawer({ open, onClose, onAdded }: Props) {
                 }}
               />
               <div className="bulk-preview-actions">
-                <Button variant="outlined" onClick={backToUpload}>
+                <Button hierarchy="secondary" onClick={backToUpload}>
                   Back To Upload
                 </Button>
                 <div className="bulk-preview-btn-wrapper">
@@ -419,7 +419,7 @@ function BulkUploadRecordsDrawer({ open, onClose, onAdded }: Props) {
             <p className="aet-text">Download our CSV file and fill it in following the template.</p>
             <div className="aet-step__action">
               <Button
-                variant="text"
+                hierarchy="text"
                 icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
                 onClick={() => download('external-training-template.csv', TEMPLATE)}
               >

@@ -693,7 +693,7 @@ function LearningRecords() {
                       <Note1 size={20} color="currentColor" variant="Linear" />
                     </span>
                     <span className="ds-btn__label">Reports ({reports.length})</span>
-                    <span className="ds-btn__icon lrp-reports-chevron">
+                    <span className="ds-btn__icon ds-btn__chevron">
                       <ArrowDown2 size={20} color="currentColor" variant="Linear" />
                     </span>
                   </>

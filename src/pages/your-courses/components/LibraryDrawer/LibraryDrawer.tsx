@@ -143,7 +143,7 @@ export function LibraryDrawerContent({ addedIds, onAdd, onRemove }: ContentProps
                   </p>
                 </div>
                 {isAdded ? (
-                  <Button size="sm" variant="outlined"
+                  <Button size="sm" hierarchy="secondary"
                     onClick={() => onRemove(lesson.id)}
                   >
                     Remove

@@ -102,7 +102,7 @@ function SetCompletedModal({ learnerName, selectedCount, eligibleCount, passScor
           </p>
         </div>
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={cancelConfirm} disabled={busy}>
+          <Button hierarchy="tertiary" onClick={cancelConfirm} disabled={busy}>
             Cancel
           </Button>
           <Button
@@ -192,7 +192,7 @@ function SetCompletedModal({ learnerName, selectedCount, eligibleCount, passScor
         </div>
       )}
 
-      <Button variant="filled" onClick={showConfirm} disabled={!canContinue} className="scm__cta">
+      <Button hierarchy="primary" onClick={showConfirm} disabled={!canContinue} className="scm__cta">
         Mark As Completed
       </Button>
     </ConfirmModal>

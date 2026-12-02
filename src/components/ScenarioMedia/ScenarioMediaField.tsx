@@ -170,7 +170,7 @@ function MediaModal({
         )}
       </div>
       <div className="confirm-modal-actions confirm-modal-actions--center">
-        <Button variant="outlined-2" onClick={close}>
+        <Button hierarchy="tertiary" onClick={close}>
           Cancel
         </Button>
         <Button onClick={save} disabled={!canSave}>

@@ -1547,12 +1547,12 @@ function Automations() {
               />
             </div>
             <div className="confirm-modal-actions confirm-modal-actions--center">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={closeDeleteModal}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 disabled={confirmInput !== 'Delete'}
                 onClick={confirmDeleteAutomation}
               >

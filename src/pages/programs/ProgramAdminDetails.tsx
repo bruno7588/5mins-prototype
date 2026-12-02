@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown2, ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, More, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
+import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, More, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
@@ -432,7 +432,7 @@ function ProgramAdminDetails() {
               </div>
             )}
           </div>
-          <Button icon={<Eye size={20} color="currentColor" variant="Linear" />} variant="text" onClick={() => navigate(`/programs/${draft.id}`)}>Preview
+          <Button icon={<Eye size={20} color="currentColor" variant="Linear" />} hierarchy="text" onClick={() => navigate(`/programs/${draft.id}`)}>Preview
           </Button>
           <Button onClick={() => setDrawerOpen(true)}>
             Enrol People
@@ -508,7 +508,7 @@ function ProgramAdminDetails() {
             <h3 className="pad-empty-state__title">You haven’t enrolled any learners yet!</h3>
             <p className="pad-empty-state__sub">Enrol people to your program</p>
           </div>
-          <Button variant="outlined" onClick={() => setDrawerOpen(true)}>
+          <Button hierarchy="secondary" onClick={() => setDrawerOpen(true)}>
             Enrol People
           </Button>
         </div>
@@ -541,7 +541,8 @@ function ProgramAdminDetails() {
             <div className="pad-enrol-actions">
               {/* Download Report dropdown — Figma 2422:10883 / listbox 2422:11594 */}
               <div className="pad-menu" ref={openMenuId === 'dl-report' ? menuRef : undefined}>
-                <Button variant="outlined-2"
+                <Button hierarchy="tertiary"
+                  chevron
                   loading={download.isBusy('report')}
                   loadingLabel="Download Report"
                   aria-haspopup="menu"
@@ -549,7 +550,6 @@ function ProgramAdminDetails() {
                   onClick={() => setOpenMenuId((cur) => (cur === 'dl-report' ? null : 'dl-report'))}
                 >
                   Download Report
-                  <ArrowDown2 size={20} color="currentColor" variant="Linear" />
                 </Button>
                 {openMenuId === 'dl-report' && (
                   <div className="pad-menu__list pad-menu__list--reports" role="menu">
@@ -693,12 +693,12 @@ function ProgramAdminDetails() {
               </p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2"
+              <Button hierarchy="tertiary"
                 onClick={() => setUnenrolTarget(null)}
               >
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 onClick={confirmUnenrol}
               >
                 Unenrol Learner
@@ -722,12 +722,12 @@ function ProgramAdminDetails() {
           </p>
         </div>
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2"
+          <Button hierarchy="tertiary"
             onClick={() => setConfirmDeleteOpen(false)}
           >
             Cancel
           </Button>
-          <Button semantic="danger" onClick={confirmDelete}>
+          <Button intent="danger" onClick={confirmDelete}>
             Delete Program
           </Button>
         </div>
@@ -746,10 +746,10 @@ function ProgramAdminDetails() {
           </p>
         </div>
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={() => setConfirmRemoveOpen(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmRemoveOpen(false)}>
             Cancel
           </Button>
-          <Button semantic="danger" onClick={confirmRemove}>
+          <Button intent="danger" onClick={confirmRemove}>
             Remove Program
           </Button>
         </div>

@@ -130,7 +130,7 @@ function HugoChat({ type, onClose, onApply, onUndo }: Props) {
                       </div>
                     )}
                     {m.previous && (
-                      <Button variant="text" size="sm" onClick={() => undo(m.id)} className="hugo-answer__undo">
+                      <Button hierarchy="text" size="sm" onClick={() => undo(m.id)} className="hugo-answer__undo">
                         Undo
                       </Button>
                     )}

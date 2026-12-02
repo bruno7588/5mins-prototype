@@ -69,7 +69,7 @@ function EmptyState({
       {(primaryAction || secondaryAction) && (
         <div className="empty-state__cta">
           {secondaryAction && (
-            <Button variant="outlined" icon={secondaryAction.icon} onClick={secondaryAction.onClick}>
+            <Button hierarchy="secondary" icon={secondaryAction.icon} onClick={secondaryAction.onClick}>
               {secondaryAction.label}
             </Button>
           )}

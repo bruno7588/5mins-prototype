@@ -610,7 +610,7 @@ export function PageHeader({
     <>
       <Search placeholder="Search" />
       <IconButton icon={<More />} />
-      <Button variant="outlined">Preview</Button>
+      <Button hierarchy="secondary">Preview</Button>
       <Button icon={<Add />}>Assign</Button>
     </>
   }
@@ -663,7 +663,7 @@ export function PageHeader({
   ctas={
     <>
       <Search />
-      <Button variant="outlined">Export</Button>
+      <Button hierarchy="secondary">Export</Button>
       <Button icon={<Add />}>Add Course</Button>
     </>
   }
@@ -685,7 +685,7 @@ export function PageHeader({
     { label: "John Smith" }
   ]}
   ctas={
-    <Button variant="outlined">Edit Profile</Button>
+    <Button hierarchy="secondary">Edit Profile</Button>
   }
 />
 ```
@@ -703,7 +703,7 @@ export function PageHeader({
   ]}
   ctas={
     <>
-      <Button variant="outlined">Preview</Button>
+      <Button hierarchy="secondary">Preview</Button>
       <Button>Start Course</Button>
     </>
   }

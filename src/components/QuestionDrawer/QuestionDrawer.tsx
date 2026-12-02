@@ -145,12 +145,12 @@ function QuestionDrawer({ open, question, onSave, onClose, onDelete }: QuestionD
         footer={
           <>
             <Button onClick={handleSave}>Save</Button>
-            <Button variant="outlined-2" onClick={onClose}>Cancel</Button>
+            <Button hierarchy="tertiary" onClick={onClose}>Cancel</Button>
             {canDelete && (
               <Button
                 className="question-drawer-delete"
-                semantic="danger"
-                variant="outlined"
+                intent="danger"
+                hierarchy="secondary"
                 onClick={() => setConfirmDelete(true)}
               >
                 Delete Question
@@ -262,11 +262,11 @@ function QuestionDrawer({ open, question, onSave, onClose, onDelete }: QuestionD
           </p>
         </div>
         <div className="confirm-modal-actions">
-          <Button variant="outlined-2" onClick={() => setConfirmDelete(false)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirmDelete(false)}>
             Cancel
           </Button>
           <Button
-            semantic="danger"
+            intent="danger"
             onClick={() => {
               setConfirmDelete(false)
               onDelete?.()

@@ -38,7 +38,7 @@ function VariantPitch({ programs }: VariantProps) {
             </div>
             <div className="pcv-pitch__ctas">
               <Button onClick={() => navigate(programLink(p))}>Enrol People</Button>
-              <Button variant="outlined-2" onClick={() => navigate(programLink(p))}>
+              <Button hierarchy="tertiary" onClick={() => navigate(programLink(p))}>
                 View Program
               </Button>
             </div>

@@ -809,7 +809,7 @@ function CourseDetails() {
                 />
               )}
               <div className="confirm-modal-actions">
-                <Button variant="outlined-2" onClick={() => setResetTarget(null)}>
+                <Button hierarchy="tertiary" onClick={() => setResetTarget(null)}>
                   Cancel
                 </Button>
                 <Button onClick={() => confirmReset(resetTarget.id)}>

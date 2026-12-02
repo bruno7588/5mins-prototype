@@ -143,7 +143,7 @@ function ScenarioMedia({ media, position }: Props) {
         <p className="scmedia__message">{problem}</p>
         {state === 'failed' ? (
           <Button
-            variant="text"
+            hierarchy="text"
             size="sm"
             onClick={() => {
               setState('loading')

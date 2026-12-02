@@ -319,7 +319,7 @@ function ExternalTraining() {
                     <Search value={query} onChange={setQuery} onClear={() => setQuery('')} placeholder="Search courses" ariaLabel="Search courses" />
                     <Toggle checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} label="Show archived" size="sm" />
                     <div className="aet-toolbar__ctas">
-                      <Button variant="outlined" icon={<DocumentUpload size={20} color="currentColor" variant="Linear" />} onClick={openCsv}>
+                      <Button hierarchy="secondary" icon={<DocumentUpload size={20} color="currentColor" variant="Linear" />} onClick={openCsv}>
                         Bulk Upload Courses
                       </Button>
                       <Button icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={() => openCourseDrawer(null)}>
@@ -427,11 +427,11 @@ function ExternalTraining() {
               <p className="confirm-modal-body">{dialog.body}</p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={() => setConfirm(null)}>
+              <Button hierarchy="tertiary" onClick={() => setConfirm(null)}>
                 Cancel
               </Button>
               <Button
-                semantic={dialog.danger ? 'danger' : 'warning'}
+                intent={dialog.danger ? 'danger' : 'warning'}
                 onClick={() => {
                   dialog.run()
                   setConfirm(null)

@@ -118,7 +118,7 @@ function ResourcesTab({ resources, onReorder, onAdd, onRemove }: Props) {
         </div>
 
         <div className="curriculum-bottom-actions curriculum-bottom-actions--flush">
-          <Button variant="outlined-2" icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={onAdd}>
+          <Button hierarchy="tertiary" icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={onAdd}>
             Add Resource
           </Button>
         </div>

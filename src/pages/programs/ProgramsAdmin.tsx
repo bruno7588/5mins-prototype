@@ -291,10 +291,10 @@ function ProgramsAdmin() {
               />
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={closeDelete}>
+              <Button hierarchy="tertiary" onClick={closeDelete}>
                 Cancel
               </Button>
-              <Button semantic="danger"
+              <Button intent="danger"
                 disabled={confirmInput !== 'Delete'}
                 onClick={confirmDelete}
               >
@@ -319,10 +319,10 @@ function ProgramsAdmin() {
               </p>
             </div>
             <div className="confirm-modal-actions">
-              <Button variant="outlined-2" onClick={() => setConfirmRemoveId(null)}>
+              <Button hierarchy="tertiary" onClick={() => setConfirmRemoveId(null)}>
                 Cancel
               </Button>
-              <Button semantic="danger" onClick={confirmRemove}>
+              <Button intent="danger" onClick={confirmRemove}>
                 Remove Program
               </Button>
             </div>

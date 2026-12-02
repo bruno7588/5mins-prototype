@@ -115,7 +115,7 @@ function ShortText({ prompt, variant, onSubmitted }: { prompt: string; variant: 
             <p className="confirm-modal-body">{body}</p>
           </div>
           <div className="confirm-modal-actions">
-            <Button variant="outlined-2" onClick={() => setConfirming(false)}>
+            <Button hierarchy="tertiary" onClick={() => setConfirming(false)}>
               Edit
             </Button>
             <Button size="lg" onClick={submit}>Submit Answer</Button>
@@ -129,7 +129,7 @@ function ShortText({ prompt, variant, onSubmitted }: { prompt: string; variant: 
               <p className="cfa-sheet__body">{body}</p>
             </div>
             <div className="cfa-sheet__actions">
-              <Button variant="outlined" size="md" onClick={() => setConfirming(false)}>
+              <Button hierarchy="secondary" size="md" onClick={() => setConfirming(false)}>
                 Edit
               </Button>
               <Button size="md" onClick={submit}>

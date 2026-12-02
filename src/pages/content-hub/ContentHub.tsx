@@ -150,7 +150,7 @@ function ContentHub() {
                   divider={false}
                   ctas={
                     programs.length > 0 ? (
-                      <Button variant="text" onClick={() => navigate('/content-hub/programs')}>
+                      <Button hierarchy="text" onClick={() => navigate('/content-hub/programs')}>
                         View All
                       </Button>
                     ) : undefined
@@ -178,7 +178,7 @@ function ContentHub() {
                   description="Browse and enrol your teams in the best courses"
                   divider={false}
                   ctas={
-                    <Button variant="text" className="ui-disabled" disabled>
+                    <Button hierarchy="text" className="ui-disabled" disabled>
                       View All
                     </Button>
                   }
@@ -202,7 +202,7 @@ function ContentHub() {
                   description="Courses tailored to job functions and departments"
                   divider={false}
                   ctas={
-                    <Button variant="text" className="ui-disabled" disabled>
+                    <Button hierarchy="text" className="ui-disabled" disabled>
                       View All
                     </Button>
                   }

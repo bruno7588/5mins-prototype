@@ -78,7 +78,7 @@ function EditStartDateModal({ count, courseName, startDate, onClose, onApply }: 
       </div>
 
       <Button
-        variant="filled"
+        hierarchy="primary"
         onClick={() => onApply({ date, timezone })}
         disabled={!date}
         className="esd__cta"

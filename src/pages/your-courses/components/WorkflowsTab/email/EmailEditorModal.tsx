@@ -504,8 +504,8 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
         showAI ? (
           // Stays visible but disabled while the chat is open.
           <Button
-            semantic="ai"
-            variant="outlined"
+            intent="ai"
+            hierarchy="secondary"
             disabled={aiOpen}
             icon={<SparkleIcon size={20} color="currentColor" />}
             onClick={() => {
@@ -607,7 +607,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
                           The subject is also sent to{' '}
                           {channels.map((c, i) => (
                             <span key={c.tab}>
-                              <Button variant="link" size="md" className="eed-channel-link" onClick={() => setPreview(c.tab)}>
+                              <Button hierarchy="link" size="md" className="eed-channel-link" onClick={() => setPreview(c.tab)}>
                                 {c.tab === 'teams' ? 'Teams' : c.label}
                               </Button>
                               {i < channels.length - 2 ? ', ' : i === channels.length - 2 ? ', and ' : ''}
@@ -643,7 +643,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
                       Add Link
                     </Button>
                     {body.isActive('link') && (
-                      <Button size="sm" variant="text" onClick={removeLink}>
+                      <Button size="sm" hierarchy="text" onClick={removeLink}>
                         Remove Link
                       </Button>
                     )}
@@ -736,7 +736,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
                 <span className="eed-toolbar__sep" aria-hidden="true" />
                 <div className="eed-menu-anchor">
                   <Button
-                    variant="text"
+                    hierarchy="text"
                     icon={<LuBraces size={20} color="currentColor" aria-hidden />}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setMenu(menu === 'body' ? null : 'body')}
@@ -776,13 +776,13 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
         <div className="eed-footer__end">
           {/* Reset removes a saved customisation; unsaved typing is Cancel's job. */}
           {target.canReset && target.customised && (
-            <Button size="lg" variant="outlined-2" onClick={() => setConfirm('reset')}>
+            <Button size="lg" hierarchy="tertiary" onClick={() => setConfirm('reset')}>
               Reset to Default
             </Button>
           )}
           <Button
             size="lg"
-            variant="outlined"
+            hierarchy="secondary"
             icon={<Eye size={20} color="currentColor" variant="Linear" />}
             onClick={() => setPreview('email')}
           >
@@ -815,10 +815,10 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
           <p className="confirm-modal-body">Your edits to this email haven't been saved.</p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setConfirm(null)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirm(null)}>
             Keep Editing
           </Button>
-          <Button semantic="warning" onClick={onClose}>
+          <Button intent="warning" onClick={onClose}>
             Discard Changes
           </Button>
         </div>
@@ -838,10 +838,10 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
           </p>
         </div>
         <div className="confirm-modal-actions confirm-modal-actions--center">
-          <Button variant="outlined-2" onClick={() => setConfirm(null)}>
+          <Button hierarchy="tertiary" onClick={() => setConfirm(null)}>
             Cancel
           </Button>
-          <Button semantic="warning" onClick={onReset}>
+          <Button intent="warning" onClick={onReset}>
             Reset to Default
           </Button>
         </div>

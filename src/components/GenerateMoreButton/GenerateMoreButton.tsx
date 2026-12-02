@@ -16,8 +16,8 @@ function GenerateMoreButton({ poolSize, maxPoolSize = MAX_POOL, onGenerate }: Ge
 
   return (
     <Button
-      semantic="ai"
-      variant="outlined"
+      intent="ai"
+      hierarchy="secondary"
       /* The label gradient is background-clip: text, which an SVG cannot take — so
          the sparkle paints its own, from the same two stops. */
       icon={<SparkleIcon size={20} gradient />}

@@ -207,7 +207,7 @@ function AssessmentsTab({ showToast }: { showToast?: (type: 'success', message: 
             ariaLabel="Responses layout"
           />
           <Button
-            variant="outlined-2"
+            hierarchy="tertiary"
             loading={download.isBusy('responses')}
             loadingLabel="Download Responses"
             onClick={() => download.start('responses', 'Responses downloaded', downloadCsv)}

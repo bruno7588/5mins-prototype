@@ -485,7 +485,7 @@ function SituationalTestDrawerContent({
             {!review && (
               <div className="st-drawer__question-actions">
                 <Button
-                  variant="text"
+                  hierarchy="text"
                   className="st-drawer__add-btn"
                   icon={<Add size={20} color="currentColor" variant="Linear" />}
                   onClick={() => setQuestions((prev) => [...prev, makeQuestion()])}
@@ -512,8 +512,8 @@ function SituationalTestDrawerContent({
                   Save Situational Test
                 </Button>
                 <Button
-                  semantic="ai"
-                  variant="outlined"
+                  intent="ai"
+                  hierarchy="secondary"
                   /* The label gradient is background-clip: text, which an SVG cannot take —
                      so the sparkle paints its own, from the same two stops. */
                   icon={<SparkleIcon size={20} gradient />}
@@ -577,11 +577,11 @@ function SituationalTestDrawerContent({
             </p>
           </div>
           <div className="confirm-modal-actions">
-            <Button variant="outlined-2" onClick={() => setConfirmRegenerate(false)}>
+            <Button hierarchy="tertiary" onClick={() => setConfirmRegenerate(false)}>
               Keep This Draft
             </Button>
             <Button
-              semantic="danger"
+              intent="danger"
               onClick={() => {
                 setConfirmRegenerate(false)
                 review.onGenerateAgain()

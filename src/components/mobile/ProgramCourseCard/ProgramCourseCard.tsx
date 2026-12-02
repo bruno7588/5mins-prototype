@@ -103,7 +103,7 @@ function MobileProgramCourseCard({ course, startMarker = false, onClick }: Mobil
                     decoy. `.ui-disabled` dims it and blocks the pointer; tabIndex keeps it
                     off the keyboard path without repainting it in the disabled palette. */}
                 {retake ? (
-                  <Button variant="outlined" size="md" className="ui-disabled" tabIndex={-1} aria-disabled>
+                  <Button hierarchy="secondary" size="md" className="ui-disabled" tabIndex={-1} aria-disabled>
                     Retake
                   </Button>
                 ) : null}

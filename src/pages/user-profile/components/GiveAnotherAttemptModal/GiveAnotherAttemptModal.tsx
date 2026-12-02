@@ -40,7 +40,7 @@ function GiveAnotherAttemptModal({ count, courseName, learnerName, onClose, onAp
         ]}
       />
 
-      <Button variant="filled" onClick={onApply} className="gaa__cta">
+      <Button hierarchy="primary" onClick={onApply} className="gaa__cta">
         Give Another Attempt
       </Button>
     </ConfirmModal>

@@ -81,7 +81,7 @@ function LessonResourcesTab({ resources, isNew, onAdd, onRemove }: Props) {
             ))}
           </div>
 
-          <Button variant="outlined-2" icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={() => setAdding(true)}>
+          <Button hierarchy="tertiary" icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={() => setAdding(true)}>
             Add Resource
           </Button>
         </>

@@ -223,7 +223,7 @@ function LongAnswer({ text }: { text: string }) {
 
   const toggle = (
     <Button
-      variant="text"
+      hierarchy="text"
       size="sm"
       className="asp-viewmore"
       onClick={() => {
@@ -673,7 +673,7 @@ function AssessmentAnswers() {
                     are the uploaded files, fetched row by row. */}
                 {a.kind !== 'file' ? (
                   <Button
-                    variant="outlined-2"
+                    hierarchy="tertiary"
                     icon={<CsvIcon size={20} color="currentColor" />}
                     loading={fileDownload.isBusy('responses')}
                     loadingLabel="Download Responses"

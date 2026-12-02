@@ -159,7 +159,7 @@ One vocabulary for the whole feature: **impersonation** started / ended / expire
 ```tsx
 <ImpersonationLock action="change their email">
   {(locked) => (
-    <Button variant="outlined" aria-disabled={locked || undefined} className={locked ? 'ui-disabled' : undefined} onClick={openEmailForm}>
+    <Button hierarchy="secondary" aria-disabled={locked || undefined} className={locked ? 'ui-disabled' : undefined} onClick={openEmailForm}>
       Change Email
     </Button>
   )}

@@ -136,7 +136,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
       width: '0 0 120px',
       render: (r) =>
         r.certificate ? (
-          <Button size="sm" variant="outlined" onClick={() => downloadCertificate(r)}>
+          <Button size="sm" hierarchy="secondary" onClick={() => downloadCertificate(r)}>
             Download
           </Button>
         ) : (

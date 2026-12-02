@@ -323,7 +323,7 @@ Add new entries here, not in the docs.
 - 2026-10-13: (Bruno's ruling, replaces the 2026-09-29 note): a Dialog has **no** Close (×) button and does **not** close on backdrop click or Escape; the user leaves only through its action buttons. Modals and Side Drawers keep the Close (×), backdrop click and Escape. In code, `ConfirmModal`'s `closable` prop is the switch: off = Dialog, on = Modal.
 - 2026-09-29: (verified against code): Side Drawer prototype pointers now name the drawers that use `useOverlayA11y` + `CloseButton` (and where `.side-drawer__*` lives); the hand-rolled `.overlay-close` CSS is replaced by `<CloseButton />`; the Dialog React sample is now `ConfirmModal` + `Button`; Modal and Side Drawer samples use `CloseButton` and `Button`; Warning and Error filled labels are `--neutral-25`; buttons use `--radius-sm` (12px); `.dialog` max-width is 100%; shadows are `var(--shadow-l)`; the drawer backdrop is `var(--scrim)`; divider hex fallbacks removed; the Accessibility table reflects `ConfirmModal`'s `alertdialog` + `aria-label`.
 - 2026-09-29: (Bottom Sheet added, Figma Library `7479:106`): the mobile Bottom Sheet is a shared component, `BottomSheet`, with a `--scrim` overlay, a long decelerating rise and drag-to-dismiss.
-- 2026-09-29: (aligned to prototype usage): Dialog and Side Drawer Cancel buttons are **Outlined-2** (`<Button variant="outlined-2">`), not primary Outlined; the Dialog is **560px** wide (`ConfirmModal.css`), not 345px; the Accessibility table now matches the Dialog close behaviour above.
+- 2026-09-29: (aligned to prototype usage): Dialog and Side Drawer Cancel buttons are **Outlined-2** (`<Button hierarchy="tertiary">`), not primary Outlined; the Dialog is **560px** wide (`ConfirmModal.css`), not 345px; the Accessibility table now matches the Dialog close behaviour above.
 - 2026-09-28: Full-screen close button Figma reference: Programs `4221:63780` - DS `Icons` set, `Name=close, Type=linear` instance with overrides (verified 2026-09-28).
 
 ## [program-certificate.md](program-certificate.md)
@@ -406,3 +406,9 @@ Add new entries here, not in the docs.
 - 2026-08-26: Paragraph Medium (500): "Figma Library `5445:24009` (row `12132:2824`, verified 2026-08-26)."
 - 2026-08-26: Paragraph Semibold (600): "Figma Library `5445:24009` (row `6634:1291`, verified 2026-08-26)."
 - 2026-11-18: Top nav: the learner (Web app) bar is the shared `WebAppTopNav` built from Library 5385:20145 (Get App Text-2, Create Outlined-2, Spark and Events Bold 24px with the Events dot), replacing the per-page copies; the Admin `TopNav` gains the small bar below 768px (5385:21862, hamburger opens the side menu as a slide-in panel); Moon/Sun are Bold.
+
+## 2026-12-01 - Buttons: Hierarchy / Intent naming, Chevron
+
+- Library renamed the Buttons properties: Variant → **Hierarchy** (Filled → Primary, Outlined → Secondary, Outlined-2 → Tertiary; Text and Link unchanged) and Semantic → **Intent** (Primary → Default; Danger, Warning, Success, AI unchanged).
+- New **Chevron** variant: trailing ArrowDown2 for a button that opens a menu (Intent Default; Primary, Secondary, Tertiary). Tertiary rests it in `--text-secondary`.
+- Code: `Button` props are now `hierarchy` / `intent` / `chevron` (were `variant` / `semantic`); every call site migrated. CSS appearance classes keep their names (`ds-btn--filled`, `ds-btn--outlined-2`, ...).

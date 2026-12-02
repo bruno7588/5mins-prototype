@@ -60,7 +60,7 @@ function ImpersonateConfirmModal({ person, onClose, onConfirm }: Props) {
       </div>
 
       <div className="imp-confirm__foot">
-        <Button variant="outlined-2" onClick={onClose}>Cancel</Button>
+        <Button hierarchy="tertiary" onClick={onClose}>Cancel</Button>
         <Button onClick={onConfirm}>Start Impersonation</Button>
       </div>
     </ConfirmModal>

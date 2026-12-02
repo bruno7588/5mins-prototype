@@ -93,7 +93,7 @@ function ProgramCardsPrototype() {
                 description="Courses and activities built around what your team will be able to do, ending in a certificate"
                 divider={false}
                 ctas={
-                  <Button variant="text" onClick={() => navigate('/content-hub/programs')}>
+                  <Button hierarchy="text" onClick={() => navigate('/content-hub/programs')}>
                     View All
                   </Button>
                 }

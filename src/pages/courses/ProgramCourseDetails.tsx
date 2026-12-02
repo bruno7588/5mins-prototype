@@ -477,7 +477,7 @@ function ProgramCourseDetails() {
           signOff={signOff}
         />
         <Button
-          variant="filled"
+          hierarchy="primary"
           className="pcd-cert-modal__cta"
           data-autofocus
           loading={download.isBusy('certificate')}

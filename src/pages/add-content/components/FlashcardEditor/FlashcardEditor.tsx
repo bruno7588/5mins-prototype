@@ -386,7 +386,7 @@ function FlashcardEditor({ open, onClose, onPublish, mode = 'create', initialLes
             <button type="button" className="fce-icon-btn" aria-label="AI actions">
               <AiSparkleIcon size={24} />
             </button>
-            <Button variant="outlined" icon={<Brush2 size={20} color="currentColor" variant="Linear" />}>
+            <Button hierarchy="secondary" icon={<Brush2 size={20} color="currentColor" variant="Linear" />}>
               Edit Theme
             </Button>
             <Tooltip

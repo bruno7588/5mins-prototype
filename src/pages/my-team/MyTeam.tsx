@@ -495,7 +495,7 @@ function MyTeam() {
       cellClassName: 'mt-cp__table-cell--metric',
       render: (r) => coursesTotal(r) > 0 ? (
         <Button
-          variant="outlined-2"
+          hierarchy="tertiary"
           size="sm"
           trailingIcon={<ArrowRight2 size={12} color="var(--text-secondary)" variant="Linear" />}
           onClick={() => setDrawerMemberId(r.id)}

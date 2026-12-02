@@ -69,7 +69,7 @@ function TopNav() {
         </button>
       </div>
       <div className="topnav-right">
-        <Button variant="outlined-2" size="sm" onClick={goToApp}>Exit Admin</Button>
+        <Button hierarchy="tertiary" size="sm" onClick={goToApp}>Exit Admin</Button>
         {/* Icon buttons sit flush: their 36px hover circles carry the 16px spacing
             between the 20px glyphs (Figma 5385:20161). */}
         <div className="topnav-icons">

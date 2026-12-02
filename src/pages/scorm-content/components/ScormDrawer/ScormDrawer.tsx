@@ -80,7 +80,7 @@ function ScormDrawer({ open, onClose, addedIds, onAdd, onRemove }: ScormDrawerPr
       align: 'right',
       render: (f) =>
         addedIds.has(f.id) ? (
-          <Button size="sm" variant="outlined" onClick={() => onRemove(f.id)}>
+          <Button size="sm" hierarchy="secondary" onClick={() => onRemove(f.id)}>
             Remove
           </Button>
         ) : (
