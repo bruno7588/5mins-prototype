@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { MedalStar } from 'iconsax-react'
 import Badge from '@/components/Badge/Badge'
 import {
   durationLabel,
@@ -37,6 +38,14 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
           </span>
         </span>
       </Link>
+      {program.certificate.enabled && (
+        <Badge
+          className="hub-program-card__cert"
+          type="informative"
+          customIcon={<MedalStar size={16} variant="Linear" color="currentColor" />}
+          label="Certificate"
+        />
+      )}
       {/* Badges sit outside the link text so the link's name stays the program title. */}
       {enrolled && (
         <div className="hub-program-card__badges">

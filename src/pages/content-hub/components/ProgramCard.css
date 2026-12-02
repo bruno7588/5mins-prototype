@@ -119,3 +119,14 @@
     transition: none;
   }
 }
+
+/* Certificate badge over the thumbnail's top-left corner. Outside the link, so the link's
+   name stays the program title; clicks pass through to the card link beneath. */
+.hub-program-card__cert {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  pointer-events: none;
+  /* Informative's fill is a translucent tint; over a photo it needs a solid surface to stay legible. */
+  background: var(--cards-background);
+}
