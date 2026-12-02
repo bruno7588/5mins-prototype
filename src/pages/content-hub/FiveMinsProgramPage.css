@@ -16,29 +16,70 @@
 }
 
 /* ── Header (headers.md Page Header) ─────────────────────────────────────── */
+/* Hero card (Figma 4301:175981). The gradient artwork is light, so dark mode falls back
+   to the plain card surface. */
 .pgp-header {
   margin-top: var(--space-s); /* 24px below the breadcrumb with the 16px page gap */
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-l);
+  align-items: center;
   flex-wrap: wrap;
+  gap: var(--space-l);
+  padding: var(--space-l);
+  border-radius: var(--radius-sm);
+  background: var(--cards-background) url('@/assets/programs/program-hero-bg.png') center / cover no-repeat;
+  box-shadow: var(--shadow-card);
 }
 
-.pgp-headline {
+:root[data-theme='dark'] .pgp-header {
+  background-image: none;
+}
+
+.pgp-hero__main {
   flex: 999 1 420px;
   min-width: 0;
-  max-width: 720px;
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
 }
 
-.pgp-badges {
+.pgp-hero__body {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.pgp-headline {
+  max-width: 749px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pgp-meta {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-s);
-  margin-bottom: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pgp-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.pgp-meta__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 
 .pgp-title {
@@ -89,8 +130,8 @@
 /* Intro video: a contained preview. The player's slot is 280px tall, so the frame is
    sized to 16:9 at that height and never letterboxes. */
 .pgp-video {
-  width: min(498px, 100%);
-  align-self: center;
+  flex: 0 1 427px;
+  min-width: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -126,22 +167,63 @@
 }
 
 /* ── Certificate preview (Figma 4297:172891) ─────────────────────────────── */
+/* Certificate on the left, what it means on the right; stacks when the column is narrow. */
 .pgp-cert {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-l);
-  text-align: center;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
 }
 
 .pgp-cert__intro {
+  flex: 1 1 320px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-s);
+  gap: var(--space-l);
 }
 
-.pgp-cert__intro .pgp-section-desc {
+.pgp-cert__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pgp-cert__point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.pgp-cert__point-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+  color: var(--text-primary);
+}
+
+.pgp-cert__point-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.pgp-cert__point-title {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.pgp-cert__point-desc {
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 /* The certificate is a printed document drawn at Figma's scale: its artwork (paper,
@@ -150,20 +232,27 @@
    type sizes are the document's, not UI text, so they sit outside the type scale. */
 .pgp-cert__paper {
   position: relative;
+  flex: 0 0 426px;
   width: 426px;
   max-width: 100%;
   aspect-ratio: 853 / 504;
+  /* The artwork includes its pale 6px frame; the radius (9px card + 6px frame) clips the
+     square corners the export leaves outside it. */
+  /* stylelint-disable-next-line -- certificate document radius, see above */
+  border-radius: 15px;
+  overflow: hidden;
   background: url('@/assets/programs/certificate/certificate-preview.png') center / contain no-repeat;
   color: var(--neutral-800);
 }
 
 .pgp-cert__body {
   position: absolute;
-  top: 45%;
+  top: 43.65%;
   left: 5.6%;
   right: 5.6%;
   display: flex;
   flex-direction: column;
+  gap: var(--space-xxs);
 }
 
 .pgp-cert__body p {
@@ -173,32 +262,32 @@
 
 .pgp-cert__label {
   /* stylelint-disable-next-line -- certificate document type, see above */
-  font-size: 7.5px;
+  font-size: 10px;
   color: var(--neutral-400);
 }
 
 .pgp-cert__body .pgp-cert__title {
-  margin-bottom: var(--space-xss);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
+  margin-bottom: var(--space-xs);
+  font-size: var(--font-size-h4);
+  font-weight: 600;
 }
 
 .pgp-cert__name {
-  /* stylelint-disable-next-line -- certificate document type, see above */
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: var(--font-size-h6);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .pgp-cert__footer {
   position: absolute;
-  top: 85.7%;
+  top: 83.3%;
   left: 5.6%;
   display: flex;
   gap: var(--space-sm);
   margin: 0;
   text-align: left;
   /* stylelint-disable-next-line -- certificate document type, see above */
-  font-size: 6px;
+  font-size: 8px;
   line-height: 1.5;
 }
 
@@ -214,10 +303,10 @@
 
 .pgp-cert__powered {
   position: absolute;
-  top: 81.7%;
-  left: 85.9%;
+  top: 83.3%;
+  left: 83.25%;
   /* stylelint-disable-next-line -- certificate document type, see above */
-  font-size: 6px;
+  font-size: 8px;
   line-height: 1.4;
   color: var(--neutral-400);
 }

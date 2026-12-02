@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowUp2, Eye, PlayCircle } from 'iconsax-react'
+import { ArrowUp2, Award, Clock, Eye, Link21, MedalStar, PlayCircle } from 'iconsax-react'
+import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
 import AssessmentIcon from '@/components/icons/AssessmentIcon'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Button from '@/components/Button/Button'
-import Badge from '@/components/Badge/Badge'
 import InstructorCard from '@/components/InstructorCard/InstructorCard'
 import { getSkillIllustrationByName } from '@/assets/skill-icons'
 import Collapse from '@/components/Collapse/Collapse'
@@ -18,12 +18,11 @@ import EnrolPeopleDrawer from '../programs/components/EnrolPeopleDrawer/EnrolPeo
 import LaunchSuccessModal from '../programs/components/LaunchSuccessModal/LaunchSuccessModal'
 import {
   ACTIVITY_LABEL,
-  certificateRuleText,
   durationLabel,
   enrolFiveMinsProgram,
   getFiveMinsEnrolment,
   getFiveMinsProgram,
-  isNewProgram,
+  programCounts,
   parseStartDate,
   type ActivityStep,
   type CourseStep,
@@ -41,6 +40,7 @@ const ENROLLED_HEADCOUNT = 28
 
 /** Sample learner and date on the certificate preview (the signed-in learner, today). */
 const CERT_LEARNER = 'Anthonny Wallace'
+const CERT_SLUG = CERT_LEARNER.toLowerCase().replace(/\s+/g, '-')
 const CERT_DATE = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -239,6 +239,7 @@ function FiveMinsProgramPage() {
   const scheduled = enrolment ? isFuture(enrolment.startsAt) : false
 
   /** The page actions, shown in the header and again at the end of the page. */
+  const counts = programCounts(program)
   const actions = (
     <>
       {enrolment && (
@@ -270,31 +271,44 @@ function FiveMinsProgramPage() {
             ]}
           />
 
+          {/* Hero (Figma 4301:175981): what the program is and the actions on the left, the intro video on the right. */}
           <header className="pgp-header">
-            <div className="pgp-headline">
-              {isNewProgram(program) && (
-                <div className="pgp-badges">
-                  <Badge type="new" />
+            <div className="pgp-hero__main">
+              <div className="pgp-hero__body">
+                <div className="pgp-headline">
+                  <h2 className="pgp-title">{program.title}</h2>
+                  <p className="pgp-desc">{program.description}</p>
+                  <ul className="pgp-meta">
+                    <li>
+                      <span className="pgp-meta__icon" aria-hidden="true">
+                        <CollectionPlayIcon size={18.43} />
+                      </span>
+                      {plural(counts.courses, 'course')}
+                    </li>
+                    <li>
+                      <Clock size={16} variant="Linear" color="currentColor" aria-hidden="true" />
+                      {durationLabel(counts.minutes)}
+                    </li>
+                    {program.certificate.enabled && (
+                      <li>
+                        <MedalStar size={16} variant="Linear" color="currentColor" aria-hidden="true" />
+                        Certificate
+                      </li>
+                    )}
+                  </ul>
                 </div>
-              )}
-              <h2 className="pgp-title">{program.title}</h2>
-              <p className="pgp-desc">{program.description}</p>
+                <div className="pgp-cta">{actions}</div>
+              </div>
             </div>
-
-            <div className="pgp-cta">{actions}</div>
+            {program.introVideo && (
+              <div className="pgp-video" role="group" aria-label={program.introVideo.title}>
+                <ScenarioMedia media={program.introVideo.media} />
+              </div>
+            )}
           </header>
 
           <div className="pgp-columns">
             <div className="pgp-content">
-              {/* The intro video says what the program is about. */}
-              {program.introVideo && (
-                <section className="pgp-outcomes" aria-label="About this program">
-                  <div className="pgp-video" role="group" aria-label={program.introVideo.title}>
-                    <ScenarioMedia media={program.introVideo.media} />
-                  </div>
-                </section>
-              )}
-
               <section className="pgp-outcomes" aria-labelledby="pgp-outcomes-title">
                 <div className="pgp-section-head">
                   <div>
@@ -332,12 +346,6 @@ function FiveMinsProgramPage() {
               {/* Certificate preview (Figma 4297:172891): the program name on the certificate a learner earns. */}
               {program.certificate.enabled && (
                 <section className="pgp-cert" aria-labelledby="pgp-cert-title">
-                  <div className="pgp-cert__intro">
-                    <h3 className="pgp-section-title" id="pgp-cert-title">
-                      Turn your learning into an official credential
-                    </h3>
-                    <p className="pgp-section-desc">{certificateRuleText(program.certificate)}</p>
-                  </div>
                   <div className="pgp-cert__paper" role="img" aria-label={`Program certificate: ${program.title}`}>
                     <div className="pgp-cert__body" aria-hidden="true">
                       <p className="pgp-cert__label">Program Certificate</p>
@@ -358,6 +366,37 @@ function FiveMinsProgramPage() {
                     <span className="pgp-cert__powered" aria-hidden="true">
                       Powered by
                     </span>
+                  </div>
+                  <div className="pgp-cert__intro">
+                    <h3 className="pgp-section-title" id="pgp-cert-title">
+                      A certificate worth sharing
+                    </h3>
+                    <ul className="pgp-cert__points">
+                      <li className="pgp-cert__point">
+                        <span className="pgp-cert__point-icon" aria-hidden="true">
+                          <Award size={20} variant="Linear" color="currentColor" />
+                        </span>
+                        <span className="pgp-cert__point-text">
+                          <span className="pgp-cert__point-title">Earned, not just completed</span>
+                          <span className="pgp-cert__point-desc">
+                            {program.certificate.rule === 'pass-score'
+                              ? `Learners complete every course and score ${program.certificate.passScore ?? 80}% or more on each situational test.`
+                              : 'Learners complete every course and activity.'}
+                          </span>
+                        </span>
+                      </li>
+                      <li className="pgp-cert__point">
+                        <span className="pgp-cert__point-icon" aria-hidden="true">
+                          <Link21 size={20} variant="Linear" color="currentColor" />
+                        </span>
+                        <span className="pgp-cert__point-text">
+                          <span className="pgp-cert__point-title">Shared as a web page</span>
+                          <span className="pgp-cert__point-desc">
+                            A link for LinkedIn instead of a PDF: 5mins.ai/c/{CERT_SLUG}/{program.id.replace(/^fm-/, '')}
+                          </span>
+                        </span>
+                      </li>
+                    </ul>
                   </div>
                 </section>
               )}
