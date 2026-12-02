@@ -6,8 +6,6 @@ import AssessmentIcon from '@/components/icons/AssessmentIcon'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Button from '@/components/Button/Button'
-import InstructorCard from '@/components/InstructorCard/InstructorCard'
-import { getSkillIllustrationByName } from '@/assets/skill-icons'
 import Collapse from '@/components/Collapse/Collapse'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import noResults from '@/assets/empty-state-illustrations/no-results.svg'
@@ -247,6 +245,7 @@ function FiveMinsProgramPage() {
           In Your Programs
         </Button>
       )}
+      <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
       <Button
         hierarchy="secondary"
         icon={<Eye size={20} color="currentColor" variant="Linear" />}
@@ -254,7 +253,6 @@ function FiveMinsProgramPage() {
       >
         Preview
       </Button>
-      <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
     </>
   )
 
@@ -400,27 +398,6 @@ function FiveMinsProgramPage() {
                   </div>
                 </section>
               )}
-
-              {program.instructors && program.instructors.length > 0 && (
-                <section className="pgp-outcomes" aria-labelledby="pgp-instructors-title">
-                  <h3 className="pgp-section-title" id="pgp-instructors-title">
-                    Meet the instructors
-                  </h3>
-                  <div className="pgp-instructors">
-                    {program.instructors.map((ins) => (
-                      <InstructorCard
-                        key={ins.name}
-                        name={ins.name}
-                        bio={ins.bio}
-                        photo={ins.photo}
-                        skills={ins.skills?.map((label) => ({ label, icon: getSkillIllustrationByName(label) }))}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              <div className="pgp-cta pgp-cta--end">{actions}</div>
             </div>
           </div>
         </div>
