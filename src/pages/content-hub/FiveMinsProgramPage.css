@@ -206,7 +206,7 @@
   padding: var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--input-background);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .pgp-cert__point-text {
@@ -238,16 +238,38 @@
   width: 426px;
   max-width: 100%;
   aspect-ratio: 853 / 504;
-  /* The overlay (frame, medal, logos) sits on the program's light theme gradient, placed as
-     in Figma: 453x255 at -9.4/-1.5 inside the 426x252 box, i.e. 106.2% wide at 35.2% / 50%.
-     The radius (9px card + 6px frame) keeps the gradient inside the frame's rounded corners. */
+  /* Radius: 9px card + 6px frame. isolation keeps the frame layer (::after, z-index -1)
+     inside the certificate, behind the card and the text. */
   /* stylelint-disable-next-line -- certificate document radius, see above */
   border-radius: 15px;
-  overflow: hidden;
-  background:
-    url('@/assets/programs/certificate/certificate-overlay.png') center / contain no-repeat,
-    var(--pgp-theme-light) 35.2% 50% / 106.2% auto no-repeat;
+  isolation: isolate;
   color: var(--neutral-800);
+}
+
+/* The 6px frame is the program's own gradient, placed exactly under the card so each edge
+   picks up the colour beside it (blue hint on the left, warm at the bottom right), and
+   saturated so it reads as a frame. */
+.pgp-cert__paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pgp-theme-light) 35.2% 50% / 106.2% auto no-repeat;
+  filter: saturate(3);
+}
+
+/* The card inside the frame: the overlay (medal, logos) on the theme gradient, placed as in
+   Figma: 453x255 at -15.4/-7.5 inside the 414x240 card, i.e. 109.3% wide at 39.8% / 50%. */
+.pgp-cert__paper::before {
+  content: '';
+  position: absolute;
+  inset: 2.38% 1.41%; /* 6px of 252 / 6px of 426 */
+  /* stylelint-disable-next-line -- certificate document radius, see above */
+  border-radius: 9px;
+  background:
+    url('@/assets/programs/certificate/certificate-overlay.png') center / 100% 100% no-repeat,
+    var(--pgp-theme-light) 39.8% 50% / 109.3% auto no-repeat;
 }
 
 .pgp-cert__body {

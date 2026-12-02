@@ -21,11 +21,12 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
   return (
     <article className="hub-program-card">
       <Link className="hub-program-card__link" to={`/content-hub/programs/${program.id}`}>
-        <span
-          className="hub-program-card__thumb"
-          style={{ backgroundImage: program.image ? `url(${program.image})` : program.thumbnailGradient }}
-          aria-hidden="true"
-        />
+        <span className="hub-program-card__media" aria-hidden="true">
+          <span
+            className="hub-program-card__thumb"
+            style={{ backgroundImage: program.image ? `url(${program.image})` : program.thumbnailGradient }}
+          />
+        </span>
         <span className="hub-program-card__body">
           <span className="hub-program-card__text">
             <span className="hub-program-card__label">Program</span>
