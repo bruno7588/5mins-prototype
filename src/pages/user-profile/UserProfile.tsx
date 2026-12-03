@@ -213,6 +213,10 @@ const BULK_ACTION_KEYS = new Set([
   'restart-enrolment',
   'unenrol',
 ])
+/* A manager on a team member's profile follows progress; changing an enrolment is an
+   admin's job. They keep only these actions, in the row menu and the bulk bar. */
+const MANAGER_ACTION_KEYS = new Set(['view-progress', 'download-certificate', 'send-reminder'])
+
 const BULK_MENU_ITEMS: RowMenuItem[] = ROW_MENU_ITEMS.filter((item) => BULK_ACTION_KEYS.has(item.key)).map(
   ({ dividerBefore: _divider, ...item }) =>
     item.key === 'download-certificate' ? { ...item, label: 'Download certificates' } : item,
@@ -701,7 +705,7 @@ function UserProfile() {
       align: 'center',
       render: (row) => (
         <RowActionsMenu
-          items={ROW_MENU_ITEMS.map((item) =>
+          items={ROW_MENU_ITEMS.filter((item) => externalViewer !== 'manager' || MANAGER_ACTION_KEYS.has(item.key)).map((item) =>
             allows(item.key, row) ? item : { ...item, disabled: true },
           )}
           onSelect={(key) => handleRowAction(key, row)}
@@ -869,7 +873,7 @@ function UserProfile() {
       {/* Always mounted — the bar shows/hides itself off `count` so it can animate out. */}
       <BulkActionBar count={selected.size} onClear={() => setSelected(new Set())}>
         <RowActionsMenu
-          items={BULK_MENU_ITEMS.map((item) =>
+          items={BULK_MENU_ITEMS.filter((item) => externalViewer !== 'manager' || MANAGER_ACTION_KEYS.has(item.key)).map((item) =>
             // Greyed only when the action can touch nothing in the selection.
             eligible(item.key).length === 0
               ? { ...item, disabled: true, title: ACTION_RULES[item.key]?.reason }
