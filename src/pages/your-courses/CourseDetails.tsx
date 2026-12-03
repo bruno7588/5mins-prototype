@@ -222,11 +222,21 @@ const bulkMenuFor = (canComplete: boolean): RowMenuItem[] =>
 const tableDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
 
+/* The team member a course was opened from (their profile's Course Progress tab).
+   Their profile keeps its own sample courses, so they are added when the My Team
+   enrolments don't already list them: the person you came from is always enrolled. */
+interface FromPerson {
+  id: string
+  name: string
+  email: string
+  enrolment: { startDate: string; dueDate: string; progress: number; score: number | null; status: string; completionDate: string | null }
+}
+
 /* Opened from My Team: the manager's direct reports on this course, built from the
    same enrolments the My Team courses panel shows, so the two always agree. */
-const teamLearners = (title: string): Learner[] => {
+const teamLearners = (title: string, from?: FromPerson): Learner[] => {
   const today = new Date().toISOString().slice(0, 10)
-  return teamEnrolmentsFor(title).map(({ memberId, name, course: c }, i) => {
+  const list: Learner[] = teamEnrolmentsFor(title).map(({ memberId, name, course: c }, i) => {
     const status: LearnerStatus =
       c.status === 'completed' ? 'completed'
         : c.status === 'failed' ? 'failed'
@@ -247,6 +257,29 @@ const teamLearners = (title: string): Learner[] => {
       profilePath: `/my-team/people/${memberId}?tab=course-progress`,
     }
   })
+  if (from && !list.some((l) => l.name === from.name)) {
+    const e = from.enrolment
+    const status: LearnerStatus =
+      e.status === 'Completed' ? 'completed'
+        : e.status === 'Failed' ? 'failed'
+          : e.status === 'Not Started' || e.status === 'Scheduled' ? 'not-started'
+            : 'in-progress'
+    list.unshift({
+      id: list.length + 1,
+      name: from.name,
+      email: from.email,
+      startDate: tableDate(e.startDate),
+      dueDate: tableDate(e.dueDate),
+      progress: e.progress,
+      score: e.score,
+      status,
+      attemptNo: status === 'failed' ? 2 : 1,
+      completionDate: e.completionDate ? tableDate(e.completionDate) : null,
+      repeat: 'Never',
+      profilePath: `/my-team/people/${from.id}?tab=course-progress`,
+    })
+  }
+  return list
 }
 
 /* The stat tiles for a team list, in the four My Team buckets: Overdue (past due, not
@@ -343,13 +376,23 @@ function CourseDetails() {
   const fromMyTeam = location.pathname.startsWith('/my-team')
   const courseTitle =
     (location.state as { courseTitle?: string } | null)?.courseTitle ?? searchParams.get('title') ?? COURSE_TITLE
-  const myTeamLearners = useMemo(() => (fromMyTeam ? teamLearners(courseTitle) : null), [fromMyTeam, courseTitle])
+  const fromPerson = (location.state as { fromPerson?: FromPerson } | null)?.fromPerson
+  const myTeamLearners = useMemo(
+    () => (fromMyTeam ? teamLearners(courseTitle, fromPerson) : null),
+    [fromMyTeam, courseTitle, fromPerson],
+  )
   const tabs = tabsFor(courseTitle === SIGN_OFF_DEMO_COURSE.title).flatMap((t) =>
     !myTeamLearners ? [t]
       : t.key === 'settings' ? [] // course settings are an admin's
         : t.key === 'enrolments' ? [{ ...t, count: myTeamLearners.length }]
           : [t],
   )
+  /* Nothing restores scroll on a route change: a course opened from halfway down
+     My Team would otherwise open halfway down itself. */
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [courseTitle])
+
   const tabParam = searchParams.get('tab') as Tab | null
   const [activeTab, setActiveTab] = useState<Tab>(
     tabParam && tabs.some((t) => t.key === tabParam) ? tabParam : 'enrolments',

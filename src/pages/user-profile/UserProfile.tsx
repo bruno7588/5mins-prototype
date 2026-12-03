@@ -605,9 +605,20 @@ function UserProfile() {
           <img className="tbl-thumb" src={row.thumb} alt="" />
           <span className="tbl-stack">
             {/* On their own page the course name opens the course (D14), so an Overdue
-                badge is never a dead end. It changes no enrolment. */}
-            {isOwn ? (
-              <button type="button" className="primary up-course-link" onClick={() => navigate(`/courses/${row.id}`)}>
+                badge is never a dead end. It changes no enrolment. A manager on a team
+                member's profile opens the course details for their team instead. */}
+            {isOwn || pathname.startsWith('/my-team') ? (
+              <button
+                type="button"
+                className="primary up-course-link"
+                onClick={() =>
+                  isOwn
+                    ? navigate(`/courses/${row.id}`)
+                    : navigate(`/my-team/course?title=${encodeURIComponent(row.course)}`, {
+                        state: { fromPerson: { id, name: person.name, email: person.email, enrolment: row } },
+                      })
+                }
+              >
                 {row.course}
               </button>
             ) : (

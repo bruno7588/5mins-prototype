@@ -516,7 +516,7 @@ function MyTeam() {
         <span className="mt-cp__status-dash">–</span>
       ),
     },
-    /* Next due answers "who do I chase first" for courses that are not overdue yet. */
+    /* Due date (the soonest pending one) answers "who do I chase first" for courses that are not overdue yet. */
     {
       key: 'nextDue',
       header: sortHeader('nextDue', 'Due date', 'Soonest upcoming due date of a pending course'),
