@@ -85,9 +85,8 @@
   background: transparent;
 }
 
-/* ── Sponsor step ── (dates shares the width cap) */
-.ecm-dates-step,
-.ecm-sponsor-step {
+/* ── Dates step width ── */
+.ecm-dates-step {
   max-width: 600px;
 }
 
@@ -103,30 +102,70 @@
   gap: var(--space-l);
 }
 
-/* ── Review ── the Course card centred, the summary in words under it. */
-.ecm-review-launch {
+/* ── Review ── the Course card centred at its own width, then the summary of every choice. */
+.ecm-review-card {
+  align-self: center;
+}
+
+/* Summary: one filled tray (--input-background, 12px radius, no border), as the Assign
+   Courses review rows and the already-enrolled callout above it; a row per choice
+   (label | value | action), 16px padding and 16px between rows, no dividers. */
+.ecm-summary {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-l);
-  padding-top: var(--space-l);
-}
-
-/* Figma 12413:2867 hugs its text with 8px 12px padding (DS Callout body is 16px). */
-.alert.ecm-review-summary {
-  width: auto;
-  padding: var(--space-s) var(--space-sm);
-  /* No callout fill here: the bullets sit on the page ground. */
-  background: none;
-}
-
-.ecm-review-title {
+  gap: var(--space-m);
   margin: 0;
-  text-align: center;
-  font-size: var(--font-size-h3); /* H3 */
-  font-weight: 700;
+  padding: var(--space-m);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+}
+
+.ecm-summary-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: var(--space-m);
+  /* Top-aligned always (text buttons have no padding, so lines match): the sponsor row
+     opens and closes without its label or button jumping. */
+  align-items: start;
+  font-size: var(--font-size-md);
   line-height: 1.5;
+}
+
+/* Labels: Semibold, as form-field labels; "(optional)" stays Regular (.ecm-optional). */
+.ecm-summary-row dt {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ecm-summary-row dd {
+  margin: 0;
+}
+
+.ecm-summary-value {
+  min-width: 0;
   color: var(--text-primary);
+}
+
+/* "(optional)" in the summary: Paragraph S regular, tertiary (the Dates step keeps its own). */
+.ecm-summary-row .ecm-optional {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-tertiary);
+}
+
+.ecm-summary-empty {
+  color: var(--text-disabled);
+}
+
+@media (max-width: 640px) {
+  .ecm-summary-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ecm-summary-row dt {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The whole Enrol People page (header, steps, footer) is 900px wide, as the

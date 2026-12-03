@@ -10,6 +10,7 @@ import Table, { type Column } from '@/components/Table/Table'
 import { PEOPLE } from '@/data/people'
 import type { EnrolmentStatus } from '@/data/enrolments'
 import type { AffectedRow } from './ReviewStep'
+import { useDrawerKeyGuard } from './useDrawerKeyGuard'
 import noResultsIllustration from '@/assets/empty-state-illustrations/no-results.svg'
 
 /* "View People" on Review: everyone who already has one of the selected courses, one row
@@ -89,35 +90,7 @@ function AffectedPeopleDrawer({ open, rows, onClose }: Props) {
     }
   }, [open])
 
-  /* The wizard behind traps Tab and treats Escape as "discard". Catch both first, on
-     window capture, so they only ever act on this drawer. Side drawers ignore Escape,
-     so here it is swallowed and does nothing. */
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && e.key !== 'Tab') return
-      e.stopPropagation()
-      if (e.key === 'Escape') return
-      const panel = contentRef.current?.closest<HTMLElement>('[role="dialog"]')
-      const items = Array.from(
-        panel?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])') ?? [],
-      )
-      if (items.length === 0) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      const inside = panel?.contains(document.activeElement)
-      if (e.shiftKey && (document.activeElement === first || !inside)) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  useDrawerKeyGuard(open, contentRef)
 
   const current = rows.filter((r) => r.status !== 'completed')
   const completed = rows.filter((r) => r.status === 'completed')

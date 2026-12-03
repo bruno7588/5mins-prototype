@@ -411,3 +411,16 @@
   overflow: hidden;
   white-space: normal;
 }
+
+/* People step: "N selected" beside Continue in the footer, as Enrol People. */
+.acw-footer-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.acw-selected-count {
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Calendar, Danger, Profile2User, TaskSquare, User } from 'iconsax-react'
-import Alert from '@/components/Alert/Alert'
+import { Calendar, Danger, Profile2User, TaskSquare } from 'iconsax-react'
 import Button from '@/components/Button/Button'
+import Collapse from '@/components/Collapse/Collapse'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import WorkspaceCourseCard from '@/components/WorkspaceCourseCard/WorkspaceCourseCard'
@@ -15,17 +15,19 @@ import { outcomeFor, reviewCounts, type ExistingChoice } from '../AssignCoursesW
 import { plural, type AssignCourse } from '../AssignCoursesWizard/schedule'
 import EnrolTimingStep, { defaultTiming, dueIso, fmtIso, fmtShortIso, timingSummary, type EnrolTiming } from './EnrolTimingStep'
 import EnrolSponsorStep, { type Sponsor } from './EnrolSponsorStep'
+import EnrolPeopleDrawer from './EnrolPeopleDrawer'
 import '../AssignCoursesWizard/AssignCoursesWizard.css'
 import './EnrolCourseModal.css'
 
-/* Enrol people to one course, from Course details: People → Dates → Sponsor → Review →
+/* Enrol people to one course, from Course details: People → Dates → Review (sponsor is an
+   optional row on Review) →
    success. Same shell, footer, stepper and success screen as Assign courses. */
 
-type Step = 'people' | 'dates' | 'sponsor' | 'review'
+type Step = 'people' | 'dates' | 'review'
 // The Course details header's figures for this course (17 lessons, 20 min).
 const COURSE_LESSONS = 17
 const COURSE_MINUTES = 20
-const ORDER: Step[] = ['people', 'dates', 'sponsor', 'review']
+const ORDER: Step[] = ['people', 'dates', 'review']
 
 interface Props {
   open: boolean
@@ -48,6 +50,9 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
   const [choice, setChoice] = useState<ExistingChoice>({ restart: false, again: false })
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [launched, setLaunched] = useState<number | null>(null)
+  const [viewingPeople, setViewingPeople] = useState(false)
+  // Review: the sponsor fields open in place from "Add a Sponsor" or "Edit".
+  const [sponsorOpen, setSponsorOpen] = useState(false)
 
   // reviewCounts works on Assign's course shape; this wizard has the one course.
   const course: AssignCourse = {
@@ -73,9 +78,11 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
     else onClose()
   }
 
+  // The people who will actually get the enrolment: the picked people minus anyone skipped.
+  const enrolIds = committed.filter((id) => outcomeFor(id, COURSE_DETAILS_ID, choice) !== 'skip')
+
   const launch = () => {
-    const pairs = committed
-      .filter((id) => outcomeFor(id, COURSE_DETAILS_ID, choice) !== 'skip')
+    const pairs = enrolIds
       .map((personId) => ({ personId, courseId: COURSE_DETAILS_ID }))
     recordEnrolments(pairs)
     setLaunched(counts.people)
@@ -102,14 +109,6 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
       Icon: Calendar,
       state: lockedState('dates'),
       done: passed('dates'),
-    },
-    {
-      id: 'sponsor',
-      title: 'Sponsor',
-      sub: noPeople ? 'Select people first' : sponsor.name.trim() || 'Optional',
-      Icon: User,
-      state: lockedState('sponsor'),
-      done: passed('sponsor'),
     },
     {
       id: 'review',
@@ -220,11 +219,8 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
           <h3 className="wzs-section-title acw-step-title">Set a start and due date</h3>
           <EnrolTimingStep timing={timing} onChange={setTiming} />
         </div>
-        <div className="ecm-sponsor-step" hidden={step !== 'sponsor'}>
-          <h3 className="wzs-section-title acw-step-title">Name a sponsor <span className="ecm-step-optional">(optional)</span></h3>
-          <EnrolSponsorStep sponsor={sponsor} onChange={setSponsor} />
-        </div>
         <div hidden={step !== 'review'}>
+          <h3 className="wzs-section-title acw-step-title">Your course is ready to launch 🙌</h3>
           {step === 'review' && (
             <div className="acw-review">
               <div className="acw-review-section">
@@ -235,10 +231,9 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                   onChoiceChange={setChoice}
                   title="Some people already have this course and will be skipped"
                 />
-                {/* The course as learners will see it (DS Course card, static preview, as on
-                    Course created), then the summary in words: who, when, whether it repeats. */}
-                <div className="ecm-review-launch">
-                  <h3 className="ecm-review-title">Your course is ready to launch 🙌</h3>
+                {/* The course as learners will see it (DS Course card, static preview), then
+                    a summary of every choice. Dates and frequency change from the stepper or Back. */}
+                <div className="ecm-review-card">
                   <WorkspaceCourseCard
                     course={{
                       id: COURSE_DETAILS_ID,
@@ -254,27 +249,61 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                       dueLabel: due ? `Due on ${fmtShortIso(due)}` : undefined,
                     }}
                   />
-                  {/* Figma 12413:2867: the summary as a DS Callout with bullets. */}
-                  <Alert
-                    className="ecm-review-summary"
-                    bullets={[
-                      `It will be assigned to ${plural(enrolCount, 'person', 'people')}${
-                        due
-                          ? `, scheduled for ${fmtIso(timing.start)} to ${fmtIso(due)}.`
-                          : `, starting ${fmtIso(timing.start)} with no due date.`
-                      }`,
-                      timing.repeat.enabled
-                        ? `It repeats every ${timing.repeat.interval} ${timing.repeat.unit} from the start date.`
-                        : "This is a one-time enrolment and won't repeat.",
-                      ...(sponsorLine ? [`Sponsored by ${sponsorLine}.`] : []),
-                    ]}
-                  />
                 </div>
+                <dl className="ecm-summary">
+                  <div className="ecm-summary-row">
+                    <dt>People</dt>
+                    <dd className="ecm-summary-value">{plural(enrolCount, 'person', 'people')}</dd>
+                    {/* The action here checks who they are; the stepper and Back still lead to People. */}
+                    <dd className="ecm-summary-action">
+                      {enrolCount > 0 && (
+                        <Button hierarchy="text" size="md" onClick={() => setViewingPeople(true)}>
+                          View People
+                        </Button>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="ecm-summary-row">
+                    <dt>Dates</dt>
+                    <dd className="ecm-summary-value">
+                      {due ? `${fmtIso(timing.start)} to ${fmtIso(due)}` : `${fmtIso(timing.start)}, no due date`}
+                    </dd>
+                  </div>
+                  <div className="ecm-summary-row">
+                    <dt>Frequency</dt>
+                    <dd className="ecm-summary-value">
+                      {timing.repeat.enabled
+                        ? `Repeats every ${timing.repeat.interval} ${timing.repeat.unit} from the start date`
+                        : "One-time enrolment, doesn’t repeat"}
+                    </dd>
+                  </div>
+                  <div className="ecm-summary-row">
+                    <dt>
+                      Sponsor <span className="ecm-optional">(optional)</span>
+                    </dt>
+                    <dd className="ecm-summary-value">
+                      {/* The fields ease open in place of the summary line (Collapse, motion.md). */}
+                      <Collapse open={!sponsorOpen}>
+                        {sponsorLine || <span className="ecm-summary-empty">No sponsor</span>}
+                      </Collapse>
+                      <Collapse open={sponsorOpen}>
+                        <EnrolSponsorStep sponsor={sponsor} onChange={setSponsor} />
+                      </Collapse>
+                    </dd>
+                    <dd className="ecm-summary-action">
+                      <Button hierarchy="text" size="md" onClick={() => setSponsorOpen((o) => !o)}>
+                        {sponsorOpen ? 'Done' : sponsorLine ? 'Edit' : 'Add a Sponsor'}
+                      </Button>
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
           )}
         </div>
       </WizardShell>
+
+      <EnrolPeopleDrawer open={viewingPeople} personIds={enrolIds} onClose={() => setViewingPeople(false)} />
 
       {/* Warning, not Error: work is lost, nothing is destroyed (as Assign courses). */}
       <ConfirmModal open={confirmDiscard} onClose={() => setConfirmDiscard(false)} ariaLabel="Discard enrolment">

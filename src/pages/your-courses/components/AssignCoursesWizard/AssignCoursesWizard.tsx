@@ -133,31 +133,35 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
     step === 'review' ? (
       // Everyone picked already has every course and none are included: nothing to launch.
       <Tooltip text={launchBlocked || ''} position="Top" icon={false} disabled={!launchBlocked}>
-        <Button size="lg" disabled={!!launchBlocked} onClick={launch}>
-          Assign Courses
+        {/* The last step says what happens, with the count (as Enrol N People). */}
+        <Button size="md" disabled={!!launchBlocked} onClick={launch}>
+          {courses.length > 0 ? `Assign ${courses.length} ${courses.length === 1 ? 'Course' : 'Courses'}` : 'Assign Courses'}
         </Button>
       </Tooltip>
     ) : (
-      <Tooltip text={nextBlocked || ''} position="Top" icon={false} disabled={!nextBlocked}>
-        {/* People step: one button commits the ticked people and moves on, instead of a
-            separate Select People in the picker plus Next. */}
-        <Button
-          size="lg"
-          disabled={!!nextBlocked}
-          onClick={() => {
-            if (step === 'people') {
-              setCommitted(draftIds)
-              setStep('review')
-            } else setStep(preset ? 'review' : 'people')
-          }}
-        >
-          {step === 'people'
-            ? draftIds.length === 0
-              ? 'Select People & Continue'
-              : `Select ${draftIds.length} ${draftIds.length === 1 ? 'Person' : 'People'} & Continue`
-            : 'Continue'}
-        </Button>
-      </Tooltip>
+      /* Same as Enrol People: Continue on every step, with the running count beside it on
+         the People step. Continue there commits the ticked people and moves on. */
+      <div className="acw-footer-action">
+        {step === 'people' && (
+          <span className="acw-selected-count" aria-live="polite">
+            {draftIds.length} selected
+          </span>
+        )}
+        <Tooltip text={nextBlocked || ''} position="Top" icon={false} disabled={!nextBlocked}>
+          <Button
+            size="md"
+            disabled={!!nextBlocked}
+            onClick={() => {
+              if (step === 'people') {
+                setCommitted(draftIds)
+                setStep('review')
+              } else setStep(preset ? 'review' : 'people')
+            }}
+          >
+            Continue
+          </Button>
+        </Tooltip>
+      </div>
     )
 
   const success = launched && (
@@ -179,7 +183,7 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
         action={action}
         backAction={
           step !== 'courses' && (
-            <Button hierarchy="tertiary" size="lg" onClick={() => setStep(step === 'review' && !preset ? 'people' : 'courses')}>
+            <Button hierarchy="tertiary" size="md" onClick={() => setStep(step === 'review' && !preset ? 'people' : 'courses')}>
               Back
             </Button>
           )

@@ -116,7 +116,7 @@ interface Props {
   /** Reports the people the draft picks would enrol, as they change. */
   onDraftChange?: (count: number, ids: string[]) => void
   /** The caller's footer button commits the draft, so the picker drops its own
-   *  Select People button (Assign courses: "Select N People & Continue"). */
+   *  Select People button (the wizard footer's Continue). */
   commitInFooter?: boolean
   /** Limited Admins only see people inside their scope (D8). */
   inScope?: (p: PersonRow) => boolean

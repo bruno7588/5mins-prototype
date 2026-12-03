@@ -1,7 +1,7 @@
 import InputField from '@/components/InputField/InputField'
 
-/* Enrol people, step 3 (optional): the person sponsoring the course. Kept as typed;
-   no separate Add button, Continue carries it to Review. */
+/* Enrol people, Review: the optional sponsor fields, opened in place from the summary
+   row ("Add a Sponsor" or Edit). Kept as typed; Done folds them back to one line. */
 
 export interface Sponsor {
   name: string
