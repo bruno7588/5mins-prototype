@@ -9,7 +9,7 @@ A bordered tile that shows one headline number, for KPI rows at the top of a pag
 
 **Code:** `import StatTile from '@/components/StatTile/StatTile'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `12636:76`, on the **Cards** page under "Summary stats" (one component set; light and dark come from the variable modes on the parent frame)
-**Last verified:** 2026-11-17
+**Last verified:** 2026-12-03
 
 ## Usage
 
@@ -43,7 +43,7 @@ A bordered tile that shows one headline number, for KPI rows at the top of a pag
 | Gap | 12px (`--space-sm`) | 8px (`--space-s`) | 12px (`--space-sm`) |
 | Icon | 32px | 24px | 24px (an illustration image too) |
 | Label | Regular 14/1.5 | Regular 14/1.5 | Paragraph S, Regular 12/1.2 |
-| Value | H2, Bold 24/1.5 | H3, Bold 20/1 | H3, Bold 20/1.5 |
+| Value | H3, Bold 20/1.5 | H3, Bold 20/1 | H3, Bold 20/1.5 |
 | Width in Figma | 280 | 280 | 164 (half a 375px screen) |
 
 - **Label row:** label Poppins Regular 14/1.5 (12/1.2 on Mobile) `--text-tertiary`, then the 16px info icon, 4px gap. The mobile app has no hover, so leave `tooltip` unset there or give the tile its own info button (`trailing`) that opens a Bottom Sheet.
