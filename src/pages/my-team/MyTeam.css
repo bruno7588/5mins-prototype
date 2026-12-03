@@ -179,8 +179,7 @@
   width: 100%;
 }
 
-/* One line: icon · value · label + info anchor (Figma 10859:28432) — the same
-   card as the user profile's .up-stat. */
+/* Stacked DS stat cards: icon + label over the value, equal widths. */
 .mt-cp__stats > .ds-stat { flex: 1 0 0; }
 
 /* 12px to the value, not the 8px the rest of the row uses — the icon needs the

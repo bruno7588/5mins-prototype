@@ -44,6 +44,7 @@ import { COURSE_STATUS_CARDS, type CourseStatusCard } from '@/data/courseStatusC
 import StatTile from '@/components/StatTile/StatTile'
 import Chip from '@/components/Chip/Chip'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
+import { DateCell } from '@/pages/learning-records/components/ExternalTraining/ExternalRecordsTable'
 import './MyTeam.css'
 import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
 
@@ -184,6 +185,30 @@ function allCoursesFor(m: TeamMember): DrawerCourse[] {
   ]
 }
 
+/* The soonest due date among a member's pending courses: assigned, not completed and
+   not yet overdue (Overdue has its own column). Undefined when nothing is pending. */
+function nextDueFor(m: TeamMember): string | undefined {
+  const dates = allCoursesFor(m)
+    .filter((c) => c.status !== 'completed' && c.status !== 'overdue')
+    .map((c) => c.dueDate)
+    .sort()
+  return dates[0]
+}
+
+/* The manager's direct reports enrolled on one course, with that enrolment: feeds the
+   course page opened from My Team, so its Enrolments match the courses panel. One row
+   per person (their worst status first, as the panel orders them). */
+export function teamEnrolmentsFor(title: string): { memberId: string; name: string; course: DrawerCourse }[] {
+  return team
+    .filter((m) => m.managerIds.includes(CURRENT_USER_ID))
+    .flatMap((m) => {
+      const course = allCoursesFor(m).find((c) => c.title === title)
+      return course ? [{ memberId: m.id, name: m.name, course }] : []
+    })
+}
+
+type SortKey = 'overdue' | 'nextDue' | 'courses' | 'progress'
+
 
 const team: TeamMember[] = [
   // Direct reports of the current user
@@ -247,7 +272,7 @@ function MyTeam() {
   /* Default: most overdue first. The tab exists to answer "who needs chasing", and
      that is the column that answers it — so the table opens on it rather than making
      the manager sort their way to the question they came with. */
-  const [sortKey, setSortKey] = useState<'overdue' | 'courses' | 'progress'>('overdue')
+  const [sortKey, setSortKey] = useState<SortKey>('overdue')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
   const [courseFilter, setCourseFilter] = useState<'all' | 'compliance'>('all')
   const [scopeFilter, setScopeFilter] = useState<string>('direct')
@@ -268,11 +293,12 @@ function MyTeam() {
     { value: 'all', label: 'My organisation', description: 'Includes indirect reports from each manager under you' },
   ]
 
-  const toggleSort = (key: 'overdue' | 'courses' | 'progress') => {
+  const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
     else {
       setSortKey(key)
-      setSortDir('desc')
+      // A date sorts soonest first; the counts sort biggest first.
+      setSortDir(key === 'nextDue' ? 'asc' : 'desc')
     }
   }
 
@@ -294,6 +320,14 @@ function MyTeam() {
         }))
       : base
     const sorted = [...scaled].sort((a, b) => {
+      if (sortKey === 'nextDue') {
+        // People with nothing pending sit at the bottom in either direction.
+        const da = nextDueFor(a)
+        const db = nextDueFor(b)
+        if (!da || !db) return da ? -1 : db ? 1 : 0
+        const cmp = da.localeCompare(db)
+        return sortDir === 'asc' ? cmp : -cmp
+      }
       let diff = 0
       if (sortKey === 'overdue') diff = a.overdue - b.overdue
       else if (sortKey === 'courses') diff = coursesTotal(a) - coursesTotal(b)
@@ -369,7 +403,7 @@ function MyTeam() {
 
   const selectedCount = selectedIds.size
 
-  const sortHeader = (key: 'overdue' | 'courses' | 'progress', label: string, tooltip?: string) => (
+  const sortHeader = (key: SortKey, label: string, tooltip?: string) => (
     <button
       type="button"
       className="mt-cp__th-btn"
@@ -481,6 +515,18 @@ function MyTeam() {
            countable zero. */
         <span className="mt-cp__status-dash">–</span>
       ),
+    },
+    /* Next due answers "who do I chase first" for courses that are not overdue yet. */
+    {
+      key: 'nextDue',
+      header: sortHeader('nextDue', 'Due date', 'Soonest upcoming due date of a pending course'),
+      width: '0 0 120px',
+      align: 'center',
+      cellClassName: 'mt-cp__table-cell--metric',
+      render: (r) => {
+        const due = nextDueFor(r)
+        return due ? <DateCell iso={due} /> : <span className="mt-cp__status-dash">–</span>
+      },
     },
     /* The count is a disclosure control, not a label — an outlined box + trailing
        chevron so it reads as "opens something" without a hover (Figma 10837:17669).
@@ -639,7 +685,6 @@ function MyTeam() {
             <div className="mt-cp__stats">
               {COURSE_STATUS_CARDS.map((c) => (
                 <StatTile
-                  layout="inline"
                   key={c.key}
                   icon={c.icon}
                   label={c.label}

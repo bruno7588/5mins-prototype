@@ -169,3 +169,40 @@
 .cd-table__progress {
   flex: 0 0 auto;
 }
+
+/* Due date: DS two-line table date, dash for a completed course. */
+.cd-table__cell--due {
+  width: 112px;
+  flex-shrink: 0;
+}
+.cd-table__dash {
+  color: var(--text-disabled);
+}
+
+/* Course name opens the course details: a text button that takes the DS table
+   link-cell hover colour. */
+.cd-table__course-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.cd-table__course-link:hover {
+  color: var(--primary-button-background-hover);
+}
+.cd-table__course-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+/* With the Due date column the name has less room: wrap to two lines (fits the
+   44px thumbnail row) before truncating. */
+.cd-table__course-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}

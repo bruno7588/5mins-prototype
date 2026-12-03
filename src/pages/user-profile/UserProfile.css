@@ -259,3 +259,10 @@
   align-items: center;
   gap: var(--space-m);
 }
+
+/* Course Progress table: the Course column grows with the page but stops at 300px,
+   so the other columns keep the room. Header and cells alike, so they stay aligned. */
+.up-course-table .tbl-head-cell.is-sticky-last,
+.up-course-table .tbl-cell.is-sticky-last {
+  max-width: 300px;
+}

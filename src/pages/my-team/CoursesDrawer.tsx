@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Sort } from 'iconsax-react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Avatar from '@/components/Avatar/Avatar'
@@ -6,6 +7,7 @@ import Search from '../../components/Search/Search'
 import Dropdown, { type DropdownOption } from '../../components/Dropdown/Dropdown'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import StatusBadge from './StatusBadge'
+import { DateCell } from '@/pages/learning-records/components/ExternalTraining/ExternalRecordsTable'
 import { type CourseStatus, COURSE_STATUS_LABEL, COURSE_STATUS_ORDER } from './memberStatus'
 import './CoursesDrawer.css'
 
@@ -35,6 +37,7 @@ interface Props {
 
 function CoursesDrawer(props: Props) {
   const { open, onClose } = props
+  const navigate = useNavigate()
   // The parent clears the member on close; keep the last one so the exit slide
   // still shows it.
   const last = useRef(props)
@@ -123,6 +126,7 @@ function CoursesDrawer(props: Props) {
               <ArrowDown size={16} color="currentColor" variant="Linear" />
             )}
           </button>
+          <div className="cd-table__cell cd-table__cell--due">Due date</div>
           <div className="cd-table__cell cd-table__cell--progress">Progress</div>
         </div>
 
@@ -136,10 +140,22 @@ function CoursesDrawer(props: Props) {
             <div className="cd-table__row" key={c.id}>
               <div className="cd-table__cell cd-table__cell--course">
                 <img className="cd-table__thumb" src={c.thumbnailSrc} alt="" />
-                <p className="cd-table__course-title">{c.title}</p>
+                {/* Opens the course details, in the web app, from My Team. */}
+                <button
+                  type="button"
+                  className="cd-table__course-title cd-table__course-link"
+                  title={c.title}
+                  onClick={() => navigate(`/my-team/course?title=${encodeURIComponent(c.title)}`)}
+                >
+                  {c.title}
+                </button>
               </div>
               <div className="cd-table__cell cd-table__cell--status">
                 <StatusBadge status={c.status} />
+              </div>
+              <div className="cd-table__cell cd-table__cell--due">
+                {/* Pending courses only: a completed course has nothing left to chase. */}
+                {c.status === 'completed' ? <span className="cd-table__dash">–</span> : <DateCell iso={c.dueDate} />}
               </div>
               <div className="cd-table__cell cd-table__cell--progress">
                 <ProgressBar value={c.progress} width={72} showValue label={`${c.title} progress`} className="cd-table__progress" />

@@ -832,6 +832,7 @@ function UserProfile() {
               </div>
             </div>
           ) : (
+            <div className="up-course-table">
             <Table
               columns={columns}
               rows={rows}
@@ -844,6 +845,7 @@ function UserProfile() {
               onSort={(key) => handleSort(key as SortKey)}
               pagination={{ from: rows.length ? 1 : 0, to: rows.length, total: rows.length }}
             />
+            </div>
           )}
           </>)}
 

@@ -91,6 +91,8 @@ function App() {
       {/* A learner profile opened from My Team — top-level so it keeps the
           learner shell instead of picking up the admin TopNav below. */}
       <Route path="/my-team/people/:id" element={<UserProfile />} />
+      {/* A course opened from a person's courses on My Team: course details in the web app shell. */}
+      <Route path="/my-team/course" element={<CourseDetails />} />
       <Route path="/workspace" element={<Workspace />} />
       <Route path="/for-you" element={<ForYou />} />
       <Route path="/saved" element={<Saved />} />

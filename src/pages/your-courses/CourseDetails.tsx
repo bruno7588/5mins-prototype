@@ -54,6 +54,12 @@ import CourseFilters, { matchesCourse, defaultValueFor, FILTER_DEFS, type Filter
 import Tabs from '@/components/Tabs/Tabs'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import './CourseDetails.css'
+import WebAppTopNav from '@/components/WebAppTopNav/WebAppTopNav'
+import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
+import ProfileMenu from '@/components/ProfileMenu/ProfileMenu'
+import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
+import { Logo, learnerSideItems, teamEnrolmentsFor } from '../my-team/MyTeam'
+import '../my-team/MyTeam.css'
 
 type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'settings' | 'overview'
 
@@ -82,6 +88,8 @@ interface Learner {
   completionDate: string | null
   repeat: string
   completion?: ManualCompletion
+  /** Opened from My Team: the person's My Team profile, in place of the admin one. */
+  profilePath?: string
 }
 
 const ROLE_LABELS: Record<UserRole, string> = { admin: 'Admin', manager: 'Team Manager', learner: 'Learner' }
@@ -214,6 +222,48 @@ const bulkMenuFor = (canComplete: boolean): RowMenuItem[] =>
 const tableDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
 
+/* Opened from My Team: the manager's direct reports on this course, built from the
+   same enrolments the My Team courses panel shows, so the two always agree. */
+const teamLearners = (title: string): Learner[] => {
+  const today = new Date().toISOString().slice(0, 10)
+  return teamEnrolmentsFor(title).map(({ memberId, name, course: c }, i) => {
+    const status: LearnerStatus =
+      c.status === 'completed' ? 'completed'
+        : c.status === 'failed' ? 'failed'
+          : c.progress === 0 ? 'not-started'
+            : 'in-progress'
+    return {
+      id: i + 1,
+      name,
+      email: `${name.toLowerCase().replace(/ /g, '.')}@email.com`,
+      startDate: tableDate(c.startDate),
+      dueDate: tableDate(c.dueDate),
+      progress: c.progress,
+      score: status === 'completed' ? 92 : status === 'failed' ? 60 : null,
+      status,
+      attemptNo: status === 'failed' ? 2 : 1,
+      completionDate: status === 'completed' ? tableDate(today) : null,
+      repeat: 'Never',
+      profilePath: `/my-team/people/${memberId}?tab=course-progress`,
+    }
+  })
+}
+
+/* The stat tiles for a team list, in the four My Team buckets: Overdue (past due, not
+   completed), At risk (not started or failed), In progress, Completed. */
+const teamStatShares = (list: Learner[]): Record<CourseStatusCard['key'], number> => {
+  const today = new Date().toISOString().slice(0, 10)
+  const counts = { completed: 0, 'in-progress': 0, 'at-risk': 0, overdue: 0 }
+  list.forEach((l) => {
+    if (l.status === 'completed') counts.completed++
+    else if (toIso(l.dueDate) < today) counts.overdue++
+    else if (l.status === 'not-started' || l.status === 'failed') counts['at-risk']++
+    else counts['in-progress']++
+  })
+  const pct = (n: number) => (list.length ? Math.round((n / list.length) * 100) : 0)
+  return { completed: pct(counts.completed), 'in-progress': pct(counts['in-progress']), 'at-risk': pct(counts['at-risk']), overdue: pct(counts.overdue) }
+}
+
 // Info icon (circle-i) used for column/stat hints.
 function InfoMark({ size = 16, color = 'var(--text-secondary)' }: { size?: number; color?: string }) {
   return (
@@ -288,9 +338,18 @@ function CourseDetails() {
   const [searchParams, setSearchParams] = useSearchParams()
   // Course name passed from the list (Your Courses / Active Enrolments) in state, or as
   // ?title= when opened in a new tab from a course row; falls back to the default.
+  /* Opened from a person's courses on My Team: the same page in the web app shell,
+     with My Team lit and in the breadcrumb (same device as a My Team profile). */
+  const fromMyTeam = location.pathname.startsWith('/my-team')
   const courseTitle =
     (location.state as { courseTitle?: string } | null)?.courseTitle ?? searchParams.get('title') ?? COURSE_TITLE
-  const tabs = tabsFor(courseTitle === SIGN_OFF_DEMO_COURSE.title)
+  const myTeamLearners = useMemo(() => (fromMyTeam ? teamLearners(courseTitle) : null), [fromMyTeam, courseTitle])
+  const tabs = tabsFor(courseTitle === SIGN_OFF_DEMO_COURSE.title).flatMap((t) =>
+    !myTeamLearners ? [t]
+      : t.key === 'settings' ? [] // course settings are an admin's
+        : t.key === 'enrolments' ? [{ ...t, count: myTeamLearners.length }]
+          : [t],
+  )
   const tabParam = searchParams.get('tab') as Tab | null
   const [activeTab, setActiveTab] = useState<Tab>(
     tabParam && tabs.some((t) => t.key === tabParam) ? tabParam : 'enrolments',
@@ -314,12 +373,15 @@ function CourseDetails() {
   }
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
-  const [learnerList, setLearnerList] = useState<Learner[]>(learners)
+  const [learnerList, setLearnerList] = useState<Learner[]>(() => myTeamLearners ?? learners)
   const [resetTarget, setResetTarget] = useState<Learner | null>(null)
   const [completeTarget, setCompleteTarget] = useState<Learner | 'bulk' | null>(null)
   const [enrolOpen, setEnrolOpen] = useState(false)
   const user = useCurrentUser()
   const canComplete = user.role === 'admin'
+  // Opened from My Team the list is the manager's team, not every enrolment.
+  const total = myTeamLearners ? learnerList.length : TOTAL
+  const statShares = myTeamLearners ? teamStatShares(learnerList) : CD_STAT_SHARES
   const { toasts, show: showToast } = useToast()
   const [deleteOpen, setDeleteOpen] = useState(false)
   /* Back from Edit Course with Update: confirm it, once. */
@@ -497,7 +559,7 @@ function CourseDetails() {
   /* DS Table (table.md): the shared component owns the row-card structure, the
      horizontal scroll, the select-all checkbox column and the pinned Name
      column. Widths carry over from the old hand-rolled grid. */
-  const columns: Column<Learner>[] = [
+  const allColumns: Column<Learner>[] = [
     {
       key: 'name',
       header: 'Name',
@@ -507,8 +569,8 @@ function CourseDetails() {
           className="tbl-stack cd-learner-link"
           role="link"
           tabIndex={0}
-          onClick={() => navigate(`/people/${row.id}?tab=course-progress`)}
-          onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/people/${row.id}?tab=course-progress`) }}
+          onClick={() => navigate(row.profilePath ?? `/people/${row.id}?tab=course-progress`)}
+          onKeyDown={(e) => { if (e.key === 'Enter') navigate(row.profilePath ?? `/people/${row.id}?tab=course-progress`) }}
         >
           <span className="cd-learner-name">{row.name}</span>
           <span className="cd-learner-email">{row.email}</span>
@@ -574,13 +636,16 @@ function CourseDetails() {
   ]
 
 
-  return (
-    <div className="cd-layout">
-      <LeftSidebar />
-      <main className="cd-main">
+  // The row menu edits enrolments (dates, completion, unenrol): admin only.
+  const columns = fromMyTeam ? allColumns.filter((c) => c.key !== 'actions') : allColumns
+
+  const main = (
+      <main className={`cd-main${fromMyTeam ? ' cd-main--learner' : ''}`}>
         <Breadcrumb
           items={[
-            { label: 'Your Courses', onClick: () => navigate('/your-courses') },
+            fromMyTeam
+              ? { label: 'My Team', onClick: () => navigate('/my-team') }
+              : { label: 'Your Courses', onClick: () => navigate('/your-courses') },
             { label: courseTitle },
           ]}
         />
@@ -606,6 +671,8 @@ function CourseDetails() {
               <button className="cd-icon-btn ui-disabled" aria-label="Copy course link (coming soon)" disabled>
                 <Link2 size={20} color="var(--text-secondary)" variant="Linear" className="cd-link-icon" />
               </button>
+              {/* Edit, Duplicate, Delete and Enrol People are an admin's, not a manager's. */}
+              {!fromMyTeam && (<>
               <RowActionsMenu
                 items={COURSE_MENU_ITEMS}
                 ariaLabel="More options"
@@ -624,6 +691,7 @@ function CourseDetails() {
                 }}
               />
               <Button onClick={() => setEnrolOpen(true)}>Enrol People</Button>
+              </>)}
             </div>
           </div>
 
@@ -665,7 +733,7 @@ function CourseDetails() {
                   icon={c.icon}
                   label={c.label}
                   tooltip={c.tooltip}
-                  value={`${CD_STAT_SHARES[c.key]}%`}
+                  value={`${statShares[c.key]}%`}
                 />
               ))}
             </div>
@@ -690,7 +758,7 @@ function CourseDetails() {
             {/* Actions */}
             <div className="cd-actions">
               <div className="cd-select-info">
-                <span className="cd-select-count">{selected.size}/{TOTAL} selected</span>
+                <span className="cd-select-count">{selected.size}/{total} selected</span>
                 <span className="cd-select-divider" />
                 <button
                   className="cd-link-btn"
@@ -701,7 +769,7 @@ function CourseDetails() {
                 </button>
                 <span className="cd-select-divider" />
                 <button className="cd-link-btn cd-link-btn--primary" onClick={() => setSelected(new Set(rows.map((r) => r.id)))}>
-                  Select All ({TOTAL})
+                  Select All ({total})
                 </button>
               </div>
               <Search
@@ -766,7 +834,7 @@ function CourseDetails() {
               onToggleAll={toggleAll}
               allSelected={allSelected}
               selectAllIndeterminate={someSelected}
-              pagination={{ from: 1, to: rows.length, total: TOTAL }}
+              pagination={{ from: rows.length ? 1 : 0, to: rows.length, total }}
             />
 
             {rows.length === 0 && <div className="cd-empty">No people match your search.</div>}
@@ -823,6 +891,7 @@ function CourseDetails() {
 
         {/* Always mounted — the bar shows/hides itself off `count` so it can animate out. */}
         <BulkActionBar count={selected.size} label={selected.size === 1 ? 'enrolment selected' : 'enrolments selected'} onClear={() => setSelected(new Set())}>
+          {!fromMyTeam && (
           <RowActionsMenu
             items={bulkMenuFor(canComplete)}
             onSelect={(key) => {
@@ -841,6 +910,7 @@ function CourseDetails() {
               </>
             }
           />
+          )}
           {/* The filled button is the bar's primary action, so it ends the row. */}
           <Button
             onClick={() => {
@@ -917,6 +987,48 @@ function CourseDetails() {
         />
         <ToastContainer toasts={toasts} />
       </main>
+  )
+
+  if (fromMyTeam) {
+    return (
+      <div className="mt-app">
+        <WebAppTopNav />
+        <div className="mt-main">
+          <aside className="mt-side">
+            <nav className="mt-side__menu">
+              {learnerSideItems.map(({ label, icon: Icon, path }) => {
+                const isActive = path === '/my-team'
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    className={`mt-side__item${isActive ? ' mt-side__item--active' : ''}`}
+                    onClick={path ? () => navigate(path) : undefined}
+                  >
+                    <Icon size={24} color={isActive ? 'var(--brand-selected, var(--selected))' : 'var(--brand-nav, var(--text-secondary))'} variant="Bold" />
+                    <span>{label}</span>
+                  </button>
+                )
+              })}
+              <AdminMenuItem />
+            </nav>
+            <ProfileMenu />
+            <div className="mt-side__powered">
+              <span>Powered by</span>
+              <Logo size={12} />
+            </div>
+          </aside>
+          {main}
+        </div>
+        <LearnerMobileNav />
+      </div>
+    )
+  }
+
+  return (
+    <div className="cd-layout">
+      <LeftSidebar />
+      {main}
     </div>
   )
 }

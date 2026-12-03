@@ -443,3 +443,9 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* In the web app shell (opened from My Team): the learner page body padding. */
+.cd-main--learner {
+  min-width: 0;
+  padding: var(--space-ml) var(--space-l);
+}
