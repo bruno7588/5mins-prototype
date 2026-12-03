@@ -266,3 +266,9 @@
 .up-course-table .tbl-cell.is-sticky-last {
   max-width: 300px;
 }
+
+/* Course column stops growing at 300px; header and cells match so columns line up */
+.up-page .tbl-cell.is-sticky-last,
+.up-page .tbl-head-cell.is-sticky-last {
+  max-width: 300px;
+}
