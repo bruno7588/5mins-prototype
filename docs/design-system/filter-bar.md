@@ -69,7 +69,7 @@ A card that holds a list's field filters. The head always shows **Filters** and 
 | Count | pill, `--input-background-elevated`, Regular 14 / line height 1 `--text-secondary`, 20px high, padding 0 `--space-xss` (6), min width 20, radius full |
 | Collapsed, empty | Add Filter text button (20px `Add` icon) |
 | Collapsed, filled | one Chip per filter (16px field icon, label, ×), gap `--space-sm` (12); past `maxPills` (default 6) a "+N" chip. Clicking a pill expands the bar; its × removes the filter. |
-| Chevron | Library Chevron: 24px `ArrowDown2`, `--text-secondary`, in a 32px circle (hover `--cards-background-hover`, as the bar is a card); rotates 180° when expanded |
+| Chevron | Library Chevron: 20px `ArrowDown2`, `--text-secondary`, in a 32px circle (hover `--cards-background-hover`, as the bar is a card); rotates 180° when expanded |
 | Body (expanded) | column, gap `--space-sm` (12); `--space-m` (16) under the head, `--space-sm` (12) when empty |
 | Filter row | 20px field icon (`--text-primary`), "<Field> is" Regular 14 `--text-primary`, the control, 16px CloseButton remove (hover: `--cards-background-hover` circle, glyph `--text-error`, Tooltip "Remove <Field> filter"); gap `--space-s` (8), min height 37 |
 | Actions | Add Filter + Clear All text buttons, gap `--space-m` (16), `--space-m` (16) under the last row. Clear All rests `--text-primary`, hover and pressed `--text-error`, disabled `--text-disabled` |

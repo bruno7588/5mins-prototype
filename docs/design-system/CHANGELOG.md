@@ -223,6 +223,7 @@ Add new entries here, not in the docs.
 
 ## [filter-bar.md](filter-bar.md)
 
+- 2026-12-03: Chevron icon 20px (was 24px), still in the 32px circle (Bruno, via Design Inspect). Code and Library.
 - 2026-10-14: Figma Filter bar gained Count, Filter 1-6, Filter 1-6 icon and Overflow count properties; description now points to src/components/FilterBar.
 - 2026-10-08: Spec source: Figma Library (`EC26cSVe9KNTCWXvYovakw`) component set "Filter bar" `12438:2724` (added 2026-10-08), variants `State = Empty | Filled` x `Expanded = false | true`.
 
@@ -372,6 +373,7 @@ Add new entries here, not in the docs.
 
 ## [stepper.md](stepper.md)
 
+- 2026-12-03: Badges are plain circles (Bruno, via Design Inspect): Current `--secondary-500` with a `--text-on-selected` number (was the orange `Illustrations/ Progress` with a `--page-background` number, low contrast in light mode); Done a 20px `--success-500` circle with the tick (was the 16px green illustration); Upcoming number `--text-tertiary` at rest, `--text-primary` on hover (was `--text-primary`). Library step set `12451:95` updated (illustrations removed); overrides applied in the Enrol People V2 and Trainer sign-off flow files before the Library change.
 - 2026-10-14: Light sets confirmed on the 20px badge 2026-10-14 (spec source: Figma Library `EC26cSVe9KNTCWXvYovakw`, page "Stepper" `8108:4254`, doc frame `8108:5539` - light `12451:237` / dark `8108:5543`; step sets light `12468:3923` / dark `12451:95`; Stepper light `12468:4115` / dark `12451:207`).
 - 2026-10-13: Re-verified against the dark sets (spec source as above).
 - 2026-10-13: **2026-10-13 (Library edits)** - Smaller badge and pill: badge 20px (was 24), number 12px / 500 (was 14px / 600), pill padding 4px all round (was 4px 12px 4px 4px), step 29px high (was 32), Current label Medium 500 (was Semibold 600), count 4px after the label (was a space), Done tick 1.25px. Verified against step set `12451:95` and Stepper `12451:207` (dark).

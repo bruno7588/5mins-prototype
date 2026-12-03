@@ -122,7 +122,7 @@ function FilterBar({
           onClick={onToggleExpanded}
         >
           <span className={`filter-bar__chevron${expanded ? ' filter-bar__chevron--open' : ''}`}>
-            <ArrowDown2 size={24} color="var(--text-secondary)" variant="Linear" />
+            <ArrowDown2 size={20} color="var(--text-secondary)" variant="Linear" />
           </span>
         </button>
       </div>
