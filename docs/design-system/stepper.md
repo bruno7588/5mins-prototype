@@ -8,8 +8,8 @@ description: Stepper for 5Mins.ai - the numbered step bar in a multi-step wizard
 A row of numbered steps across the top of a multi-step wizard. It shows where the admin is, what is done and what comes next, and lets them jump back to a step they have already reached.
 
 **Code:** no shared component yet: page-local `src/pages/your-courses/components/WizardShell/WizardShell.tsx` (`layout="top"`), styles `.wzs-stepper*` in `WizardShell.css`
-**Figma:** Library `EC26cSVe9KNTCWXvYovakw`, page "Stepper" `8108:4254`, doc frame `8108:5539` (light `12451:237` / dark `8108:5543`); Stepper step `12451:95`; Stepper `12451:207`
-**Last verified:** 2026-10-14
+**Figma:** Library `EC26cSVe9KNTCWXvYovakw`, page "Stepper" `8108:4254`, doc frame `8108:5539` (`8108:5543`; light renders through variable modes); Stepper step `12451:95`; Stepper `12451:207`
+**Last verified:** 2026-12-03
 
 ## Usage
 
@@ -38,9 +38,9 @@ A row of numbered steps across the top of a multi-step wizard. It shows where th
 **Canonical spec:**
 - Step pill: radius `var(--radius-full)`, padding `var(--space-xs)` (4px all round), gap `var(--space-s)` (8px), 29px high, hugs content.
 - Badge:
-  - Upcoming: 20 × 20px, 1px `--border-elevated` ring (same on hover), number 12px / 500 `--text-primary`, line height 1.
-  - Current: a 20 × 20px frame with the Library `Illustrations/ Progress` `Type=Nearly there` (orange) at 16 × 16px, centred (`12451:80`), and the number 12px / 500 in `--page-background` on top; pops in (320ms overshoot) when the step becomes current.
-  - Done: Library `Illustrations/ Progress` `Type=Passed` (green) at 16 × 16px (`12451:46`) with a `--page-background` tick, 1.25px.
+  - Upcoming: 20 × 20px, 1px `--border-elevated` ring (same on hover), number 12px / 500 `--text-tertiary`, line height 1; `--text-primary` on hover (clickable steps only).
+  - Current: a plain 20 × 20px `--secondary-500` circle (`12451:80`), the number 12px / 500 in `--text-on-selected` (dark in both modes); pops in (320ms overshoot) when the step becomes current.
+  - Done: a plain 20 × 20px `--success-500` circle (`12451:46`) with a `--page-background` tick, 1.25px.
 - Label: 14px / 400 `--text-secondary` (Paragraph M regular); Current is 14px / 500 `--text-primary` (Paragraph M medium). Count "(N)" 14px / 400 `--text-secondary`, `var(--space-xs)` (4px) after the label.
 - Hover (clickable steps only): pill fill `--page-background-hover`. Focus-visible: 2px `--focus-ring` outline, 2px offset.
 - Line between steps: the Library Divider, 40 × 1px `--border-elevated`, `var(--space-s)` (8px) each side.
@@ -92,7 +92,7 @@ The Course details file used a local `5Mins / Wizard / Stepper step (proposed)`.
 ### Known differences between Figma and code
 
 - The number has no Library text style (12px Medium, line height 100%).
-- Light mode Current badge: near-white number on orange is low contrast. It matches the prototype; flag before production.
+- Current and Done badges use raw palette fills (`--secondary-500`, `--success-500`), the same in both modes, like status colours.
 
 **Production:**
 
@@ -113,16 +113,16 @@ Step pill (badge + label + optional count), joined to the next step by a 40px Di
 
 | Step | State | Tokens |
 |---|---|---|
-| Upcoming | Enabled | ring 1px `--border-elevated`, number `--text-primary`, label `--text-secondary` |
-| Upcoming / Done | Hover (clickable steps only) | pill fill `--page-background-hover`; ring unchanged |
+| Upcoming | Enabled | ring 1px `--border-elevated`, number `--text-tertiary`, label `--text-secondary` |
+| Upcoming / Done | Hover (clickable steps only) | pill fill `--page-background-hover`; Upcoming number `--text-primary`; ring unchanged |
 | Upcoming / Done | Focus-visible | 2px `--focus-ring` outline, 2px offset |
 | Upcoming (not reached) | Enabled only | same as Upcoming; no hover, plain cursor, `aria-disabled` |
-| Current | n/a | `Type=Nearly there` badge, number `--page-background`, label 500 `--text-primary` |
-| Done | Enabled | `Type=Passed` badge, `--page-background` tick |
+| Current | n/a | `--secondary-500` circle, number `--text-on-selected`, label 500 `--text-primary` |
+| Done | Enabled | `--success-500` circle, `--page-background` tick |
 
 ## Tokens
 
-`var(--border-elevated)` (ring, lines), `var(--text-primary)`, `var(--text-secondary)`, `var(--page-background)` (number on Current, Done tick), `var(--page-background-hover)` (hover), `var(--focus-ring)` (focus ring), `var(--radius-full)`, `var(--space-xs)`, `var(--space-s)`.
+`var(--border-elevated)` (ring, lines), `var(--text-primary)`, `var(--text-secondary)`, `var(--text-tertiary)` (Upcoming number), `var(--secondary-500)` and `var(--text-on-selected)` (Current), `var(--success-500)` and `var(--page-background)` (Done circle and tick), `var(--page-background-hover)` (hover), `var(--focus-ring)` (focus ring), `var(--radius-full)`, `var(--space-xs)`, `var(--space-s)`.
 
 ## Accessibility
 
@@ -131,7 +131,6 @@ Step pill (badge + label + optional count), joined to the next step by a 40px Di
 - Steps not reached yet are buttons with `aria-disabled="true"` and an accessible name that includes the `sub` ("People: Select people first"), shown as a Tooltip.
 - The Done tick is `role="img"` with `aria-label="Completed"`.
 - Clickable steps show the cyan focus ring on `:focus-visible`.
-- Light mode Current badge contrast is low (see "Known differences").
 
 ## Content
 

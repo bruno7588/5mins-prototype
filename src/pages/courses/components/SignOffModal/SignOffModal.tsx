@@ -95,14 +95,14 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
 
   const action =
     step === 'handover' ? (
-      <Button size="lg" hierarchy="primary" data-autofocus onClick={() => setStep('form')}>
+      <Button size="md" hierarchy="primary" data-autofocus onClick={() => setStep('form')}>
         Continue as Licence Holder
       </Button>
     ) : step === 'form' ? (
       /* Disabled until complete; hovering says what is still missing (DS tooltip pattern). */
       <Tooltip text={form.missingHint} position="Top" alignment="End" icon={false} disabled={form.complete}>
         <Button
-          size="lg"
+          size="md"
           hierarchy="primary"
           disabled={!form.complete}
           loading={form.busy}
@@ -120,12 +120,12 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
     ) : step === 'done' ? (
       /* Disabled until the licence holder ticks the declaration above it. */
       <Tooltip text="Tick the confirmation." position="Top" alignment="End" icon={false} disabled={form.agreed}>
-        <Button size="lg" hierarchy="primary" disabled={!form.agreed} onClick={signOff}>
+        <Button size="md" hierarchy="primary" disabled={!form.agreed} onClick={signOff}>
           {DONE_ACTION}
         </Button>
       </Tooltip>
     ) : (
-      <Button size="lg" hierarchy="primary" autoFocus onClick={handBack}>
+      <Button size="md" hierarchy="primary" autoFocus onClick={handBack}>
         {handbackAction(form.learnerName)}
       </Button>
     )
@@ -143,11 +143,11 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
       action={action}
       backAction={
         step === 'done' ? (
-          <Button size="lg" hierarchy="tertiary" onClick={() => setStep('form')}>
+          <Button size="md" hierarchy="tertiary" onClick={() => setStep('form')}>
             Edit Details
           </Button>
         ) : step === 'handback' ? null : (
-          <Button size="lg" hierarchy="tertiary" disabled={form.busy} onClick={close}>
+          <Button size="md" hierarchy="tertiary" disabled={form.busy} onClick={close}>
             Cancel
           </Button>
         )

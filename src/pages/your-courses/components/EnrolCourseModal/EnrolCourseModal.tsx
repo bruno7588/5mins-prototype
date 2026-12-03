@@ -129,13 +129,13 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
 
   const action =
     step === 'review' ? (
-      <Button size="lg" onClick={launch}>
+      <Button size="md" onClick={launch}>
         Enrol People
       </Button>
     ) : (
       <Tooltip text={nextBlocked || ''} position="Top" icon={false} disabled={!nextBlocked}>
         <Button
-          size="lg"
+          size="md"
           disabled={!!nextBlocked}
           onClick={() => {
             if (step === 'people') {
@@ -184,7 +184,7 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
         action={action}
         backAction={
           step !== 'people' && (
-            <Button hierarchy="tertiary" size="lg" onClick={() => setStep(ORDER[ORDER.indexOf(step) - 1])}>
+            <Button hierarchy="tertiary" size="md" onClick={() => setStep(ORDER[ORDER.indexOf(step) - 1])}>
               Back
             </Button>
           )
@@ -200,7 +200,7 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
           <PeoplePicker
             courseIds={[COURSE_DETAILS_ID]}
             courseNames={{ [COURSE_DETAILS_ID]: courseTitle }}
-            modes={['all', 'people', 'teams', 'managers', 'cohorts']}
+            modes={['all', 'people', 'cohorts']}
             // Production opens with "Enrolment is Not enrolled" already applied.
             initialFilters={{ enrolment: 'not-enrolled' }}
             committedIds={committed}
