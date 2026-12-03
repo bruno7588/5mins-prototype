@@ -401,3 +401,13 @@
   width: 88px;
   height: 48px;
 }
+
+/* Long course names wrap to two lines, then truncate (the row caps at 58px). */
+.acw-affected__course {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+}

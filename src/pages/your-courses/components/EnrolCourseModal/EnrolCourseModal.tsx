@@ -129,30 +129,36 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
 
   const action =
     step === 'review' ? (
+      /* The last step says what happens; every step before it just says Continue. */
       <Button size="md" onClick={launch}>
-        Enrol People
+        {counts.perCourse[0].enrol > 0
+          ? `Enrol ${counts.perCourse[0].enrol} ${counts.perCourse[0].enrol === 1 ? 'Person' : 'People'}`
+          : 'Enrol People'}
       </Button>
     ) : (
-      <Tooltip text={nextBlocked || ''} position="Top" icon={false} disabled={!nextBlocked}>
-        <Button
-          size="md"
-          disabled={!!nextBlocked}
-          onClick={() => {
-            if (step === 'people') {
-              setCommitted(draftIds)
-              go('dates')
-            } else go(ORDER[ORDER.indexOf(step) + 1])
-          }}
-        >
-          {step === 'people'
-            ? draftIds.length === 0
-              ? 'Select People & Continue'
-              : `Select ${draftIds.length} ${draftIds.length === 1 ? 'Person' : 'People'} & Continue`
-            : step === 'dates' || (step === 'sponsor' && sponsor.name.trim() !== '')
-              ? 'Save & Continue'
-              : 'Continue'}
-        </Button>
-      </Tooltip>
+      /* People step: the running count sits beside Continue, so the label stays the same
+         on every step and the number is in view where the choice is committed. */
+      <div className="ecm-footer-action">
+        {step === 'people' && (
+          <span className="ecm-selected-count" aria-live="polite">
+            {draftIds.length} selected
+          </span>
+        )}
+        <Tooltip text={nextBlocked || ''} position="Top" icon={false} disabled={!nextBlocked}>
+          <Button
+            size="md"
+            disabled={!!nextBlocked}
+            onClick={() => {
+              if (step === 'people') {
+                setCommitted(draftIds)
+                go('dates')
+              } else go(ORDER[ORDER.indexOf(step) + 1])
+            }}
+          >
+            Continue
+          </Button>
+        </Tooltip>
+      </div>
     )
 
   const due = dueIso(timing)

@@ -40,7 +40,7 @@ const nameColumn: Column<AffectedRow> = {
     </span>
   ),
 }
-const courseColumn: Column<AffectedRow> = { key: 'course', header: 'Course', render: (r) => r.courseName }
+const courseColumn: Column<AffectedRow> = { key: 'course', header: 'Course', render: (r) => <span className="acw-affected__course" title={r.courseName}>{r.courseName}</span> }
 const statusColumn: Column<AffectedRow> = {
   key: 'status',
   header: 'Status',
@@ -133,18 +133,21 @@ function AffectedPeopleDrawer({ open, rows, onClose }: Props) {
   return createPortal(
     <SideDrawer open={open} onClose={onClose} title="People who already have these courses">
       <div ref={contentRef} className="acw-affected__content">
-        <ContentSwitcher
-          className="acw-affected__switcher"
-          items={tabs.map((t) => ({ key: t.id, label: `${t.label} (${t.rows.length})` }))}
-          activeKey={active?.id ?? 'current'}
-          onChange={(key) => setTab(key as 'current' | 'completed')}
-          ariaLabel="People who already have these courses"
-        />
+        {/* A switcher with one option has nothing to switch: only shown when both lists have people. */}
+        {tabs.length > 1 && (
+          <ContentSwitcher
+            className="acw-affected__switcher"
+            items={tabs.map((t) => ({ key: t.id, label: `${t.label} (${t.rows.length})` }))}
+            activeKey={active?.id ?? 'current'}
+            onChange={(key) => setTab(key as 'current' | 'completed')}
+            ariaLabel="People who already have these courses"
+          />
+        )}
         <Search value={query} onChange={setQuery} placeholder="Search for people or courses" ariaLabel="Search for people or courses" />
         {active && (
           /* Switching swaps the list instantly; only the switcher pill moves. Keyed on
              the query too, so a new search starts on the first page. */
-          <div key={`${active.id}|${q}`} role="tabpanel">
+          <div key={`${active.id}|${q}`} role={tabs.length > 1 ? 'tabpanel' : undefined}>
             {visible.length === 0 ? (
               <EmptyState
                 illustration={<img src={noResultsIllustration} width={72} height={72} alt="" />}
