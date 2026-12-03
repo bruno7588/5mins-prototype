@@ -75,9 +75,11 @@ interface Props {
   open: boolean
   rows: AffectedRow[]
   onClose: () => void
+  /** Defaults to the plural "these courses" wording. */
+  title?: string
 }
 
-function AffectedPeopleDrawer({ open, rows, onClose }: Props) {
+function AffectedPeopleDrawer({ open, rows, onClose, title = 'People who already have these courses' }: Props) {
   /* SideDrawer owns the panel, so the key handler finds it from a node inside it. */
   const contentRef = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<'current' | 'completed'>('current')
@@ -104,7 +106,7 @@ function AffectedPeopleDrawer({ open, rows, onClose }: Props) {
   const visible = active ? active.rows.filter((r) => !q || r.name.toLowerCase().includes(q) || r.courseName.toLowerCase().includes(q)) : []
 
   return createPortal(
-    <SideDrawer open={open} onClose={onClose} title="People who already have these courses">
+    <SideDrawer open={open} onClose={onClose} title={title}>
       <div ref={contentRef} className="acw-affected__content">
         {/* A switcher with one option has nothing to switch: only shown when both lists have people. */}
         {tabs.length > 1 && (

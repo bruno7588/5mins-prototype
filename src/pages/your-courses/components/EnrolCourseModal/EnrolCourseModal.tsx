@@ -14,8 +14,7 @@ import ExistingEnrolmentsCallout from '../AssignCoursesWizard/ExistingEnrolments
 import { outcomeFor, reviewCounts, type ExistingChoice } from '../AssignCoursesWizard/ReviewStep'
 import { plural, type AssignCourse } from '../AssignCoursesWizard/schedule'
 import EnrolTimingStep, { defaultTiming, dueIso, fmtIso, fmtShortIso, timingSummary, type EnrolTiming } from './EnrolTimingStep'
-import EnrolSponsorStep, { type Sponsor } from './EnrolSponsorStep'
-import EnrolPeopleDrawer from './EnrolPeopleDrawer'
+import EnrolSponsorStep, { type Sponsor, sponsorLine, sponsorNameMissing } from './EnrolSponsorStep'
 import '../AssignCoursesWizard/AssignCoursesWizard.css'
 import './EnrolCourseModal.css'
 
@@ -46,13 +45,20 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
   const [draftIds, setDraftIds] = useState<string[]>([])
   const [timing, setTiming] = useState<EnrolTiming>(defaultTiming)
   const [sponsor, setSponsor] = useState<Sponsor>({ name: '', role: '' })
+  // Review: Add Sponsor or Edit opens the fields on a draft; Save commits it and folds the row back.
+  const [sponsorOpen, setSponsorOpen] = useState(false)
+  const [sponsorDraft, setSponsorDraft] = useState<Sponsor>({ name: '', role: '' })
+  // Clear removes the sponsor in one step, whether it is saved or still being typed.
+  const clearSponsor = () => {
+    setSponsor({ name: '', role: '' })
+    setSponsorDraft({ name: '', role: '' })
+    setSponsorOpen(false)
+  }
+  const draftHasText = sponsorDraft.name.trim() !== '' || sponsorDraft.role.trim() !== ''
   // Both off by default, so a straight Enrol leaves existing enrolments alone.
   const [choice, setChoice] = useState<ExistingChoice>({ restart: false, again: false })
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [launched, setLaunched] = useState<number | null>(null)
-  const [viewingPeople, setViewingPeople] = useState(false)
-  // Review: the sponsor fields open in place from "Add a Sponsor" or "Edit".
-  const [sponsorOpen, setSponsorOpen] = useState(false)
 
   // reviewCounts works on Assign's course shape; this wizard has the one course.
   const course: AssignCourse = {
@@ -126,14 +132,22 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
         ? timing.due.kind === 'date' && !timing.due.date && 'Choose a due date to continue'
         : false
 
+  const launchBlocked =
+    counts.perCourse[0].enrol === 0
+      ? 'No one to enrol. Tick an option above to include people who already have it'
+      : sponsorOpen && 'Save the sponsor to continue'
+
   const action =
     step === 'review' ? (
-      /* The last step says what happens; every step before it just says Continue. */
-      <Button size="md" onClick={launch}>
-        {counts.perCourse[0].enrol > 0
-          ? `Enrol ${counts.perCourse[0].enrol} ${counts.perCourse[0].enrol === 1 ? 'Person' : 'People'}`
-          : 'Enrol People'}
-      </Button>
+      /* The last step says what happens; every step before it just says Continue. Everyone
+         picked already has the course and nothing is ticked: nothing to enrol (as Assign Courses). */
+      <Tooltip text={launchBlocked || ''} position="Top" icon={false} disabled={!launchBlocked}>
+        <Button size="md" disabled={!!launchBlocked} onClick={launch}>
+          {counts.perCourse[0].enrol > 0
+            ? `Enrol ${counts.perCourse[0].enrol} ${counts.perCourse[0].enrol === 1 ? 'Person' : 'People'}`
+            : 'Enrol People'}
+        </Button>
+      </Tooltip>
     ) : (
       /* People step: the running count sits beside Continue, so the label stays the same
          on every step and the number is in view where the choice is committed. */
@@ -163,7 +177,6 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
   const due = dueIso(timing)
   // People who will actually get the enrolment: the picked people minus any skipped.
   const enrolCount = counts.perCourse[0].enrol
-  const sponsorLine = sponsor.name.trim() ? [sponsor.name.trim(), sponsor.role.trim()].filter(Boolean).join(', ') : ''
 
   const success = launched !== null && (
     <WizardSuccess
@@ -171,6 +184,8 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
       message={
         <>
           {plural(launched, 'person', 'people')} {launched === 1 ? 'is' : 'are'} now enrolled in <strong>{courseTitle}</strong>.
+          {/* Confirms the sponsor was saved. */}
+          {sponsorLine(sponsor) && <> {sponsorLine(sponsor)}.</>}
         </>
       }
       actionLabel="View Enrolments"
@@ -222,17 +237,10 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
         <div hidden={step !== 'review'}>
           <h3 className="wzs-section-title acw-step-title">Your course is ready to launch 🙌</h3>
           {step === 'review' && (
-            <div className="acw-review">
+            <div className="acw-review ecm-review">
               <div className="acw-review-section">
-                {/* A decision point, so above the summary. */}
-                <ExistingEnrolmentsCallout
-                  counts={counts}
-                  choice={choice}
-                  onChoiceChange={setChoice}
-                  title="Some people already have this course and will be skipped"
-                />
                 {/* The course as learners will see it (DS Course card, static preview), then
-                    a summary of every choice. Dates and frequency change from the stepper or Back. */}
+                    who is skipped, then a summary of every choice. Each row has Edit, back to its step. */}
                 <div className="ecm-review-card">
                   <WorkspaceCourseCard
                     course={{
@@ -250,23 +258,34 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                     }}
                   />
                 </div>
+                {/* Below the course and above the summary: its options change the People count. */}
+                <ExistingEnrolmentsCallout
+                  counts={counts}
+                  choice={choice}
+                  onChoiceChange={setChoice}
+                  title="Some people already have this course and will be skipped"
+                  drawerTitle="People who already have this course"
+                />
                 <dl className="ecm-summary">
                   <div className="ecm-summary-row">
                     <dt>People</dt>
                     <dd className="ecm-summary-value">{plural(enrolCount, 'person', 'people')}</dd>
-                    {/* The action here checks who they are; the stepper and Back still lead to People. */}
+                    {/* Edit goes back to the step that sets the value. */}
                     <dd className="ecm-summary-action">
-                      {enrolCount > 0 && (
-                        <Button hierarchy="text" size="md" onClick={() => setViewingPeople(true)}>
-                          View People
-                        </Button>
-                      )}
+                      <Button hierarchy="text" size="md" onClick={() => go('people')}>
+                        Edit
+                      </Button>
                     </dd>
                   </div>
                   <div className="ecm-summary-row">
                     <dt>Dates</dt>
                     <dd className="ecm-summary-value">
                       {due ? `${fmtIso(timing.start)} to ${fmtIso(due)}` : `${fmtIso(timing.start)}, no due date`}
+                    </dd>
+                    <dd className="ecm-summary-action">
+                      <Button hierarchy="text" size="md" onClick={() => go('dates')}>
+                        Edit
+                      </Button>
                     </dd>
                   </div>
                   <div className="ecm-summary-row">
@@ -276,24 +295,68 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                         ? `Repeats every ${timing.repeat.interval} ${timing.repeat.unit} from the start date`
                         : "One-time enrolment, doesn’t repeat"}
                     </dd>
+                    <dd className="ecm-summary-action">
+                      <Button hierarchy="text" size="md" onClick={() => go('dates')}>
+                        Edit
+                      </Button>
+                    </dd>
                   </div>
-                  <div className="ecm-summary-row">
+                  <div className="ecm-summary-row ecm-sponsor-row">
                     <dt>
                       Sponsor <span className="ecm-optional">(optional)</span>
                     </dt>
                     <dd className="ecm-summary-value">
-                      {/* The fields ease open in place of the summary line (Collapse, motion.md). */}
-                      <Collapse open={!sponsorOpen}>
-                        {sponsorLine || <span className="ecm-summary-empty">No sponsor</span>}
-                      </Collapse>
-                      <Collapse open={sponsorOpen}>
-                        <EnrolSponsorStep sponsor={sponsor} onChange={setSponsor} />
-                      </Collapse>
+                      {/* The saved sponsor stays on top; only Save changes it. */}
+                      {sponsorLine(sponsor) || <span className="ecm-summary-empty">No sponsor</span>}
                     </dd>
                     <dd className="ecm-summary-action">
-                      <Button hierarchy="text" size="md" onClick={() => setSponsorOpen((o) => !o)}>
-                        {sponsorOpen ? 'Done' : sponsorLine ? 'Edit' : 'Add a Sponsor'}
-                      </Button>
+                      {sponsorOpen ? (
+                        <div className="ecm-sponsor-actions">
+                          {draftHasText && (
+                            <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
+                              Clear
+                            </Button>
+                          )}
+                          <Button
+                            hierarchy="text"
+                            size="md"
+                            disabled={sponsorNameMissing(sponsorDraft)}
+                            onClick={() => {
+                              // Saving empty fields means no sponsor; trimmed so the line reads cleanly.
+                              const name = sponsorDraft.name.trim()
+                              setSponsor(name ? { name, role: sponsorDraft.role.trim() } : { name: '', role: '' })
+                              setSponsorOpen(false)
+                            }}
+                          >
+                            Save
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="ecm-sponsor-actions">
+                          {/* Saved sponsor: Clear takes it off; Edit reopens the fields. */}
+                          {sponsorLine(sponsor) && (
+                            <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
+                              Clear
+                            </Button>
+                          )}
+                          <Button
+                            hierarchy="text"
+                            size="md"
+                            onClick={() => {
+                              setSponsorDraft(sponsor)
+                              setSponsorOpen(true)
+                            }}
+                          >
+                            {sponsorLine(sponsor) ? 'Edit' : 'Add Sponsor'}
+                          </Button>
+                        </div>
+                      )}
+                    </dd>
+                    {/* The fields ease open below, across the value and button columns (Collapse, motion.md). */}
+                    <dd className="ecm-sponsor-fields">
+                      <Collapse open={sponsorOpen}>
+                        <EnrolSponsorStep sponsor={sponsorDraft} onChange={setSponsorDraft} />
+                      </Collapse>
                     </dd>
                   </div>
                 </dl>
@@ -302,8 +365,6 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
           )}
         </div>
       </WizardShell>
-
-      <EnrolPeopleDrawer open={viewingPeople} personIds={enrolIds} onClose={() => setViewingPeople(false)} />
 
       {/* Warning, not Error: work is lost, nothing is destroyed (as Assign courses). */}
       <ConfirmModal open={confirmDiscard} onClose={() => setConfirmDiscard(false)} ariaLabel="Discard enrolment">

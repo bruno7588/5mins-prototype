@@ -17,6 +17,8 @@ interface Props {
   onChoiceChange: (choice: ExistingChoice) => void
   /** Defaults to the plural "these courses" wording. */
   title?: string
+  /** View People drawer title; defaults to the plural "these courses" wording. */
+  drawerTitle?: string
 }
 
 function ExistingEnrolmentsCallout({
@@ -24,6 +26,7 @@ function ExistingEnrolmentsCallout({
   choice,
   onChoiceChange,
   title = 'Some people already have these courses and will be skipped',
+  drawerTitle,
 }: Props) {
   const [viewing, setViewing] = useState(false)
   if (counts.current === 0 && counts.completed === 0) return null
@@ -60,7 +63,7 @@ function ExistingEnrolmentsCallout({
           </Button>
         </div>
       </div>
-      <AffectedPeopleDrawer open={viewing} rows={counts.affected} onClose={() => setViewing(false)} />
+      <AffectedPeopleDrawer open={viewing} rows={counts.affected} onClose={() => setViewing(false)} title={drawerTitle} />
     </>
   )
 }
