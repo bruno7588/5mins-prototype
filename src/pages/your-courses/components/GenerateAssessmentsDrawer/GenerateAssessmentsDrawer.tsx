@@ -1,3 +1,4 @@
+import type { ScenarioMediaData } from '@/data/scenarioMedia'
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Add, Danger } from 'iconsax-react'
@@ -53,8 +54,8 @@ interface Props {
    */
   review?: {
     draft: SituationalTestData
-    onSave: (title: string, brief: string, questions: SituationalQuestion[]) => void
-    onGenerateAgain: () => void
+    onSave: (title: string, brief: string, questions: SituationalQuestion[], media?: ScenarioMediaData) => void
+    onGenerateAgain: (media?: ScenarioMediaData) => void
   } | null
   /**
    * A finished set waiting to be approved. The situational review hands back one

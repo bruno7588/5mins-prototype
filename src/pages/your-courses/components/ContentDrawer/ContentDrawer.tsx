@@ -1,3 +1,4 @@
+import type { ScenarioMediaData } from '@/data/scenarioMedia'
 import { useRef, useState } from 'react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import { DrawerSlotsContext } from './DrawerSlots'
@@ -96,8 +97,8 @@ interface Props {
   } | null
   generationReview: {
     draft: SituationalTestData
-    onSave: (title: string, brief: string, questions: SituationalQuestion[]) => void
-    onGenerateAgain: () => void
+    onSave: (title: string, brief: string, questions: SituationalQuestion[], media?: ScenarioMediaData) => void
+    onGenerateAgain: (media?: ScenarioMediaData) => void
   } | null
   /** A generated set of assessments waiting to be approved. The situational equivalent
    *  is one artefact; this is N cards, so it carries per-card actions too. */

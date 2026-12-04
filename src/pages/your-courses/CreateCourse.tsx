@@ -254,6 +254,8 @@ function CreateCourse() {
      content until they save — closing the drawer discards it, which is the point of
      asking. */
   const [pendingTest, setPendingTest] = useState<SituationalTestData | null>(null)
+  /* Media attached to a draft before Generate Again, carried onto the new draft. */
+  const keptMedia = useRef<ScenarioMediaData | undefined>(undefined)
   /* And the same for a generated set of assessments. They used to land on the outline
      the moment the run ended, which asked the admin to undo rather than to approve —
      eight cards they had not read yet, mixed in with the ones they wrote themselves. */
@@ -339,6 +341,7 @@ function CreateCourse() {
        opened, of either scope, handed them the abandoned test. */
     setRun(null)
     setPendingTest(null)
+    keptMedia.current = undefined
     setPendingAssessments(null)
     setTargetSectionId(null)
     setGenFailure(null)
@@ -808,7 +811,9 @@ function CreateCourse() {
           title: test.title,
           brief: test.brief ?? '',
           questions: (test.questions ?? []).map((q, i) => ({ ...q, id: `stq-gen-${i}` })),
+          media: keptMedia.current,
         })
+        keptMedia.current = undefined
         return
       }
 
@@ -831,9 +836,10 @@ function CreateCourse() {
     title: string,
     brief: string,
     questions: SituationalQuestion[],
+    media?: ScenarioMediaData,
   ) => {
     const id = nextGeneratedId++
-    const payload: SituationalTestData = { id, title, brief, questions }
+    const payload: SituationalTestData = { id, title, brief, questions, media }
     setSituationalTests((prev) => ({ ...prev, [id]: payload }))
     setGeneratedSources((prev) => ({
       ...prev,
@@ -1090,9 +1096,10 @@ function CreateCourse() {
             ? {
                 draft: pendingTest,
                 onSave: handleSaveGeneratedTest,
-                onGenerateAgain: () => {
+                onGenerateAgain: (media) => {
                   /* Clearing the draft first drops the review, so the drawer goes back
                      to the working card and the wait is shown again from the top. */
+                  keptMedia.current = media
                   setPendingTest(null)
                   startRun(pickedFormats, pickedPrompt)
                 },

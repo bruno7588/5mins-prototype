@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Add, ArrowDown2, ArrowLeft, ArrowUp2, Danger } from 'iconsax-react'
+import { Add, ArrowDown2, ArrowLeft, ArrowUp2 } from 'iconsax-react'
 import InfoIcon from '@/components/icons/InfoIcon'
 import SparkleIcon from '@/components/icons/SparkleIcon'
 import Button from '@/components/Button/Button'
-import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import Collapse from '@/components/Collapse/Collapse'
 import Tooltip from '@/components/Tooltip/Tooltip'
@@ -140,7 +139,11 @@ interface Props {
    * reads and edits it exactly as they would their own — only what the surface calls
    * itself, and the extra way out: ask for a different draft.
    */
-  review?: { onGenerateAgain: () => void }
+  review?: {
+    /** Writes a new draft. The attached media is handed back so it stays on the new
+     *  draft: the admin chose it, the AI did not (Bruno, 2026-12-04). */
+    onGenerateAgain: (media?: ScenarioMediaData) => void
+  }
 }
 
 /* Situational test authoring, PRD DES-276. Two steps inside one drawer: the brief sets
@@ -177,10 +180,6 @@ function SituationalTestDrawerContent({
   /* The draft as the learner would meet it. Review only — an admin approving prose they
      did not write is the one place where seeing it played back is worth a screen. */
 
-  /* Generate Again replaces the draft outright. That was harmless while the review was
-     read-only; now that the questions are editable it can take edits with it, so it asks
-     first — but only once there is something to lose. */
-  const [confirmRegenerate, setConfirmRegenerate] = useState(false)
 
   const titleFilled = title.trim().length > 0
   const titleError = titleBlurred && !titleFilled
@@ -517,7 +516,8 @@ function SituationalTestDrawerContent({
                   /* The label gradient is background-clip: text, which an SVG cannot take —
                      so the sparkle paints its own, from the same two stops. */
                   icon={<SparkleIcon size={20} gradient />}
-                  onClick={() => (dirty ? setConfirmRegenerate(true) : review.onGenerateAgain())}
+                  /* Straight to a new draft, no confirm (Bruno, 2026-12-04); the media stays. */
+                  onClick={() => review.onGenerateAgain(media)}
                 >
                   Generate Again
                 </Button>
@@ -559,39 +559,6 @@ function SituationalTestDrawerContent({
           </div>
         </div>
       </DrawerFooter>
-
-      {review && (
-        <ConfirmModal
-          open={confirmRegenerate}
-          onClose={() => setConfirmRegenerate(false)}
-          ariaLabel="Replace this draft"
-        >
-          <div className="confirm-modal-header confirm-modal-header--center">
-            <div className="confirm-modal-icon">
-              <Danger size={56} color="var(--danger-500)" variant="Linear" />
-            </div>
-            <h2 className="confirm-modal-title">Replace this draft?</h2>
-            <p className="confirm-modal-body">
-              Generating again writes a new test from scratch. The edits you've made to
-              this one can't be recovered.
-            </p>
-          </div>
-          <div className="confirm-modal-actions">
-            <Button hierarchy="tertiary" onClick={() => setConfirmRegenerate(false)}>
-              Keep This Draft
-            </Button>
-            <Button
-              intent="danger"
-              onClick={() => {
-                setConfirmRegenerate(false)
-                review.onGenerateAgain()
-              }}
-            >
-              Generate Again
-            </Button>
-          </div>
-        </ConfirmModal>
-      )}
     </>
   )
 }
