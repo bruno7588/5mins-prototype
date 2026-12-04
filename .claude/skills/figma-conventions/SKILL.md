@@ -143,7 +143,7 @@ Import with `figma.importStyleByKeyAsync(key)` / `figma.variables.importVariable
 All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow description`, `Note`). Fill its existing text layers; never add loose text to the canvas.
 
 - **Why** (row 0, 1536 wide): heading "Why", body with three labels: `Context:`, `Problem to solve:`, `Solution:`. Each label on its own line, its text on the next, a blank line between labels. One or two plain sentences each. Context names every surface the feature covers. Solution says what the thing is in one line, never a list of its controls ("One page shaped for every format: the question, a chart of how everyone answered, and learner table view").
-- **Flow description** (start of each row, 600 wide, row height): `Flow` = the flow title. `Description` = one opening line on what the flow is or what Correct means, then only the labelled groups that apply, each label on its own line and a blank line between groups: `Chart:`, `Table:`, `Filter:`, `Actions:` (bullets). Keep what engineering cannot see on the screen: what each control does to the data, scoring and sort rules, limits and defaults, exact UI copy in quotes ("No results", "1-10 of 112"), sizes that matter to build. If the rules do not fit, carry the rest in a `Note` placed in the row right after the flow callout. Bullets, not paragraphs: follow the **Callout copy rules** below.
+- **Flow description** (start of each row, 600 wide, row height): `Flow` = the flow title. `Description` = one opening line on what the flow is or what Correct means, then only the labelled groups that apply, each label on its own line and a blank line between groups: `Chart:`, `Table:`, `Filter:`, `Actions:` (bullets). Keep what engineering cannot see on the screen: what each control does to the data, scoring and sort rules, limits and defaults, sizes that matter to build. Never repeat copy a screen already shows (labels, titles, statuses, warnings, toasts); quote only text no screen shows, such as an email subject or an error the row does not reach. If the rules do not fit, carry the rest in a `Note` placed in the row right after the flow callout. Bullets, not paragraphs: follow the **Callout copy rules** below.
 - **Write less** (Bruno cut about 40% of the Answers callouts on 2026-11-03; these are the cuts he made):
   - A spec shared by several flows (chart styling, motion, a common component) goes once in a `Note` with a link to the handover, never repeated in each Flow callout.
   - No cross-references ("as Multiple choice", "sort and filter as Situational test"). Describe only what is different in this flow.
@@ -158,7 +158,7 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
   3. **Labels as headings.** Each group gets a label on its own line (`Rules:`, `Copy:`, `Actions:`, `Chart:`, `Table:`, `Filter:`), bullets under it, a blank line between groups. Only the groups that apply.
   4. **Condition, then result.** Write rules as `When X: Y` or `X → Y` ("No one to enrol → Assign Courses disabled"), not as a sentence that explains why.
   5. **Fragments are fine.** Drop articles and filler ("so that", "in order to", "the user can", "here we"). Active voice, present tense.
-  6. **Exact UI copy on its own bullet**, in quotes, under `Copy:`. Never bury a string inside a sentence.
+  6. **No copy the screens already show** (Bruno, 2026-12-04). The designer reads it on the screen. A `Copy:` group is only for text no screen in the row shows, each string in quotes on its own bullet.
   7. **At most five bullets per group.** More than that means a `Note`, or that some bullets restate the screen.
   8. **The cut test.** For each bullet ask: would engineering build anything differently without it? If not, delete it.
   9. House style: British English, plain words, no em dashes, button names in Title Case.
@@ -170,14 +170,10 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
   Assign courses to one person, from their profile.
 
   Rules:
-  • Person preset → no People step (Courses, Review)
-  • No one to enrol → Assign Courses disabled
-  • View Enrolments → profile, Course Progress tab
-
-  Copy:
-  • Heading: "Assign 3 courses to Anthonny Wallace"
-  • Tooltip: "No one to enrol. Include people already enrolled to continue"
-  • Toast: "3 courses assigned to Anthonny Wallace"
+  • Person preset → one step, no stepper or Review
+  • Course they already have → skipped unless its toggle is on
+  • Every course skipped → Assign Courses disabled
+  • Assign Courses → back to Course Progress, toast confirms
   ```
 - **Note** (as needed): a short label placed just above the screen it explains, aligned to the detail it points at, width hugging the text (Bruno's run about 330-520 wide, 72-120 tall). Use it for edge cases, sticky behaviour, or copy such as an email subject line.
 - **Cursor:** on every screen reached by a click, put a Library `Cursor` {Type=Pointer} instance on the element that is clicked to go to the next screen, absolute-positioned inside that element's parent frame, tip on the element.
