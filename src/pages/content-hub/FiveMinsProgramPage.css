@@ -244,6 +244,9 @@
   border-radius: 15px;
   isolation: isolate;
   color: var(--neutral-800);
+  /* Shown 240px tall: the whole document scales, so its artwork and words keep their
+     proportions. */
+  zoom: 0.9535;
 }
 
 /* The 6px frame is the program's own gradient, placed exactly under the card so each edge
