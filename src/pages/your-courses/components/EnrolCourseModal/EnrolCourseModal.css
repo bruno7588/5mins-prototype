@@ -143,6 +143,18 @@
   zoom: 0.8;
 }
 
+/* Preview only: the card body pads 12px on screen. The card is zoomed to 0.8, so the
+   value is divided by it. The DS card keeps its 24px everywhere else. */
+.ecm-review-card .ws-course-card__body {
+  padding: calc(var(--space-sm) / 0.8);
+}
+
+/* Preview only: the title reads as H5 (14px Bold) on screen, divided by the 0.8 zoom. */
+.ecm-review-card .ws-course-card__title {
+  /* stylelint-disable-next-line -- H5 token undone by the 0.8 zoom, so it renders at H5 */
+  font-size: calc(var(--font-size-h5) / 0.8);
+}
+
 /* Too narrow for two columns: the card drops below the panel. */
 @media (max-width: 860px) {
   .ecm-review-layout {

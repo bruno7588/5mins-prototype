@@ -356,8 +356,7 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                       progress: 0,
                       lessonCount: COURSE_LESSONS,
                       durationMinutes: COURSE_MINUTES,
-                      // Library Card/Courses "New + Due date" (10276:13283): new to the learner, due pill when dated.
-                      isNew: true,
+                      // Library Card/Courses "Due date" (10276:13252): due pill when dated, no New badge.
                       dueLabel: due ? `Due on ${fmtShortIso(due)}` : undefined,
                     }}
                   />
