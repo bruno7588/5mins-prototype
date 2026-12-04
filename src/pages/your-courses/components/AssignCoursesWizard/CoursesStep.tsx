@@ -329,17 +329,32 @@ function CoursesStep({ courses, onChange, statusFor, included = [], onToggleIncl
                   onChange={() => onToggleIncluded?.(c.id)}
                   label={completed ? 'Enrol again' : 'Restart enrolment'}
                 />
-                <AnimatePresence initial={false}>
-                  {on && !completed && (
+                {/* Off: say the row is skipped, so Assign Courses doesn't read as assigning every
+                    row. On, for an active enrolment: say what restarting does. */}
+                <AnimatePresence initial={false} mode="wait">
+                  {!on ? (
                     <motion.span
-                      className="acw-review-warning"
+                      key="skip"
+                      className="acw-row-existing-skip"
                       {...ARRIVE(reduce)}
                       exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: 'easeIn' } }}
                       transition={arriveTransition(reduce)}
                     >
-                      <Danger size={16} color="currentColor" variant="Bold" />
-                      Their current enrolment and progress will be reset
+                      Will be skipped
                     </motion.span>
+                  ) : (
+                    !completed && (
+                      <motion.span
+                        key="reset"
+                        className="acw-review-warning"
+                        {...ARRIVE(reduce)}
+                        exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: 'easeIn' } }}
+                        transition={arriveTransition(reduce)}
+                      >
+                        <Danger size={16} color="currentColor" variant="Bold" />
+                        Their current enrolment and progress will be reset
+                      </motion.span>
+                    )
                   )}
                 </AnimatePresence>
               </div>

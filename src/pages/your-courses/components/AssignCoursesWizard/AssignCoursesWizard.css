@@ -27,8 +27,30 @@
 
 /* Rows reuse the Automations course-row styles (AutomationDetailsModal.css);
    only what that list lacks is added here. */
+/* Course row as Figma People "Row 1" (10404:64825, Bruno 2026-12-04): a tray in
+   --input-background, 8px padding and 8px between handle, card and remove; inside the
+   card 8px between cells; a 20px number badge on --input-background with a matching
+   1px edge; an 80x42 thumbnail; a 28px round remove button. */
 .acw-courses .automation-details-row {
   position: relative;
+  gap: var(--space-s);
+  background: var(--input-background);
+}
+
+.acw-courses .automation-details-row-card {
+  gap: var(--space-s);
+}
+
+.acw-courses .automation-details-row-counter {
+  height: 20px;
+  background: var(--input-background);
+  border: 1px solid var(--input-background);
+}
+
+.acw-courses .automation-details-row-remove {
+  margin-left: 0;
+  width: 28px;
+  height: 28px;
 }
 
 /* Drop target: a 2px var(--selected) insertion line in the gap, not a ring.
@@ -399,9 +421,9 @@
 
 /* Courses step thumbnails match the Review rows (88 x 48), Assign courses only. */
 .acw-courses .automation-details-row-thumb {
-  flex-basis: 88px;
-  width: 88px;
-  height: 48px;
+  flex-basis: 80px;
+  width: 80px;
+  height: 42px;
 }
 
 /* Long course names wrap to two lines, then truncate (the row caps at 58px). */
@@ -442,7 +464,7 @@
   gap: var(--space-m);
   margin-top: calc(-1 * var(--space-sm));
   padding: 0 var(--space-xxl) var(--space-sm) var(--space-xl);
-  background: var(--input-background-elevated);
+  background: var(--input-background);
   border-bottom-left-radius: var(--radius-sm);
   border-bottom-right-radius: var(--radius-sm);
   font-size: var(--font-size-md);
@@ -450,4 +472,9 @@
 
 .acw-row-existing-status {
   color: var(--text-secondary);
+}
+
+.acw-row-existing-skip {
+  color: var(--text-tertiary);
+  font-weight: 600;
 }
