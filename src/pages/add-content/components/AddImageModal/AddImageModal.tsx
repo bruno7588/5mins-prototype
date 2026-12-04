@@ -31,7 +31,12 @@ export interface ImageModalUpload {
   /** Hold the picked file in the uploader with a zoom slider, and only use it on Save
       (square, cropped to the zoom). Without it a valid file is used straight away. */
   confirm?: boolean
+  /** Act out the upload with the uploader's progress ring before the file is used
+      (scenario media, so image matches video and audio). The prototype has no server. */
+  showProgress?: boolean
 }
+
+const UPLOAD_MS = 1600
 
 export interface ImageModalDefault {
   id: string
@@ -178,6 +183,9 @@ function AddImageModal({
   const startTab = tabs.includes(initialTab) ? initialTab : tabs[0]
   const [tab, setTab] = useState<Tab>(startTab)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  /** 0-100 while an acted upload runs (upload.showProgress), otherwise null. */
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
+  const progressTimer = useRef<number | null>(null)
   /** Upload with `confirm`: the picked file, held until Save. */
   const [staged, setStaged] = useState<StagedImage | null>(null)
   const [zoom, setZoom] = useState(ZOOM_MIN)
@@ -202,6 +210,7 @@ function AddImageModal({
     if (open) {
       setTab(startTab)
       setUploadError(null)
+      setUploadProgress(null)
       setStaged(null)
       setZoom(ZOOM_MIN)
       setCentre(CENTRE)
@@ -226,6 +235,10 @@ function AddImageModal({
         window.clearTimeout(saveTimer.current)
         saveTimer.current = null
       }
+      if (progressTimer.current !== null) {
+        window.clearInterval(progressTimer.current)
+        progressTimer.current = null
+      }
     }
     // Reset on open only; tabs and the current default are read as they are then.
   }, [open, initialTab])
@@ -244,6 +257,24 @@ function AddImageModal({
     const error = upload.validate ? await upload.validate(file) : null
     setUploadError(error)
     if (error) return
+    if (upload.showProgress) {
+      setUploadProgress(0)
+      const began = performance.now()
+      if (progressTimer.current !== null) window.clearInterval(progressTimer.current)
+      await new Promise<void>((done) => {
+        progressTimer.current = window.setInterval(() => {
+          const pct = Math.min(100, Math.round(((performance.now() - began) / UPLOAD_MS) * 100))
+          if (pct < 100) {
+            setUploadProgress(pct)
+            return
+          }
+          if (progressTimer.current !== null) window.clearInterval(progressTimer.current)
+          progressTimer.current = null
+          done()
+        }, 80)
+      })
+      setUploadProgress(null)
+    }
     const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result !== 'string') return
@@ -402,7 +433,10 @@ function AddImageModal({
               size="L"
               accept={upload.accept}
               helpText={upload.helpText}
-              state={uploadError ? 'Error' : staged ? 'Filled' : undefined}
+              state={
+                uploadProgress !== null ? 'Uploading' : uploadError ? 'Error' : staged ? 'Filled' : undefined
+              }
+              progress={uploadProgress ?? 0}
               errorMessage={uploadError ?? undefined}
               filledPreview={
                 staged ? (

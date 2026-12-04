@@ -63,10 +63,10 @@ const MENU: RowMenuItem[] = [
 ]
 
 /**
- * A file picked in the Add video modal: checked against the video limits,
+ * A file picked in the Add video or Add audio modal: checked against that kind's limits,
  * then "uploaded" with a progress ring, the way the Your Content uploaders show it.
  */
-function useUpload() {
+function useUpload(kind: UploadKind) {
   const [file, setFile] = useState<File | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -86,7 +86,7 @@ function useUpload() {
   }
 
   const pick = (next: File) => {
-    const problem = scenarioMediaError(next, 'video')
+    const problem = scenarioMediaError(next, kind)
     if (problem) {
       setError(problem)
       return
@@ -114,18 +114,36 @@ function useUpload() {
   return { file, src, uploading: progress !== null, progress: progress ?? 0, error, pick, reset, ready }
 }
 
-/** Add video (upload), in the DS Modal (overlays.md). Audio skips it: its menu
- *  item opens the computer's file picker straight away. */
+type UploadKind = 'video' | 'audio'
+
+const UPLOAD_COPY: Record<UploadKind, { title: string; action: string; help: string }> = {
+  video: {
+    title: 'Add video',
+    action: 'Add Video',
+    help: 'Drag and drop a video here or click to upload (MP4, MOV, WebM or M4V up to 500MB)',
+  },
+  audio: {
+    title: 'Add audio',
+    action: 'Add Audio',
+    help: 'Drag and drop an audio file here or click to upload (MP3, M4A, WAV, AAC or OGG up to 50MB)',
+  },
+}
+
+/** Add video and Add audio (upload), in the DS Modal (overlays.md). Audio uses the modal
+ *  too, so it gets the uploader's uploading and error states (Bruno, 2026-12-04). */
 function MediaModal({
+  kind,
   open,
   onClose,
   onSave,
 }: {
+  kind: UploadKind
   open: boolean
   onClose: () => void
   onSave: (media: ScenarioMediaData) => void
 }) {
-  const upload = useUpload()
+  const upload = useUpload(kind)
+  const copy = UPLOAD_COPY[kind]
   const canSave = upload.ready
 
   const close = () => {
@@ -135,26 +153,37 @@ function MediaModal({
 
   const save = () => {
     if (upload.file && upload.src) {
-      onSave({ kind: 'video', src: upload.src, name: upload.file.name, size: upload.file.size })
+      onSave({ kind, src: upload.src, name: upload.file.name, size: upload.file.size })
     } else return
     close()
   }
 
   return (
-    <ConfirmModal open={open} onClose={close} ariaLabel="Add video" className="scfield-modal" closable>
+    <ConfirmModal open={open} onClose={close} ariaLabel={copy.title} className="scfield-modal" closable>
       {/* DS Modal (overlays.md): 720px, a section header with title and divider, a
           content area, then a centred Cancel and primary pair. No supporting text: the
           drop zone already says what to do (Bruno, 2026-11-24). */}
       <div className="scfield-modal__header">
-        <SectionHeader title="Add video" />
+        <SectionHeader title={copy.title} />
       </div>
       <div className="scfield-modal__body">
         {upload.ready && upload.file && upload.src ? (
           /* Uploaded: the clip itself, playable with the learner's controls, so the admin
              can check it is the right one before adding it. */
-          <div className="scfield__filled">
-            <ScenarioMedia media={{ kind: 'video', src: upload.src, name: upload.file.name }} />
-          </div>
+          kind === 'audio' ? (
+            /* Audio: the attached field's player and file name, centred in the fixed
+               body height so the modal does not jump between states. */
+            <div className="scfield__filled scfield-modal__audio">
+              <div className="scfield__audio">
+                <AttachedAudioPlayer src={upload.src} />
+                <span className="scfield__audioname">{upload.file.name}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="scfield__filled">
+              <ScenarioMedia media={{ kind, src: upload.src, name: upload.file.name }} />
+            </div>
+          )
         ) : (
           <FileUploader
             size="L"
@@ -162,10 +191,10 @@ function MediaModal({
             progress={upload.progress}
             fileName={upload.file?.name}
             errorMessage={upload.error ?? UPLOAD_FAILED}
-            accept={acceptOf('video')}
+            accept={acceptOf(kind)}
             onFileSelect={upload.pick}
             onChangeFile={upload.reset}
-            helpText="Drag and drop a video here or click to upload (MP4, MOV, WebM or M4V up to 500MB)"
+            helpText={copy.help}
           />
         )}
       </div>
@@ -174,7 +203,7 @@ function MediaModal({
           Cancel
         </Button>
         <Button onClick={save} disabled={!canSave}>
-          Add Video
+          {copy.action}
         </Button>
       </div>
     </ConfirmModal>
@@ -186,35 +215,17 @@ function MediaModal({
  * carries on its brief.
  *
  * Empty, it is the Attach Media button the questions used; it opens a list of the three
- * kinds, and each opens the Your Content pattern for it: Add video (upload), Add image (upload, generate with AI, stock
+ * kinds, and each opens a modal: Add video (upload), Add image (upload, generate with AI, stock
  * footage) and Add audio (upload). Filled, an uploaded video plays in the
  * 200 x 292 preview, an image shows as a thumbnail and audio as a pill
  * player, each with Remove.
  */
 function ScenarioMediaField({ media, onChange }: Props) {
   const reduce = useReducedMotion()
-  const [adding, setAdding] = useState<'video' | 'image' | null>(null)
-  /* Audio has one way in (a file), so its menu item opens the computer's file picker
-     directly instead of a modal with a single drop zone (Bruno, 2026-11-24). */
-  const audioInput = useRef<HTMLInputElement>(null)
-  const [audioError, setAudioError] = useState<string | null>(null)
+  const [adding, setAdding] = useState<ScenarioMediaKind | null>(null)
   const [zoomed, setZoomed] = useState(false)
 
-  const choose = (key: string) => {
-    setAudioError(null)
-    if (key === 'audio') audioInput.current?.click()
-    else setAdding(key as 'video' | 'image')
-  }
-
-  const pickAudio = (file: File) => {
-    const problem = scenarioMediaError(file, 'audio')
-    if (problem) {
-      setAudioError(problem)
-      return
-    }
-    setAudioError(null)
-    onChange({ kind: 'audio', src: URL.createObjectURL(file), name: file.name, size: file.size })
-  }
+  const choose = (key: string) => setAdding(key as ScenarioMediaKind)
 
   return (
     <div className="scfield">
@@ -296,27 +307,11 @@ function ScenarioMediaField({ media, onChange }: Props) {
         )}
       </AnimatePresence>
 
-      {audioError ? (
-        <span className="scfield__error" role="alert">
-          {audioError}
-        </span>
-      ) : null}
-      <input
-        ref={audioInput}
-        type="file"
-        hidden
-        accept={acceptOf('audio')}
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) pickAudio(file)
-          e.target.value = ''
-        }}
-      />
-
       {zoomed && media?.kind === 'image' ? (
         <ImageOverlay src={media.src} alt={media.name} onClose={() => setZoomed(false)} />
       ) : null}
-      <MediaModal open={adding === 'video'} onClose={() => setAdding(null)} onSave={onChange} />
+      <MediaModal kind="video" open={adding === 'video'} onClose={() => setAdding(null)} onSave={onChange} />
+      <MediaModal kind="audio" open={adding === 'audio'} onClose={() => setAdding(null)} onSave={onChange} />
       <AddImageModal
         open={adding === 'image'}
         onClose={() => setAdding(null)}
@@ -325,6 +320,7 @@ function ScenarioMediaField({ media, onChange }: Props) {
         upload={{
           accept: acceptOf('image'),
           validate: async (file) => scenarioMediaError(file, 'image'),
+          showProgress: true,
         }}
         onSelect={(src) => {
           onChange({ kind: 'image', src, name: 'Scenario image' })

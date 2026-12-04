@@ -6,12 +6,6 @@
   gap: var(--space-s);
 }
 
-.scfield__error {
-  font-size: var(--font-size-sm);
-  line-height: 1.2;
-  color: var(--text-error);
-}
-
 /* Attach Media: the dashed button the questions used; it opens the list of kinds. */
 .scfield__add {
   display: flex;
@@ -73,6 +67,12 @@
 /* The drop zone fills that height. */
 .scfield-modal__body .file-uploader {
   flex: 1 1 0;
+}
+
+/* Uploaded audio sits in the middle of that height. */
+.scfield-modal__audio {
+  flex: 1 1 0;
+  justify-content: center;
 }
 
 /* ===== Attached media (the per-question Attach Media's uploaded state, Bruno 2026-11-24):
