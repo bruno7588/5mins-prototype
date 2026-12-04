@@ -91,12 +91,20 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor
     return s === 'none' || included.includes(c.id)
   }
   const presetCourses = courses.filter(presetEnrols)
+  // Name the toggle the rows actually show: Enrol again on completed courses,
+  // Restart enrolment on active ones, both when the picks are mixed.
+  const heldCompleted = courses.map((c) => statusFor?.(c) === 'completed')
+  const toggleName = heldCompleted.every(Boolean)
+    ? 'Enrol again'
+    : heldCompleted.some(Boolean)
+      ? 'Restart enrolment or Enrol again,'
+      : 'Restart enrolment'
   const presetBlocked =
     preset &&
     (courses.length === 0
       ? 'Add at least one course to continue'
       : presetCourses.length === 0 &&
-        `${personName ?? 'This person'} already has ${courses.length === 1 ? 'this course' : 'these courses'}. Turn on Restart enrolment or Enrol again to assign it.`)
+        `${personName ?? 'This person'} already has ${courses.length === 1 ? 'this course' : 'these courses'}. Turn on ${toggleName} or select another course to continue.`)
 
   const launchPreset = () => {
     const personId = committed[0]

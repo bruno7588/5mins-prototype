@@ -27,9 +27,19 @@ If the route, the flows or the section are missing, ask. Do not invent flows fro
 1. Parse the arguments. Extract `fileKey` and the section `nodeId` from the link (`node-id=12-34` becomes `12:34`). The section may live on any page of the file, not the first one; always address it by node id.
 2. Confirm the dev server answers: `curl -s -o /dev/null -w '%{http_code}' http://localhost:5173`.
 3. **Why callout content.** Three short lines: Context, Problem to solve, Solution. Draft them from the PRD when `--ticket` is given (its Context section has the problem and the decisions), otherwise from what the user said. Show the three lines to the user with `AskUserQuestion` before spawning the agent, with an option to accept and an option to edit. Keep each line to one or two short sentences a new teammate could read in ten seconds (see the Callout copy rules in figma-conventions section 7). The Solution says what it is, never a list of controls.
-4. **Flow callout content.** For each flow: its title as given, one opening line on what the flow is, then only the rules that differ for this flow, in labelled groups (Chart, Table, Filter, Actions), per figma-conventions section 7. A spec several flows share (chart styling, motion) becomes one `Note`, not a line in every callout. Write it as bullets under labels, never paragraphs, following the "Callout copy rules" in figma-conventions section 7 (lead with the point, one idea per bullet of 15 words or fewer, `When X → Y` rules, exact copy on its own bullet, at most five bullets per group). Draft, then cut using the "Write less" list there, and show the result in the same question.
+4. **Flow callout content.** For each flow: its title as given, one opening line on what the flow is, then only the rules that differ for this flow, in labelled groups (Chart, Table, Filter, Actions), per figma-conventions section 7. A spec several flows share (chart styling, motion) becomes one `Note`, not a line in every callout. Write it as bullets under labels, never paragraphs, following the "Callout copy rules" in figma-conventions section 7 (lead with the point, one idea per bullet of 15 words or fewer, `When X → Y` rules, at most five bullets per group, and never copy that a screen already shows). Draft, then cut using the "Write less" list there, and show the result in the same question.
 5. **Update or new.** Read the section first (`get_metadata`). If it already holds screens and the user asks to update them, offer: rebuild clean rows and move every old frame into an `Archive (before <date>)` frame below the new rows (recommended; nothing deleted), or edit the frames in place. Do not modify old frames without that choice.
-6. **Edge cases and errors.** When asked for them, list the edge-case and error states the prototype can actually show (validation errors, limits, disabled states, counters, empty states), by reading the components' code. Put them in the flow list for approval. A state the prototype does not build is not designed: name it to the user as a gap instead.
+6. **Every state, plus edge cases (always, not only when asked).**
+   - Every screen the prototype can show goes to Figma (Bruno, 2026-12-04).
+   - Read the components' code and add the edge-case and situation states that engineering and Product Management need, per figma-conventions section 2 ("Every state, plus edge cases"):
+     - disabled controls with their hover tooltip and cursor;
+     - toggles on and off;
+     - skipped or excluded items;
+     - "everything already done";
+     - empty, error, limit and permission states;
+     - conditional copy branches.
+   - Add them to the flow list shown for approval, marked as edge cases.
+   - A state the prototype does not build is not designed: name it to the user as a gap instead.
 7. Defaults when the user does not say otherwise: **light theme, 1536 wide, admin shell**. Ask only if a state could be reached two ways or the theme or viewport matters for what ships.
 
 ## 2. Spawn the agent
@@ -121,6 +131,7 @@ Row 3   [ Proposed components ]   (only if any were built)
 ### F. Verify and report
 
 - Before reporting, list each state frame's top-level layers with `get_metadata` and confirm every state after the first has its own overlay or data layers. If any does not, build it before reporting.
+- Check coverage against the state list from step 1.6: every reachable state and edge case has a frame. Disabled controls show their tooltip and cursor. Report anything left out, and every gap.
 - For every frame with a `Cursor` instance, confirm the element under its tip and its row or card are in their hover state (matching the `browser_hover` screenshot). A cursor over a rest-state element is a defect; fix it before reporting.
 - Run `.claude/skills/figma-conventions/audit.js` on the section with `use_figma` and fix every finding in frames this run built. Put the audit summary in the report.
 

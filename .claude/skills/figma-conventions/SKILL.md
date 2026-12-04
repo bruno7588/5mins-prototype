@@ -71,6 +71,17 @@ Last    [ Proposed components ]   (only if any were built)
 - Menus, listboxes, popovers, tooltips, toasts, drawers, scrim + modal, the scroll bar and the Cursor are **absolute-positioned children of the root frame**, above the content in z-order, placed where the browser shows them.
 - Every screen after the first in a flow must visibly differ from the one before (a new overlay, a ticked row, changed data). Build the flow's start state once and duplicate it for later states.
 
+### Every state, plus edge cases (Bruno, 2026-12-04)
+Figma is the handover for engineering and Product Management, so it shows every screen the prototype can reach, not just the happy path. Draw these as screens too, as well as any other situation that changes what someone builds or decides:
+- **Disabled controls:** the control in its Disabled variant, with the tooltip the prototype shows on hover and a Cursor on it. A disabled control has no hover state, so it stays Disabled under the cursor.
+- **Toggles and options:** both on and off, when the copy or the outcome differs (for example "Will be skipped" against a reset warning).
+- **Excluded items:** rows or items that will be skipped, excluded or already done.
+- **Nothing to do:** the "everything already done" state, usually with the CTA disabled.
+- **Empty, error, limit and permission states**, plus counters at their edges.
+- **Conditional copy:** each branch of copy that changes with the data (singular and plural, named person and count).
+
+How to find them: read the components' code for disabled reasons, tooltip text, conditional copy, empty and error branches and toggles. List those states, and check that each has a frame before handing over. A state the prototype does not build is not designed: report it as a gap, never invent it.
+
 ## 3. Auto-layout, always
 
 - **Every container is an auto-layout frame.** The only frames allowed without auto-layout are vector artwork: illustrations, icon internals, confetti, a success tick.
@@ -184,11 +195,11 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
 
 1. Load `figma:figma-use` (and `figma:figma-generate-design` for screens, `figma:figma-generate-library` for proposed components) plus `5mins-design-system`.
 2. Inspect the target section first (read-only): existing rows, callouts, screens, proposed components. Reuse what is there; never modify a pre-existing frame you were not asked to change, duplicate it instead.
-3. Map every component to the Library (section 4) before writing.
+3. List every state the prototype can reach for this flow, including the edge cases in section 2, "Every state, plus edge cases". Plan one screen per state, then map every component to the Library (section 4) before writing.
 4. Build top-down in retry-safe calls (one screen, or one row of small changes, per call). Clone an existing screen with `frame.clone()` and retext it rather than rebuilding, when a similar screen exists; it keeps every instance linked.
 5. Run the audit (section 9) on the section. Fix every finding in frames you built.
 6. Screenshot each new screen once and compare with the prototype.
-7. Report: section link, one line per screen with node id, proposed components, audit result, anything left unverified.
+7. Report: section link, one line per screen with node id, proposed components, audit result, edge cases covered, states named as gaps, anything left unverified.
 
 ## 9. Audit before reporting
 
