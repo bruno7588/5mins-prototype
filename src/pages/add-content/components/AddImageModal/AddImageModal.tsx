@@ -26,6 +26,8 @@ export interface ImageModalUpload {
   accept: string
   /** Drop-zone copy; defaults to FileUploader's own. */
   helpText?: string
+  /** Drop-zone icon; defaults to FileUploader's upload icon. */
+  icon?: ReactNode
   /** Resolves to an error message to reject the file, or null to accept it. */
   validate?: (file: File) => Promise<string | null>
   /** Hold the picked file in the uploader with a zoom slider, and only use it on Save
@@ -433,6 +435,7 @@ function AddImageModal({
               size="L"
               accept={upload.accept}
               helpText={upload.helpText}
+              icon={upload.icon}
               state={
                 uploadProgress !== null ? 'Uploading' : uploadError ? 'Error' : staged ? 'Filled' : undefined
               }

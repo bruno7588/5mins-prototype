@@ -251,6 +251,11 @@
   transition: transform 200ms ease-out, height 200ms ease-out;
 }
 
+/* Paused: the track not yet played reads at 24% (Bruno, 2026-12-04); 16% while playing. */
+.scfield-audio__wave:not(.scfield-audio__wave--playing) .scfield-audio__bar:not(.scfield-audio__bar--played) {
+  background: color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+
 .scfield-audio__seek {
   position: absolute;
   inset: 0;

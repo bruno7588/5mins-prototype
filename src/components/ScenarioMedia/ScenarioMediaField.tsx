@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Add, Gallery, Video, VolumeHigh } from 'iconsax-react'
 import Button from '@/components/Button/Button'
@@ -116,16 +116,21 @@ function useUpload(kind: UploadKind) {
 
 type UploadKind = 'video' | 'audio'
 
-const UPLOAD_COPY: Record<UploadKind, { title: string; action: string; help: string }> = {
+/* The drop zone shows the same icon as the kind's item in the Add Media list (Bruno, 2026-12-04). */
+const DROP_ICON = { size: 40, color: 'var(--text-secondary)', variant: 'Linear' } as const
+
+const UPLOAD_COPY: Record<UploadKind, { title: string; action: string; help: string; icon: ReactNode }> = {
   video: {
     title: 'Add video',
     action: 'Add Video',
     help: 'Drag and drop a video here or click to upload (MP4, MOV, WebM or M4V up to 500MB)',
+    icon: <Video {...DROP_ICON} />,
   },
   audio: {
     title: 'Add audio',
     action: 'Add Audio',
     help: 'Drag and drop an audio file here or click to upload (MP3, M4A, WAV, AAC or OGG up to 50MB)',
+    icon: <VolumeHigh {...DROP_ICON} />,
   },
 }
 
@@ -195,6 +200,7 @@ function MediaModal({
             onFileSelect={upload.pick}
             onChangeFile={upload.reset}
             helpText={copy.help}
+            icon={copy.icon}
           />
         )}
       </div>
@@ -321,6 +327,7 @@ function ScenarioMediaField({ media, onChange }: Props) {
           accept: acceptOf('image'),
           validate: async (file) => scenarioMediaError(file, 'image'),
           showProgress: true,
+          icon: <Gallery {...DROP_ICON} />,
         }}
         onSelect={(src) => {
           onChange({ kind: 'image', src, name: 'Scenario image' })
