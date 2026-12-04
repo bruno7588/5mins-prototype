@@ -11,8 +11,10 @@
   flex-shrink: 0;
 }
 
+/* The halo follows the surface: --page-background-hover on the page, --cards-background-hover
+   where a card surface sets --control-hover-background (selection-controls.md). */
 .checkbox:hover {
-  background: var(--page-background-hover);
+  background: var(--control-hover-background, var(--page-background-hover));
 }
 
 /* Keyboard focus: 2px ring, 2px outside the 16px box (selection-controls.md). */

@@ -322,6 +322,7 @@
   gap: var(--space-sm);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-s);
   width: 100%;
@@ -389,6 +390,7 @@
   gap: var(--space-s);
   padding: var(--space-sm) var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: 'Poppins', sans-serif;

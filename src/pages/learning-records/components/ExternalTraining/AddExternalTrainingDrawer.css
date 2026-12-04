@@ -148,6 +148,7 @@
   object-position: top;
   border: 0;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   pointer-events: none; /* the box takes drops, not the frame */
 }
 

@@ -31,6 +31,7 @@
   /* Hugs its items: each line stays on one row (Figma Library List items 9162:941). */
   width: max-content;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm); /* 12px */
   padding: var(--space-s); /* 8px */
@@ -55,6 +56,7 @@
   width: 11px;
   height: 11px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* Menu opened rightwards from a trigger near the left edge: caret on the left. */

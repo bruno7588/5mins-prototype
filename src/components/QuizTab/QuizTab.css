@@ -54,6 +54,7 @@
   gap: var(--space-s);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;

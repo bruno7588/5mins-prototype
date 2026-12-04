@@ -10,6 +10,7 @@
   max-width: 100%;
   padding: var(--space-xl);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-card);
 }
@@ -234,6 +235,7 @@
   gap: var(--space-m);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
 }

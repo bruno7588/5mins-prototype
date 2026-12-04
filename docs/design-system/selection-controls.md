@@ -62,7 +62,7 @@ Key rule: radios and checkboxes are **form inputs** (committed on submit). Toggl
 - Don't use a checkbox for mutually exclusive choices.
 - Never give the glyph its own colour.
 
-**Canonical spec:** 32 × 32px hit area with `var(--space-s)` (8px) padding and a `var(--radius-full)` hover halo in `--page-background-hover`; 16 × 16px box, 4px radius, 1px border `--text-primary`; checked and indeterminate fill `--selected` with the tick or minus bar cut out of the box, so the surface shows through; disabled `--text-disabled`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `6339:10484`.
+**Canonical spec:** 32 × 32px hit area with `var(--space-s)` (8px) padding and a `var(--radius-full)` hover halo in `--page-background-hover` on the page, `--cards-background-hover` on a card (see Hover halo by surface); 16 × 16px box, 4px radius, 1px border `--text-primary`; checked and indeterminate fill `--selected` with the tick or minus bar cut out of the box, so the surface shows through; disabled `--text-disabled`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `6339:10484`.
 
 ### Radio
 
@@ -88,7 +88,7 @@ Key rule: radios and checkboxes are **form inputs** (committed on submit). Toggl
 - Don't re-implement radios with `div`s.
 - Don't ship a lone radio; with one option use a checkbox or toggle.
 
-**Canonical spec:** 24 × 24px hit area with a fully round (30px) hover halo in `--page-background-hover`; 16 × 16px ring, 1px `--text-primary` (unchanged on hover; hover only adds the halo); selected ring and 8px dot `--selected`; disabled `--text-disabled` ring and dot; focus-visible a 2px `--focus-ring` circle inset on the halo. Row gap `var(--space-s)` (8px), option text 14px / 400 `--text-primary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5001:18926`.
+**Canonical spec:** 24 × 24px hit area with a fully round (30px) hover halo in `--page-background-hover` on the page, `--cards-background-hover` on a card (see Hover halo by surface); 16 × 16px ring, 1px `--text-primary` (unchanged on hover; hover only adds the halo); selected ring and 8px dot `--selected`; disabled `--text-disabled` ring and dot; focus-visible a 2px `--focus-ring` circle inset on the halo. Row gap `var(--space-s)` (8px), option text 14px / 400 `--text-primary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5001:18926`.
 
 ### Toggle
 
@@ -231,9 +231,9 @@ The thumb sits 2px inside the track in both sizes. Use Small where a 20px track 
 | Enabled, not checked | Not checked | transparent | `--text-primary` | none | none |
 | Enabled, checked | Checked | `--selected` (`#EDA30D`) | `--selected` | check, cut out | none |
 | Enabled, indeterminate | Indeterminate | `--selected` | `--selected` | minus bar, cut out | none |
-| Hover, not checked | Not checked | transparent | `--text-primary` | none | 32 × 32 `--page-background-hover` (`#EFF0F2`) |
-| Hover, checked | Checked | `--selected` | `--selected` | check, cut out | 32 × 32 `--page-background-hover` |
-| Hover, indeterminate | Indeterminate | `--selected` | `--selected` | minus bar, cut out | 32 × 32 `--page-background-hover` |
+| Hover, not checked | Not checked | transparent | `--text-primary` | none | 32 × 32 surface hover (`--page-background-hover` `#EFF0F2` on the page, `--cards-background-hover` on a card) |
+| Hover, checked | Checked | `--selected` | `--selected` | check, cut out | 32 × 32 surface hover |
+| Hover, indeterminate | Indeterminate | `--selected` | `--selected` | minus bar, cut out | 32 × 32 surface hover |
 | Disabled, not checked | Not checked | transparent | `--text-disabled` (`#9EA4B3`) | none | none |
 | Disabled, checked or indeterminate | (code only) | `--selected` | `--selected` | cut out | none |
 
@@ -243,8 +243,8 @@ The thumb sits 2px inside the track in both sizes. Use Small where a 20px track 
 |---|---|---|---|
 | Enabled, unselected | no | `--text-primary` ring | none |
 | Enabled, selected | yes | `--selected` (`#EDA30D`) ring + filled dot | none |
-| Hover, unselected | no | `--text-primary` ring (unchanged) | 24 × 24 px `--page-background-hover` (`#EFF0F2`) circle |
-| Hover, selected | yes | `--selected` ring + dot (unchanged) | 24 × 24 px `--page-background-hover` circle |
+| Hover, unselected | no | `--text-primary` ring (unchanged) | 24 × 24 px surface hover circle (`--page-background-hover` `#EFF0F2` on the page, `--cards-background-hover` on a card) |
+| Hover, selected | yes | `--selected` ring + dot (unchanged) | 24 × 24 px surface hover circle |
 | Disabled, unselected | no | `--text-disabled` (`#9EA4B3`) ring | none |
 | Disabled, selected | yes | `--text-disabled` ring + dot (ring stays outlined) | none |
 | Focus-visible | either | unchanged | 2px `--focus-ring` (Primary-500) circle, inset on the 24 × 24 halo |
@@ -420,7 +420,8 @@ All three controls pull from the same token set. Selected/on state colour differ
 |---|---|---|---|---|
 | Selected colour (radio, checkbox) | `--selected` | `#EDA30D` | `#FFBB38` | Ring + dot, box fill; mode-aware |
 | On colour (toggle track) | `--selected` | `#EDA30D` | `#FFBB38` | Mode-aware, brighter amber in dark mode |
-| Hover halo background | `--page-background-hover` | `#EFF0F2` | `#2D313D` | Circular halo around radio and checkbox on hover |
+| Hover halo background | `--page-background-hover` | `#EFF0F2` | `#2D313D` | Circular halo around radio and checkbox on hover on the page |
+| Hover halo background, on a card | `--cards-background-hover` | `#EFF0F2` | `#383D4C` | Same halo when the control sits on `--cards-background` |
 | Default stroke colour | `--text-primary` | `#20222A` | `#F9F9FA` | Unselected radio ring (1px); unchecked checkbox border (1px) |
 | Disabled colour | `--text-disabled` | `#9EA4B3` | `#656B7C` | Rings, borders, off-track when disabled |
 | Thumb colour (toggle) | `--neutral-25` | `#F9F9FA` | `#F9F9FA` | Toggle knob |
@@ -429,9 +430,23 @@ Always use the semantic token; the hexes are documented so prototypes render cor
 
 | Control | Selected / On colour | Hover halo | Disabled colour |
 |---|---|---|---|
-| Radio | `var(--selected)` | `var(--page-background-hover)`, 24 × 24 | `var(--text-disabled)` (ring + dot) |
-| Checkbox | `var(--selected)` | `var(--page-background-hover)`, 32 × 32 | `var(--text-disabled)` (border) |
+| Radio | `var(--selected)` | surface hover, 24 × 24 | `var(--text-disabled)` (ring + dot) |
+| Checkbox | `var(--selected)` | surface hover, 32 × 32 | `var(--text-disabled)` (border) |
 | Toggle | `var(--selected)` | none | off track `var(--text-disabled)`; on track `var(--selected)` at 40% opacity |
+
+### Hover halo by surface
+
+The radio and checkbox hover halo takes the hover colour of the surface the control sits on:
+
+| Surface | Halo |
+|---|---|
+| Page (`--page-background`, drawers, modals) | `--page-background-hover` |
+| Card (`--cards-background`) | `--cards-background-hover` |
+| Table row | `--cards-background-hover` (Table.css) |
+
+Code: Checkbox.css and Radio.css read `var(--control-hover-background, var(--page-background-hover))`. Every rule that paints `--cards-background` also sets `--control-hover-background: var(--cards-background-hover)`; add that line to any new card surface.
+
+- Don't hard-code a halo colour per page; set `--control-hover-background` on the surface instead.
 
 ## Accessibility
 

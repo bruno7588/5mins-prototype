@@ -37,6 +37,7 @@
   z-index: 1000;
   padding: var(--space-s);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--neutral-800) 12%, transparent);

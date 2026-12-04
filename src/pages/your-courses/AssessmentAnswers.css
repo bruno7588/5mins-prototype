@@ -83,6 +83,7 @@
   padding: var(--space-l);
   border-radius: var(--radius-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 

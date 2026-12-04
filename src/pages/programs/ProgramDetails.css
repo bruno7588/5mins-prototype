@@ -124,6 +124,7 @@
   gap: var(--space-m);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 12px;
   box-shadow: var(--shadow-card);
 }

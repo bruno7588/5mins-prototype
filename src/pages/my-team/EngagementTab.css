@@ -20,6 +20,7 @@
 /* ── Shared card shell ── */
 .eng-card {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-m);
   padding: var(--space-m);
   box-shadow: var(--shadow-card);

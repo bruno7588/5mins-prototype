@@ -236,6 +236,7 @@
   top: calc(100% + 6px);
   left: 0;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: var(--space-s);
@@ -646,6 +647,7 @@
   font-weight: 400;
   color: var(--text-primary);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   outline: none;

@@ -12,6 +12,7 @@
   padding: var(--space-s) var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   /* Shadow S in light, nothing in dark — a shadow over a dark surface only
      muddies it, which is what --shadow-card already encodes. */
   box-shadow: var(--shadow-card);
@@ -93,6 +94,7 @@
   padding: var(--space-sm) var(--space-ml);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 

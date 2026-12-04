@@ -15,6 +15,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm); /* 12px */
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   transition: border-color 150ms ease;
 }
 
@@ -49,6 +50,7 @@
   left: 0;
   right: 0;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-l);

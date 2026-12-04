@@ -40,6 +40,7 @@
   overflow: hidden; /* the email and Subject strip take the card's rounded corners */
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 .epv-inbox {

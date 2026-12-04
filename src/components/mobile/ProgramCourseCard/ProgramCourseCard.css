@@ -12,6 +12,7 @@
   width: 100%;
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   /* Clips the bottom progress track to the card's rounded corners. */
   overflow: hidden;
 }

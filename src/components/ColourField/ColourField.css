@@ -110,6 +110,7 @@
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-l);
 }
 

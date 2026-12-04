@@ -37,6 +37,7 @@
   border: none;
   border-radius: var(--radius-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
@@ -212,6 +213,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   font-family: 'Poppins', sans-serif;
   text-align: left;
   cursor: pointer;
@@ -296,6 +298,7 @@
 .mp-page--native .mp-leaderboard {
   border: none;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 
@@ -571,6 +574,7 @@
 .mp-page--native .ds-stat.mp-stat:hover,
 .mp-page--native .mp-skill:hover {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 .mp-page--native .mp-stat:hover .mp-stat__arrow,

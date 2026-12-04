@@ -5,6 +5,7 @@
   z-index: 50;
   width: 240px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--neutral-900) 8%, transparent);

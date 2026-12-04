@@ -33,6 +33,7 @@
   gap: var(--space-m);
   padding: var(--space-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
   transition: background 150ms ease;

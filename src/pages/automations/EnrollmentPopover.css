@@ -9,6 +9,7 @@
   align-items: stretch;
   padding: var(--space-s);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   filter: drop-shadow(-4px 0 24px rgba(15, 16, 20, 0.24));
@@ -22,6 +23,7 @@
   width: 14px;
   height: 8px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-bottom: none;
   border-right: none;

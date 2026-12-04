@@ -48,6 +48,7 @@
   padding: var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 
@@ -75,6 +76,7 @@
   padding: var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* Shadow S lifts both cards in light mode only. */
@@ -355,6 +357,7 @@
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-l);
 }
 

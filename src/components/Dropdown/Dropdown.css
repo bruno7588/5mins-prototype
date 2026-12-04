@@ -141,6 +141,7 @@
   max-height: 400px;
   overflow-y: auto;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-l);
@@ -348,6 +349,7 @@
   margin: calc(var(--space-s) * -1) 0 0;
   padding: var(--space-s) 0;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* listbox.md Search item: the embedded search is 240px, so a menu with short options
@@ -368,6 +370,7 @@
   padding: var(--space-sm) 0;
   border-top: 1px solid var(--border-elevated);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* A plain link has no padding of its own: line it up with the option text, Bold. */

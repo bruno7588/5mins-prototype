@@ -75,6 +75,7 @@
   align-items: center;
   padding: var(--space-m);                              /* Figma: p-[--m,16px] */
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 16px;                        /* Figma: rounded-[--m,16px] */
   box-shadow: -1px -1px 4px color-mix(in srgb, var(--neutral-800) 6%, transparent),
               1px 1px 4px color-mix(in srgb, var(--neutral-800) 6%, transparent);
@@ -215,6 +216,7 @@
   flex-direction: column;
   gap: var(--space-xs);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 12px;
   box-shadow: var(--shadow-card);
 }
@@ -338,6 +340,7 @@
   max-width: 220px;
   padding: var(--space-s) var(--space-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 8px;
   box-shadow: var(--shadow-s);
   pointer-events: none;
@@ -427,6 +430,7 @@
 
 .cal-tab--active {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   color: var(--text-primary);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--neutral-900) 6%, transparent);
 }

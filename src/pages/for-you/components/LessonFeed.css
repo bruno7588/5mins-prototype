@@ -314,6 +314,7 @@
   gap: var(--space-l);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
 }
 

@@ -4,6 +4,7 @@
   gap: var(--space-m);
   padding: var(--space-ml);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 2px solid var(--primary-600);
   border-radius: var(--radius-sm);
 }

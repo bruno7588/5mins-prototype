@@ -93,6 +93,7 @@
 /* Expanded: fill only — the border stays the same --border as collapsed. */
 .lrn-card.is-open {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* The whole row is the toggle. */

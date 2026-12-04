@@ -190,6 +190,7 @@
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
 }

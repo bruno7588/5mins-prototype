@@ -207,6 +207,7 @@
   max-height: 320px;
   overflow-y: auto;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border-elevated);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-l);

@@ -32,6 +32,7 @@
   padding: var(--space-l);
   border-radius: var(--radius-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 
@@ -245,6 +246,7 @@
   display: flex;
   border-radius: var(--radius-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
   transition: background 150ms ease-out;
 }
@@ -286,6 +288,7 @@
   padding: var(--space-xs) var(--space-s);
   border-radius: var(--radius-s);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.2;

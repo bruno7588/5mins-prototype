@@ -204,6 +204,7 @@
   width: 304px;
   padding: var(--space-xs) var(--space-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 12px;
   box-shadow: var(--shadow-l);
   color: var(--text-primary);
@@ -323,6 +324,7 @@
   gap: var(--space-xxs);
   padding: var(--space-s);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--neutral-800) 16%, transparent), 0 2px 4px color-mix(in srgb, var(--neutral-800) 8%, transparent);
   z-index: 20;
@@ -342,6 +344,7 @@
   width: 16px;
   height: 8px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   clip-path: polygon(50% 100%, 0 0, 100% 0);
 }
 
@@ -522,6 +525,7 @@
   flex-direction: column;
   gap: var(--space-xxs);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--neutral-800) 16%, transparent), 0 2px 4px color-mix(in srgb, var(--neutral-800) 8%, transparent);
   animation: fce-image-submenu-in 150ms ease-out;
@@ -724,6 +728,7 @@
   gap: var(--space-s);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
 }
 

@@ -40,6 +40,7 @@
   align-items: center;
   gap: var(--space-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   padding: var(--space-sm);
   border-radius: var(--radius-sm);
   overflow: hidden;

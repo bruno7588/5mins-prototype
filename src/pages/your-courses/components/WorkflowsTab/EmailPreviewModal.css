@@ -40,6 +40,7 @@
 /* Email preview card */
 .email-preview {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   padding: var(--space-m);
   display: flex;

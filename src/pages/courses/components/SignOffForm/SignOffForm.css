@@ -17,6 +17,7 @@
   gap: var(--space-xss);
   padding: var(--space-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   /* Card lift in light mode; none in dark (token is mode-aware). */
   box-shadow: var(--shadow-card);

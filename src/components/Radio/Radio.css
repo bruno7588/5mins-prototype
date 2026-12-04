@@ -12,8 +12,9 @@
   transition: background 120ms ease;
 }
 
+/* Halo follows the surface, as on Checkbox (selection-controls.md). */
 .radio:hover:not(.radio--disabled) {
-  background: var(--page-background-hover);
+  background: var(--control-hover-background, var(--page-background-hover));
 }
 
 .radio__ring {
@@ -78,7 +79,7 @@
 
 /* Hovering anywhere on the labelled row shows the radio hover state. */
 .radio-row:hover .radio:not(.radio--disabled) {
-  background: var(--page-background-hover);
+  background: var(--control-hover-background, var(--page-background-hover));
 }
 
 .radio-row__label {

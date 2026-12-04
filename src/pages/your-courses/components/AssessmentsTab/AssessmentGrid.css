@@ -60,6 +60,7 @@
   border: 0;
   border-radius: var(--radius-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   color: var(--text-primary);
   font: inherit;
   text-align: left;
@@ -399,6 +400,7 @@
 /* Share badges inside a card sit on the card's own fill, not the page's. */
 .asg-tile .badge.cl-pct {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* Correct-answer bars inside a card fill in Success-500 in both modes. */

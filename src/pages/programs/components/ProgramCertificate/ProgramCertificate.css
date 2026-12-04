@@ -10,6 +10,7 @@
   height: 175px;
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1.5px solid var(--border);
   border-radius: 12px;
 }
@@ -68,6 +69,7 @@
   gap: var(--space-m);
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: 12px;
   box-shadow: -1px -1px 4px 0 color-mix(in srgb, var(--neutral-800) 4%, transparent), 1px 1px 4px 0 color-mix(in srgb, var(--neutral-800) 4%, transparent);
 }

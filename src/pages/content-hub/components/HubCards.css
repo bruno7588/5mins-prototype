@@ -10,6 +10,7 @@
   padding: var(--space-l);
   border-radius: var(--radius-s);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   transition: background 150ms ease-out;

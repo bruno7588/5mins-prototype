@@ -13,6 +13,7 @@
   gap: var(--space-xs);
   padding: var(--space-xl);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   text-align: center;
 }
@@ -37,6 +38,7 @@
   flex-direction: column;
   padding: var(--space-m);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
 }

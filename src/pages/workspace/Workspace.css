@@ -115,6 +115,7 @@
   border: 1px dashed var(--border-elevated);
   border-radius: 16px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 .ws-events-empty__text {

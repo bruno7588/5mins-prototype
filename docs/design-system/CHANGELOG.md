@@ -6,6 +6,7 @@ Add new entries here, not in the docs.
 
 ## Library-wide
 
+- 2026-12-04: Radio and checkbox hover halo follows the surface: `--cards-background-hover` on a card (was `--page-background-hover` everywhere except table rows). Checkbox.css and Radio.css read `--control-hover-background`, set on every `--cards-background` rule. Library Note added beside the Checkbox and Radio sets.
 - 2026-11-27: Chart Lab removed from the Playground menu. Its charts moved to `src/components/AnswerCharts` (`AnswerCharts.tsx`, `MultiChart.tsx`, `answerChartTypes.ts`, `AnswerCharts.css`), now documented in `answer-charts.md`; the lab page, its sample data and its page CSS deleted.
 - 2026-11-27: Progress bar Media track is `--neutral-25` at 50% (was 24%), code and Library; the mobile banner track gets lighter.
 - 2026-11-27: Library `Progress bar` Progress steps cut to 0% / 25% / 50% / 75% / 100% (was every eighth); 30 variants. Code unchanged: any percent, nearest of 8 segments.

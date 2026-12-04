@@ -12,7 +12,7 @@ The index for the 5Mins.ai design system: the global rules, a map of every doc, 
 1. **Tokens only.** Every colour, spacing, radius, font size, icon size and shadow is a `var(--token)` from `src/styles/tokens.css`. Any px or colour value resolves to its token. Never improvise a value; run `pnpm lint:css` on CSS you touch.
 2. **Check before building.** Look in `src/components/` and the component doc first; never hand-roll a component that exists. If a component has no doc, say which one is missing and ask for the Figma link.
 3. **Semantic tokens for surfaces, text and borders.** `--text-primary` not `--neutral-800`, `--cards-background` not `--neutral-0`. Raw `--neutral-*` doesn't flip in dark mode. Status icon colours are the exception (raw, mode-invariant).
-4. **Borders by surface.** `--border` on the page ground and inside drawers and modals; `--border-elevated` on cards and menus, including the controls inside them.
+4. **Borders by surface.** `--border` on the page ground and inside drawers and modals; `--border-elevated` on cards and menus, including the controls inside them. Hover fills follow the same rule: radio and checkbox halos are `--page-background-hover` on the page and `--cards-background-hover` on a card (set `--control-hover-background` on the card surface).
 5. **Poppins only**, weights 400/500/600/700: Bold for headings and buttons, Semibold for form-field labels, Medium for emphasis, Regular for body.
 6. **Iconsax React only**, at 16/20/24/32px, with an explicit `color`. Icon-only buttons get an `aria-label`, a DS Tooltip on web and a circular `var(--radius-full)` hover.
 7. **4px spacing.** Layout spacing is on the 4px scale; the 2/6/10px tokens are for inside components only.

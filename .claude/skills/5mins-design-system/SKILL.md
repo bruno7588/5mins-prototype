@@ -61,6 +61,7 @@ All component docs are Figma-verified (2026-07, with node refs in each file). **
 - **Never improvise design values.** Use only tokens defined in the design system (colors, spacing, radius, font sizes via `--font-size-*`). Run `pnpm lint:css` on the CSS you touched; it flags raw colours and raw font sizes.
 - **Read `docs/design-system/motion.md` before adding or changing any animation.** Size it to how often it is seen, keep UI motion under 300ms, and always add a reduced-motion fallback.
 - **Borders on a card or menu use `--border-elevated`**, including field borders such as Search (`elevated` prop). `--border` is for the page ground and inside drawers and modals; in dark mode it matches the card fill and disappears.
+- **Radio and checkbox hover halos follow the surface:** `--cards-background-hover` on a card, `--page-background-hover` on the page. Every `--cards-background` rule also sets `--control-hover-background: var(--cards-background-hover)`; add it to any new card surface (selection-controls.md).
 - **Always use semantic tokens over raw palette values.** Prefer `--text-primary` over `--neutral-800`, `--cards-background` over `--neutral-0`, `--border` over `--neutral-100`.
 - **Always use Poppins** as the font family. Weights: 400, 500, 600, 700 only.
 - **Always use Iconsax React** for icons. Standard sizes: 16, 20, 24, 32px only.

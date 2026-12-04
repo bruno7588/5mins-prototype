@@ -18,6 +18,7 @@
   padding: var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 .acl-card--row {

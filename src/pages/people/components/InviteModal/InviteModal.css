@@ -134,6 +134,7 @@
 .invite-modal-card {
   position: relative;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border-radius: var(--radius-sm);
   padding: var(--space-sm);
   box-shadow: var(--shadow-card);
@@ -345,6 +346,7 @@
   right: 0;
   z-index: 10;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: var(--space-s);

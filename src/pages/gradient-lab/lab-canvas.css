@@ -20,6 +20,7 @@
   overflow: hidden;
   border-radius: var(--radius-l);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   touch-action: none;
 }
 

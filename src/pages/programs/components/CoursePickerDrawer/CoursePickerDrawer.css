@@ -62,6 +62,7 @@
   padding: var(--space-s) var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   transition: background 120ms ease;
 }
 

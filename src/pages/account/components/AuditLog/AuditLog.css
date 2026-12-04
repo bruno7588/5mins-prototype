@@ -244,6 +244,7 @@
 /* Expanded: fill only — border stays the same --border as collapsed */
 .audit-row-card.is-open {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
 }
 
 /* Collapsed row — the whole row toggles expand */
@@ -625,6 +626,7 @@
   z-index: 1000;
   width: 300px; /* fixed so preset fills span full width with or without the calendar */
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-l); /* Shadow L */
@@ -701,6 +703,7 @@
   z-index: 1001;
   width: 360px;
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-l); /* Shadow L */
