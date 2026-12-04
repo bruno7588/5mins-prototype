@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
+/** Open overlays holding the body scroll lock. A count, not a saved value: when one
+ *  overlay opens as another closes (a drawer handing over to a success modal), each
+ *  restoring what it saw would leave the page locked for good. */
+let scrollLocks = 0
+
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -57,12 +62,13 @@ export function useOverlayA11y(
       }
     }
 
-    const prevOverflow = document.body.style.overflow
+    scrollLocks += 1
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = prevOverflow
+      scrollLocks -= 1
+      if (scrollLocks === 0) document.body.style.overflow = ''
       trigger?.focus()
     }
   }, [open, ref])
