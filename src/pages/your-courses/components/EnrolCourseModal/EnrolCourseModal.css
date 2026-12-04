@@ -109,9 +109,45 @@
   color: var(--text-disabled);
 }
 
-/* ── Review ── the Course card centred at its own width, then the summary of every choice. */
+/* ── Review ── the review panel (already-enrolled callout, then the summary of every
+   choice) on the left; the Course card at its own width on the right, top-aligned. */
+.ecm-review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-l);
+  align-items: start;
+}
+
+.ecm-review-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-ml);
+  min-width: 0;
+}
+
+/* The course preview: the DS Course card shown at 80% (240px wide, every part in
+   proportion) on an --input-background tray, so it reads as a preview, not a control. */
 .ecm-review-card {
-  align-self: center;
+  /* Hugs the card (top-aligned with the panel on the left), so it stays still when the
+     sponsor fields open. */
+  align-self: start;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-m);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+}
+
+.ecm-review-card > .ws-course-card {
+  zoom: 0.8;
+}
+
+/* Too narrow for two columns: the card drops below the panel. */
+@media (max-width: 860px) {
+  .ecm-review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Summary: one filled tray (--input-background, 12px radius, no border), as the Assign
@@ -127,6 +163,7 @@
   border-radius: var(--radius-sm);
   /* A card on the page ground: no border, Shadow S in light mode only (--shadow-card) */
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 
@@ -134,6 +171,7 @@
    Assign Courses keeps the shared callout fill. */
 .ecm-review .acw-existing {
   background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
   box-shadow: var(--shadow-card);
 }
 
@@ -158,17 +196,34 @@
 
 /* Each row fills on hover so it is easy to find and scan, like a table row. */
 .ecm-summary-row {
-  padding: var(--space-s);
+  padding: var(--space-s) var(--space-sm);
   border-radius: var(--radius-sm);
   transition: background-color 150ms ease;
+  /* Label on top with the action on its line; the value below, full width of the row. */
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr) auto;
-  gap: var(--space-m);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-m);
   /* Top-aligned always (text buttons have no padding, so lines match): the sponsor row
      opens and closes without its label or button jumping. */
   align-items: start;
   font-size: var(--font-size-md);
   line-height: 1.5;
+}
+
+.ecm-summary-row > dt {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.ecm-summary-row > .ecm-summary-action {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.ecm-summary-row > .ecm-summary-value {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  padding-top: var(--space-xs);
 }
 
 /* Labels: Semibold, as form-field labels; "(optional)" stays Regular (.ecm-optional). */
@@ -204,22 +259,18 @@
   color: var(--text-tertiary);
 }
 
-/* Sponsor row: the fields sit on their own grid line under the value and button, full width
-   of those two columns. No row gap, so nothing is left behind when they are folded away;
-   the fields carry their own space above (.ecm-sponsor padding-top). */
-.ecm-sponsor-row {
-  row-gap: 0;
-}
-
+/* Sponsor row: the fields sit on their own grid line under the value, full width of the
+   row. No row gap, so nothing is left behind when they are folded away; the fields carry
+   their own space above (.ecm-sponsor padding-top). */
 .ecm-sponsor-fields {
-  grid-row: 2;
-  grid-column: 2 / -1;
+  grid-row: 3;
+  grid-column: 1 / -1;
   min-width: 0;
 }
 
-/* Sponsor row hover: only the line (label, value, buttons) fills, never the inputs, so
-   typed text stays easy to read. The fill is a pseudo-element on the first grid line;
-   the cells are placed on that line explicitly so it does not push them down. */
+/* Sponsor row hover: only the label and value lines fill, never the inputs, so typed text
+   stays easy to read. The fill is a pseudo-element over those two grid lines; the cells
+   are placed explicitly (above) so it does not push them down. */
 .ecm-sponsor-row {
   position: relative;
   isolation: isolate;
@@ -229,29 +280,15 @@
   background: none;
 }
 
-.ecm-sponsor-row > dt {
-  grid-row: 1;
-  grid-column: 1;
-}
-
-.ecm-sponsor-row > .ecm-summary-value {
-  grid-row: 1;
-  grid-column: 2;
-}
-
-.ecm-sponsor-row > .ecm-summary-action {
-  grid-row: 1;
-  grid-column: 3;
-}
-
 .ecm-sponsor-row::before {
   content: '';
-  grid-row: 1;
+  grid-row: 1 / 3;
   grid-column: 1 / -1;
   /* The row is align-items: start; the fill must take the full line height */
   align-self: stretch;
   z-index: -1;
-  margin: calc(var(--space-s) * -1);
+  /* Matches the row padding, so the fill reaches the row edges */
+  margin: calc(var(--space-s) * -1) calc(var(--space-sm) * -1);
   border-radius: var(--radius-sm);
   transition: background-color 150ms ease;
 }
@@ -276,41 +313,6 @@
    destructive icon buttons do. */
 .ds-btn.ecm-sponsor-clear:hover:not(:disabled) {
   color: var(--text-error);
-}
-
-@media (max-width: 640px) {
-  .ecm-summary-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .ecm-sponsor-row {
-    row-gap: var(--space-m);
-  }
-
-  .ecm-sponsor-fields {
-    grid-row: auto;
-    grid-column: 1 / -1;
-  }
-
-  /* Narrow: label above value, so the cells flow; no line-only fill. */
-  .ecm-sponsor-row > dt,
-  .ecm-sponsor-row > .ecm-summary-value,
-  .ecm-sponsor-row > .ecm-summary-action {
-    grid-row: auto;
-    grid-column: auto;
-  }
-
-  .ecm-sponsor-row > dt {
-    grid-column: 1 / -1;
-  }
-
-  .ecm-sponsor-row::before {
-    display: none;
-  }
-
-  .ecm-summary-row dt {
-    grid-column: 1 / -1;
-  }
 }
 
 /* The whole Enrol People page (header, steps, footer) is 900px wide, as the

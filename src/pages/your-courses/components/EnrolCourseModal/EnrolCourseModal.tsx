@@ -238,9 +238,113 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
           <h3 className="wzs-section-title acw-step-title">Your course is ready to launch 🙌</h3>
           {step === 'review' && (
             <div className="acw-review ecm-review">
-              <div className="acw-review-section">
-                {/* The course as learners will see it (DS Course card, static preview), then
-                    who is skipped, then a summary of every choice. Each row has Edit, back to its step. */}
+              <div className="acw-review-section ecm-review-layout">
+                {/* Review panel on the left (who is skipped, then every choice with Edit back to its
+                    step); the course as learners will see it on the right, top-aligned. */}
+                <div className="ecm-review-details">
+                  {/* Above the summary: its options change the People count. */}
+                  <ExistingEnrolmentsCallout
+                    counts={counts}
+                    choice={choice}
+                    onChoiceChange={setChoice}
+                    title="Some people already have this course and will be skipped"
+                    drawerTitle="People who already have this course"
+                  />
+                  <dl className="ecm-summary">
+                    <div className="ecm-summary-row">
+                      <dt>People</dt>
+                      <dd className="ecm-summary-value">{plural(enrolCount, 'person', 'people')}</dd>
+                      {/* Edit goes back to the step that sets the value. */}
+                      <dd className="ecm-summary-action">
+                        <Button hierarchy="text" size="md" onClick={() => go('people')}>
+                          Edit
+                        </Button>
+                      </dd>
+                    </div>
+                    <div className="ecm-summary-row">
+                      <dt>Dates</dt>
+                      <dd className="ecm-summary-value">
+                        {due ? `${fmtIso(timing.start)} to ${fmtIso(due)}` : `${fmtIso(timing.start)}, no due date`}
+                      </dd>
+                      <dd className="ecm-summary-action">
+                        <Button hierarchy="text" size="md" onClick={() => go('dates')}>
+                          Edit
+                        </Button>
+                      </dd>
+                    </div>
+                    <div className="ecm-summary-row">
+                      <dt>Frequency</dt>
+                      <dd className="ecm-summary-value">
+                        {timing.repeat.enabled
+                          ? `Repeats every ${timing.repeat.interval} ${timing.repeat.unit} from the start date`
+                          : "One-time enrolment, doesn’t repeat"}
+                      </dd>
+                      <dd className="ecm-summary-action">
+                        <Button hierarchy="text" size="md" onClick={() => go('dates')}>
+                          Edit
+                        </Button>
+                      </dd>
+                    </div>
+                    <div className="ecm-summary-row ecm-sponsor-row">
+                      <dt>
+                        Sponsor <span className="ecm-optional">(optional)</span>
+                      </dt>
+                      <dd className="ecm-summary-value">
+                        {/* The saved sponsor stays on top; only Save changes it. */}
+                        {sponsorLine(sponsor) || <span className="ecm-summary-empty">No sponsor</span>}
+                      </dd>
+                      <dd className="ecm-summary-action">
+                        {sponsorOpen ? (
+                          <div className="ecm-sponsor-actions">
+                            {draftHasText && (
+                              <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
+                                Clear
+                              </Button>
+                            )}
+                            <Button
+                              hierarchy="text"
+                              size="md"
+                              disabled={sponsorNameMissing(sponsorDraft)}
+                              onClick={() => {
+                                // Saving empty fields means no sponsor; trimmed so the line reads cleanly.
+                                const name = sponsorDraft.name.trim()
+                                setSponsor(name ? { name, role: sponsorDraft.role.trim() } : { name: '', role: '' })
+                                setSponsorOpen(false)
+                              }}
+                            >
+                              Save
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="ecm-sponsor-actions">
+                            {/* Saved sponsor: Clear takes it off; Edit reopens the fields. */}
+                            {sponsorLine(sponsor) && (
+                              <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
+                                Clear
+                              </Button>
+                            )}
+                            <Button
+                              hierarchy="text"
+                              size="md"
+                              onClick={() => {
+                                setSponsorDraft(sponsor)
+                                setSponsorOpen(true)
+                              }}
+                            >
+                              {sponsorLine(sponsor) ? 'Edit' : 'Add Sponsor'}
+                            </Button>
+                          </div>
+                        )}
+                      </dd>
+                      {/* The fields ease open below, across the value and button columns (Collapse, motion.md). */}
+                      <dd className="ecm-sponsor-fields">
+                        <Collapse open={sponsorOpen}>
+                          <EnrolSponsorStep sponsor={sponsorDraft} onChange={setSponsorDraft} />
+                        </Collapse>
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
                 <div className="ecm-review-card">
                   <WorkspaceCourseCard
                     course={{
@@ -258,108 +362,6 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
                     }}
                   />
                 </div>
-                {/* Below the course and above the summary: its options change the People count. */}
-                <ExistingEnrolmentsCallout
-                  counts={counts}
-                  choice={choice}
-                  onChoiceChange={setChoice}
-                  title="Some people already have this course and will be skipped"
-                  drawerTitle="People who already have this course"
-                />
-                <dl className="ecm-summary">
-                  <div className="ecm-summary-row">
-                    <dt>People</dt>
-                    <dd className="ecm-summary-value">{plural(enrolCount, 'person', 'people')}</dd>
-                    {/* Edit goes back to the step that sets the value. */}
-                    <dd className="ecm-summary-action">
-                      <Button hierarchy="text" size="md" onClick={() => go('people')}>
-                        Edit
-                      </Button>
-                    </dd>
-                  </div>
-                  <div className="ecm-summary-row">
-                    <dt>Dates</dt>
-                    <dd className="ecm-summary-value">
-                      {due ? `${fmtIso(timing.start)} to ${fmtIso(due)}` : `${fmtIso(timing.start)}, no due date`}
-                    </dd>
-                    <dd className="ecm-summary-action">
-                      <Button hierarchy="text" size="md" onClick={() => go('dates')}>
-                        Edit
-                      </Button>
-                    </dd>
-                  </div>
-                  <div className="ecm-summary-row">
-                    <dt>Frequency</dt>
-                    <dd className="ecm-summary-value">
-                      {timing.repeat.enabled
-                        ? `Repeats every ${timing.repeat.interval} ${timing.repeat.unit} from the start date`
-                        : "One-time enrolment, doesn’t repeat"}
-                    </dd>
-                    <dd className="ecm-summary-action">
-                      <Button hierarchy="text" size="md" onClick={() => go('dates')}>
-                        Edit
-                      </Button>
-                    </dd>
-                  </div>
-                  <div className="ecm-summary-row ecm-sponsor-row">
-                    <dt>
-                      Sponsor <span className="ecm-optional">(optional)</span>
-                    </dt>
-                    <dd className="ecm-summary-value">
-                      {/* The saved sponsor stays on top; only Save changes it. */}
-                      {sponsorLine(sponsor) || <span className="ecm-summary-empty">No sponsor</span>}
-                    </dd>
-                    <dd className="ecm-summary-action">
-                      {sponsorOpen ? (
-                        <div className="ecm-sponsor-actions">
-                          {draftHasText && (
-                            <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
-                              Clear
-                            </Button>
-                          )}
-                          <Button
-                            hierarchy="text"
-                            size="md"
-                            disabled={sponsorNameMissing(sponsorDraft)}
-                            onClick={() => {
-                              // Saving empty fields means no sponsor; trimmed so the line reads cleanly.
-                              const name = sponsorDraft.name.trim()
-                              setSponsor(name ? { name, role: sponsorDraft.role.trim() } : { name: '', role: '' })
-                              setSponsorOpen(false)
-                            }}
-                          >
-                            Save
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="ecm-sponsor-actions">
-                          {/* Saved sponsor: Clear takes it off; Edit reopens the fields. */}
-                          {sponsorLine(sponsor) && (
-                            <Button hierarchy="text-2" size="md" className="ecm-sponsor-clear" onClick={clearSponsor}>
-                              Clear
-                            </Button>
-                          )}
-                          <Button
-                            hierarchy="text"
-                            size="md"
-                            onClick={() => {
-                              setSponsorDraft(sponsor)
-                              setSponsorOpen(true)
-                            }}
-                          >
-                            {sponsorLine(sponsor) ? 'Edit' : 'Add Sponsor'}
-                          </Button>
-                        </div>
-                      )}
-                    </dd>
-                    {/* The fields ease open below, across the value and button columns (Collapse, motion.md). */}
-                    <dd className="ecm-sponsor-fields">
-                      <Collapse open={sponsorOpen}>
-                        <EnrolSponsorStep sponsor={sponsorDraft} onChange={setSponsorDraft} />
-                      </Collapse>
-                    </dd>
-                  </div>
-                </dl>
               </div>
             </div>
           )}
