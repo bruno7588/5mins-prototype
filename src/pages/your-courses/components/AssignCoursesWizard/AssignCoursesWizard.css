@@ -426,3 +426,28 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
+
+/* Opened from a profile: a course the person already has gets a strip joined to the
+   bottom of its row, with the toggle to include it. Left padding lines it up with the
+   row card (row padding + drag handle + gap), as the table header does. */
+.acw-row--has-existing {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.acw-row-existing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+  margin-top: calc(-1 * var(--space-sm));
+  padding: 0 var(--space-xxl) var(--space-sm) var(--space-xl);
+  background: var(--input-background-elevated);
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  font-size: var(--font-size-md);
+}
+
+.acw-row-existing-status {
+  color: var(--text-secondary);
+}

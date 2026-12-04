@@ -22,6 +22,7 @@ import EditStartDateModal, { type StartDateChange } from './components/EditStart
 import GiveAnotherAttemptModal from './components/GiveAnotherAttemptModal/GiveAnotherAttemptModal'
 import AssignCoursesWizard from '@/pages/your-courses/components/AssignCoursesWizard/AssignCoursesWizard'
 import type { AssignCourse } from '@/pages/your-courses/components/AssignCoursesWizard/schedule'
+import type { EnrolmentStatus } from '@/data/enrolments'
 import { COURSE_STATUS_CARDS, type CourseStatusCard } from '@/data/courseStatusCards'
 import StatTile from '@/components/StatTile/StatTile'
 import ProfileMenu from '@/components/ProfileMenu/ProfileMenu'
@@ -371,10 +372,25 @@ function UserProfile() {
     }))
     const names = new Set(rows.map((r) => r.course))
     setCourses((cs) => [...rows, ...cs.filter((c) => !names.has(c.course))])
-    setAssignedCount(rows.length)
+    // The wizard closes straight after, so the toast lands on Course Progress with the new rows.
+    if (rows.length > 0) showToast('success', `${rows.length} ${rows.length === 1 ? 'course' : 'courses'} assigned to ${person.name}`)
   }
-  // How many courses the last launch added, for the toast once the wizard closes.
-  const [assignedCount, setAssignedCount] = useState(0)
+  /* What the wizard says this person already has comes from this table, so every
+     "Already enrolled" or "Already completed" it shows can be checked here. Failed is
+     still a live enrolment (a retake is due). */
+  const statusFor = (course: { name: string }): EnrolmentStatus => {
+    const row = courses.find((c) => c.course === course.name)
+    if (!row) return 'none'
+    const map: Record<Status, EnrolmentStatus> = {
+      Completed: 'completed',
+      'In Progress': 'in-progress',
+      Failed: 'in-progress',
+      Overdue: 'overdue',
+      'Not Started': 'not-started',
+      Scheduled: 'not-started',
+    }
+    return map[row.status]
+  }
   const inView = (c: CourseProgress) => view === 'all' || c.compliance
   /* Which enrolments the Extend-due-date modal is acting on: the whole
      selection ('bulk') or the single row its menu was opened from. */
@@ -1018,16 +1034,13 @@ function UserProfile() {
           personIds={[`person-${id}`]}
           personName={person.name}
           onClose={() => setAssignOpen(false)}
+          statusFor={statusFor}
           onLaunched={addAssigned}
-          // View Enrolments: back to Course Progress, showing every course so the new ones are in view.
+          // After Assign Courses: back to Course Progress, showing every course so the new ones are in view.
           onDone={() => {
             setAssignOpen(false)
             setActiveTab('course-progress')
             setView('all')
-            if (assignedCount > 0) {
-              showToast('success', `${assignedCount} ${assignedCount === 1 ? 'course' : 'courses'} assigned to ${person.name}`)
-              setAssignedCount(0)
-            }
           }}
         />
       )}

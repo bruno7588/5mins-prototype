@@ -11,6 +11,8 @@ interface CourseSearchProps {
   /** Catalogue ids already on the automation — they drop out of the results. */
   excludeIds: string[]
   onSelect: (course: AutomationCatalogCourse) => void
+  /** Extra supporting text after who wrote it, e.g. "Completed" for one person's course. */
+  noteFor?: (course: AutomationCatalogCourse) => string | undefined
 }
 
 /**
@@ -27,7 +29,7 @@ interface CourseSearchProps {
  * avatar, skill icon, checkbox, radio and search — nothing rectangular — so this is
  * a documented gap rather than a component to promote into src/components.
  */
-function CourseSearch({ excludeIds, onSelect }: CourseSearchProps) {
+function CourseSearch({ excludeIds, onSelect, noteFor }: CourseSearchProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -81,7 +83,9 @@ function CourseSearch({ excludeIds, onSelect }: CourseSearchProps) {
                 <img className="course-search-item-thumb" src={course.thumb} alt="" />
                 <span className="course-search-item-info">
                   <span className="course-search-item-name">{course.name}</span>
-                  <span className="course-search-item-source">{courseSourceLabel(course.source)}</span>
+                  <span className="course-search-item-source">
+                    {[courseSourceLabel(course.source), noteFor?.(course)].filter(Boolean).join(' · ')}
+                  </span>
                 </span>
               </button>
             ))

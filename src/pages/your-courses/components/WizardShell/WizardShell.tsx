@@ -149,7 +149,7 @@ function WizardShell({ open, title, closeLabel, onClose, action, backAction, ste
             <div className="wzs-shell">
               <header className="wzs-header wzs-header--top">
                 <h2 className="wzs-title">{title}</h2>
-                {stepper}
+                {steps.length > 0 && stepper}
               </header>
               <section className="wzs-main wzs-main--top">{children}</section>
             </div>

@@ -1,6 +1,10 @@
-import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
-import { ArrowDown2, Trash } from 'iconsax-react'
+import { Fragment, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowDown2, Danger, Trash } from 'iconsax-react'
 import Tooltip from '@/components/Tooltip/Tooltip'
+import Toggle from '@/components/Toggle/Toggle'
+import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
+import type { EnrolmentStatus } from '@/data/enrolments'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import searchIllustration from '@/assets/empty-state-illustrations/search.svg'
 import '@/pages/automations/AutomationDetailsModal.css'
@@ -25,6 +29,24 @@ import {
 interface Props {
   courses: AssignCourse[]
   onChange: (courses: AssignCourse[]) => void
+  /** One person (opened from a profile): what they already have in a course. Shown in the
+   *  search list and under the row, with the toggle that decides whether to include it. */
+  statusFor?: (course: { id: string; name: string }) => EnrolmentStatus
+  /** Courses the person already has that the admin chose to include (restart or enrol again). */
+  included?: string[]
+  onToggleIncluded?: (courseId: string) => void
+}
+
+const ACTIVE_LABEL: Partial<Record<EnrolmentStatus, string>> = {
+  'not-started': 'Not started',
+  'in-progress': 'In progress',
+  overdue: 'Overdue',
+}
+
+/** The search list's supporting line for a course the person already has. */
+export function searchNoteFor(status: EnrolmentStatus) {
+  if (status === 'completed') return 'Completed'
+  return ACTIVE_LABEL[status] ? 'Enrolled' : undefined
 }
 
 function GripIcon() {
@@ -49,8 +71,9 @@ const move = <T,>(list: T[], from: number, to: number) => {
   return next
 }
 
-function CoursesStep({ courses, onChange }: Props) {
+function CoursesStep({ courses, onChange, statusFor, included = [], onToggleIncluded }: Props) {
   const offsets = startOffsets(courses)
+  const reduce = useReducedMotion()
   const [open, setOpen] = useState<{ id: string; column: ScheduleColumn } | null>(null)
   const triggerRefs = useRef(new Map<string, HTMLButtonElement | null>())
 
@@ -190,7 +213,11 @@ function CoursesStep({ courses, onChange }: Props) {
 
   return (
     <div className="acw-courses">
-      <CourseSearch excludeIds={courses.map((c) => c.id)} onSelect={(c) => onChange([...courses, newAssignCourse(c)])} />
+      <CourseSearch
+        excludeIds={courses.map((c) => c.id)}
+        onSelect={(c) => onChange([...courses, newAssignCourse(c)])}
+        noteFor={statusFor && ((c) => searchNoteFor(statusFor(c)))}
+      />
 
       {courses.length === 0 ? (
         <EmptyState
@@ -222,11 +249,16 @@ function CoursesStep({ courses, onChange }: Props) {
             </div>
           </div>
 
-          {courses.map((c, i) => (
+          {courses.map((c, i) => {
+            const status = statusFor?.(c) ?? 'none'
+            const completed = status === 'completed'
+            const on = included.includes(c.id)
+            return (
+            <Fragment key={c.id}>
             <div
-              key={c.id}
               className={[
                 'automation-details-row acw-row',
+                status !== 'none' && 'acw-row--has-existing',
                 dragIndex === i && 'acw-row--dragging',
                 grabbed === c.id && 'acw-row--grabbed',
                 gap === i && dragIndex !== null && 'acw-row--drop-before',
@@ -283,7 +315,38 @@ function CoursesStep({ courses, onChange }: Props) {
                 </button>
               </Tooltip>
             </div>
-          ))}
+            {/* One person who already has this course: skipped unless the admin includes it
+                (the Review step's toggle, moved onto the row for the single-step flow). */}
+            {status !== 'none' && (
+              <div className="acw-row-existing">
+                <span className="acw-row-existing-status">
+                  {completed ? 'Already completed' : `Already enrolled · ${ACTIVE_LABEL[status]}`}
+                </span>
+                <Toggle
+                  size="sm"
+                  className="acw-review-include"
+                  checked={on}
+                  onChange={() => onToggleIncluded?.(c.id)}
+                  label={completed ? 'Enrol again' : 'Restart enrolment'}
+                />
+                <AnimatePresence initial={false}>
+                  {on && !completed && (
+                    <motion.span
+                      className="acw-review-warning"
+                      {...ARRIVE(reduce)}
+                      exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: 'easeIn' } }}
+                      transition={arriveTransition(reduce)}
+                    >
+                      <Danger size={16} color="currentColor" variant="Bold" />
+                      Their current enrolment and progress will be reset
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+            </Fragment>
+            )
+          })}
         </div>
       )}
 

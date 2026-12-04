@@ -3,7 +3,7 @@ import { Book1, Danger, Profile2User, TaskSquare } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import Tooltip from '@/components/Tooltip/Tooltip'
-import { recordEnrolments } from '@/data/enrolments'
+import { recordEnrolments, type EnrolmentStatus } from '@/data/enrolments'
 import WizardShell, { type WizardStep } from '../WizardShell/WizardShell'
 import WizardSuccess from '../WizardShell/WizardSuccess'
 import PeoplePicker from '../PeoplePicker/PeoplePicker'
@@ -14,7 +14,10 @@ import { plural, startOffsets, type AssignCourse } from './schedule'
 import './AssignCoursesWizard.css'
 
 /* Assign courses (DES-332): Courses → People → Review → success. A one-time bulk
-   enrolment of several people into several courses, from Your Courses. */
+   enrolment of several people into several courses, from Your Courses.
+   From one person's profile it is a single step: the Courses step names the person,
+   shows on each row whether they already have that course (with the include toggle
+   Review would show), and Assign Courses launches straight back to the profile. */
 
 type Step = 'courses' | 'people' | 'review'
 
@@ -26,11 +29,14 @@ interface Props {
   personIds?: string[]
   /** Who the preset people are, named on Review instead of a count. */
   personName?: string
+  /** Opened from a profile: what the person already has in a course, as their
+   *  Course Progress table shows it. */
+  statusFor?: (course: { id: string; name: string }) => EnrolmentStatus
   /** After launch: each course that enrolled someone, with its start in days from today. */
   onLaunched?: (assigned: { course: AssignCourse; startOffset: number }[]) => void
 }
 
-function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunched }: Props) {
+function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor, onLaunched }: Props) {
   const preset = !!personIds
   const [step, setStep] = useState<Step>('courses')
   const [courses, setCourses] = useState<AssignCourse[]>([])
@@ -79,7 +85,30 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
     setLaunched({ courses: courses.length, people: counts.people })
   }
 
-  const steps: WizardStep[] = [
+  /* One person: a course they already have is skipped unless its toggle is on. */
+  const presetEnrols = (c: AssignCourse) => {
+    const s = statusFor?.(c) ?? 'none'
+    return s === 'none' || included.includes(c.id)
+  }
+  const presetCourses = courses.filter(presetEnrols)
+  const presetBlocked =
+    preset &&
+    (courses.length === 0
+      ? 'Add at least one course to continue'
+      : presetCourses.length === 0 &&
+        `${personName ?? 'This person'} already has ${courses.length === 1 ? 'this course' : 'these courses'}. Turn on Restart enrolment or Enrol again to assign it.`)
+
+  const launchPreset = () => {
+    const personId = committed[0]
+    recordEnrolments(presetCourses.map((c) => ({ personId, courseId: c.id })))
+    recordCourseLaunches(presetCourses.map((c) => ({ id: c.id, name: c.name, thumb: c.thumb, enrolled: 1 })))
+    const offsets = startOffsets(courses)
+    onLaunched?.(courses.map((course, i) => ({ course, startOffset: offsets[i] })).filter(({ course }) => presetEnrols(course)))
+    // No success screen: the profile shows the new rows and a toast.
+    onDone()
+  }
+
+  const steps: WizardStep[] = preset ? [] : [
     {
       id: 'courses',
       title: 'Courses',
@@ -89,24 +118,20 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
       done: courses.length > 0,
       count: courses.length,
     },
-    ...(preset
-      ? []
-      : [
-          {
-            id: 'people',
-            title: 'People',
-            sub:
-              courses.length === 0
-                ? 'Add courses first'
-                : activeCommitted.length === 0
-                  ? 'No people yet'
-                  : plural(activeCommitted.length, 'person', 'people'),
-            Icon: Profile2User,
-            state: step === 'people' ? 'current' : courses.length === 0 ? 'locked' : 'reachable',
-            done: activeCommitted.length > 0,
-            count: activeCommitted.length,
-          } satisfies WizardStep,
-        ]),
+    {
+      id: 'people',
+      title: 'People',
+      sub:
+        courses.length === 0
+          ? 'Add courses first'
+          : activeCommitted.length === 0
+            ? 'No people yet'
+            : plural(activeCommitted.length, 'person', 'people'),
+      Icon: Profile2User,
+      state: step === 'people' ? 'current' : courses.length === 0 ? 'locked' : 'reachable',
+      done: activeCommitted.length > 0,
+      count: activeCommitted.length,
+    },
     {
       id: 'review',
       title: 'Review',
@@ -129,8 +154,13 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
         ? draftIds.length === 0 && 'Select people to continue'
         : false
 
-  const action =
-    step === 'review' ? (
+  const action = preset ? (
+    <Tooltip text={presetBlocked || ''} position="Top" icon={false} disabled={!presetBlocked}>
+      <Button size="md" disabled={!!presetBlocked} onClick={launchPreset}>
+        Assign Courses
+      </Button>
+    </Tooltip>
+  ) : step === 'review' ? (
       // Everyone picked already has every course and none are included: nothing to launch.
       <Tooltip text={launchBlocked || ''} position="Top" icon={false} disabled={!launchBlocked}>
         <Button size="md" disabled={!!launchBlocked} onClick={launch}>
@@ -154,7 +184,7 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
               if (step === 'people') {
                 setCommitted(draftIds)
                 setStep('review')
-              } else setStep(preset ? 'review' : 'people')
+              } else setStep('people')
             }}
           >
             Continue
@@ -194,8 +224,12 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
       >
         {/* Every step stays mounted so going back keeps the draft (AC 12). */}
         <div hidden={step !== 'courses'}>
-          <h3 className="wzs-section-title acw-step-title">Add courses</h3>
-          <CoursesStep courses={courses} onChange={setCourses} />
+          <h3 className="wzs-section-title acw-step-title">{preset && personName ? `Add courses for ${personName}` : 'Add courses'}</h3>
+          <CoursesStep
+            courses={courses}
+            onChange={setCourses}
+            {...(preset && { statusFor, included, onToggleIncluded: toggleIncluded })}
+          />
         </div>
         <div hidden={step !== 'people'}>
           <h3 className="wzs-section-title acw-step-title">Select people to enrol</h3>
