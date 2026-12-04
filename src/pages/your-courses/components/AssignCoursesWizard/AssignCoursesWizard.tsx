@@ -133,9 +133,8 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, onLaunche
     step === 'review' ? (
       // Everyone picked already has every course and none are included: nothing to launch.
       <Tooltip text={launchBlocked || ''} position="Top" icon={false} disabled={!launchBlocked}>
-        {/* The last step says what happens, with the count (as Enrol N People). */}
         <Button size="md" disabled={!!launchBlocked} onClick={launch}>
-          {courses.length > 0 ? `Assign ${courses.length} ${courses.length === 1 ? 'Course' : 'Courses'}` : 'Assign Courses'}
+          Assign Courses
         </Button>
       </Tooltip>
     ) : (
