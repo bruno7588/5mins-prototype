@@ -352,6 +352,7 @@ Add new entries here, not in the docs.
 
 ## [search.md](search.md)
 
+- 2026-12-07 (later): The admin Events list search is size M, 400px max, left-aligned. M is the default; size L stays in the component for designs that need it.
 - 2026-12-07: Size L allowed for a page-level search that spans a full-width card list on its own row; first call site is the admin Events list (DES-376). M stays the default, including table toolbars. Library Search `697:33529` already has L; no Library change.
 - 2026-10-14: Figma Search set gets Placeholder and Value text properties and a rewritten description; Filled stays a variant (text colour and layout change too). Figma to code table updated.
 - 2026-09-30: **On a card or menu, Search uses `--border-elevated`** (Bruno, 2026-09-30): pass `elevated`. In dark mode `--border` equals `--cards-background`, so the quiet border disappears on a card. Hover (`--border-hover`) and Active (`--selected`) are unchanged. This overrides the earlier "never elevated" note and the Figma dark set, which has no `Border-elevated` binding yet.

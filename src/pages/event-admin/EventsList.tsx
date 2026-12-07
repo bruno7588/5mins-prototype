@@ -162,7 +162,7 @@ function EventsList() {
               value={query}
               onChange={setQuery}
               onClear={() => setQuery('')}
-              size="L"
+              size="M"
               placeholder="Search events"
               ariaLabel="Search events by name, instructor or location"
               className="eva-list-search"

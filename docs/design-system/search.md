@@ -9,7 +9,7 @@ A standalone search input with a leading search icon, placeholder text, and a cl
 
 **Code:** `import Search from '@/components/Search/Search'` (default export)
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `697:33529`. Reference width in Figma: 400px.
-**Last verified:** 2026-12-07 (size L allowed for full-width page search); 2026-09-30
+**Last verified:** 2026-12-07
 
 ## Usage
 
@@ -26,8 +26,8 @@ A standalone search input with a leading search icon, placeholder text, and a cl
 
 **Do**
 - Use the `Search` component; don't hand-roll a `SearchNormal1` icon next to a raw `<input>`.
-- Use size **M** by default, including page-level search at the top of a table (Programs header, course list, My Team toolbar).
-- Use size **L** for a page-level search that spans a full-width card list on its own row, e.g. the admin Events list (`EventsList.tsx`).
+- Use size **M** by default, including page-level search at the top of a table or card list (Programs header, course list, My Team toolbar, admin Events list).
+- Size **L** stays in the component. Use it when a design calls for a larger search.
 - Pass `ariaLabel` (it falls back to the placeholder) so the field has an accessible name.
 - Filter on `onChange`; the leading search icon is decoration, not a submit button.
 - Let the built-in clear (×) empty the field; it appears whenever there is text. Never hide it on hover only.

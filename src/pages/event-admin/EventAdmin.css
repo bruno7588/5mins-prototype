@@ -64,6 +64,13 @@
   margin-inline: auto;
 }
 
+/* Page search: size M, 400px max, left-aligned (search.md reference width). */
+.eva-list-search {
+  width: 100%;
+  max-width: 400px;
+  align-self: flex-start;
+}
+
 .eva-list-section {
   display: flex;
   flex-direction: column;
