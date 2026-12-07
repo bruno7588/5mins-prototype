@@ -352,7 +352,7 @@ function UserProfile() {
   /* Courses assigned from this profile join Course Progress as new enrolments: Not
      Started when they start today, Scheduled when they start later. Re-assigning a
      course the person already has replaces that row (a restart). */
-  const addAssigned = (assigned: { course: AssignCourse; startOffset: number }[]) => {
+  const addAssigned = (assigned: { course: AssignCourse; startOffset: number }[], skipped = 0) => {
     const isoIn = (days: number) => {
       const d = new Date()
       d.setDate(d.getDate() + days)
@@ -373,7 +373,12 @@ function UserProfile() {
     const names = new Set(rows.map((r) => r.course))
     setCourses((cs) => [...rows, ...cs.filter((c) => !names.has(c.course))])
     // The wizard closes straight after, so the toast lands on Course Progress with the new rows.
-    if (rows.length > 0) showToast('success', `${rows.length} ${rows.length === 1 ? 'course' : 'courses'} assigned to ${person.name}`)
+    // It names skipped courses too, so the admin can confirm what didn't happen.
+    if (rows.length > 0)
+      showToast(
+        'success',
+        `${rows.length} ${rows.length === 1 ? 'course' : 'courses'} assigned to ${person.name}${skipped ? ` · ${skipped} skipped` : ''}`,
+      )
   }
   /* What the wizard says this person already has comes from this table, so every
      "Already enrolled" or "Already completed" it shows can be checked here. Failed is

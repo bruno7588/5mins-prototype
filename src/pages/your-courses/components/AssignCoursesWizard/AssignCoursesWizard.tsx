@@ -32,8 +32,9 @@ interface Props {
   /** Opened from a profile: what the person already has in a course, as their
    *  Course Progress table shows it. */
   statusFor?: (course: { id: string; name: string }) => EnrolmentStatus
-  /** After launch: each course that enrolled someone, with its start in days from today. */
-  onLaunched?: (assigned: { course: AssignCourse; startOffset: number }[]) => void
+  /** After launch: each course that enrolled someone, with its start in days from today,
+   *  and (from a profile) how many courses were skipped. */
+  onLaunched?: (assigned: { course: AssignCourse; startOffset: number }[], skipped?: number) => void
 }
 
 function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor, onLaunched }: Props) {
@@ -91,6 +92,21 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor
     return s === 'none' || included.includes(c.id)
   }
   const presetCourses = courses.filter(presetEnrols)
+  const presetSkipped = courses.length - presetCourses.length
+  // Restarts wipe current progress, so the footer counts them apart from plain assignments.
+  const presetRestarts = courses.filter((c) => {
+    const s = statusFor?.(c)
+    return included.includes(c.id) && (s === 'not-started' || s === 'in-progress' || s === 'overdue')
+  }).length
+  // Everything the rows decide, in one line beside Assign Courses, so a skipped or reset
+  // row scrolled out of view is still accounted for.
+  const presetSummary = [
+    `${plural(presetCourses.length, 'course')} to assign`,
+    presetSkipped > 0 && `${presetSkipped} skipped`,
+    presetRestarts > 0 && plural(presetRestarts, 'restart'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
   // Name the toggle the rows actually show: Enrol again on completed courses,
   // Restart enrolment on active ones, both when the picks are mixed.
   const heldCompleted = courses.map((c) => statusFor?.(c) === 'completed')
@@ -111,7 +127,10 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor
     recordEnrolments(presetCourses.map((c) => ({ personId, courseId: c.id })))
     recordCourseLaunches(presetCourses.map((c) => ({ id: c.id, name: c.name, thumb: c.thumb, enrolled: 1 })))
     const offsets = startOffsets(courses)
-    onLaunched?.(courses.map((course, i) => ({ course, startOffset: offsets[i] })).filter(({ course }) => presetEnrols(course)))
+    onLaunched?.(
+      courses.map((course, i) => ({ course, startOffset: offsets[i] })).filter(({ course }) => presetEnrols(course)),
+      presetSkipped,
+    )
     // No success screen: the profile shows the new rows and a toast.
     onDone()
   }
@@ -163,11 +182,18 @@ function AssignCoursesWizard({ onClose, onDone, personIds, personName, statusFor
         : false
 
   const action = preset ? (
-    <Tooltip text={presetBlocked || ''} position="Top" icon={false} disabled={!presetBlocked}>
-      <Button size="md" disabled={!!presetBlocked} onClick={launchPreset}>
-        Assign Courses
-      </Button>
-    </Tooltip>
+    <div className="acw-footer-action">
+      {courses.length > 0 && (
+        <span className="acw-selected-count" aria-live="polite">
+          {presetSummary}
+        </span>
+      )}
+      <Tooltip text={presetBlocked || ''} position="Top" icon={false} disabled={!presetBlocked}>
+        <Button size="md" disabled={!!presetBlocked} onClick={launchPreset}>
+          Assign Courses
+        </Button>
+      </Tooltip>
+    </div>
   ) : step === 'review' ? (
       // Everyone picked already has every course and none are included: nothing to launch.
       <Tooltip text={launchBlocked || ''} position="Top" icon={false} disabled={!launchBlocked}>

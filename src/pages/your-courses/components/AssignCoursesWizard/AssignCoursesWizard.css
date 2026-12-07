@@ -473,8 +473,3 @@
 .acw-row-existing-status {
   color: var(--text-secondary);
 }
-
-.acw-row-existing-skip {
-  color: var(--text-tertiary);
-  font-weight: 600;
-}

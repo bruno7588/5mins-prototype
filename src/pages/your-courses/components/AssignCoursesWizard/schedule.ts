@@ -41,7 +41,7 @@ export interface CellSummary {
  *  courses reads as real start dates rather than offsets to add up. */
 export function enrolmentSummary(c: AssignCourse, offset: number): CellSummary {
   if (c.enrolment.kind === 'immediate') {
-    return { title: 'Immediate', desc: 'Starts today' }
+    return { title: 'Immediate', desc: 'Starts on assignment' }
   }
   return { title: `After ${plural(c.enrolment.days, 'day')}`, desc: `Starts ${fmtDate(offset)}` }
 }

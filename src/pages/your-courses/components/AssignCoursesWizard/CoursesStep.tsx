@@ -329,32 +329,20 @@ function CoursesStep({ courses, onChange, statusFor, included = [], onToggleIncl
                   onChange={() => onToggleIncluded?.(c.id)}
                   label={completed ? 'Enrol again' : 'Restart enrolment'}
                 />
-                {/* Off: say the row is skipped, so Assign Courses doesn't read as assigning every
-                    row. On, for an active enrolment: say what restarting does. */}
-                <AnimatePresence initial={false} mode="wait">
-                  {!on ? (
+                {/* On, for an active enrolment: say what restarting does. Skipped rows are
+                    counted in the footer summary beside Assign Courses. */}
+                <AnimatePresence initial={false}>
+                  {on && !completed && (
                     <motion.span
-                      key="skip"
-                      className="acw-row-existing-skip"
+                      key="reset"
+                      className="acw-review-warning"
                       {...ARRIVE(reduce)}
                       exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: 'easeIn' } }}
                       transition={arriveTransition(reduce)}
                     >
-                      Will be skipped
+                      <Danger size={16} color="currentColor" variant="Bold" />
+                      Their current enrolment and progress will be reset
                     </motion.span>
-                  ) : (
-                    !completed && (
-                      <motion.span
-                        key="reset"
-                        className="acw-review-warning"
-                        {...ARRIVE(reduce)}
-                        exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: 'easeIn' } }}
-                        transition={arriveTransition(reduce)}
-                      >
-                        <Danger size={16} color="currentColor" variant="Bold" />
-                        Their current enrolment and progress will be reset
-                      </motion.span>
-                    )
                   )}
                 </AnimatePresence>
               </div>
