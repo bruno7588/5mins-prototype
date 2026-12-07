@@ -1,6 +1,6 @@
 ---
-name: figma-coverage-eval
-description: Read-only eval that checks a Figma section holds every screen and edge case the prototype can show, for engineering and Product Management handover. It builds a state inventory from the prototype's code (steps, overlays, disabled reasons with tooltips, toggles on/off, skipped items, "nothing to do", empty, error, limit and permission states, conditional copy), inventories the Figma section with a script, matches the two in light and dark, and returns a coverage table with a pass/fail verdict. Use when the user types /figma-coverage-eval, asks "is everything on Figma?", "are all the screens and edge cases in Figma?" or "check Figma coverage", and at the end of every figma-ship run or Figma flow update before reporting.
+name: figma-eval
+description: Read-only eval that checks a Figma section holds every screen and edge case the prototype can show, for engineering and Product Management handover. It builds a state inventory from the prototype's code (steps, overlays, disabled reasons with tooltips, toggles on/off, skipped items, "nothing to do", empty, error, limit and permission states, conditional copy), inventories the Figma section with a script, matches the two in light and dark, and returns a coverage table with a pass/fail verdict. Use when the user types /figma-eval, asks "is everything on Figma?", "are all the screens and edge cases in Figma?" or "check Figma coverage", and at the end of every figma-ship run or Figma flow update before reporting.
 ---
 
 # Figma coverage eval
@@ -10,7 +10,7 @@ Figma is the handover for engineering and Product Management. Every screen the p
 ## Usage
 
 ```
-/figma-coverage-eval <route or feature> --section <figma section URL> [--files <component paths>]
+/figma-eval <route or feature> --section <figma section URL> [--files <component paths>]
 ```
 
 - `<route or feature>`: the prototype route, such as `/people/1?tab=course-progress`, and the flow, such as "Assign from a profile".

@@ -1,4 +1,4 @@
-// figma-coverage-eval inventory. Run with use_figma after replacing SECTION_ID.
+// figma-eval inventory. Run with use_figma after replacing SECTION_ID.
 // Read-only: changes nothing. Lists every screen in the section (nested sections included)
 // with its visible text and the instances that mark a state (disabled, tooltip, cursor, toggle).
 const SECTION_ID = 'SECTION_ID';

@@ -145,6 +145,11 @@ Row 3   [ Proposed components ]   (only if any were built)
 
 In the main session: the section link, the per-state table from the agent, then the proposed components and the gaps in full. Proposed components come first; they are what the design team needs to act on.
 
+## 4. Coverage, then ticket sync
+
+1. Run `Skill: figma-eval` on the section. If it fails, report what is missing and offer to fix it; stop here.
+2. When it passes, run `Skill: ticket-sync` with the ticket key, passing it the coverage eval's state inventory. Use `--ticket` if given; otherwise ask once for the key, and skip this step if there is none.
+
 Keep the language short and plain everywhere: in the callouts, in frame names, and in the report.
 
 Do not delete anything in the Figma file, do not touch anything outside the section, and do not commit unless the user asks.
