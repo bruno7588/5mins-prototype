@@ -189,7 +189,6 @@ function ContentHub() {
                       key={c.id}
                       name={c.name}
                       courseCount={c.courseCount}
-                      lessonCount={c.lessonCount}
                       image={c.image}
                     />
                   ))}

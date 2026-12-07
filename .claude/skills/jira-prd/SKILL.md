@@ -13,17 +13,17 @@ The research is delegated to an agent so the main session is not flooded with fi
 
 The 5Mins Jira cloudId is `944c118b-f708-4d9a-a0dc-39dd83e16e24` (site `https://5mins.atlassian.net`).
 
-Load the tool if it is not already available:
+The tools come from the official Atlassian connector ("Atlassian MCP", V2 endpoint). Load them if they are not already available:
 
 ```
-ToolSearch: select:mcp__claude_ai_Atlassian__getJiraIssue
+ToolSearch: select:mcp__claude_ai_Atlassian_MCP__getJiraIssue,mcp__claude_ai_Atlassian_MCP__listJiraIssueComments,mcp__claude_ai_Atlassian_MCP__getConfluenceContent
 ```
 
-Then fetch the issue with `responseContentFormat: "markdown"` and fields including `summary, description, status, issuetype, priority, labels, components, assignee, reporter, created, updated, project, comment, parent, subtasks, issuelinks`.
+Then fetch the issue with `getJiraIssue`, `view: "evidence"` (summary, description, status, parent, links to other issues, custom fields) and `responseContentFormat: "markdown"`. `getJiraIssue` only counts comments; read them with `listJiraIssueComments`.
 
 If no ticket key was given in the arguments, ask for one. Do not guess.
 
-If the ticket has a parent epic or linked issues, fetch those too — they usually carry the goal the ticket itself omits.
+If the ticket has a parent epic or linked issues, fetch those too — they usually carry the goal the ticket itself omits. If the ticket, epic or a comment links a Confluence page (a spec or plan), read it with `getConfluenceContent` (`contentUrl`, `detail: "full"`, `content_format: "markdown"`) and pass it into the research brief with the ticket.
 
 ## 2. Thinking Partner discussion
 
@@ -57,7 +57,7 @@ The agent does two research passes before it writes anything: internal (this cod
 Tell the agent to load these deferred tools in **one** ToolSearch call:
 
 ```
-ToolSearch: select:WebSearch,WebFetch,mcp__claude_ai_Mobbin__search_flows,mcp__claude_ai_Mobbin__search_screens,mcp__claude_ai_Mobbin__search_sections,mcp__claude_ai_BFM__bfm_find_content,mcp__claude_ai_BFM__bfm_analyze_lessons
+ToolSearch: select:WebSearch,WebFetch,mcp__mobbin__search_flows,mcp__mobbin__search_screens,mcp__mobbin__search_sections,mcp__builtformars__bfm_find_content,mcp__builtformars__bfm_analyze_lessons
 ```
 
 Four sources, each with a job:

@@ -6,7 +6,8 @@ import './CategoryCard.css'
 export interface CategoryCardProps {
   name: string
   courseCount: number
-  lessonCount: number
+  /** Omit to show courses only (the Content Hub catalog lists courses, not lessons). */
+  lessonCount?: number
   image?: string
   /** CSS background fallback when there is no image. */
   thumbnailGradient?: string
@@ -64,10 +65,12 @@ function CategoryCard({
             <CollectionPlayIcon color={metaColor} />
             <span>{courseCount} courses</span>
           </span>
-          <span className="ws-cat-card__metaitem">
-            <PlayCircle size={16} color={metaColor} variant="Linear" />
-            <span>{lessonCount} lessons</span>
-          </span>
+          {lessonCount !== undefined && (
+            <span className="ws-cat-card__metaitem">
+              <PlayCircle size={16} color={metaColor} variant="Linear" />
+              <span>{lessonCount} lessons</span>
+            </span>
+          )}
         </div>
       </div>
     </article>
