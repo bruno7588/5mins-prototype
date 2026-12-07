@@ -9,7 +9,7 @@ A visual representation of a user or entity, alone or stacked in a group with a 
 
 **Code:** `import Avatar from '@/components/Avatar/Avatar'` and `import AvatarGroup from '@/components/AvatarGroup/AvatarGroup'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, board `5453:37805`; Avatar `5097:5884`; Avatar Group `5097:5584`
-**Last verified:** 2026-11-10 (initials fallback replaced the smiley); square shape synced 2026-11-19 to Library Shape=Square `12631:5`
+**Last verified:** 2026-12-07 (initials circle and "+N" bubble on --border-elevated); 2026-11-10 (initials fallback replaced the smiley); square shape synced 2026-11-19 to Library Shape=Square `12631:5`
 
 Identical structure in both modes; borders, fallback and counter colours are semantic tokens that resolve per mode (see `colors.md`).
 
@@ -30,7 +30,7 @@ Identical structure in both modes; borders, fallback and counter colours are sem
 **Do**
 - Use the shared `Avatar` / `AvatarGroup` components; never hand-roll a circle `<img>` or an initials chip; pass `name` and the component draws the initials
 - In table rows, put a 32 or 40px `<Avatar>` inside the `.tbl-media` cell
-- When there is no photo, show the person's initials at the same size: first letter of the first and last name, uppercase ("BM"), `var(--text-secondary)` on a `var(--border)` circle
+- When there is no photo, show the person's initials at the same size: first letter of the first and last name, uppercase ("BM"), `var(--text-secondary)` on a `var(--border-elevated)` circle, so it stays visible on cards
 - Use `alt=""` (or `aria-hidden` on a group) when the name or count is already written beside it
 - Show at most 3 avatars plus "+N" (the Figma pattern), with the true remaining count in the bubble
 - Give every avatar in a group a 1px `var(--page-background)` ring, so it blends with the surface behind
@@ -43,10 +43,10 @@ Identical structure in both modes; borders, fallback and counter colours are sem
 - Don't use any radius other than full (circle) or `var(--radius-s)` (square)
 - Don't scale the counter text independently; it is bound to the group size (8/10/12px)
 - Don't mix avatar sizes within one group
-- Don't use the old smiley or a coloured letter chip as the fallback; initials sit on the neutral `var(--border)` circle
+- Don't use the old smiley or a coloured letter chip as the fallback; initials sit on the neutral `var(--border-elevated)` circle
 - Don't hard-code the fallback colours; the circle and initials flip with the mode
 
-**Canonical spec:** sizes 24, 32, 40, 48, 56, 64, 72px; radius `var(--radius-full)` (circle, people) or `var(--radius-s)` 8px at every size (square, companies and instructors; 12px would turn the 24px avatar into a circle); photo `object-fit: cover`; fallback initials `var(--text-secondary)` on a `var(--border)` circle (type per size in Variants); group sizes 24 / 32 / 40px with overlap -8 / -12 / -16px; ring 1px `var(--page-background)`; "+N" bubble `var(--border)` (same 1px ring at every size) with `var(--text-tertiary)` Regular text 8 / 10 / 12px. Figma: Library `EC26cSVe9KNTCWXvYovakw`, board `5453:37805`, Avatar `5097:5884`, Avatar Group `5097:5584`.
+**Canonical spec:** sizes 24, 32, 40, 48, 56, 64, 72px; radius `var(--radius-full)` (circle, people) or `var(--radius-s)` 8px at every size (square, companies and instructors; 12px would turn the 24px avatar into a circle); photo `object-fit: cover`; fallback initials `var(--text-secondary)` on a `var(--border-elevated)` circle (type per size in Variants); group sizes 24 / 32 / 40px with overlap -8 / -12 / -16px; ring 1px `var(--page-background)`; "+N" bubble `var(--border-elevated)` (same 1px ring at every size) with `var(--text-tertiary)` Regular text 8 / 10 / 12px. Figma: Library `EC26cSVe9KNTCWXvYovakw`, board `5453:37805`, Avatar `5097:5884`, Avatar Group `5097:5584`.
 
 ## Figma to code
 
@@ -107,7 +107,7 @@ The CSS classes in Anatomy (`.avatar`, `.avatar-group*`) are the spec sketch; th
 Shape:      circle, border-radius var(--radius-full) (Figma token `100`)
 Sizes:      24, 32, 40, 48, 56, 64, 72 px  (all on the 4px/8px grid)
 Picture:    <img> fills the circle, object-fit: cover
-Fallback:   initials centred on the circle: circle var(--border), text var(--text-secondary)
+Fallback:   initials centred on the circle: circle var(--border-elevated), text var(--text-secondary)
             (light Neutral-100 / Neutral-500, dark Neutral-700 / Neutral-200)
 ```
 
@@ -128,7 +128,7 @@ A horizontal stack of avatars with a trailing "+N" counter bubble.
 
 - **Stacking:** each avatar overlaps the next via `margin-right: -8/-12/-16px`; earlier avatars sit **on top** (the first avatar is frontmost). The group sets a descending `z-index` on each item.
 - **Separator border:** every avatar in a group gets a `1px solid var(--page-background)` ring so overlapping edges read cleanly against any surface.
-- **Counter bubble ("Num remaining"):** same diameter as the avatars; `background: var(--border)`; same `--page-background` ring (1px at every size); text `+N` in Poppins Regular, `color: var(--text-tertiary)`, centred; no overlap margin (it's the last element).
+- **Counter bubble ("Num remaining"):** same diameter as the avatars; `background: var(--border-elevated)`; same `--page-background` ring (1px at every size); text `+N` in Poppins Regular, `color: var(--text-tertiary)`, centred; no overlap margin (it's the last element).
 
 ```css
 .avatar-group {
@@ -154,7 +154,7 @@ A horizontal stack of avatars with a trailing "+N" counter bubble.
   justify-content: center;
   border-radius: var(--radius-full);
   border: 1px solid var(--page-background);
-  background: var(--border);
+  background: var(--border-elevated);
   color: var(--text-tertiary);
   font-family: 'Poppins', sans-serif;
   font-weight: 400;
@@ -171,7 +171,7 @@ A horizontal stack of avatars with a trailing "+N" counter bubble.
 | Variant | Figma | Renders |
 |---|---|---|
 | Picture | `Picture=true` | the photo, `object-fit: cover` |
-| Fallback | `Picture=false` | initials: `var(--text-secondary)` on a `var(--border)` circle |
+| Fallback | `Picture=false` | initials: `var(--text-secondary)` on a `var(--border-elevated)` circle |
 
 **Initials type per size** (Poppins, line-height 1):
 
@@ -213,7 +213,7 @@ Display only: avatars and groups have no hover, pressed, disabled or focus state
 | Token | Light mode | Dark mode | Used for |
 |---|---|---|---|
 | `--page-background` | Neutral-25 `#F9F9FA` | Neutral-800 `#20222A` | Group separator ring (1px) |
-| `--border` | Neutral-100 `#DFE1E6` | Neutral-700 `#2D313D` | "+N" counter bubble background; fallback initials circle |
+| `--border-elevated` | Neutral-100 `#DFE1E6` | Neutral-600 `#383D4C` | Fallback initials circle and "+N" counter bubble (dark `--border` equals the card fill, so both vanished on cards) |
 | `--text-tertiary` | Neutral-400 `#656B7C` | Neutral-300 `#9EA4B3` | "+N" counter text |
 | `--text-secondary` | Neutral-500 | Neutral-200 | Fallback initials |
 | `--radius-full` (Figma `100`) | n/a | n/a | Border radius, circle (people) |

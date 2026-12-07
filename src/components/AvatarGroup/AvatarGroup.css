@@ -30,7 +30,7 @@
   justify-content: center;
   border: 1px solid var(--avatar-group-ring);
   border-radius: var(--radius-full);
-  background: var(--border);
+  background: var(--border-elevated);
   color: var(--text-tertiary);
   font-family: 'Poppins', sans-serif;
   font-weight: 400;
