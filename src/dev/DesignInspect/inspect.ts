@@ -313,6 +313,33 @@ function computedStyles(el: Element): Record<string, string> {
   return out
 }
 
+export interface Measure {
+  rows: { label: string; value: string }[]
+  /** Padding in px (top, right, bottom, left), for the shaded overlay. */
+  padding: [number, number, number, number]
+}
+
+/** Layout readout for the hover box: size, padding, gap, font, radius, each with its token where one matches. */
+export function measure(el: Element): Measure {
+  const cs = getComputedStyle(el)
+  const map = valueMap(el)
+  const r = el.getBoundingClientRect()
+  const px = (v: string) => parseFloat(v) || 0
+  const zero = (v: string) => !v || v === 'normal' || v.split(' ').every((p) => px(p) === 0)
+  const rows: Measure['rows'] = [{ label: 'Size', value: `${round(r.width, 0)} × ${round(r.height, 0)}` }]
+  if (!zero(cs.padding)) rows.push({ label: 'Padding', value: annotateLengths(map, cs.padding) })
+  if (!zero(cs.gap) && /flex|grid/.test(cs.display)) rows.push({ label: 'Gap', value: annotateLengths(map, cs.gap) })
+  if (!zero(cs.margin)) rows.push({ label: 'Margin', value: annotateLengths(map, cs.margin) })
+  const hasText = Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
+  if (hasText) {
+    rows.push({ label: 'Font', value: `${cs.fontSize}${tokenSuffix(map, cs.fontSize)} · ${cs.fontWeight} · ${cs.lineHeight}` })
+    rows.push({ label: 'Colour', value: annotateColor(map, cs.color) })
+  }
+  if (normalise(cs.backgroundColor) !== 'transparent') rows.push({ label: 'Fill', value: annotateColor(map, cs.backgroundColor) })
+  if (!zero(cs.borderRadius)) rows.push({ label: 'Radius', value: annotateLengths(map, cs.borderRadius) })
+  return { rows, padding: [px(cs.paddingTop), px(cs.paddingRight), px(cs.paddingBottom), px(cs.paddingLeft)] }
+}
+
 export function buildRequest(el: Element, instruction: string): InspectRequest {
   const r = el.getBoundingClientRect()
   const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim()

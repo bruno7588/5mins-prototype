@@ -6,10 +6,12 @@ import {
   buildRequest,
   inspectable,
   isInspectorNode,
+  measure,
   shortLabel,
   shortSource,
   toMarkdown,
   type InspectRequest,
+  type Measure,
 } from './inspect'
 import './DesignInspect.css'
 
@@ -612,7 +614,9 @@ export default function DesignInspect() {
           </div>
         </div>
       )}
-      {active && hover && hoverRect && <Box rect={hoverRect} label={`${shortLabel(hover)} · ${shortSource(hover)}`} />}
+      {active && hover && hoverRect && (
+        <Box rect={hoverRect} label={`${shortLabel(hover)} · ${shortSource(hover)}`} info={measure(hover)} />
+      )}
       {active && selected && selRect && (
         <Box rect={selRect} label={`${shortLabel(selected)} · ${shortSource(selected)}`} selected />
       )}
@@ -677,15 +681,42 @@ export default function DesignInspect() {
   )
 }
 
-function Box({ rect, label, selected }: { rect: DOMRect; label: string; selected?: boolean }) {
+function Box({ rect, label, selected, info }: { rect: DOMRect; label: string; selected?: boolean; info?: Measure }) {
+  const [pt, pr, pb, pl] = info?.padding ?? [0, 0, 0, 0]
   return (
-    <div
-      className={`di-box${selected ? ' di-box--selected' : ''}`}
-      style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
-    >
-      <span className={`di-box-label${rect.top > 24 ? '' : ' di-box-label--inside'}`}>{label}</span>
-    </div>
+    <>
+      <div
+        className={`di-box${selected ? ' di-box--selected' : ''}`}
+        style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
+      >
+        {info && (pt || pr || pb || pl) ? (
+          /* Padding shaded like the browser's box model; the content area stays clear. */
+          <span className="di-pad" style={{ borderWidth: `${pt}px ${pr}px ${pb}px ${pl}px` }} aria-hidden="true" />
+        ) : null}
+        <span className={`di-box-label${rect.top > 24 ? '' : ' di-box-label--inside'}`}>{label}</span>
+      </div>
+      {info && (
+        <dl className="di-measure" style={placeMeasure(rect, info.rows.length)}>
+          {info.rows.map((r) => (
+            <div key={r.label} className="di-measure__row">
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
   )
+}
+
+const MEASURE_W = 300
+/** Below the hovered element if it fits, else above, else top-right of it; always inside the viewport. */
+function placeMeasure(r: DOMRect, rows: number): CSSProperties {
+  const h = 16 + rows * 20
+  const left = Math.min(Math.max(GAP, r.left), window.innerWidth - MEASURE_W - GAP)
+  if (r.bottom + GAP + h <= window.innerHeight) return { top: r.bottom + GAP, left, width: MEASURE_W }
+  if (r.top - 28 - h >= 0) return { top: r.top - 28 - h, left, width: MEASURE_W }
+  return { top: Math.max(GAP, r.top + GAP), left: Math.max(GAP, r.right - MEASURE_W - GAP), width: MEASURE_W }
 }
 
 /** Below the element if it fits, else above; inside it when the element fills the viewport. */
