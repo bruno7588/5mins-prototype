@@ -38,6 +38,7 @@ export type AddContentAction =
   | { kind: 'assessments-ai' }
   | { kind: 'assessment'; type: AssessmentType }
   | { kind: 'interactive'; type: InteractiveQuestionType }
+  | { kind: 'events' }
 
 const ICON = 20
 const C = 'currentColor'
@@ -251,7 +252,7 @@ function AddContentMenu({ open, anchor, onClose, onSelect }: AddContentMenuProps
           {leafRow({ key: 'your-content', label: 'Your Content', icon: <DocumentUpload size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
           {leafRow({ key: 'scorm', label: 'SCORM', icon: <DirectboxNotif size={ICON} color={C} variant="Linear" />, action: { kind: 'scorm' } }, scheduleCloseSub)}
           {leafRow({ key: 'embed', label: 'Embed Links', icon: <Link2 size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
-          {leafRow({ key: 'events', label: 'Events', icon: <CalendarEdit size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
+          {leafRow({ key: 'events', label: 'Events', icon: <CalendarEdit size={ICON} color={C} variant="Linear" />, action: { kind: 'events' } }, scheduleCloseSub)}
           {parentRow('situational', 'Situational Tests', <ClipboardText size={ICON} color={C} variant="Linear" />, SITUATIONAL)}
           {parentRow('assessments', 'Assessments', <AssessmentIcon size={ICON} color={C} />, ASSESSMENTS)}
           {leafRow({ key: 'resources', label: 'Resources', icon: <DocumentText size={ICON} color={C} variant="Linear" />, action: { kind: 'resources' } }, scheduleCloseSub)}

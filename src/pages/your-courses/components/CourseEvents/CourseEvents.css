@@ -1,0 +1,120 @@
+/* Course events: Add Events drawer, the Events block on Course Content, and the
+   read-only event preview. Date tile and icon buttons come from EventAdmin.css. */
+
+.cev-intro {
+  margin: 0 0 var(--space-l);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cev-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Drawer rows sit on the drawer ground, divided by a border. */
+.cev-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-sm) var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+
+.cev-row .eva-date-tile {
+  width: 48px;
+  height: 48px;
+}
+
+.cev-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+  text-align: left;
+}
+
+.cev-row__title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.cev-row__meta {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---- Events block on Course Content ---- */
+.cev-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin-top: var(--space-xl);
+}
+
+.cev-block__title {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* On the page the rows are cards: no border, Shadow S in light mode only. */
+.cev-row--card {
+  --control-hover-background: var(--cards-background-hover);
+  border: none;
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+}
+
+.cev-row--card .eva-icon-btn:hover {
+  background: var(--cards-background-hover);
+}
+
+.cev-row__open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-m);
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The title reads as a link on hover: the row opens the event preview. */
+.cev-row__open:hover .cev-row__title {
+  text-decoration: underline;
+}
+
+.cev-row__open:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.cev-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* ---- Events tab on the course page ---- */
+.cev-tab__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+}

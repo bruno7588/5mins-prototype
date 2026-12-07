@@ -9,22 +9,18 @@ import '../workspace/Workspace.css'
 import './Events.css'
 
 import { EventCard } from '../calendar/CalendarView'
-import { upcomingItems, pastItems, type CalendarItem } from '../calendar/mockItems'
+import { useEventsState } from '@/data/events'
+import { LearnerCardAction, learnerCountdown, learnerEvents } from './learnerEvents'
 import EventDetailsDrawer from '../workspace/EventDetailsDrawer'
 import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
 
 function Events() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [selectedEvent, setSelectedEvent] = useState<CalendarItem | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
+  const state = useEventsState()
+  const { upcoming: upcomingEvents, previous: previousEvents } = learnerEvents(state)
 
-  const upcomingEvents = upcomingItems
-    .filter((item) => item.type === 'event')
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-
-  const previousEvents = pastItems
-    .filter((item) => item.type === 'event')
-    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
 
   return (
     <div className="mt-app">
@@ -67,13 +63,14 @@ function Events() {
                 </div>
               </header>
               <div className="ev-list">
-                {upcomingEvents.map((event) => (
+                {upcomingEvents.map(({ event, item }) => (
                   <EventCard
                     key={event.id}
-                    item={event}
+                    item={item}
                     tab="upcoming"
-                    showCountdown
-                    onClick={setSelectedEvent}
+                    countdown={learnerCountdown(event)}
+                    action={<LearnerCardAction state={state} event={event} />}
+                    onClick={() => setSelectedEvent(event.id)}
                   />
                 ))}
               </div>
@@ -86,12 +83,14 @@ function Events() {
                 </div>
               </header>
               <div className="ev-list">
-                {previousEvents.map((event) => (
+                {previousEvents.map(({ event, item }) => (
                   <EventCard
                     key={event.id}
-                    item={event}
+                    item={item}
                     tab="past"
-                    onClick={setSelectedEvent}
+                    countdown={null}
+                    action={<LearnerCardAction state={state} event={event} />}
+                    onClick={() => setSelectedEvent(event.id)}
                   />
                 ))}
               </div>
@@ -103,7 +102,7 @@ function Events() {
 
       <EventDetailsDrawer
         open={selectedEvent !== null}
-        event={selectedEvent}
+        eventId={selectedEvent}
         onClose={() => setSelectedEvent(null)}
       />
     </div>

@@ -18,6 +18,8 @@ import type { AssessmentType } from './components/AddContentSidebar/AddContentSi
 import type { ScormFile } from './components/ScormDrawer/ScormDrawer'
 import type { CourseResource } from '@/components/ResourceCard/resources'
 import ResourcesTab from './components/ResourcesTab/ResourcesTab'
+import { AddEventsDrawer, CourseEventsBlock, EventPreviewDrawer } from './components/CourseEvents/CourseEvents'
+import { courseEvents, getEventsState, setCourseEvents } from '@/data/events'
 import ContentDrawer from './components/ContentDrawer/ContentDrawer'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import type { AssessmentData } from './components/AssessmentModal/AssessmentModal'
@@ -186,6 +188,18 @@ function CreateCourse() {
     thumbnail: DEFAULT_COURSE_THUMBNAIL,
   })
   const [scormItems, setScormItems] = useState<ContentItem[]>([])
+  /* Course events, linked to the course by title when it is saved. */
+  const [eventIds, setEventIds] = useState<string[]>(() =>
+    edit?.editCourse ? courseEvents(getEventsState(), edit.editCourse.title).map((e) => e.id) : [],
+  )
+  const [eventsDrawerOpen, setEventsDrawerOpen] = useState(false)
+  const [previewEventId, setPreviewEventId] = useState<string | null>(null)
+  /* Save the event links under the course title; a renamed course moves them. */
+  const saveCourseEvents = (title: string) => {
+    const oldTitle = edit?.editCourse?.title
+    if (oldTitle && oldTitle !== title) setCourseEvents(oldTitle, [])
+    setCourseEvents(title, eventIds)
+  }
   const [resources, setResources] = useState<CourseResource[]>(SAMPLE_RESOURCES)
   const [editingResourceId, setEditingResourceId] = useState<number | null>(null)
   const [addedScormIds, setAddedScormIds] = useState<Set<number>>(new Set())
@@ -962,6 +976,7 @@ function CreateCourse() {
       createdAt: new Date().toISOString(),
     }
     saveCourse(course)
+    saveCourseEvents(course.title)
     navigate('/your-courses/list', {
       state: status === 'published' ? { createdCourseId: course.id } : { toast: 'Draft saved' },
     })
@@ -992,9 +1007,9 @@ function CreateCourse() {
         primaryDisabled={!canCreate}
         onPrimary={() =>
           editing
-            ? navigate(edit?.from ?? '/your-courses/list', {
+            ? (saveCourseEvents(details.title.trim()), navigate(edit?.from ?? '/your-courses/list', {
                 state: { courseTitle: details.title.trim(), toast: 'Course updated' },
-              })
+              }))
             : commit('published')
         }
         /* No Preview action while the course is being created: there is nothing to
@@ -1029,6 +1044,16 @@ function CreateCourse() {
             drawerOpen={activeDrawer !== null}
           />
           )}
+          {activeTab === 'Course Content' && (
+            <CourseEventsBlock
+              eventIds={eventIds}
+              onOpen={setPreviewEventId}
+              onRemove={(id) => {
+                setEventIds((ids) => ids.filter((x) => x !== id))
+                showToast('success', 'Event removed from course')
+              }}
+            />
+          )}
           {activeTab === 'Resources' && (
             <ResourcesTab
               resources={resources}
@@ -1053,9 +1078,21 @@ function CreateCourse() {
             case 'assessments-ai': openGenerate('assessments'); break
             case 'assessment': openAssessment(action.type); break
             case 'interactive': openInteractive(action.type); break
+            case 'events': setEventsDrawerOpen(true); break
           }
         }}
       />
+      <AddEventsDrawer
+        open={eventsDrawerOpen}
+        onClose={() => setEventsDrawerOpen(false)}
+        selected={eventIds}
+        onToggle={(id) => {
+          const added = !eventIds.includes(id)
+          setEventIds((ids) => (added ? [...ids, id] : ids.filter((x) => x !== id)))
+          showToast('success', added ? 'Event added to course' : 'Event removed from course')
+        }}
+      />
+      <EventPreviewDrawer eventId={previewEventId} onClose={() => setPreviewEventId(null)} />
       <ContentDrawer
         activeDrawer={activeDrawer}
         onClose={requestCloseDrawer}

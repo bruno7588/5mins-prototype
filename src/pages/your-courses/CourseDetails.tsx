@@ -60,8 +60,10 @@ import ProfileMenu from '@/components/ProfileMenu/ProfileMenu'
 import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
 import { Logo, learnerSideItems, teamEnrolmentsFor } from '../my-team/MyTeam'
 import '../my-team/MyTeam.css'
+import CourseEventsTab from './components/CourseEvents/CourseEventsTab'
+import { courseEvents, useEventsState } from '@/data/events'
 
-type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'settings' | 'overview'
+type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'events' | 'settings' | 'overview'
 
 type LearnerStatus = 'not-started' | 'in-progress' | 'quizzes-pending' | 'completed' | 'failed'
 
@@ -381,7 +383,11 @@ function CourseDetails() {
     () => (fromMyTeam ? teamLearners(courseTitle, fromPerson) : null),
     [fromMyTeam, courseTitle, fromPerson],
   )
+  /* Course events: the Events tab shows only when the course has events. */
+  const hasEvents = courseEvents(useEventsState(), courseTitle).length > 0
   const tabs = tabsFor(courseTitle === SIGN_OFF_DEMO_COURSE.title).flatMap((t) =>
+    t.key === 'settings' && hasEvents && !myTeamLearners ? [{ key: 'events' as const, label: 'Events' }, t] : [t],
+  ).flatMap((t) =>
     !myTeamLearners ? [t]
       : t.key === 'settings' ? [] // course settings are an admin's
         : t.key === 'enrolments' ? [{ ...t, count: myTeamLearners.length }]
@@ -887,6 +893,8 @@ function CourseDetails() {
           <AssessmentsTab showToast={showToast} />
         ) : activeTab === 'signoff' ? (
           <SignOffTab />
+        ) : activeTab === 'events' ? (
+          <CourseEventsTab courseTitle={courseTitle} onToast={(m) => showToast('success', m)} />
         ) : activeTab === 'settings' ? (
           <CourseSettings courseTitle={courseTitle} />
         ) : (
@@ -980,7 +988,7 @@ function CourseDetails() {
         {enrolOpen && (
           <EnrolCourseModal
             open
-            courseTitle={COURSE_TITLE}
+            courseTitle={courseTitle}
             onClose={() => setEnrolOpen(false)}
             // The success screen confirms the enrolment; View Enrolments lands on the list.
             onEnrol={() => {

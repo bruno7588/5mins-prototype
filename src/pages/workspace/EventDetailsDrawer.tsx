@@ -1,128 +1,303 @@
-import { useRef } from 'react'
-import {
-  CalendarAdd,
-  Clock,
-  Location,
-  People,
-  VideoSquare,
-} from 'iconsax-react'
-import Button from '../../components/Button/Button'
+import { useRef, useState } from 'react'
+import { ArrowDown2, CalendarAdd, CloseCircle, Copy, Danger, TickCircle } from 'iconsax-react'
+import Button from '@/components/Button/Button'
+import Badge from '@/components/Badge/Badge'
+import Avatar from '@/components/Avatar/Avatar'
+import AvatarGroup from '@/components/AvatarGroup/AvatarGroup'
+import Tooltip from '@/components/Tooltip/Tooltip'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
-import { AttendeeStack, formatItemTime } from '../calendar/CalendarView'
-import type { CalendarItem } from '../calendar/mockItems'
+import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
+import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
+import ToastContainer, { useToast } from '@/components/Toast/Toast'
+import {
+  EVENT_LEARNER,
+  eventInvites,
+  eventPerson,
+  isSessionFuture,
+  joinMeeting,
+  registerForSession,
+  sessionLearnerCount,
+  sessionShortLabel,
+  setOwnAttendance,
+  sortedSessions,
+  useEventsState,
+  type EventSession,
+} from '@/data/events'
+import { SessionCard } from '@/pages/event-admin/EventBits'
+import { attendanceSession, myInvite } from '@/pages/events/learnerEvents'
+import '@/pages/event-admin/EventAdmin.css'
 import './EventDetailsDrawer.css'
 
 interface Props {
   open: boolean
-  event: CalendarItem | null
+  /** Events-store id; null when closed. */
+  eventId: string | null
   onClose: () => void
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const h = hex.replace('#', '')
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
-  const r = parseInt(full.substring(0, 2), 16)
-  const g = parseInt(full.substring(2, 4), 16)
-  const b = parseInt(full.substring(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
+type Confirm =
+  | { kind: 'switch'; from: EventSession; to: EventSession }
+  | { kind: 'attended' | 'missed'; session: EventSession }
 
-function extractGradientStops(gradient: string): { angle: string; colors: [string, string] } {
-  const angleMatch = gradient.match(/(-?\d+(?:\.\d+)?deg)/)
-  const hexes = gradient.match(/#[0-9a-fA-F]{3,8}/g) ?? []
-  const angle = angleMatch?.[1] ?? '135deg'
-  const c1 = hexes[0] ?? '#000000'
-  const c2 = hexes[1] ?? c1
-  return { angle, colors: [c1, c2] }
-}
+/**
+ * The learner's event drawer (Figma 10113:209004 and the event-day screens): one card
+ * per session, register on one session only, then mark attendance on the day.
+ */
+function EventDetailsDrawer({ open, eventId: liveId, onClose }: Props) {
+  // The parent clears the id on close; keep the last one so the exit slide still shows it.
+  const lastId = useRef(liveId)
+  if (open && liveId) lastId.current = liveId
+  const state = useEventsState()
+  const { toasts, show } = useToast()
+  const [confirm, setConfirm] = useState<Confirm | null>(null)
+  const [whoOpen, setWhoOpen] = useState(false)
 
-function buildTintGradient(thumbnailGradient: string, alpha: number): string {
-  const { angle, colors } = extractGradientStops(thumbnailGradient)
-  return `linear-gradient(${angle}, ${hexToRgba(colors[0], alpha)} 0%, ${hexToRgba(colors[1], alpha)} 100%)`
-}
+  const event = state.events.find((e) => e.id === lastId.current)
+  if (!event) return <ToastContainer toasts={toasts} />
 
-function EventDetailsDrawer({ open, event: liveEvent, onClose }: Props) {
-  // The parent clears the event on close; keep the last one so the exit slide
-  // still shows it.
-  const lastEvent = useRef(liveEvent)
-  if (open && liveEvent) lastEvent.current = liveEvent
-  const event = lastEvent.current
-  if (!event) return null
+  const me = EVENT_LEARNER.id
+  const invite = myInvite(state, event.id)
+  const sessions = sortedSessions(event)
+  const multi = sessions.length > 1
+  const marked = invite && invite.attendance !== 'unmarked'
+  const markOn = attendanceSession(event, invite)
+  const registered = sessions.find((s) => s.id === invite?.sessionId)
+  const online = event.delivery === 'online'
+  const attendees = eventInvites(state, event.id)
 
-  const start = new Date(event.startsAt)
-  const day = start.getDate()
-  const month = start.toLocaleDateString('en-US', { month: 'short' })
-  const LocationIcon = event.locationKind === 'virtual' ? VideoSquare : Location
-  const attendeeCount = event.attendees.length + (event.overflowCount ?? 0)
+  const register = (s: EventSession) => {
+    if (registered && registered.id !== s.id) return setConfirm({ kind: 'switch', from: registered, to: s })
+    registerForSession(event.id, me, s.id)
+    show('success', 'Thank you for registering')
+  }
 
-  const { colors: accentColors } = extractGradientStops(event.thumbnailGradient)
-  const tintGradient = buildTintGradient(event.thumbnailGradient, 0.08)
-  const cardBackground = `${tintGradient}, var(--cards-background)`
+  const calendarMenu = (s: EventSession) => (
+    <Tooltip icon={false} text="Add to calendar" position="Top">
+      <RowActionsMenu
+        ariaLabel={`Add ${s.name} to calendar`}
+        triggerClassName="eva-icon-btn"
+        triggerContent={<CalendarAdd size={20} color="var(--text-primary)" variant="Linear" />}
+        items={[
+          { key: 'google', label: 'Google Calendar' },
+          { key: 'outlook', label: 'Outlook Calendar' },
+        ]}
+        onSelect={() => undefined}
+      />
+    </Tooltip>
+  )
+
+  /** The one control for this session, from the learner's state (none = no button). */
+  const sessionAction = (s: EventSession) => {
+    if (marked && markOn?.id === s.id) {
+      return invite!.attendance === 'attended' ? (
+        <Badge type="success" label="Attended" customIcon={<TickCircle size={16} color="currentColor" variant="Linear" />} />
+      ) : (
+        <Badge type="error" label="Didn't Attend" customIcon={<CloseCircle size={16} color="currentColor" variant="Linear" />} />
+      )
+    }
+    if (marked) return null
+    if (markOn?.id === s.id && !isSessionFuture(s)) {
+      return (
+        <RowActionsMenu
+          ariaLabel="Mark attendance"
+          triggerClassName="ds-btn ds-btn--md ds-btn--filled ds-btn--has-trailing"
+          triggerContent={
+            <>
+              <span className="ds-btn__label">Mark Attendance</span>
+              <span className="ds-btn__icon ds-btn__chevron">
+                <ArrowDown2 size={20} color="currentColor" variant="Linear" />
+              </span>
+            </>
+          }
+          items={[
+            { key: 'attended', label: 'Attended', icon: <TickCircle size={20} color="var(--text-primary)" variant="Linear" /> },
+            { key: 'missed', label: "Didn't Attend", icon: <CloseCircle size={20} color="var(--text-primary)" variant="Linear" /> },
+          ]}
+          onSelect={(key) => setConfirm({ kind: key as 'attended' | 'missed', session: s })}
+        />
+      )
+    }
+    // Once the learner's own session has started, the other sessions offer nothing.
+    if (!isSessionFuture(s) || (markOn && !isSessionFuture(markOn))) return null
+    if (registered?.id === s.id) {
+      return online ? (
+        <Button onClick={() => joinMeeting(state.meetingTool)}>Join Event</Button>
+      ) : (
+        <Button hierarchy="secondary" icon={<TickCircle size={20} color="currentColor" variant="Linear" />} aria-disabled="true">
+          Registered
+        </Button>
+      )
+    }
+    return <Button onClick={() => register(s)}>Register</Button>
+  }
+
+  // One helper line under the sessions; gone once attendance is marked.
+  const helper = marked
+    ? null
+    : markOn && !isSessionFuture(markOn)
+      ? 'We hope you enjoyed the event! Mark attendance to wrap things up.'
+      : registered
+        ? 'Thanks for joining! On the day of the event, come back to mark attendance.'
+        : multi
+          ? 'You can only register for one session of this event!'
+          : null
+
+  const shown = attendees.slice(0, 5)
 
   return (
-    <SideDrawer open={open} onClose={onClose} title={event.title} className="event-drawer">
-      {/* The panel takes the event's tint over --page-background. SideDrawer has
-          no style prop, so the tint is a layer behind the panel content. */}
-      <div className="event-drawer__tint" style={{ background: tintGradient }} aria-hidden="true" />
-      <div className="event-drawer__card" style={{ background: cardBackground }}>
-        <div
-          className="event-drawer__card-header"
-          style={{ borderBottomColor: hexToRgba(accentColors[0], 0.16) }}
-        >
-          <div className="event-drawer__card-info">
-            <p className="event-drawer__session">{event.kind}</p>
-            {event.instructor ? (
-              <p className="event-drawer__instructor">Instructor {event.instructor}</p>
-            ) : null}
-          </div>
-          <div className="event-drawer__actions">
-            <Button hierarchy="tertiary" icon={<CalendarAdd size={20} color="currentColor" variant="Linear" />}>
-              Add to Calendar
-            </Button>
-            <Button>Register</Button>
-          </div>
-        </div>
-        <div className="event-drawer__card-body">
-          <div className="event-drawer__date-tile" style={{ background: event.thumbnailGradient }}>
-            <span className="event-drawer__date-day">{day}</span>
-            <span className="event-drawer__date-month">{month}</span>
-          </div>
-          <div className="event-drawer__meta">
-            <div className="event-drawer__meta-row">
-              <span className="event-drawer__meta-item">
-                <Clock size={20} color="var(--text-secondary)" variant="Linear" />
-                <span>{formatItemTime(event)}</span>
-              </span>
-              {event.location ? (
-                <span className="event-drawer__meta-item">
-                  <LocationIcon size={20} color="var(--text-secondary)" variant="Linear" />
-                  <span>Where: {event.location}</span>
-                </span>
-              ) : null}
+    <>
+      <SideDrawer open={open} onClose={onClose} title={event.title} className="event-drawer">
+        <div className="lev-sessions">
+          {sessions.map((s) => (
+            <SessionCard
+              key={s.id}
+              event={event}
+              session={s}
+              learners={sessionLearnerCount(state, s.id)}
+              meetingTool={state.meetingTool}
+              actions={
+                <>
+                  {isSessionFuture(s) && calendarMenu(s)}
+                  {sessionAction(s)}
+                </>
+              }
+            />
+          ))}
+          {helper && <p className="lev-helper">{helper}</p>}
+          {online && registered && event.passcode && (
+            <div className="lev-passcode">
+              Passcode: {event.passcode}
+              <Tooltip icon={false} text="Copy passcode" position="Top">
+                <button
+                  type="button"
+                  className="eva-icon-btn eva-icon-btn--sm"
+                  aria-label="Copy passcode"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(event.passcode!).catch(() => undefined)
+                    show('success', 'Passcode copied to clipboard')
+                  }}
+                >
+                  <Copy size={16} color="var(--text-secondary)" variant="Linear" />
+                </button>
+              </Tooltip>
             </div>
-            <span className="event-drawer__meta-item">
-              <People size={20} color="var(--text-secondary)" variant="Linear" />
-              <span>{attendeeCount} learners</span>
-            </span>
-          </div>
+          )}
         </div>
-      </div>
 
-      <section className="event-drawer__section">
-        <h3 className="event-drawer__section-title">About the event</h3>
-        <p className="event-drawer__description">
-          {event.description ??
-            `Join us for ${event.title}. Connect with peers, sharpen your skills, and explore what's next on your learning journey.`}
-        </p>
-      </section>
-
-      {event.attendees.length > 0 ? (
-        <section className="event-drawer__attending">
-          <h4 className="event-drawer__attending-title">Who's attending</h4>
-          <AttendeeStack attendees={event.attendees} overflow={event.overflowCount} />
+        <section className="event-drawer__section">
+          <h3 className="event-drawer__section-title">About the event</h3>
+          {event.description && <p className="event-drawer__description">{event.description}</p>}
+          <span className="eva-organizer">
+            <Avatar name={event.organizer} size={32} />
+            Organised by {event.organizer}
+          </span>
         </section>
-      ) : null}
-    </SideDrawer>
+
+        {attendees.length > 0 && (
+          <section className="event-drawer__attending">
+            <h4 className="event-drawer__attending-title">Who's attending</h4>
+            <Tooltip icon={false} text="See who's attending" position="Top">
+              <button type="button" className="lev-who" aria-label={`See who's attending (${attendees.length})`} onClick={() => setWhoOpen(true)}>
+                <AvatarGroup size={32} remaining={attendees.length - shown.length}>
+                  {shown.map((a) => (
+                    <Avatar key={a.personId} name={eventPerson(a.personId).name} size={32} />
+                  ))}
+                </AvatarGroup>
+              </button>
+            </Tooltip>
+          </section>
+        )}
+      </SideDrawer>
+
+      <ConfirmModal open={confirm?.kind === 'switch'} onClose={() => setConfirm(null)} ariaLabel="Switch session">
+        {confirm?.kind === 'switch' && (
+          <>
+            <div className="confirm-modal-header confirm-modal-header--center">
+              <div className="confirm-modal-icon">
+                <Danger size={56} color="var(--warning-500)" variant="Linear" />
+              </div>
+              <h2 className="confirm-modal-title">You're already registered on another session!</h2>
+              <p className="confirm-modal-body">
+                You're currently registered for {confirm.from.name}. Switching to {confirm.to.name} will cancel your existing
+                registration. Do you want to proceed?
+              </p>
+            </div>
+            <div className="confirm-modal-actions">
+              <Button hierarchy="tertiary" onClick={() => setConfirm(null)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  registerForSession(event.id, me, confirm.to.id)
+                  setConfirm(null)
+                  show('success', 'Thank you for registering')
+                }}
+              >
+                Register on {confirm.to.name}
+              </Button>
+            </div>
+          </>
+        )}
+      </ConfirmModal>
+
+      <ConfirmModal
+        open={confirm?.kind === 'attended' || confirm?.kind === 'missed'}
+        onClose={() => setConfirm(null)}
+        ariaLabel="Mark attendance"
+      >
+        {(confirm?.kind === 'attended' || confirm?.kind === 'missed') && (
+          <>
+            <div className="confirm-modal-header confirm-modal-header--center">
+              <h2 className="confirm-modal-title">{confirm.kind === 'attended' ? 'Mark as Attended' : "Mark as Didn't Attend"}</h2>
+            </div>
+            <div className="lev-summary">
+              <span className="lev-summary__title">{event.title}</span>
+              <span className="lev-summary__meta">
+                {multi ? `${confirm.session.name} · ` : ''}
+                {sessionShortLabel(confirm.session)}
+              </span>
+            </div>
+            <div className="confirm-modal-actions">
+              <Button hierarchy="tertiary" onClick={() => setConfirm(null)}>
+                Cancel
+              </Button>
+              <Button
+                intent={confirm.kind === 'attended' ? 'success' : 'danger'}
+                onClick={() => {
+                  setOwnAttendance(event.id, me, confirm.session.id, confirm.kind === 'attended' ? 'attended' : 'not_attended')
+                  setConfirm(null)
+                  show(
+                    'success',
+                    confirm.kind === 'attended' ? "You're marked as attended - thanks for joining!" : "You're marked as Didn't Attend",
+                  )
+                }}
+              >
+                {confirm.kind === 'attended' ? 'Attended' : "Didn't Attend"}
+              </Button>
+            </div>
+          </>
+        )}
+      </ConfirmModal>
+
+      <ConfirmModal open={whoOpen} onClose={() => setWhoOpen(false)} closable ariaLabel="Who's attending">
+        <div className="confirm-modal-header">
+          <h2 className="confirm-modal-title">Who's attending</h2>
+        </div>
+        <ul className="lev-who-list">
+          {attendees.map((a) => {
+            const p = eventPerson(a.personId)
+            return (
+              <li key={a.personId} className="lev-who-list__item">
+                <Avatar name={p.name} size={32} />
+                <span>{p.name}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </ConfirmModal>
+
+      <ToastContainer toasts={toasts} />
+    </>
   )
 }
 

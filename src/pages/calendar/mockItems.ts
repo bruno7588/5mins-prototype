@@ -33,6 +33,14 @@ export interface CalendarItem {
   attendees: Attendee[]
   overflowCount?: number
   attendance: AttendanceState
+  /** Multi-session summaries from the events store: ", +2 dates", ", +2 sessions", ", +2 locations". */
+  dateSuffix?: string
+  timeSuffix?: string
+  locationSuffix?: string
+  /** Shows the "Course Event" badge. */
+  courseEvent?: boolean
+  /** Shows the "Cancelled" badge (admin list). */
+  cancelled?: boolean
   /** Course-only metadata (per DS lesson-card spec, applied in list-card form) */
   durationMinutes?: number
   lessonCount?: number

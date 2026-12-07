@@ -57,6 +57,10 @@ import {
   useSignOff,
 } from '@/data/trainerSignOff'
 import { useDownload } from '@/hooks/useDownload'
+import { courseEvents, sortedSessions, sessionDayLabel, sessionTimeRange, moreSuffix, useEventsState } from '@/data/events'
+import { DateTile } from '@/pages/event-admin/EventBits'
+import { LearnerCardAction } from '@/pages/events/learnerEvents'
+import EventDetailsDrawer from '@/pages/workspace/EventDetailsDrawer'
 
 function LessonCard({ lesson, started, onOpen }: { lesson: CourseLesson; started?: boolean; onOpen?: () => void }) {
   const isLocked = lesson.state === 'locked'
@@ -136,6 +140,9 @@ function ProgramCourseDetails() {
   const program = preview || !fromProgram ? undefined : findProgramForCourse(id)
 
   const [openQuizId, setOpenQuizId] = useState<number | null>(null)
+  /* Course events: the learner's events for this course, after the lessons. */
+  const eventsState = useEventsState()
+  const [eventId, setEventId] = useState<string | null>(null)
   const openQuiz = openQuizId === null ? null : preview?.questions[openQuizId] ?? null
 
   const [tab, setTab] = useState<'course' | 'about' | 'resources'>('course')
@@ -399,6 +406,47 @@ function ProgramCourseDetails() {
                     {idx < course.sections.length - 1 ? <div className="pcd-divider" /> : null}
                   </Fragment>
                 ))}
+{!preview && courseEvents(eventsState, course.title).length > 0 ? (
+                  <>
+                    <div className="pcd-divider" />
+                    <div className="pcd-section">
+                      <h3 className="pcd-section__name pcd-sit__heading">Events</h3>
+                      {courseEvents(eventsState, course.title).map((ev) => {
+                        const [first] = sortedSessions(ev)
+                        return (
+                          <article
+                            key={ev.id}
+                            className="pcd-lesson pcd-lesson--openable"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={ev.title}
+                            onClick={() => setEventId(ev.id)}
+                            onKeyDown={(e) => {
+                              if (e.target !== e.currentTarget) return
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                setEventId(ev.id)
+                              }
+                            }}
+                          >
+                            {first && <DateTile session={first} image={ev.themeImage} />}
+                            <div className="pcd-lesson__info">
+                              <h4 className="pcd-lesson__title">{ev.title}</h4>
+                              {first && (
+                                <span className="pcd-lesson__metatext">
+                                  {sessionDayLabel(first)}
+                                  {moreSuffix(ev.sessions.length, 'session')} · {sessionTimeRange(first)}
+                                </span>
+                              )}
+                            </div>
+                            {/* Shows the learner's state; the click opens the event drawer. */}
+                            <LearnerCardAction state={eventsState} event={ev} />
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : null}
                 {needsSignOff ? (
                   <>
                     <div className="pcd-divider" />
@@ -446,6 +494,7 @@ function ProgramCourseDetails() {
           }}
         />
       ) : null}
+      <EventDetailsDrawer open={eventId !== null} eventId={eventId} onClose={() => setEventId(null)} />
       {certReadyOpen ? (
         <CertificateReady
           courseTitle={course.title}

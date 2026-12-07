@@ -1,153 +1,92 @@
-/* EventDetailsDrawer - content per Figma node 9792:181828.
-   Drawer shell is the shared SideDrawer. Background tint on .event-drawer__tint
-   and .event-drawer__card is set inline, derived from the event's thumbnail
-   gradient colours at 8% opacity. */
+/* Learner event drawer (Figma 10113:209004). Shell is the shared SideDrawer; the
+   session cards reuse the admin SessionCard (eva-session-card, EventAdmin.css).
+   Learner-only pieces use the lev- prefix. */
 
-/* Tint layer: fills the panel behind its content, over --page-background. */
-.ds-drawer.event-drawer {
-  position: relative;
-  isolation: isolate;
-}
-.event-drawer__tint {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* ── Session card ─────────────────────────────────────────────── */
-.event-drawer__card {
+.lev-sessions {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-}
-
-.event-drawer__card-header {
-  display: flex;
-  align-items: flex-start;
   gap: var(--space-m);
-  padding: var(--space-m);
-  border-bottom: 1px solid var(--border);
 }
 
-.event-drawer__card-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+/* Calendar menu and the session action sit side by side. */
+.event-drawer .eva-session-card__actions {
+  gap: var(--space-s);
 }
 
-.event-drawer__session {
-  margin: 0;
-  font-size: var(--font-size-h4);
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--text-primary);
-}
-
-.event-drawer__instructor {
+.lev-helper,
+.lev-passcode {
   margin: 0;
   font-size: var(--font-size-md);
-  font-weight: 400;
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.event-drawer__actions {
-  display: flex;
+.lev-passcode {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-m);
-  flex-shrink: 0;
+  gap: var(--space-xs);
 }
 
-.event-drawer__card-body {
-  display: flex;
-  align-items: center;
-  gap: var(--space-m);
-  padding: var(--space-m);
+.lev-who {
+  display: inline-flex;
+  padding: var(--space-xxs);
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
 }
 
-.event-drawer__date-tile {
-  position: relative;
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-  flex-shrink: 0;
+.lev-who:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
-.event-drawer__date-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--neutral-900) 40%, transparent);
-}
-
-.event-drawer__date-day {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--neutral-25);
-}
-
-.event-drawer__date-month {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs) var(--space-s);
-  background: color-mix(in srgb, var(--neutral-900) 40%, transparent);
-  font-size: var(--font-size-md);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--neutral-25);
-}
-
-.event-drawer__meta {
-  flex: 1;
-  min-width: 0;
+.lev-who-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
 }
 
-.event-drawer__meta-row {
+.lev-who-list__item {
   display: flex;
   align-items: center;
-  gap: var(--space-m);
-  flex-wrap: wrap;
-}
-
-.event-drawer__meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-s);
+  gap: var(--space-sm);
   font-size: var(--font-size-md);
-  font-weight: 400;
-  line-height: 1.5;
   color: var(--text-primary);
 }
 
-/* ── About / sections ─────────────────────────────────────────── */
+/* Event and session summary in the attendance confirm dialog. */
+.lev-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: var(--space-sm) var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.lev-summary__title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.lev-summary__meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
 .event-drawer__section {
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
   margin-top: var(--space-ml);
 }
-
 .event-drawer__section-title {
   margin: 0;
   font-size: var(--font-size-h4);
@@ -155,7 +94,6 @@
   line-height: 1.5;
   color: var(--text-primary);
 }
-
 .event-drawer__description {
   margin: 0;
   font-size: var(--font-size-lg);
@@ -164,14 +102,12 @@
   color: var(--text-secondary);
   white-space: pre-wrap;
 }
-
 .event-drawer__attending {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   margin-top: var(--space-m);
 }
-
 .event-drawer__attending-title {
   margin: 0;
   font-size: var(--font-size-h4);

@@ -12,7 +12,8 @@ import ProfileMenu from '../../components/ProfileMenu/ProfileMenu'
 import '../my-team/MyTeam.css'
 import './Workspace.css'
 
-import { upcomingItems, type CalendarItem } from '../calendar/mockItems'
+import { useEventsState } from '@/data/events'
+import { LearnerCardAction, learnerCountdown, learnerEvents } from '../events/learnerEvents'
 import { EventCard } from '../calendar/CalendarView'
 import WorkspaceCourseCard from '../../components/WorkspaceCourseCard/WorkspaceCourseCard'
 import CategoryCard from '../../components/CategoryCard/CategoryCard'
@@ -34,13 +35,12 @@ function EnrolledCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOpe
 function Workspace() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [selectedEvent, setSelectedEvent] = useState<CalendarItem | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
+  const eventsState = useEventsState()
   // Fade in when arriving straight from the onboarding loading screen.
   const fromOnboarding = (location.state as { fromOnboarding?: boolean } | null)?.fromOnboarding
 
-  const upcomingEvents = upcomingItems
-    .filter((item) => item.type === 'event')
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+  const upcomingEvents = learnerEvents(eventsState).upcoming
 
   // Headings, order and visibility are the admin's (Account > Layout > Home page sections).
   const home = useHomeSections()
@@ -79,13 +79,14 @@ function Workspace() {
         </header>
         {upcomingEvents.length > 0 ? (
           <Carousel trackClassName="ws-events-track" ariaLabel="Upcoming events">
-            {upcomingEvents.map((event) => (
+            {upcomingEvents.map(({ event, item }) => (
               <EventCard
                 key={event.id}
-                item={event}
+                item={item}
                 tab="upcoming"
-                showCountdown
-                onClick={setSelectedEvent}
+                countdown={learnerCountdown(event)}
+                action={<LearnerCardAction state={eventsState} event={event} />}
+                onClick={() => setSelectedEvent(event.id)}
               />
             ))}
           </Carousel>
@@ -207,7 +208,7 @@ function Workspace() {
 
       <EventDetailsDrawer
         open={selectedEvent !== null}
-        event={selectedEvent}
+        eventId={selectedEvent}
         onClose={() => setSelectedEvent(null)}
       />
     </div>

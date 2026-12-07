@@ -1,0 +1,821 @@
+/* Admin Events (/manage/events). Prefix eva- : the learner Events page owns ev-. */
+
+/* ---- Page shell ---- */
+.eva-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.eva-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-ml) var(--space-l) var(--space-xxl);
+}
+
+.eva-main--details {
+  gap: var(--space-l);
+}
+
+.eva-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 41px;
+}
+
+.eva-list-title,
+.eva-title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.eva-divider {
+  height: 1px;
+  margin: var(--space-ml) 0;
+  background: var(--border);
+}
+
+/* Events list: 24px from the divider to the first card. */
+.eva-divider--list {
+  margin-bottom: var(--space-l);
+}
+
+.eva-list-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+/* Upcoming and Previous sections, centred at 1024px; 24px between page blocks (layout.md). */
+.eva-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  width: 100%;
+  max-width: 1024px;
+  margin-inline: auto;
+}
+
+.eva-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* 20px between cards; beats .ev-list from Events.css. */
+.eva-main .eva-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-ml);
+}
+
+/* The admin list never shows the learner card's type tag. */
+.eva-card-list .cal-card__typetag {
+  display: none;
+}
+
+.eva-section-title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* ---- Icon-only buttons: circular hover (feedback_icon_hover_circular) ---- */
+.eva-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.eva-icon-btn:hover {
+  background: var(--page-background-hover);
+}
+
+.eva-session-card .eva-icon-btn:hover {
+  background: var(--cards-background-hover);
+}
+
+.eva-icon-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.eva-icon-btn--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.eva-icon-btn--danger:hover {
+  color: var(--text-error);
+}
+
+/* ---- Event page header ---- */
+.eva-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.eva-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}
+
+.eva-header__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.eva-header__ctas {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.eva-header__headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.eva-header .eva-divider {
+  margin: var(--space-s) 0 0;
+}
+
+.eva-type-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.eva-passcode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+}
+
+/* ---- Sessions tab ---- */
+.eva-sessions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.eva-session-card {
+  --control-hover-background: var(--cards-background-hover);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-m);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+}
+
+/* Figma 10113:222080: header and body padded 20px 24px, full-width divider between. */
+.eva-session-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-ml) var(--space-l);
+}
+
+.eva-session-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.eva-session-card__name {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.eva-session-card__instructor {
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+}
+
+.eva-session-card__divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border-elevated);
+}
+
+.eva-session-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.eva-session-card__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-ml) var(--space-l);
+}
+
+.eva-session-card .eva-date-tile {
+  width: 80px;
+  height: 80px;
+}
+
+.eva-session-card .eva-date-tile__month {
+  text-transform: none;
+  font-weight: 400;
+}
+
+.eva-session-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.eva-session-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+}
+
+.eva-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.eva-date-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Theme images run from pale to dark: a fixed scrim keeps the white date readable. */
+.eva-date-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* stylelint-disable-next-line -- mode-invariant scrim on a photo */
+  background: var(--neutral-900);
+  opacity: 0.48;
+}
+
+.eva-date-tile__month,
+.eva-date-tile__day {
+  /* stylelint-disable-next-line -- text sits on the theme image, white in both modes */
+  color: var(--neutral-0);
+  line-height: 1.2;
+}
+
+.eva-date-tile__month {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.eva-date-tile__day {
+  font-size: var(--font-size-h1);
+  font-weight: 700;
+}
+
+/* ---- Overview tab ---- */
+.eva-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: 800px;
+}
+
+.eva-overview__block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.eva-overview__text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.eva-overview__text--empty {
+  color: var(--text-tertiary);
+}
+
+.eva-organizer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.eva-linked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-self: stretch;
+}
+
+.eva-linked__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.eva-linked__card:hover {
+  background: var(--cards-background-hover);
+}
+
+.eva-linked__card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.eva-linked__thumb {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 56px;
+  border-radius: var(--radius-s);
+  background-color: var(--page-background-hover);
+  background-size: cover;
+  background-position: center;
+}
+
+.eva-linked__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.eva-linked__title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.eva-linked__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* ---- Learners tab ---- */
+.eva-learners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.eva-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.eva-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.eva-toolbar__search {
+  flex: 0 1 360px;
+}
+
+/* Yes / No status pills: grey outline until marked. */
+.eva-yn {
+  display: inline-flex;
+  gap: var(--space-s);
+}
+
+.eva-yn__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-s);
+  border: 1px solid var(--border-elevated);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.eva-yn__pill--yes {
+  border-color: var(--success-500);
+  background: var(--success-500);
+  /* stylelint-disable-next-line -- white on the green/red status fill, both modes */
+  color: var(--neutral-0);
+}
+
+.eva-yn__pill--no {
+  border-color: var(--danger-500);
+  background: var(--danger-500);
+  /* stylelint-disable-next-line -- white on the green/red status fill, both modes */
+  color: var(--neutral-0);
+}
+
+/* ---- Drawers ---- */
+.eva-drawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.eva-drawer-sub {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eva-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+}
+
+.eva-drawer-head__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* No textarea component exists: styled as the DS outlined field (input.md). */
+.eva-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-s) var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-primary);
+  resize: vertical;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.eva-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.eva-textarea:hover {
+  border-color: var(--border-hover);
+  background: var(--input-background);
+}
+
+.eva-textarea:focus {
+  outline: none;
+  border-color: var(--selected);
+  background: transparent;
+}
+
+.eva-invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.eva-assign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.eva-assign__legend {
+  padding: 0;
+  margin-bottom: var(--space-s);
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eva-assign__pick {
+  max-width: 360px;
+  padding-left: var(--space-xl);
+}
+
+.eva-invite__banner {
+  height: 120px;
+  border-radius: var(--radius-m);
+  background-size: cover;
+  background-position: center;
+}
+
+.eva-invite__count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  font-size: var(--font-size-h4);
+  color: var(--text-primary);
+}
+
+.eva-att__bulk,
+.eva-att__marks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s);
+}
+
+.eva-att__session-pick {
+  display: block;
+  width: 100%;
+}
+
+/* ---- Create form (full screen) ---- */
+.eva-create {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--page-background);
+}
+
+.eva-create__close {
+  position: absolute;
+  top: var(--space-l);
+  right: var(--space-l);
+}
+
+.eva-create__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-xxl) var(--space-l);
+}
+
+.eva-create__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.eva-create__cta {
+  align-self: flex-end;
+}
+
+.eva-session-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m) var(--space-l);
+}
+
+.eva-duration {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-s);
+}
+
+.eva-duration__unit {
+  flex: 0 0 120px;
+}
+
+.eva-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.eva-type-card {
+  --control-hover-background: var(--cards-background-hover);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.eva-type-card:hover {
+  background: var(--page-background-hover);
+}
+
+.eva-type-card--selected {
+  border-color: var(--selected);
+}
+
+.eva-type-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.eva-type-card__title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.eva-type-card__desc {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.eva-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+
+.eva-theme__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.eva-theme__label {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.eva-theme__help {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+.eva-theme__preview {
+  position: relative;
+  flex: 0 0 auto;
+  width: 200px;
+  height: 106px;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+}
+
+.eva-theme__edit {
+  position: absolute;
+  right: var(--space-s);
+  bottom: var(--space-s);
+}
+
+.eva-theme__edit .eva-icon-btn {
+  background: var(--cards-background);
+}
+
+.eva-theme__edit .eva-icon-btn:hover {
+  background: var(--cards-background-hover);
+}
+
+/* ---- Connect conferencing tool ---- */
+.eva-connect__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.eva-connect__sub {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.eva-connect__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.eva-connect__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.eva-connect__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xl) var(--space-m);
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.eva-connect__pick:hover {
+  background: var(--cards-background-hover);
+}
+
+.eva-connect__pick:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.eva-connect__name {
+  font-size: var(--font-size-h4);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.eva-connect__learn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* The tile's action sits at its right edge (Figma 10113:216444). */
+.eva-stats .ds-stat > :last-child:not(.ds-stat__body) {
+  margin-left: auto;
+}
+
+/* 720px drawer: the Table's sticky name column (240px min) leaves no room for both marks. */
+.eva-att .tbl-cell.is-sticky-last {
+  min-width: 160px;
+}

@@ -64,6 +64,7 @@ Add new entries here, not in the docs.
 
 ## [avatars.md](avatars.md)
 
+- 2026-12-07: Initials fallback circle is `--border-elevated` (was `--border`). In dark mode `--border` equals `--cards-background` (Neutral-700), so initials avatars on cards had no visible circle; `--border-elevated` is Neutral-600 in dark and stays Neutral-100 in light. The AvatarGroup "+N" counter bubble moved to `--border-elevated` too, for the same reason. Code: `Avatar.css` `.ds-avatar__initials`, `AvatarGroup.css` `.ds-avatar-group__count`. Library Avatar `5097:5884` Picture=false and Avatar Group `5097:5584` counter rebound to Border-elevated.
 - 2026-11-10: No-photo fallback changed from the Library smiley to initials (first letter of first and last name, e.g. "BM"): `--text-secondary` on a `--border` circle. Library Avatar `5097:5884` Picture=false gained an `Initials` text property and per-size type (H2 at 72 down to Paragraph S semibold at 32); 24px uses SemiBold 10px as a deliberate exception (no 10px token). Code: `Avatar` gained `name` and `initials` props; every caller with a name passes it.
 - 2026-10-15: Square avatar added (Bruno): circle for people who use the platform (learners, admins, managers), square with a 12px radius (`--radius-sm`) for companies and instructors. Code `shape` prop on Avatar; `CompanyAvatar` is now a square Avatar. Replaces the same-day interim company avatar (8px) and the lesson-feed-only exception. Not yet in the Figma Library.
 - 2026-10-14: Avatar group gains a `Count` text property ("+N" bubble, maps to `remaining`); Avatar, Avatar group and Emojies descriptions rewritten to the 5Mins format and the Atlassian links removed. `Picture` stays a variant.
@@ -350,6 +351,7 @@ Add new entries here, not in the docs.
 
 ## [search.md](search.md)
 
+- 2026-12-07: Size L allowed for a page-level search that spans a full-width card list on its own row; first call site is the admin Events list (DES-376). M stays the default, including table toolbars. Library Search `697:33529` already has L; no Library change.
 - 2026-10-14: Figma Search set gets Placeholder and Value text properties and a rewritten description; Filled stays a variant (text colour and layout change too). Figma to code table updated.
 - 2026-09-30: **On a card or menu, Search uses `--border-elevated`** (Bruno, 2026-09-30): pass `elevated`. In dark mode `--border` equals `--cards-background`, so the quiet border disappears on a card. Hover (`--border-hover`) and Active (`--selected`) are unchanged. This overrides the earlier "never elevated" note and the Figma dark set, which has no `Border-elevated` binding yet.
 - 2026-09-29: **Updated 2026-09-29 (verified against code):** the clear icon is `--text-secondary` in the Token Summary and CSS sketch (the sketch also now shows the built hover and the cyan focus ring); the Do / Don't no longer mentions an `onKeyDown` prop, which does not exist.

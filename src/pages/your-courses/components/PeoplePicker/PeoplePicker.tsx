@@ -123,9 +123,16 @@ interface Props {
   /** People already enrolled in every course stay pickable; the caller decides what
    *  happens to them (Assign courses asks per course on Review). */
   includeEnrolled?: boolean
+  /** Event invites (not a course): these people are already invited, so they show
+   *  an Invited badge and can't be picked, and the course Enrolment filter is hidden. */
+  invitedIds?: string[]
+  /** Replaces the mode chip labels, e.g. Team Managers for event invites. */
+  modeLabels?: Partial<Record<PickerMode, string>>
 }
 
-function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, committedIds, onCommit, onDraftChange, inScope, includeEnrolled = false, commitInFooter = false }: Props) {
+function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, committedIds, onCommit, onDraftChange, inScope, includeEnrolled = false, commitInFooter = false, invitedIds, modeLabels }: Props) {
+  const invited = useMemo(() => new Set(invitedIds ?? []), [invitedIds])
+  const eventMode = invitedIds !== undefined
   const [mode, setMode] = useState<PickerMode>(modes[0])
 
   const [filters, setFilters] = useState<Record<string, FilterValue>>(initialFilters)
@@ -162,7 +169,8 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseKey])
 
-  const isFull = (p: PersonRow) => courseIds.length > 0 && enrolledIn.get(p.id)!.length === courseIds.length
+  const isFull = (p: PersonRow) =>
+    eventMode ? invited.has(p.id) : courseIds.length > 0 && enrolledIn.get(p.id)!.length === courseIds.length
   const selectable = (p: PersonRow) => includeEnrolled || !isFull(p)
 
   const enrolmentField = (p: PersonRow): string[] => {
@@ -204,10 +212,13 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
   const activeIds = Object.keys(filters)
   const availableGroups = useMemo(
     () =>
-      FILTER_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !(i.id in filters)) })).filter(
+      FILTER_GROUPS.map((g) => ({
+        ...g,
+        items: g.items.filter((i) => !(i.id in filters) && !(eventMode && i.id === 'enrolment')),
+      })).filter(
         (g) => g.items.length > 0,
       ),
-    [filters],
+    [filters, eventMode],
   )
 
   // Members a team or cohort would enrol: in scope and not enrolled in everything.
@@ -364,6 +375,7 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
   }
 
   const statusBadge = (p: PersonRow) => {
+    if (eventMode) return invited.has(p.id) ? <Badge type="informative" label="Invited" /> : null
     const active = enrolledIn.get(p.id)!
     const done = completedIn.get(p.id)!
     const n = courseIds.length
@@ -427,7 +439,7 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
 
   // With one course the count reads as "not enrolled"; with several, as people
   // who can still be enrolled in at least one course.
-  const countHeader = single && !includeEnrolled ? 'Not enrolled' : 'People'
+  const countHeader = eventMode ? 'Not invited' : single && !includeEnrolled ? 'Not enrolled' : 'People'
   const groupColumns = <T extends { id: string; name: string }>(
     label: string,
     members: (id: string) => PersonRow[],
@@ -559,7 +571,7 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
 
       <div className="ppk-chips">
         {modes.map((m) => (
-          <Chip key={m} label={MODE_LABELS[m]} selected={mode === m} onClick={() => switchMode(m)} />
+          <Chip key={m} label={modeLabels?.[m] ?? MODE_LABELS[m]} selected={mode === m} onClick={() => switchMode(m)} />
         ))}
       </div>
 

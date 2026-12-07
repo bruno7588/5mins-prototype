@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   ArrowDown2,
   ArrowLeft2,
@@ -6,10 +6,11 @@ import {
   Calendar as CalendarIcon,
   Clock,
   CloseCircle,
+  Routing,
   Location,
   PlayCircle,
   TickCircle,
-  VideoSquare,
+  Video,
 } from 'iconsax-react'
 import Badge from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
@@ -206,15 +207,21 @@ export function EventCard({
   item,
   tab,
   showCountdown = false,
+  countdown,
+  action,
   onClick,
 }: {
   item: CalendarItem
   tab: CalendarTab
   showCountdown?: boolean
+  /** Days until the event, worked out by the caller (the events store uses today's date). */
+  countdown?: number | null
+  /** Replaces the learner action button; pass null for no action. */
+  action?: ReactNode
   onClick?: (item: CalendarItem) => void
 }) {
-  const LocationIcon = item.locationKind === 'virtual' ? VideoSquare : Location
-  const daysUntil = showCountdown ? daysFromToday(new Date(item.startsAt)) : null
+  const LocationIcon = item.locationKind === 'virtual' ? Video : Location
+  const daysUntil = countdown !== undefined ? countdown : showCountdown ? daysFromToday(new Date(item.startsAt)) : null
   const interactive = !!onClick
   return (
     <article
@@ -247,17 +254,17 @@ export function EventCard({
           <div className="cal-card__metarow">
             <span className="cal-card__meta">
               <CalendarIcon size={20} color="var(--text-secondary)" variant="Linear" />
-              <span>{formatItemDate(item)}</span>
+              <span>{formatItemDate(item)}{item.dateSuffix}</span>
             </span>
             <span className="cal-card__meta">
               <Clock size={20} color="var(--text-secondary)" variant="Linear" />
-              <span>{formatItemTime(item)}</span>
+              <span>{formatItemTime(item)}{item.timeSuffix}</span>
             </span>
           </div>
           {item.location ? (
             <span className="cal-card__meta">
               <LocationIcon size={20} color="var(--text-secondary)" variant="Linear" />
-              <span>{item.location}</span>
+              <span>{item.locationKind === 'venue' ? 'Where: ' : ''}{item.location}{item.locationSuffix}</span>
             </span>
           ) : null}
         </div>
@@ -271,12 +278,18 @@ export function EventCard({
               className="cal-card__countdown"
             />
           ) : null}
+          {item.courseEvent ? (
+            <Badge type="informative" icon customIcon={<Routing size={16} color="currentColor" variant="Linear" />} label="Course Event" />
+          ) : null}
+          {item.cancelled ? <Badge type="error" icon={false} label="Cancelled" /> : null}
           <AttendeeStack attendees={item.attendees} overflow={item.overflowCount} />
         </div>
       </div>
-      <div className="cal-card__actionwrap" onClick={(e) => e.stopPropagation()}>
-        <ActionButton tab={tab} state={item.attendance} />
-      </div>
+      {action === null ? null : (
+        <div className="cal-card__actionwrap" onClick={(e) => e.stopPropagation()}>
+          {action ?? <ActionButton tab={tab} state={item.attendance} />}
+        </div>
+      )}
     </article>
   )
 }

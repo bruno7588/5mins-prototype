@@ -40,6 +40,7 @@ function LeftSidebar() {
   const isContentSection =
     isContentHub || activePage.startsWith('/programs') || activePage === '/content-library' || activePage === '/your-courses'
   const isRecordsSection = activePage.startsWith('/learning-records')
+  const isEventsSection = activePage.startsWith('/manage/events')
 
   const [peopleOpen, setPeopleOpen] = useState(isPeopleSection)
   const [contentOpen, setContentOpen] = useState(true)
@@ -227,9 +228,16 @@ function LeftSidebar() {
         </Collapse>
 
         {/* Events */}
-        <button className="sidebar-item ui-disabled" disabled>
+        <button
+          className={`sidebar-item${isEventsSection ? ' sidebar-item--active' : ''}`}
+          onClick={() => navigate('/manage/events')}
+        >
           <span className="sidebar-item-icon">
-            <Calendar size={iconSize} color={iconColor} variant="Linear" />
+            <Calendar
+              size={iconSize}
+              color={isEventsSection ? activeIconColor : iconColor}
+              variant={isEventsSection ? 'Bold' : 'Linear'}
+            />
           </span>
           <span className="sidebar-item-label">Events</span>
         </button>

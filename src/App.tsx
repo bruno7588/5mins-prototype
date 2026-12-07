@@ -28,6 +28,10 @@ import CardsLab from './pages/cards-lab/CardsLab'
 import GradientLab from './pages/gradient-lab/GradientLab'
 
 import MyTeam from './pages/my-team/MyTeam'
+import EventsList from './pages/event-admin/EventsList'
+import EventDetails from './pages/event-admin/EventDetails'
+import CreateEvent from './pages/event-admin/CreateEvent'
+import ConnectMeetingTool from './pages/event-admin/ConnectMeetingTool'
 import Workspace from './pages/workspace/Workspace'
 import ForYou from './pages/for-you/ForYou'
 import ProgramDetails from './pages/programs/ProgramDetails'
@@ -61,6 +65,26 @@ function App() {
   return (
     <Routes>
       {/* Create Course pages — no TopNav */}
+      <Route
+        path="/manage/events/new"
+        element={
+          <div className="app">
+            <div className="app-body app-body--no-nav">
+              <CreateEvent />
+            </div>
+          </div>
+        }
+      />
+      <Route
+        path="/manage/events/connect"
+        element={
+          <div className="app">
+            <div className="app-body app-body--no-nav">
+              <ConnectMeetingTool />
+            </div>
+          </div>
+        }
+      />
       <Route
         path="/create-course"
         element={
@@ -160,6 +184,8 @@ function App() {
                 <Route path="/account" element={<Account />} />
                 <Route path="/user-fields" element={<UserFields />} />
                 <Route path="/roles" element={<Roles />} />
+                <Route path="/manage/events" element={<EventsList />} />
+                <Route path="/manage/events/:id" element={<EventDetails />} />
                 <Route path="/automations" element={<Automations />} />
                 <Route path="/questions-bank" element={<QuestionsBankContent />} />
                 <Route path="/scorm-content" element={<ScormContent />} />

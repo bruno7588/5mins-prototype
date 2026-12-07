@@ -16,6 +16,7 @@ import { plural, type AssignCourse } from '../AssignCoursesWizard/schedule'
 import EnrolTimingStep, { defaultTiming, dueIso, fmtIso, fmtShortIso, timingSummary, type EnrolTiming } from './EnrolTimingStep'
 import EnrolSponsorStep, { type Sponsor, sponsorLine, sponsorNameMissing } from './EnrolSponsorStep'
 import '../AssignCoursesWizard/AssignCoursesWizard.css'
+import { inviteToCourseEvents } from '@/data/events'
 import './EnrolCourseModal.css'
 
 /* Enrol people to one course, from Course details: People → Dates → Review (sponsor is an
@@ -91,6 +92,8 @@ function EnrolCourseModal({ open, onClose, onEnrol, courseTitle = 'This course' 
     const pairs = enrolIds
       .map((personId) => ({ personId, courseId: COURSE_DETAILS_ID }))
     recordEnrolments(pairs)
+    // Course events: enrolling invites the same people to the course's events.
+    inviteToCourseEvents(courseTitle, enrolIds)
     setLaunched(counts.people)
   }
 
