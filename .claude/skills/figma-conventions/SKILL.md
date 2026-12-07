@@ -168,7 +168,7 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
   2. **Bullets, not paragraphs.** Under each label, one idea per bullet, 15 words or fewer. No paragraph runs past two lines. Why lines stay one or two short sentences.
   3. **Labels as headings.** Each group gets a label on its own line (`Rules:`, `Copy:`, `Actions:`, `Chart:`, `Table:`, `Filter:`), bullets under it, a blank line between groups. Only the groups that apply.
   4. **Condition, then result.** Write rules as `When X: Y` or `X → Y` ("No one to enrol → Assign Courses disabled"), not as a sentence that explains why.
-  5. **Fragments are fine.** Drop articles and filler ("so that", "in order to", "the user can", "here we"). Active voice, present tense.
+  5. **Simplified Technical English (ASD-STE100, Bruno 2026-12-07).** Keep the articles and verbs; do not write fragments that leave them out. Remove filler ("so that", "in order to", "here we"). Use the active voice and the present tense. Use one word for one meaning. Write one idea in each sentence, with 20 words maximum. Put the condition first. The full rules are in the global CLAUDE.md, "Language and writing".
   6. **No copy the screens already show** (Bruno, 2026-12-04). The designer reads it on the screen. A `Copy:` group is only for text no screen in the row shows, each string in quotes on its own bullet.
   7. **At most five bullets per group.** More than that means a `Note`, or that some bullets restate the screen.
   8. **The cut test.** For each bullet ask: would engineering build anything differently without it? If not, delete it.

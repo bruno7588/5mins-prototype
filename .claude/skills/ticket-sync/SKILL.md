@@ -89,6 +89,7 @@ The user can edit wording through "Other". A Dropped item is never removed from 
 
 ## 4. Writing rules
 
+- Write in ASD-STE100 Simplified Technical English: short sentences (25 words maximum), active voice, one word for one meaning, the condition first. The full rules are in the global CLAUDE.md, "Language and writing".
 - Plain product language, concise, no implementation detail (no file names, tokens, components or pixel values).
 - Match the ticket's existing structure, headings and list style. Put a New item under the section it belongs to (usually acceptance criteria).
 - British English, sentence case, no em dashes; quote button and tab labels in Title Case as the prototype shows them.
