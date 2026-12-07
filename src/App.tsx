@@ -147,7 +147,8 @@ function App() {
                 <Route path="/content-library" element={<YourContent />} />
                 <Route path="/content-library/add-content" element={<AddContent />} />
                 <Route path="/your-courses" element={<YourCourses />} />
-                <Route path="/enrolments" element={<YourCourses section="enrolments" />} />
+                {/* Enrolments moved back under Your Courses (2026-12-07); old links land there. */}
+                <Route path="/enrolments" element={<Navigate to="/your-courses" replace />} />
                 <Route path="/your-courses/list" element={<YourCoursesList />} />
                 <Route path="/your-courses/course" element={<CourseDetails />} />
                 <Route path="/your-courses/course/assessments/:id" element={<AssessmentAnswers />} />

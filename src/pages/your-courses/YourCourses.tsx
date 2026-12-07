@@ -9,16 +9,17 @@ import Tooltip from '@/components/Tooltip/Tooltip'
 import Tabs from '@/components/Tabs/Tabs'
 import './YourCourses.css'
 
-/* Your Courses and Enrolments (both under Content) share this page: the courses you
-   made, and the cross-course enrolments table. Dashboard is not built yet. */
-type Section = 'courses' | 'enrolments'
+/* Your Courses: Active Enrolments (default), Dashboard (not built yet) and the courses
+   you made. Enrolments moved back here from the left nav on 2026-12-07. */
+type Tab = 'enrolments' | 'dashboard' | 'created'
 
 const courseImage = 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=480&h=300&fit=crop'
 
 const enrolThumb = 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=180&h=88&fit=crop'
 
-function YourCourses({ section = 'courses' }: { section?: Section }) {
+function YourCourses() {
   const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState<Tab>('enrolments')
   const [assignOpen, setAssignOpen] = useState(false)
   // Read on every render, so courses just assigned show up when the wizard closes.
   const enrolmentRows = activeEnrolments()
@@ -29,7 +30,7 @@ function YourCourses({ section = 'courses' }: { section?: Section }) {
       <main className="your-courses-main">
         <div className="your-courses-header">
           <div className="your-courses-headline">
-            <h2 className="your-courses-title">{section === 'enrolments' ? 'Enrolments' : 'Your Courses'}</h2>
+            <h2 className="your-courses-title">Your Courses</h2>
             <div className="your-courses-actions">
               <Button hierarchy="secondary" onClick={() => setAssignOpen(true)}>
                 Assign Courses
@@ -40,20 +41,19 @@ function YourCourses({ section = 'courses' }: { section?: Section }) {
             </div>
           </div>
           <div className="page-header-divider" />
-          {section === 'enrolments' && (
-            <Tabs
-              items={[
-                { key: 'active', label: 'Active Enrolments' },
-                { key: 'dashboard', label: 'Dashboard', disabled: true },
-              ]}
-              activeKey="active"
-              onChange={() => {}}
-              ariaLabel="Enrolments sections"
-            />
-          )}
+          <Tabs
+            items={[
+              { key: 'enrolments', label: 'Active Enrolments' },
+              { key: 'dashboard', label: 'Dashboard', disabled: true },
+              { key: 'created', label: 'Created by You' },
+            ]}
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as Tab)}
+            ariaLabel="Your courses sections"
+          />
         </div>
 
-        {section === 'enrolments' ? (
+        {activeTab === 'enrolments' ? (
           <div className="your-courses-enrol-table">
             <div className="your-courses-enrol-row your-courses-enrol-row--head">
               <div className="your-courses-enrol-cell your-courses-enrol-cell--course">Course</div>
@@ -162,7 +162,7 @@ function YourCourses({ section = 'courses' }: { section?: Section }) {
       </main>
       {assignOpen && <AssignCoursesWizard onClose={() => setAssignOpen(false)} onDone={() => {
         setAssignOpen(false)
-        navigate('/enrolments')
+        setActiveTab('enrolments')
       }} />}
     </div>
   )

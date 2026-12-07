@@ -3,7 +3,6 @@ import { setAdminMenuOpen, useAdminMenuOpen } from '@/components/TopNav/adminMen
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Home,
-  UserTick,
   Book,
   Profile2User,
   Flash,
@@ -164,22 +163,6 @@ function LeftSidebar() {
             </button>
           </div>
         </Collapse>
-
-        {/* Enrolments: tracking learners across every course (Active Enrolments and Dashboard
-            tabs), apart from Content so tenants who never author courses still find it. */}
-        <button
-          className={`sidebar-item${activePage === '/enrolments' ? ' sidebar-item--active' : ''}`}
-          onClick={() => navigate('/enrolments')}
-        >
-          <span className="sidebar-item-icon">
-            <UserTick
-              size={iconSize}
-              color={activePage === '/enrolments' ? activeIconColor : iconColor}
-              variant={activePage === '/enrolments' ? 'Bold' : 'Linear'}
-            />
-          </span>
-          <span className="sidebar-item-label">Enrolments</span>
-        </button>
 
         {/* Automations */}
         <button
