@@ -94,7 +94,7 @@ function EventDetails() {
                     if (key === 'cancel') setCancelOpen(true)
                   }}
                 />
-                <Button hierarchy="secondary" onClick={() => setEditOpen(true)}>
+                <Button onClick={() => setEditOpen(true)}>
                   Edit Details
                 </Button>
               </div>

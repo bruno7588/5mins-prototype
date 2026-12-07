@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Add, CloseCircle, People, TickCircle, Trash } from 'iconsax-react'
+import { Add, CloseCircle, People, TickCircle } from 'iconsax-react'
+import Badge from '@/components/Badge/Badge'
 import StatTile from '@/components/StatTile/StatTile'
 import Button from '@/components/Button/Button'
 import Search from '@/components/Search/Search'
 import Table, { type Column } from '@/components/Table/Table'
-import Tooltip from '@/components/Tooltip/Tooltip'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import CsvIcon from '@/components/icons/CsvIcon'
 import { useDownload } from '@/hooks/useDownload'
@@ -14,7 +14,6 @@ import {
   attendanceStats,
   eventInvites,
   eventPerson,
-  removeInvite,
   sessionShortLabel,
   useEventsState,
   type Attendance,
@@ -36,18 +35,21 @@ interface Row {
 type SortKey = 'name' | 'email' | 'team' | 'session'
 const PAGE = 10
 
-/** Yes / No pills: the marked one fills green or red; read-only here, marked in the drawer. */
+/** Yes / No badges (badges.md): the marked one is success or error, the other informative. Read-only; marked in the drawer. */
 export function AttendancePills({ value }: { value: Attendance }) {
+  const label = value === 'attended' ? 'Attended' : value === 'not_attended' ? "Didn't attend" : 'Not marked'
   return (
-    <span className="eva-yn" role="status" aria-label={value === 'attended' ? 'Attended' : value === 'not_attended' ? "Didn't attend" : 'Not marked'}>
-      <span className={`eva-yn__pill${value === 'attended' ? ' eva-yn__pill--yes' : ''}`} aria-hidden="true">
-        <TickCircle size={16} color="currentColor" variant="Linear" />
-        Yes
-      </span>
-      <span className={`eva-yn__pill${value === 'not_attended' ? ' eva-yn__pill--no' : ''}`} aria-hidden="true">
-        <CloseCircle size={16} color="currentColor" variant="Linear" />
-        No
-      </span>
+    <span className="eva-yn" role="status" aria-label={label}>
+      <Badge
+        type={value === 'attended' ? 'success' : 'informative'}
+        customIcon={<TickCircle size={16} color="currentColor" variant="Linear" />}
+        label="Yes"
+      />
+      <Badge
+        type={value === 'not_attended' ? 'error' : 'informative'}
+        customIcon={<CloseCircle size={16} color="currentColor" variant="Linear" />}
+        label="No"
+      />
     </span>
   )
 }
@@ -130,30 +132,6 @@ function LearnersTab({ event, onToast }: { event: EventItem; onToast: (message: 
     },
     { key: 'attendance', header: 'Attendance', width: '0 0 160px', render: (r) => <AttendancePills value={r.attendance} /> },
   ]
-  if (!course && !cancelled) {
-    columns.push({
-      key: 'remove',
-      header: '',
-      width: '0 0 56px',
-      align: 'right',
-      render: (r) => (
-        <Tooltip icon={false} text="Remove invitation" position="Top">
-          <button
-            type="button"
-            className="eva-icon-btn eva-icon-btn--danger"
-            aria-label={`Remove invitation for ${r.name}`}
-            onClick={() => {
-              removeInvite(event.id, r.personId)
-              onToast("Learner's invitation has been revoked")
-            }}
-          >
-            <Trash size={20} color="currentColor" variant="Linear" />
-          </button>
-        </Tooltip>
-      ),
-    })
-  }
-
   const invite = () => setInviteOpen(true)
 
   return (
@@ -183,7 +161,7 @@ function LearnersTab({ event, onToast }: { event: EventItem; onToast: (message: 
               value={rows.length}
               trailing={
                 !course && !cancelled ? (
-                  <Button hierarchy="secondary" size="sm" trailingIcon={<Add size={16} color="currentColor" variant="Linear" />} onClick={invite}>
+                  <Button hierarchy="secondary" size="md" icon={<Add size={20} color="currentColor" variant="Linear" />} onClick={invite}>
                     Invite Learners
                   </Button>
                 ) : undefined
@@ -197,7 +175,7 @@ function LearnersTab({ event, onToast }: { event: EventItem; onToast: (message: 
               sub={stats.marked ? `${stats.attended} ${stats.attended === 1 ? 'attendee' : 'attendees'}` : undefined}
               trailing={
                 !cancelled ? (
-                  <Button hierarchy="secondary" size="sm" onClick={() => setMarkOpen(true)}>
+                  <Button hierarchy="secondary" size="md" onClick={() => setMarkOpen(true)}>
                     Mark Attendance
                   </Button>
                 ) : undefined

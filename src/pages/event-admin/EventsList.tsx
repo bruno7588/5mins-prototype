@@ -171,7 +171,7 @@ function EventsList() {
               <EmptyState
                 illustration={<img src={noResults} alt="" width={72} height={72} />}
                 title="No events found"
-                description={`Nothing matches "${query.trim()}". Search by event name, instructor or location.`}
+                description="Search by event name, instructor or location."
                 secondaryAction={{ label: 'Clear Search', onClick: () => setQuery('') }}
               />
             )}

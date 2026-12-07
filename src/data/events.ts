@@ -494,10 +494,6 @@ export function inviteLearners(eventId: string, personIds: string[], sessionId: 
   return added.length
 }
 
-export function removeInvite(eventId: string, personId: string) {
-  commit({ ...state, invites: state.invites.filter((i) => !(i.eventId === eventId && i.personId === personId)) })
-}
-
 export interface AttendanceChange {
   personId: string
   sessionId: string | null

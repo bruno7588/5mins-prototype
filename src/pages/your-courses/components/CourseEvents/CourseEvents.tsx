@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ArrowRight, ExportSquare, Trash } from 'iconsax-react'
+import { Edit2, ExportSquare, Trash } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
@@ -147,7 +147,7 @@ export function EventPreviewDrawer({ eventId, onClose }: { eventId: string | nul
       subtitle={event ? <EventTypeLabel event={event} /> : undefined}
       footer={
         event && (
-          <Button trailingIcon={<ArrowRight size={20} color="currentColor" variant="Linear" />} onClick={() => openEventPage(event.id)}>
+          <Button icon={<Edit2 size={20} color="currentColor" variant="Linear" />} onClick={() => openEventPage(event.id)}>
             Edit Event
           </Button>
         )

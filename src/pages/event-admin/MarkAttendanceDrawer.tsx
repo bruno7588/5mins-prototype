@@ -95,7 +95,7 @@ function MarkAttendanceDrawer({ open, event, onClose, onSaved }: Props) {
       <Tooltip icon={false} text="Select learners to mark attendance" position="Top" disabled={someSelected}>
         <Button
           size="sm"
-          hierarchy="secondary"
+          hierarchy="tertiary"
           disabled={!someSelected}
           icon={<TickCircle size={16} color="currentColor" variant="Linear" />}
           onClick={() => {
@@ -109,7 +109,7 @@ function MarkAttendanceDrawer({ open, event, onClose, onSaved }: Props) {
       <Tooltip icon={false} text="Select learners to mark attendance" position="Top" disabled={someSelected}>
         <Button
           size="sm"
-          hierarchy="secondary"
+          hierarchy="tertiary"
           disabled={!someSelected}
           icon={<CloseCircle size={16} color="currentColor" variant="Linear" />}
           onClick={() => {
@@ -191,7 +191,7 @@ function MarkAttendanceDrawer({ open, event, onClose, onSaved }: Props) {
             <Tooltip icon={false} text="Select session before marking attendance" position="Top" disabled={!blocked}>
               <Button
                 size="sm"
-                hierarchy={attended ? 'primary' : 'secondary'}
+                hierarchy={attended ? 'primary' : 'tertiary'}
                 intent={attended ? 'success' : 'default'}
                 disabled={blocked}
                 aria-pressed={attended}
@@ -203,7 +203,7 @@ function MarkAttendanceDrawer({ open, event, onClose, onSaved }: Props) {
             </Tooltip>
             <Button
               size="sm"
-              hierarchy={missed ? 'primary' : 'secondary'}
+              hierarchy={missed ? 'primary' : 'tertiary'}
               intent={missed ? 'danger' : 'default'}
               aria-pressed={missed}
               icon={<CloseCircle size={16} color="currentColor" variant="Linear" />}
@@ -227,6 +227,8 @@ function MarkAttendanceDrawer({ open, event, onClose, onSaved }: Props) {
 
   return (
     <SideDrawer
+      size="wide"
+      closeOnBackdrop={false}
       open={open}
       onClose={onClose}
       title="Mark attendance"

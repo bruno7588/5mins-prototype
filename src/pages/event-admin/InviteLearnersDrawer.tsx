@@ -89,6 +89,7 @@ function InviteLearnersDrawer({ open, event, onClose, onInvited }: Props) {
 
   return (
     <SideDrawer
+      size="wide"
       open={open}
       onClose={onClose}
       header={header}

@@ -450,37 +450,10 @@
   flex: 0 1 360px;
 }
 
-/* Yes / No status pills: grey outline until marked. */
+/* Yes / No attendance badges */
 .eva-yn {
   display: inline-flex;
   gap: var(--space-s);
-}
-
-.eva-yn__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xxs) var(--space-s);
-  border: 1px solid var(--border-elevated);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--text-tertiary);
-}
-
-.eva-yn__pill--yes {
-  border-color: var(--success-500);
-  background: var(--success-500);
-  /* stylelint-disable-next-line -- white on the green/red status fill, both modes */
-  color: var(--neutral-0);
-}
-
-.eva-yn__pill--no {
-  border-color: var(--danger-500);
-  background: var(--danger-500);
-  /* stylelint-disable-next-line -- white on the green/red status fill, both modes */
-  color: var(--neutral-0);
 }
 
 /* ---- Drawers ---- */
