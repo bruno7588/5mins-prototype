@@ -4,6 +4,7 @@ import Badge from '@/components/Badge/Badge'
 import {
   durationLabel,
   getFiveMinsEnrolment,
+  isNewProgram,
   programCounts,
   type ProgramDraft,
 } from '../../programs/programStore'
@@ -18,6 +19,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 function ProgramCard({ program }: { program: ProgramDraft }) {
   const counts = programCounts(program)
   const enrolled = !!getFiveMinsEnrolment(program.id)
+  const isNew = isNewProgram(program)
   return (
     <article className="hub-program-card">
       <Link className="hub-program-card__link" to={`/content-hub/programs/${program.id}`}>
@@ -39,6 +41,7 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
           </span>
         </span>
       </Link>
+      {isNew && <Badge className="hub-program-card__new" type="new" />}
       {program.certificate.enabled && (
         <Badge
           className="hub-program-card__cert"

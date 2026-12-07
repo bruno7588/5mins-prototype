@@ -559,11 +559,11 @@ export function getFiveMinsProgram(id?: string): ProgramDraft | undefined {
   return id ? getFiveMinsPrograms().find((p) => p.id === id) : undefined
 }
 
-/** Added to the catalogue in the last 30 days. */
+/** Added to the catalogue in the last 14 days: the New badge drops off after 2 weeks. */
 export function isNewProgram(p: Pick<ProgramDraft, 'addedAt'>, now: number = Date.now()): boolean {
   if (!p.addedAt) return false
   const age = now - new Date(p.addedAt).getTime()
-  return age >= 0 && age <= 30 * 24 * 60 * 60 * 1000
+  return age >= 0 && age <= 14 * 24 * 60 * 60 * 1000
 }
 
 export function loadFiveMinsEnrolments(): Record<string, FiveMinsEnrolment> {

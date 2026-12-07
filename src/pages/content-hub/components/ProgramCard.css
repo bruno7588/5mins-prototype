@@ -143,8 +143,8 @@
    name stays the program title; clicks pass through to the card link beneath. */
 .hub-program-card__cert {
   position: absolute;
-  top: var(--space-sm);
-  left: var(--space-sm);
+  top: var(--space-s);
+  left: var(--space-m);
   pointer-events: none;
   /* Informative's fill is a translucent tint; over a photo it needs a solid surface to stay legible. */
   background: var(--cards-background);
@@ -154,4 +154,12 @@
 /* Regular weight on the card (the Badge default is Medium); scoped to beat .badge. */
 .hub-program-card .hub-program-card__cert {
   font-weight: 400;
+}
+
+/* New badge: on the thumbnail, top right, 8px from the top and 16px from the right. Drops off 14 days after the program is added. */
+.hub-program-card__new {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-m);
+  pointer-events: none;
 }
