@@ -173,7 +173,7 @@
   border: none;
   border-radius: var(--radius-sm);
   /* Canonical AI filled gradient (Button.css .ds-btn--ai) */
-  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--ai) 100%);
   color: var(--neutral-25);
   font-family: 'Poppins', sans-serif;
   font-size: var(--font-size-h5);
@@ -184,14 +184,14 @@
 }
 
 .cffm-generate:hover:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--ai) 100%);
   /* 2px inset ring ≈ canonical 1px border + 1px inset (button has no border) */
   box-shadow: inset 0 0 0 2px var(--primary-500);
   filter: drop-shadow(1px 1px 16px rgba(129, 88, 236, 0.5));
 }
 
 .cffm-generate:active:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--ai) 100%);
   box-shadow: inset 0 0 0 1px var(--primary-500);
   filter: none;
 }
@@ -241,9 +241,9 @@
     conic-gradient(
       from var(--cffm-stroke-angle),
       var(--primary-500) 0deg,
-      var(--blaze-quiz) 120deg,
+      var(--ai) 120deg,
       var(--primary-500) 240deg,
-      var(--blaze-quiz) 360deg
+      var(--ai) 360deg
     );
   box-shadow: 0 0 32px 0 var(--ai-tint);
   animation: cffm-rotate-stroke 4s linear infinite;
@@ -265,8 +265,8 @@
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--primary-500) 8%, transparent) 0%,
-      color-mix(in srgb, var(--course-assessments) 8%, transparent) 50%,
-      color-mix(in srgb, var(--blaze-quiz) 8%, transparent) 100%
+      color-mix(in srgb, var(--accent-blue) 8%, transparent) 50%,
+      color-mix(in srgb, var(--ai) 8%, transparent) 100%
     ),
     var(--cards-background);
 }

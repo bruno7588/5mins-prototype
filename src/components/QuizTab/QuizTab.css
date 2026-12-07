@@ -81,7 +81,7 @@
   font-size: var(--font-size-h4);
   font-weight: 700;
   /* The AI buttons' text gradient (Button.css .ds-btn--ai-outlined label). */
-  background: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--ai) 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;

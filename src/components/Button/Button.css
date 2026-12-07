@@ -278,20 +278,20 @@
    pressed and focus; 2px on Filled hover. */
 .ds-btn--ai,
 .ds-btn--ai-outlined {
-  --ai-ring: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--flash-poll) 25%, var(--primary-button-background) 69%, var(--blaze-quiz) 100%);
+  --ai-ring: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--accent-purple) 25%, var(--primary-button-background) 69%, var(--ai) 100%);
   --ai-ring-w: 1px;
 }
 .ds-btn--ai {
-  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--ai) 100%);
   color: var(--neutral-25);
 }
 .ds-btn--ai:hover:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--ai) 100%);
   --ai-ring-w: 2px;
   filter: drop-shadow(1px 1px 32px rgba(129, 88, 236, 0.5));
 }
 .ds-btn--ai:active:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--ai) 100%);
   filter: none;
 }
 
@@ -324,7 +324,7 @@
   background: radial-gradient(
     circle at top left,
     color-mix(in srgb, var(--primary-button-background-hover) 24%, transparent) 0%,
-    color-mix(in srgb, var(--blaze-quiz) 24%, transparent) 100%
+    color-mix(in srgb, var(--ai) 24%, transparent) 100%
   );
   box-shadow: 1px 1px 32px 0 var(--ai-tint);
 }
@@ -335,18 +335,18 @@
 .ds-btn--ai-outlined .ds-btn__label,
 .ds-btn--ai-outlined .ds-btn__icon {
   /* label/icon gradient starts on the TEXT-chrome ladder, not the filled bg (Figma 11210:4067) */
-  background: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--ai) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .ds-btn--ai-outlined:hover:not(:disabled) .ds-btn__label,
 .ds-btn--ai-outlined:hover:not(:disabled) .ds-btn__icon {
-  background-image: radial-gradient(circle at top left, var(--text-button-hover) 0%, var(--blaze-quiz) 100%);
+  background-image: radial-gradient(circle at top left, var(--text-button-hover) 0%, var(--ai) 100%);
 }
 .ds-btn--ai-outlined:active:not(:disabled) .ds-btn__label,
 .ds-btn--ai-outlined:active:not(:disabled) .ds-btn__icon {
-  background-image: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--blaze-quiz) 100%);
+  background-image: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--ai) 100%);
 }
 /* A gradient SparkleIcon takes the same start stop as the label in each state
    (Library 11210:5334 hover, 11210:5339 pressed). */

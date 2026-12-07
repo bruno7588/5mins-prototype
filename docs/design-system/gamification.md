@@ -31,7 +31,7 @@ Asset libraries for learner progression UI. All are exact Figma exports: never r
 - Don't redraw, recolour, or substitute the artwork.
 - Don't resize small into large, mobile into desktop, or one certificate size into another; they are different artwork, not scaled copies. The one sanctioned exception is the 48px admin outline row, which draws the desktop assessment variant down.
 - Don't put a tinted tile, card, or coloured square behind an artwork.
-- Don't use the Gamification raw palette (`colors.md`) to recolour these assets; it exists for surrounding UI accents.
+- Don't use the Accent palette (`colors.md`) to recolour these assets; it exists for surrounding UI accents.
 
 ## Figma to code
 
@@ -180,7 +180,7 @@ import { getCertificateIllustration } from '@/assets/certificate-illustrations'
 ## Related
 
 - `calendar.md` - the streak illustration in the calendar day cells.
-- `colors.md` - Gamification raw palette (do not use it to recolour these assets; it exists for surrounding UI accents).
+- `colors.md` - Accent palette (do not use it to recolour these assets; it exists for surrounding UI accents).
 - `badges.md` - status badges are NOT gamification elements; don't mix the two.
 - `iconography.md` - skill-category illustrations lookup.
 - `program-certificate.md` - the program certificate card that uses the certificate medallion.

@@ -44,7 +44,7 @@ The admin's shop window for 5Mins content: the hub lists programs above the cour
 
 **Program card** (300px wide): 16:9 thumbnail (`var(--radius-s)`), "Program" label (12px Medium `--text-tertiary`), title (16px Bold, 2 lines), description (14px, 2 lines), meta (12px `--text-secondary`), then a badge row: New (added in the last 30 days), Certificate, In Your Programs (once enrolled).
 
-**Function card** (300px, Figma `3649:70426`): 40px Linear icon in `var(--blaze-quiz)` over a blurred glow, name (16px Bold, centred), course count (14px). 24px padding, 16px gap, `var(--radius-s)`.
+**Function card** (300px, Figma `3649:70426`): 40px Linear icon in `var(--accent-violet)` over a blurred glow, name (16px Bold, centred), course count (14px). 24px padding, 16px gap, `var(--radius-s)`.
 
 **Skill type card** (262px tall, Figma `3649:70180`): the image over a blurred copy of itself at 32%, a Neutral-900 scrim at 50%, then the name (24px Bold) with a Tooltip info icon and the count (16px). Text stays light in both themes because it sits on the photo.
 

@@ -126,7 +126,7 @@ Helpers exported from the same file: `resourceMeta(type, size?)` ("PDF • 1.1 M
 | Excel | `excel.svg` (green) | `Excel • <size>` |
 | PowerPoint | `powerpoint.svg` (orange) | `PowerPoint • <size>` |
 | Image | `image.svg` (purple `#9B55C9`, Iconsax **Linear** `gallery` glyph at 1.5 stroke, the one tile whose glyph is stroked, not solid) | `Image • <size>` |
-| External link | `link-icon.svg` (Linear link-2 glyph, 24px) centred on a `--certificate-quiz` tile with `--radius-s` | `External link` |
+| External link | `link-icon.svg` (Linear link-2 glyph, 24px) centred on a `--accent-indigo` tile with `--radius-s` | `External link` |
 
 Accepted extensions per type live in `RESOURCE_TYPES` (`resources.ts`): `.pdf` · `.doc,.docx` · `.xls,.xlsx` · `.ppt,.pptx` · `.jpg,.jpeg,.png` (shown to admins as `.jpg or .png` via `acceptLabel`).
 
@@ -155,7 +155,7 @@ File tiles are finished artwork with their colours baked in; don't recolour them
 
 ## Tokens
 
-`--cards-background`, `--cards-background-hover`, `--shadow-card`, `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-error` (Remove hover), `--input-background-hover` (action hover fill), `--focus-ring` (focus ring), `--certificate-quiz` (External link tile); spacing `--space-xs`, `--space-s`, `--space-sm`, `--space-m`; radius `--radius-sm`, `--radius-s`, `--radius-full`.
+`--cards-background`, `--cards-background-hover`, `--shadow-card`, `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-error` (Remove hover), `--input-background-hover` (action hover fill), `--focus-ring` (focus ring), `--accent-indigo` (External link tile); spacing `--space-xs`, `--space-s`, `--space-sm`, `--space-m`; radius `--radius-sm`, `--radius-s`, `--radius-full`.
 
 ## Accessibility
 

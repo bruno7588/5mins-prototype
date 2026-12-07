@@ -68,11 +68,11 @@ export const fieldIcon = (field: FilterField) =>
 /* Each field's thumbnail colour in the review modal (Figma "Filters thumbnail",
    9136:22791). Team is not an automations filter, so it has none. */
 const FIELD_TONES: Partial<Record<BuiltInFilterField, string>> = {
-  role: 'var(--blaze-quiz)',
-  rights: 'var(--flash-poll)',
-  joinDate: 'var(--lesson-quiz)',
-  region: 'var(--certificate-quiz)',
-  cohort: 'var(--course-assessments)',
+  role: 'var(--accent-violet)',
+  rights: 'var(--accent-purple)',
+  joinDate: 'var(--accent-coral)',
+  region: 'var(--accent-indigo)',
+  cohort: 'var(--accent-blue)',
 }
 
 export const fieldTone = (field: FilterField) =>

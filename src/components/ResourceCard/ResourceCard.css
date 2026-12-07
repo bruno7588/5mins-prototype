@@ -46,7 +46,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-s);
-  background: var(--certificate-quiz);
+  background: var(--accent-indigo);
 }
 
 .resource-card__info {

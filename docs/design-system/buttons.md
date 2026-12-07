@@ -362,22 +362,22 @@ AI buttons use a diagonal **gradient that ends at Blaze `#8158EC`** and *starts*
 
 **Gradient geometry:** Figma uses a **diamond gradient centred at the button's top-left corner** (its 6 stops are collinear, so only the two endpoint colours matter). The closest CSS equivalent is `radial-gradient(circle at top left, start, end)`; corner samples match within ~4%. A `linear-gradient(120deg, …)` is an acceptable fallback; ~100deg is too flat (the left edge visibly shifts toward purple as it descends).
 
-**AI ring** (shared by AI Filled and AI Outlined, Library 2026-11-19): a gradient stroke bound to `Primary-Button-background` (0%), `Flash Poll` (25%), `Primary-Button-background` (69%) and `Blaze quiz` (100%), so it follows the mode. 1px at rest, pressed and focus on every size; 2px on Filled hover. It is the masked `::before` ring described under AI-Outlined, with the width in `--ai-ring-w`; nothing reflows.
+**AI ring** (shared by AI Filled and AI Outlined, Library 2026-11-19): a gradient stroke bound to `Primary-Button-background` (0%), `Accent-purple` (25%), `Primary-Button-background` (69%) and `AI` (100%), so it follows the mode. 1px at rest, pressed and focus on every size; 2px on Filled hover. It is the masked `::before` ring described under AI-Outlined, with the width in `--ai-ring-w`; nothing reflows.
 
 ```css
 .btn-ai {
   /* start = the mode-resolved primary filled token, end = Blaze */
-  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--ai) 100%);
   color: var(--neutral-25);
   --ai-ring-w: 1px;                               /* AI ring, see .btn-ai-outlined::before */
 }
 .btn-ai:hover {
-  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--ai) 100%);
   --ai-ring-w: 2px;
   filter: drop-shadow(1px 1px 32px rgba(129, 88, 236, 0.5));
 }
 .btn-ai:active {
-  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--ai) 100%);
 }
 ```
 
@@ -399,7 +399,7 @@ The ring is drawn as a **masked pseudo-element**, not a border: the button is tr
   inset: -1px;                                     /* over the 1px transparent border */
   border-radius: inherit;
   padding: var(--ai-ring-w, 1px);                  /* = stroke width */
-  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--flash-poll) 25%, var(--primary-button-background) 69%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--accent-purple) 25%, var(--primary-button-background) 69%, var(--ai) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -529,7 +529,7 @@ Everything else is the plain Loading state: disabled background, 20px `currentCo
 | `--button-success-background-hover` | Success-600 `#11763D` | Success-600 `#11763D` |
 | `--button-success-background-pressed` | Success-700 `#0A4423` | Success-700 `#0A4423` |
 
-**AI:** gradient start follows the primary filled tokens; end `var(--blaze-quiz)` (Blaze `#8158EC`); ring = the AI ring gradient (Primary-Button-background, Flash Poll, Blaze quiz), 1px, 2px on Filled hover.
+**AI:** gradient start follows the primary filled tokens; end `var(--ai)` (`#8158EC`); ring = the AI ring gradient (Primary-Button-background, Accent-purple, AI), 1px, 2px on Filled hover.
 
 ## Accessibility
 

@@ -33,7 +33,7 @@ The "AI is working" placeholder: the passes that have happened, ticked, and the 
 - Don't add a progress bar or a timer; neither can say how far along the work is.
 - Don't frame it in a card; it sits unframed in the body that is waiting.
 
-**Canonical spec:** rows 8px apart, min height 28px; icon slot 16px wide, one text line tall; 16px icons (tick `Success-500`, AI icon with the Primary to Blaze quiz gradient); icon to label 8px (6px on passes behind the work); label Paragraph M 14 (Medium on the running pass); detail Paragraph S 12, `--text-tertiary`, 4px under the label.
+**Canonical spec:** rows 8px apart, min height 28px; icon slot 16px wide, one text line tall; 16px icons (tick `Success-500`, AI icon with the Primary to `--ai` gradient); icon to label 8px (6px on passes behind the work); label Paragraph M 14 (Medium on the running pass); detail Paragraph S 12, `--text-tertiary`, 4px under the label.
 
 ## Figma to code
 
@@ -63,7 +63,7 @@ The "AI is working" placeholder: the passes that have happened, ticked, and the 
 | Active | 16px AI icon, gradient | Medium, `--text-primary`, shimmer | 8px (`--space-s`) |
 | Complete (terminal) | 16px tick, `Success-500` | Regular, `--text-primary` | 8px (`--space-s`) |
 
-**Shimmer:** the running label (and detail) carry a moving gradient clipped to the text: base, base 30%, `--text-button-outlined` 45%, `--blaze-quiz` 55%, base 70%, base; 200% wide, 1.6s linear loop. Base is `--text-primary` on the label, `--text-tertiary` on the detail. Under reduced motion the text is the plain base colour.
+**Shimmer:** the running label (and detail) carry a moving gradient clipped to the text: base, base 30%, `--text-button-outlined` 45%, `--ai` 55%, base 70%, base; 200% wide, 1.6s linear loop. Base is `--text-primary` on the label, `--text-tertiary` on the detail. Under reduced motion the text is the plain base colour.
 
 ## Tokens
 
@@ -72,8 +72,8 @@ The "AI is working" placeholder: the passes that have happened, ticked, and the 
 | `--text-primary` | running and terminal labels; shimmer base |
 | `--text-tertiary` | passes behind the work; detail line |
 | `--success-500` | tick |
-| `--primary-button-background`, `--blaze-quiz` | AI icon gradient (left to right on each sparkle shape) |
-| `--text-button-outlined`, `--blaze-quiz` | shimmer band |
+| `--primary-button-background`, `--ai` | AI icon gradient (left to right on each sparkle shape) |
+| `--text-button-outlined`, `--ai` | shimmer band |
 | `--space-s`, `--space-xss`, `--space-xs` | row and icon gaps, detail offset |
 
 ## Accessibility

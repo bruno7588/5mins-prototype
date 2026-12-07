@@ -994,7 +994,7 @@
   font-size: var(--font-size-h5);
   font-weight: 700;
   color: var(--neutral-25);
-  background: var(--blaze-quiz);
+  background: var(--ai);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1002,7 +1002,7 @@
 }
 
 .roles-panel-ai-btn:hover {
-  background: var(--blaze-quiz);
+  background: var(--ai);
 }
 
 .roles-panel-ai-btn:disabled {
@@ -1134,9 +1134,9 @@
   gap: var(--space-s);
   padding: var(--space-m);
   border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--blaze-quiz) 6%, transparent);
+  background: color-mix(in srgb, var(--ai) 6%, transparent);
   font-size: var(--font-size-md);
-  color: var(--blaze-quiz);
+  color: var(--ai);
 }
 
 .roles-panel-ai-dot {
@@ -1144,7 +1144,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--blaze-quiz);
+  background: var(--ai);
   animation: roles-ai-pulse 1s ease-in-out infinite;
 }
 
@@ -1161,7 +1161,7 @@
 
 .roles-panel-skeleton {
   height: 12px;
-  background: color-mix(in srgb, var(--blaze-quiz) 12%, transparent);
+  background: color-mix(in srgb, var(--ai) 12%, transparent);
   border-radius: 6px;
   animation: roles-skeleton-shimmer 1.5s ease-in-out infinite;
 }
@@ -1213,7 +1213,7 @@
 }
 
 .roles-panel-ai-resuggest:hover {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-400) 8%, transparent) 0%, color-mix(in srgb, var(--blaze-quiz) 8%, transparent) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-400) 8%, transparent) 0%, color-mix(in srgb, var(--ai) 8%, transparent) 100%);
   box-shadow: 1px 1px 32px var(--ai-tint);
 }
 
@@ -1542,7 +1542,7 @@
   font-weight: 700;
   color: var(--neutral-25);
   /* Canonical AI filled gradient (Button.css .ds-btn--ai) */
-  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background) 0%, var(--ai) 100%);
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1551,13 +1551,13 @@
 }
 
 .roles-btn-ai-gradient:hover:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-hover) 0%, var(--ai) 100%);
   border-color: var(--primary-500); /* 2px border ≈ canonical 1px border + 1px inset ring */
   filter: drop-shadow(1px 1px 16px rgba(129, 88, 236, 0.5));
 }
 
 .roles-btn-ai-gradient:active:not(:disabled) {
-  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--blaze-quiz) 100%);
+  background: radial-gradient(circle at top left, var(--primary-button-background-pressed) 0%, var(--ai) 100%);
   border-color: var(--primary-500);
   filter: none;
 }
@@ -1583,18 +1583,18 @@
 
 .roles-btn-ai-text > span {
   /* Canonical AI text chrome (Button.css .ds-btn--ai-outlined label) */
-  background-image: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--blaze-quiz) 100%);
+  background-image: radial-gradient(circle at top left, var(--text-button-outlined) 0%, var(--ai) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .roles-btn-ai-text:hover > span {
-  background-image: radial-gradient(circle at top left, var(--text-button-hover) 0%, var(--blaze-quiz) 100%);
+  background-image: radial-gradient(circle at top left, var(--text-button-hover) 0%, var(--ai) 100%);
 }
 
 .roles-btn-ai-text:hover > svg path {
-  fill: var(--blaze-quiz);
+  fill: var(--ai);
 }
 
 .roles-btn-ai-text:disabled {
@@ -1631,7 +1631,7 @@
 }
 
 .roles-btn-ai-outlined-sm:hover {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-400) 8%, transparent) 0%, color-mix(in srgb, var(--blaze-quiz) 8%, transparent) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-400) 8%, transparent) 0%, color-mix(in srgb, var(--ai) 8%, transparent) 100%);
   box-shadow: 1px 1px 32px var(--ai-tint);
 }
 

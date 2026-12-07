@@ -1,6 +1,6 @@
 ---
 name: 5mins-colors
-description: Complete 5Mins.ai color system in one file - raw palettes (Brand Primary/Secondary, Neutral, System Success/Warning/Danger, Gamification) plus semantic Surface and Text tokens with dark- and light-mode values. Use when choosing ANY color - backgrounds, borders, buttons, text, status indicators, quiz badges. Token names mirror the Figma variables exactly.
+description: Complete 5Mins.ai color system in one file - raw palettes (Brand Primary/Secondary, Neutral, System Success/Warning/Danger, Accent) plus semantic Surface and Text tokens with dark- and light-mode values. Use when choosing ANY color - backgrounds, borders, buttons, text, status indicators, quiz badges. Token names mirror the Figma variables exactly.
 ---
 
 # Colours
@@ -27,7 +27,7 @@ The prototype ships **light and dark mode**: light values live in `src/styles/to
 **Don't**
 - Don't use primary cyan for warnings or errors, or `--primary-500` as text on white (fails WCAG contrast).
 - Don't use amber for warnings (use the Warning scale), for primary actions, or for general highlights.
-- Don't use gamification colours for general buttons or navigation, mix quiz colours in one component, or use them as large-area backgrounds.
+- Don't use accent colours for general buttons or navigation, mix several accents in one component, or use them as large-area backgrounds. Where an accent has a fixed job, use its role token (`--ai`, `--text-quiz`, `--quiz-background`).
 
 **Canonical spec:** two-tier tokens (palette → semantic), light and dark values per semantic token, all in `src/styles/tokens.css`; Figma variables carry WEB code syntax `var(--token)` matching the CSS names.
 
@@ -59,7 +59,9 @@ The prototype ships **light and dark mode**: light values live in `src/styles/to
 | Label sitting ON the amber fill | `--text-on-selected` (weight 500) |
 | Success / warning / error text | `--text-success` / `--text-warning` / `--text-error` (hover `--text-error-hover`) |
 | Progress labels | `--text-progress` |
-| Quiz badges | `--blaze-quiz` `--flash-poll` `--lesson-quiz` `--certificate-quiz` `--course-assessments` |
+| Quiz badge label / fill | `--text-quiz` / `--quiz-background` |
+| AI accent (gradient end, sparkle, AI buttons) | `--ai` |
+| Decorative accents (icons, filter colours, meshes) | `--accent-violet` `--accent-purple` `--accent-coral` `--accent-indigo` `--accent-blue` |
 | Success / warning / error badge fill | `--badge-success-background` / `--badge-warning-background` / `--badge-danger-background` (16% tint of the 500 colour), same in both modes ([badges.md](badges.md)) |
 
 ### The three-amber system
@@ -114,20 +116,21 @@ Active and selected states only - use sparingly.
 ✓ Input focus/active (dropdown, search) · active tabs · selected checkboxes, radios, chips (via `--selected` / `--text-selected`, see the three-amber system)
 ✗ Not for warnings (use Warning scale) · not for primary actions · not for general highlights
 
-### Brand: Gamification
+### Brand: Accent
 
-Quiz types and interactive learning elements.
+Named by hue, not by feature (renamed 2026-12-07 from the quiz-type names, which the product had outgrown). A colour with one fixed job is read through its role token.
 
 | Figma variable | CSS | Hex | Usage |
 |---|---|---|---|
-| Blaze quiz | `--blaze-quiz` | `#8158EC` | Blaze Quiz (quick-fire questions); AI features |
-| Flash Poll | `--flash-poll` | `#9B55C9` | Flash Poll (instant feedback polls) |
-| Lesson quiz | `--lesson-quiz` | `#FA715F` | Lesson Quiz (standard assessments) |
-| Certificate quiz | `--certificate-quiz` | `#6368DB` | Certificate Quiz (formal testing) |
-| Course assessments | `--course-assessments` | `#2A90D8` | Course assessments |
+| Accent-violet | `--accent-violet` | `#8158EC` | Decorative accent; AI surfaces use `AI` / `--ai` (aliases it) |
+| Accent-purple | `--accent-purple` | `#9B55C9` | Decorative accent; second stop of the AI ring |
+| Accent-coral | `--accent-coral` | `#FA715F` | Decorative accent |
+| Accent-indigo | `--accent-indigo` | `#6368DB` | Quiz badge (`--text-quiz`, `--quiz-background`); external link tile |
+| Accent-blue | `--accent-blue` | `#2A90D8` | Decorative accent; Scheduled badge |
+| AI | `--ai` | alias of Accent-violet | AI gradient end, sparkle, AI buttons |
 
-✓ Quiz type badges and indicators · achievement/gamification accents
-✗ Never for general buttons or navigation · don't mix quiz colours in one component · never as large-area backgrounds
+✓ Decorative accents: feature icons, filter colours, answer meshes · role tokens for AI and quiz
+✗ Never for general buttons or navigation · don't mix several accents in one component · never as large-area backgrounds
 
 ### Neutral
 
@@ -259,7 +262,7 @@ Backgrounds, borders, and button fills.
 | Text-selected | `--text-selected` | Secondary-500 `#FFBB38` | Secondary-600 `#EDA30D` | Selected tab label, active chip label |
 | code only | `--text-on-selected` | Neutral-800 `#20222A` | Neutral-800 `#20222A` | Knockout label ON the amber `--selected` fill - chips, switcher pills, selected menu options, selected day cells. Mode-invariant; pair with weight 500 |
 | Text-progress | `--text-progress` | Primary-500 `#00CEE6` | Primary-700 `#008393` | Progress labels, "In Progress", step counters |
-| Text-quiz | `--text-quiz` | Warning-200 `#FFDBAF` | Certificate quiz `#6368DB` | Quiz badge label (see `badges.md`) |
+| Text-quiz | `--text-quiz` | Warning-200 `#FFDBAF` | Accent-indigo `#6368DB` | Quiz badge label (see `badges.md`) |
 
 - **Figma only:** none of the colour variables is missing from code. There is no `Button-danger-background` variable; the danger button **default** background is Danger-500 `#DF1642` (raw `--danger-500`) per `buttons.md`.
 - **Code only:** tokens that intentionally extend Figma (keep them):
@@ -271,15 +274,15 @@ Backgrounds, borders, and button fills.
 | `--primary-button-background-ghost` | Primary-500 @ 16% | same | Library Surface colours `Primary-Button-background-ghost`: Outlined and Tertiary hover fill, In progress badge |
 | `--alert-background` | Warning-500 @ 12% | same | Library Surface colours `Alert-background`: Alert banner |
 | `--badge-success-background` / `--badge-warning-background` / `--badge-danger-background` | Success-500 / Warning-500 / Danger-500 @ 16% | same | Library Surface colours `Badge-success-background` / `Badge-warning-background` / `Badge-danger-background`: Success, Warning and Error badge fills |
-| `--success-tint` / `--warning-tint` / `--primary-tint` / `--danger-tint` / `--ai-tint` / `--course-assessments-tint` | the 500 colour (Blaze, Course assessments) @ 16% | same | Status backgrounds behind badges, chips and callouts. For another opacity use `color-mix(in srgb, var(--success-500) 32%, transparent)` |
+| `--success-tint` / `--warning-tint` / `--primary-tint` / `--danger-tint` / `--ai-tint` / `--accent-blue-tint` | the 500 colour (`--ai`, Accent-blue) @ 16% | same | Status backgrounds behind badges, chips and callouts. For another opacity use `color-mix(in srgb, var(--success-500) 32%, transparent)` |
 | `--selected-fill` | Secondary-100 `#FFF8EB` | Secondary-800 `#33250B` | Opaque fill for sticky cells over scrolling content |
 | `--selected-fill-hover` | `#FDECC5` | `rgba(255, 187, 56, 0.24)` | Hover state of `--selected-fill` / selected rows. The dark value is a translucent stand-in pending designer review |
 | `--control-selected` | `var(--secondary-600)` | `var(--secondary-500)` | Radio/checkbox selected amber, per selection-controls.md |
 | `--scrim` | `rgba(15, 16, 20, 0.32)` | `rgba(15, 16, 20, 0.64)` | Overlay backdrop fill - Neutral-900 @ 32% light / 64% dark; spec in `layout.md` |
-| `--quiz-background` | `rgba(99, 104, 219, 0.16)` | same | Certificate-quiz @ 16%: quiz badge fill, callout on assessment drawers |
+| `--quiz-background` | `rgba(99, 104, 219, 0.16)` | same | Accent-indigo @ 16%: quiz badge fill, callout on assessment drawers |
 | `--ai-callout-background` | `rgba(0, 131, 147, 0.16)` | same | AI callout banner fill |
 | `--ai-callout-text` | `var(--primary-700)` | `var(--secondary-400)` | AI callout banner text |
-| `--gradient-ai`, `--gradient-ai-diagonal`, `--gradient-ai-text`, `--gradient-ai-stops` | Primary-500 → Blaze quiz (text starts at Primary-400) | same | AI gradient fills at 90deg / 135deg; buttons use their own radial gradient (`buttons.md`) |
+| `--gradient-ai`, `--gradient-ai-diagonal`, `--gradient-ai-text`, `--gradient-ai-stops` | Primary-500 → `--ai` (text starts at Primary-400) | same | AI gradient fills at 90deg / 135deg; buttons use their own radial gradient (`buttons.md`) |
 | `--button-outline-hover`, `--button-outline-fill(-hover/-pressed/-disabled)` | transparent; hover `rgba(0, 206, 230, 0.16)` | same | Outlined/Text button fill ladder (`buttons.md`) |
 
 **Production:**
@@ -292,7 +295,7 @@ Backgrounds, borders, and button fills.
 
 Figma and code disagree on these. Code values above are what ships; don't change either side without a ruling.
 
-- **Text-quiz modes are swapped in Figma:** Figma dark = Certificate quiz, light = Warning-200; code is the reverse (Warning-200 on a light page fails contrast, so code is likely right).
+- **Text-quiz modes are swapped in Figma:** Figma dark = Accent-indigo, light = Warning-200; code is the reverse (Warning-200 on a light page fails contrast, so code is likely right).
 - **Field-active borders:** some Figma light nodes still bind field-active borders to raw `Secondary-500`; `--selected` is the rule.
 
 ## States

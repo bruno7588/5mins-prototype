@@ -242,10 +242,10 @@ import * as Icons from 'iconsax-react';
 **Quiz type icons**
 
 ```jsx
-<Flash size="24" color="var(--blaze-quiz)" variant="Bold" />                 // Blaze Quiz
-<Book1 size="24" color="var(--lesson-quiz)" variant="Linear" />              // Lesson Quiz
-<Award size="24" color="var(--certificate-quiz)" variant="Bold" />           // Certificate Quiz
-<DocumentText size="24" color="var(--course-assessments)" variant="Linear" /> // Course assessments
+<Flash size="24" color="var(--accent-violet)" variant="Bold" />                 // Blaze Quiz
+<Book1 size="24" color="var(--accent-coral)" variant="Linear" />              // Lesson Quiz
+<Award size="24" color="var(--accent-indigo)" variant="Bold" />           // Certificate Quiz
+<DocumentText size="24" color="var(--accent-blue)" variant="Linear" /> // Course assessments
 ```
 
 ### Quick decisions

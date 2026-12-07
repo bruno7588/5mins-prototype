@@ -59,7 +59,7 @@
 /* App extensions — not in the Library Badge component. */
 .badge--quiz         { background: var(--quiz-background); color: var(--text-quiz); }
 /* Figma 9200:58569 — enrolment not open to the learner yet. */
-.badge--scheduled    { background: var(--course-assessments-tint);  color: var(--course-assessments); }
+.badge--scheduled    { background: var(--accent-blue-tint);  color: var(--accent-blue); }
 
 /* Hover (Library 5799:479, dismissible only): the pill keeps its Enabled fill and
    the ✕ sits on a 24% disc of the type colour. */

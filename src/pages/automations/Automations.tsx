@@ -1171,7 +1171,7 @@ function Automations() {
                 }
               >
                 <span className="automations-template-icon">
-                  <UserCirlceAdd size={48} color="var(--blaze-quiz)" variant="Linear" />
+                  <UserCirlceAdd size={48} color="var(--accent-violet)" variant="Linear" />
                 </span>
                 <span className="automations-template-body">
                   <span className="automations-template-title">New Employee Automation</span>
@@ -1203,7 +1203,7 @@ function Automations() {
                 }
               >
                 <span className="automations-template-icon">
-                  <Medal size={48} color="var(--course-assessments)" variant="Linear" />
+                  <Medal size={48} color="var(--accent-blue)" variant="Linear" />
                 </span>
                 <span className="automations-template-body">
                   <span className="automations-template-title">Existing Employee Automation</span>
@@ -1236,7 +1236,7 @@ function Automations() {
                 }
               >
                 <span className="automations-template-icon">
-                  <RefreshCircle size={48} color="var(--lesson-quiz)" variant="Linear" />
+                  <RefreshCircle size={48} color="var(--accent-coral)" variant="Linear" />
                 </span>
                 <span className="automations-template-body">
                   <span className="automations-template-title">Employee Change Automation</span>
@@ -1293,7 +1293,7 @@ function Automations() {
                 value={totalTriggersCount.toLocaleString()}
               />
               <StatTile
-                icon={<Calendar size={32} color="var(--lesson-quiz)" variant="Linear" />}
+                icon={<Calendar size={32} color="var(--accent-coral)" variant="Linear" />}
                 label="This month"
                 labelMeta={`(${currentMonthLabel})`}
                 value={thisMonthTriggersCount}

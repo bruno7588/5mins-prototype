@@ -106,21 +106,21 @@
 .asg-tile--low {
   /* stylelint-disable-next-line -- the low-score gradient starts at Danger-400 in both modes */
   --asg-from: var(--danger-400);
-  --asg-to: var(--lesson-quiz);
+  --asg-to: var(--accent-coral);
   --asg-at-from: 25% 20%;
   --asg-at-to: 80% 75%;
 }
 
 .asg-tile--open {
-  --asg-from: var(--course-assessments);
-  --asg-to: var(--certificate-quiz);
+  --asg-from: var(--accent-blue);
+  --asg-to: var(--accent-indigo);
   --asg-at-from: 25% 20%; /* both glows on the left */
   --asg-at-to: 20% 80%;
 }
 
 /* Lesson quizzes: the colours of their own illustration, its purple and its peach. */
 .asg-tile--quiz {
-  --asg-from: var(--certificate-quiz);
+  --asg-from: var(--accent-indigo);
   /* stylelint-disable-next-line -- the lesson quiz illustration's peach is Warning-200 */
   --asg-to: var(--warning-200);
   --asg-at-from: 50% 0%;
@@ -132,21 +132,21 @@
 /* stylelint-disable -- illustration colours are mode-invariant palette steps */
 .asg-tile--multiple-choice {
   --asg-from: var(--secondary-600);
-  --asg-to: var(--flash-poll);
+  --asg-to: var(--accent-purple);
   --asg-at-from: 20% 80%;
   --asg-at-to: 80% 20%;
 }
 
 .asg-tile--image-choice {
   --asg-from: var(--primary-500);
-  --asg-to: var(--flash-poll);
+  --asg-to: var(--accent-purple);
   --asg-at-from: 0% 50%;
   --asg-at-to: 100% 50%;
 }
 
 .asg-tile--fill-blank {
-  --asg-from: var(--lesson-quiz);
-  --asg-to: var(--course-assessments);
+  --asg-from: var(--accent-coral);
+  --asg-to: var(--accent-blue);
   --asg-at-from: 80% 80%;
   --asg-at-to: 20% 20%;
 }
@@ -159,15 +159,15 @@
 }
 
 .asg-tile--sequence {
-  --asg-from: var(--blaze-quiz);
-  --asg-to: var(--flash-poll);
+  --asg-from: var(--accent-violet);
+  --asg-to: var(--accent-purple);
   --asg-at-from: 100% 50%;
   --asg-at-to: 0% 50%;
 }
 
 .asg-tile--categorize {
-  --asg-from: var(--certificate-quiz);
-  --asg-to: var(--course-assessments);
+  --asg-from: var(--accent-indigo);
+  --asg-to: var(--accent-blue);
   --asg-at-from: 30% 0%;
   --asg-at-to: 70% 100%;
 }
@@ -180,7 +180,7 @@
 }
 
 .asg-tile--fast-track {
-  --asg-from: var(--blaze-quiz);
+  --asg-from: var(--accent-violet);
   --asg-to: var(--primary-300);
   --asg-at-from: 0% 100%;
   --asg-at-to: 100% 0%;
@@ -188,8 +188,8 @@
 
 /* Open formats, also in their illustration's colours. */
 .asg-tile--short-text {
-  --asg-from: var(--course-assessments);
-  --asg-to: var(--certificate-quiz);
+  --asg-from: var(--accent-blue);
+  --asg-to: var(--accent-indigo);
   --asg-at-from: 25% 20%; /* both glows on the left */
   --asg-at-to: 20% 80%;
 }
@@ -203,7 +203,7 @@
 
 .asg-tile--exercise {
   --asg-from: var(--warning-600);
-  --asg-to: var(--certificate-quiz);
+  --asg-to: var(--accent-indigo);
   --asg-at-from: 75% 20%;
   --asg-at-to: 20% 80%;
 }

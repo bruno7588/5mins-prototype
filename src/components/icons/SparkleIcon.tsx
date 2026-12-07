@@ -51,7 +51,7 @@ function SparkleIcon({
             {/* The start stop follows the AI Outlined label per state: a button sets
                 --sparkle-gradient-start on hover and press (Button.css). */}
             <stop offset="0" style={{ stopColor: 'var(--sparkle-gradient-start, var(--primary-button-background))' }} />
-            <stop offset="1" style={{ stopColor: 'var(--blaze-quiz)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--ai)' }} />
           </linearGradient>
         </defs>
       )}

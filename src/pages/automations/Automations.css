@@ -79,23 +79,23 @@
 }
 
 .automations-template--purple:hover {
-  background: color-mix(in srgb, var(--blaze-quiz) 32%, transparent);
+  background: color-mix(in srgb, var(--accent-violet) 32%, transparent);
 }
 
 .automations-template--blue {
-  background: var(--course-assessments-tint);
+  background: var(--accent-blue-tint);
 }
 
 .automations-template--blue:hover {
-  background: color-mix(in srgb, var(--course-assessments) 32%, transparent);
+  background: color-mix(in srgb, var(--accent-blue) 32%, transparent);
 }
 
 .automations-template--quiz {
-  background: color-mix(in srgb, var(--lesson-quiz) 16%, transparent);
+  background: color-mix(in srgb, var(--accent-coral) 16%, transparent);
 }
 
 .automations-template--quiz:hover {
-  background: color-mix(in srgb, var(--lesson-quiz) 32%, transparent);
+  background: color-mix(in srgb, var(--accent-coral) 32%, transparent);
 }
 
 .automations-template-icon {

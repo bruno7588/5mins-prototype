@@ -378,7 +378,7 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm);
-  border: 1px solid var(--lesson-quiz);
+  border: 1px solid var(--accent-coral);
   border-radius: var(--radius-sm);
   width: 100%;
   box-sizing: border-box;
@@ -391,7 +391,7 @@
   font-size: var(--font-size-h1);
   font-weight: 700;
   line-height: 1;
-  color: var(--lesson-quiz);
+  color: var(--accent-coral);
 }
 
 .lf-quiz__text {

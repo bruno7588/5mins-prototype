@@ -84,7 +84,7 @@ function RoleSearch({ value, onChange, placeholder = 'Search for a role' }: Role
                   {r.source === '5mins' ? (
                     <Global size={16} color="var(--primary-600)" variant="Linear" />
                   ) : (
-                    <House2 size={16} color="var(--lesson-quiz)" variant="Linear" />
+                    <House2 size={16} color="var(--accent-coral)" variant="Linear" />
                   )}
                   <span>{r.source === '5mins' ? '5Mins role' : 'Tenant role'}</span>
                 </span>

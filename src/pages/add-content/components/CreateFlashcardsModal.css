@@ -93,9 +93,9 @@
 }
 
 .cfm-option--ai {
-  --cfm-grad-fill: linear-gradient(135deg, color-mix(in srgb, var(--primary-500) 8%, transparent), color-mix(in srgb, var(--blaze-quiz) 8%, transparent));
+  --cfm-grad-fill: linear-gradient(135deg, color-mix(in srgb, var(--primary-500) 8%, transparent), color-mix(in srgb, var(--ai) 8%, transparent));
   /* Canonical AI gradient chrome (Button.css) — mode-aware start, Blaze end */
-  --cfm-grad-stroke: radial-gradient(circle at top left, var(--text-button-outlined), var(--blaze-quiz));
+  --cfm-grad-stroke: radial-gradient(circle at top left, var(--text-button-outlined), var(--ai));
 }
 
 .cfm-option:focus-visible {

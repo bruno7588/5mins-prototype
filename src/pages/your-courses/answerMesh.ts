@@ -34,21 +34,21 @@ const SHAPES: Record<string, ShapeSpec[]> = {
   /* Amber and purples; the purple square on the right at 8%, like the yellows (it read too strong at 16%). */
   'multiple-choice': [
     square('--secondary-600', 0.12, 0.2, 0.95, 28, 0.4),
-    circle('--flash-poll', 0.45, 0.95, 0.9),
-    soft(square('--blaze-quiz', 0.82, 0.15, 0.8, 12, 0.3)),
+    circle('--accent-purple', 0.45, 0.95, 0.9),
+    soft(square('--accent-violet', 0.82, 0.15, 0.8, 12, 0.3)),
     circle('--secondary-400', 0.97, 0.9, 0.7),
   ],
   /* Cyan and violet. */
   'image-choice': [
     circle('--primary-500', 0.08, 0.85, 1.1),
-    square('--flash-poll', 0.6, 0.1, 0.7, 40, 0.5),
+    square('--accent-purple', 0.6, 0.1, 0.7, 40, 0.5),
     circle('--primary-300', 0.92, 0.6, 0.85),
   ],
   /* Coral and blue. */
   'fill-blank': [
-    circle('--lesson-quiz', 0.1, 0.15, 1.0),
-    soft(square('--course-assessments', 0.2, 0.05, 0.85, 18, 0.35)), /* blue at 8%: read too strong at 16% */
-    circle('--lesson-quiz', 0.5, 0.5, 0.5),
+    circle('--accent-coral', 0.1, 0.15, 1.0),
+    soft(square('--accent-blue', 0.2, 0.05, 0.85, 18, 0.35)), /* blue at 8%: read too strong at 16% */
+    circle('--accent-coral', 0.5, 0.5, 0.5),
   ],
   /* Red and green, the illustration's two cards. */
   'match-pairs': [
@@ -58,15 +58,15 @@ const SHAPES: Record<string, ShapeSpec[]> = {
   ],
   /* Two violets, stepped like the order of the items. */
   'sequence': [
-    circle('--blaze-quiz', 0.98, 0.5, 1.0),
-    square('--flash-poll', 0.62, 0.0, 0.65, 8, 0.45),
-    circle('--flash-poll', 0.3, 0.05, 0.75),
+    circle('--accent-violet', 0.98, 0.5, 1.0),
+    square('--accent-purple', 0.62, 0.0, 0.65, 8, 0.45),
+    circle('--accent-purple', 0.3, 0.05, 0.75),
   ],
   /* Indigo and blue. */
   'categorize': [
-    square('--certificate-quiz', 0.3, 0.0, 0.9, 50, 0.4),
-    circle('--course-assessments', 0.5, 0.0, 0.95),
-    circle('--certificate-quiz', 1.0, 0.25, 0.55),
+    square('--accent-indigo', 0.3, 0.0, 0.9, 50, 0.4),
+    circle('--accent-blue', 0.5, 0.0, 0.95),
+    circle('--accent-indigo', 1.0, 0.25, 0.55),
   ],
   /* Yellow and teal. */
   'situational-test': [
@@ -76,15 +76,15 @@ const SHAPES: Record<string, ShapeSpec[]> = {
   ],
   /* Violet and light cyan. */
   'fast-track': [
-    square('--blaze-quiz', 0.0, 1.0, 0.9, -15, 0.4),
+    square('--accent-violet', 0.0, 1.0, 0.9, -15, 0.4),
     circle('--primary-300', 1.0, 0.0, 1.0),
-    circle('--blaze-quiz', 0.6, 0.2, 0.5),
+    circle('--accent-violet', 0.6, 0.2, 0.5),
   ],
   /* Blues, both on the left. */
   'short-text': [
-    circle('--course-assessments', 0.2, 0.15, 0.95),
-    square('--certificate-quiz', 0.15, 0.95, 0.8, 30, 0.4),
-    circle('--course-assessments', 0.95, 0.9, 0.55),
+    circle('--accent-blue', 0.2, 0.15, 0.95),
+    square('--accent-indigo', 0.15, 0.95, 0.8, 30, 0.4),
+    circle('--accent-blue', 0.95, 0.9, 0.55),
   ],
   /* Yellow and amber. */
   'poll': [
@@ -95,12 +95,12 @@ const SHAPES: Record<string, ShapeSpec[]> = {
   /* Orange and indigo. */
   'exercise': [
     square('--warning-600', 0.15, 0.1, 0.85, 15, 0.35),
-    circle('--certificate-quiz', 0.2, 0.9, 0.95),
+    circle('--accent-indigo', 0.2, 0.9, 0.95),
     circle('--warning-600', 0.45, 0.0, 0.5),
   ],
   /* Indigo and peach, all along the top. */
   'lesson-quiz': [
-    circle('--certificate-quiz', 0.5, -0.05, 1.0),
+    circle('--accent-indigo', 0.5, -0.05, 1.0),
     square('--warning-200', 0.3, -0.05, 0.85, 10, 0.45),
     circle('--warning-200', 0.9, 0.05, 0.6),
   ],

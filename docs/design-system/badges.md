@@ -196,12 +196,12 @@ Not in the Library Badge component. They follow the same box and typography; tre
 
 | Type | Fill | Text token | Light | Dark | Icon | Default label | Source |
 |------|------|------------|-------|------|------|---------------|--------|
-| **Quiz** | `var(--quiz-background)` Certificate-quiz @ 16% | `--text-quiz` | `#6368DB` | `#FFDBAF` | custom `LessonQuiz` via `customIcon` | Quiz Required | lesson/assessment cards |
-| **Scheduled** | `rgba(42, 144, 216, 0.16)` Course-assessments @ 16% | `--course-assessments` | `#2A90D8` | `#2A90D8` | none | Scheduled | Figma `9200:58569` (enrolment not yet open) |
+| **Quiz** | `var(--quiz-background)` Accent-indigo @ 16% | `--text-quiz` | `#6368DB` | `#FFDBAF` | custom `LessonQuiz` via `customIcon` | Quiz Required | lesson/assessment cards |
+| **Scheduled** | `var(--accent-blue-tint)` Accent-blue @ 16% | `--accent-blue` | `#2A90D8` | `#2A90D8` | none | Scheduled | Figma `9200:58569` (enrolment not yet open) |
 
 ```css
 .badge--quiz       { background: var(--quiz-background);     color: var(--text-quiz); }
-.badge--scheduled  { background: rgba(42, 144, 216, 0.16);   color: var(--course-assessments); }
+.badge--scheduled  { background: var(--accent-blue-tint);   color: var(--accent-blue); }
 ```
 
 ## States
@@ -216,7 +216,7 @@ A badge without a ✕ is read-only and has no hover.
 
 ## Tokens
 
-`--space-xss`, `--space-sm`, `--space-xs`, `--space-s`, `--radius-full`, `--radius-xs`; text `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`, `--neutral-25`, `--text-quiz`, `--course-assessments`; fills `--input-background`, `--danger-400`, `--quiz-background`; focus `--focus-ring`. Values per type and mode are in the Variants tables.
+`--space-xss`, `--space-sm`, `--space-xs`, `--space-s`, `--radius-full`, `--radius-xs`; text `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`, `--neutral-25`, `--text-quiz`, `--accent-blue`; fills `--input-background`, `--danger-400`, `--quiz-background`; focus `--focus-ring`. Values per type and mode are in the Variants tables.
 
 ## Accessibility
 

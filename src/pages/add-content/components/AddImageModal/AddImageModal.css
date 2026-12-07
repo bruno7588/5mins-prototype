@@ -403,11 +403,11 @@
 }
 
 .aim-generate-card:hover {
-  border-color: var(--blaze-quiz);
+  border-color: var(--ai);
 }
 
 .aim-generate-card:focus-visible {
-  outline: 2px solid var(--blaze-quiz);
+  outline: 2px solid var(--ai);
   outline-offset: 2px;
 }
 

@@ -39,7 +39,7 @@ import '../programs/ProgramsAdmin.css' // .programs-layout shell
 import './ContentHub.css'
 
 /* Function icons (Figma 3649:70426): 40px, Blaze purple, Linear. */
-const ICON = { size: 40, color: 'var(--blaze-quiz)', variant: 'Linear' as const }
+const ICON = { size: 40, color: 'var(--accent-violet)', variant: 'Linear' as const }
 const FUNCTION_ICONS: Record<FunctionIconKey, ReactNode> = {
   leadership: <Profile2User {...ICON} />,
   compliance: <Judge {...ICON} />,
