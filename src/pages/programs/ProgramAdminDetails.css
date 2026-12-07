@@ -97,7 +97,7 @@
 .pad-cta {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-m);
   flex-shrink: 0;
 }
 

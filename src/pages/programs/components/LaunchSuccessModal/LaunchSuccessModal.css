@@ -92,3 +92,8 @@
   line-height: 1.5;
 }
 
+
+/* 24px from the title and line above to the Track Progress button. */
+.lsm-info + * {
+  margin-top: calc(var(--space-l) - var(--space-m));
+}

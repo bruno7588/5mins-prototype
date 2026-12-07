@@ -80,3 +80,14 @@
   position: fixed;
   z-index: 1060;
 }
+
+/* Disabled: the DS Outlined input's look (input.md, Figma 8974:24610), no hover. */
+.dpf-field:disabled {
+  border-color: var(--border-elevated);
+  background: transparent;
+  cursor: default;
+}
+
+.dpf-field:disabled .dpf-value {
+  color: var(--text-disabled);
+}

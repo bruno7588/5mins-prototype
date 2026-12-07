@@ -18,7 +18,7 @@
 /* ── Header (headers.md Page Header) ─────────────────────────────────────── */
 /* Hero card (Figma 4301:175981). The background is the program's theme (programThemes.ts):
    an onboarding mesh gradient, light or dark with the mode, full width and anchored to the
-   top as it sits in the Figma frame. The page sets --pgp-theme-light / --pgp-theme-dark. */
+   top as it sits in the Figma frame, and covering the card when the video wraps below. The page sets --pgp-theme-light / --pgp-theme-dark. */
 .pgp-header {
   margin-top: var(--space-s); /* 24px below the breadcrumb with the 16px page gap */
   display: flex;
@@ -27,7 +27,7 @@
   gap: var(--space-l);
   padding: var(--space-l);
   border-radius: var(--radius-sm);
-  background: var(--cards-background) var(--pgp-theme-light) center top / 100% auto no-repeat;
+  background: var(--cards-background) var(--pgp-theme-light) center top / cover no-repeat;
   box-shadow: var(--shadow-card);
 }
 
@@ -105,6 +105,12 @@
   gap: var(--space-sm);
 }
 
+/* The same actions at the end of the page, so admins can enrol without scrolling back up. */
+.pgp-cta--end {
+  justify-content: center;
+  padding-top: var(--space-s);
+}
+
 /* ── Body ────────────────────────────────────── */
 .pgp-columns {
   display: flex;
@@ -125,8 +131,9 @@
 /* ── Intro video card ────────────────────────────────────────────────────── */
 /* Intro video: a contained preview. The player's slot is 280px tall, so the frame is
    sized to 16:9 at that height and never letterboxes. */
+/* Beside the text it stays 427px (the text takes the free space); wrapped below, it fills the row. */
 .pgp-video {
-  flex: 0 1 427px;
+  flex: 1 1 427px;
   min-width: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -206,7 +213,7 @@
   padding: var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--input-background);
-  color: var(--text-secondary);
+  color: var(--text-selected);
 }
 
 .pgp-cert__point-text {
@@ -440,21 +447,61 @@
   gap: var(--space-m);
   width: 100%;
   padding: var(--space-m);
+}
+
+/* The course card hovers and clicks as one piece (its lessons included); activity cards stay flat. */
+.pcd-lesson.pgp-course,
+.pgp-course .cfo-row {
+  cursor: pointer;
+}
+
+.pcd-lesson.pgp-activity:hover {
+  background: var(--cards-background);
+}
+
+.pcd-lesson.pgp-course:hover .pcd-lesson__title,
+.pcd-lesson.pgp-activity:hover .pcd-lesson__title {
+  color: var(--text-primary);
+}
+
+.pgp-course__title {
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
   background: none;
-  font-family: inherit;
+  font: inherit;
+  color: inherit;
   text-align: left;
   cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.pcd-lesson.pgp-course .pgp-course__title:hover {
+  color: var(--text-button-hover);
+}
+
+.pgp-course__title:focus-visible,
+.pgp-course__chevron:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Icon-only button: circular hover on the card surface. */
+.pgp-course__chevron {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.pgp-course__chevron:hover {
+  background: var(--cards-background-hover);
 }
 
 .pgp-course__header .pcd-lesson__info {
   gap: var(--space-xs);
-}
-
-.pgp-course__header:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* Lesson icons line up with the course title: card padding, the 64px thumbnail and its gap,
@@ -463,13 +510,14 @@
   padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) + 64px + var(--space-m) - var(--space-sm));
 }
 
-/* Read-only rows: the outline list's hover and pointer belong to rows that open. */
-.pgp-course .cfo-row {
-  cursor: default;
+
+/* Lesson title and icon read as content (text-primary); the type and length line is secondary. */
+.pgp-course .cfo-item--open .cfo-row__title {
+  color: var(--text-primary);
 }
 
-.pgp-course .cfo-row:hover {
-  background: transparent;
+.pgp-course .cfo-item--open .cfo-row__meta {
+  color: var(--text-secondary);
 }
 
 @media (max-width: 720px) {
@@ -479,3 +527,68 @@
   }
 }
 
+
+/* Outcome header hover, as the course card: title in the link-hover colour, chevron in a
+   circular page-hover fill (the header sits on the page background). */
+.pgp-outcome__trigger .pcd-section__chevron {
+  border-radius: var(--radius-full);
+  transition: transform 200ms ease, background-color 150ms;
+}
+
+.pgp-outcome__trigger:hover .pcd-section__name {
+  color: var(--text-button-hover);
+}
+
+.pgp-outcome__trigger:hover .pcd-section__chevron {
+  background: var(--page-background-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pgp-outcome__trigger .pcd-section__chevron {
+    transition: none;
+  }
+}
+
+/* Course metadata as on the learner course card (WorkspaceCourseCard .ws-course-card__meta). */
+.pgp-course__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.pgp-course__metaitem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Lesson rows inside a course card have no hover of their own: the whole card hovers. */
+@media (hover: hover) {
+  .pgp-course .cfo-row:not(:disabled):hover {
+    background: transparent;
+  }
+}
+
+/* A situational test's brief, inside its opened card: lined up with the title, past the art. */
+.pgp-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) + 64px + var(--space-m));
+}
+
+.pgp-brief__label {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Paragraph M regular, text-primary: the brief is content, not metadata. */
+.pgp-brief__text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+}

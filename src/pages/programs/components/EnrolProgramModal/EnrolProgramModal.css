@@ -1,0 +1,40 @@
+/* Enrol people to a program. Shell, stepper, footer and summary come from Enrol people on a
+   course (EnrolCourseModal.css, .ecm-); only the start-date options are new. */
+
+.epm-start-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.epm-summary {
+  max-width: 800px;
+}
+
+.epm-step-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.epm-step-desc {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ecm-field.epm-start-field {
+  gap: var(--space-sm);
+}
+
+/* The date field lines up with the "On a specific date" label, past the radio. */
+.epm-start-options > .dpf {
+  margin-left: var(--space-xl);
+}
+
+/* The Program row has no Edit, so it does not hover. */
+.ecm-summary-row.epm-summary-row--static:hover {
+  background: none;
+}

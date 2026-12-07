@@ -7,7 +7,7 @@ import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
 import Tooltip from '../../components/Tooltip/Tooltip'
 import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import LearnerProgressDrawer from './components/LearnerProgressDrawer/LearnerProgressDrawer'
-import EnrolPeopleDrawer from './components/EnrolPeopleDrawer/EnrolPeopleDrawer'
+import EnrolProgramModal, { enrolledToast } from './components/EnrolProgramModal/EnrolProgramModal'
 import LaunchSuccessModal from './components/LaunchSuccessModal/LaunchSuccessModal'
 import {
   ACTIVITY_LABEL,
@@ -35,11 +35,12 @@ import '../people/People.css' // confirm-modal-* styles
 import './ProgramAdminDetails.css'
 import Button from '@/components/Button/Button'
 import Avatar from '@/components/Avatar/Avatar'
-import AvatarGroup from '@/components/AvatarGroup/AvatarGroup'
 import Tabs from '@/components/Tabs/Tabs'
 import StatTile from '@/components/StatTile/StatTile'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { useDownload } from '@/hooks/useDownload'
+import { PEOPLE } from '@/data/people'
+import { fmtIso } from '@/pages/your-courses/components/EnrolCourseModal/EnrolTimingStep'
 
 const TABS = ['Courses', 'Enrolments', 'Settings']
 const PAGE_SIZE = 10
@@ -276,18 +277,34 @@ function ProgramAdminDetails() {
     download.start('report', `${label === 'Snapshot' ? 'Snapshot' : 'Progress report'} downloaded`)
   }
 
-  const handleEnrol = (summary: string, startDate: string) => {
+  const handleEnrol = (summary: string, startDate: string, personIds: string[]) => {
     const launching = !enrolled
+    // Later enrolments add the people picked as new, not-started learners (anyone already
+    // listed is skipped), so the learner count grows with each enrolment.
+    const [monthDay, year] = fmtIso(startDate).split(', ')
+    const added: Learner[] = launching
+      ? []
+      : PEOPLE.filter((p) => personIds.includes(p.id) && !learners.some((l) => l.name === p.name)).map((p) => ({
+          id: `lrn-${p.id}`,
+          name: p.name,
+          avatar: '',
+          role: p.jobRole,
+          enrolled: { day: `${monthDay},`, year },
+          progress: 0,
+          score: 0,
+          completed: { day: '', year: '' },
+        }))
     setEnrolled(true)
-    // A 5Mins program keeps its first start date; later enrolments add people to it.
-    setProgramStart(fiveMins ? enrolFiveMinsProgram(draft.id, startDate, launching ? LEARNERS.length : 0).startsAt : startDate)
-    setLearners(LEARNERS)
+    // The program keeps its first start date (its Live/Scheduled status); people added
+    // later start on the date chosen in their own enrolment.
+    setProgramStart(fiveMins ? enrolFiveMinsProgram(draft.id, startDate, launching ? LEARNERS.length : added.length).startsAt : startDate)
+    setLearners(launching ? LEARNERS : [...learners, ...added])
     setPage(0)
     setDrawerOpen(false)
     if (launching) {
       setSuccessOpen(true)
     } else {
-      showToast('success', `${summary} enrolled in this program`)
+      showToast('success', enrolledToast(summary, startDate))
     }
   }
 
@@ -339,14 +356,8 @@ function ProgramAdminDetails() {
               <Clock size={16} color="var(--text-tertiary)" variant="Linear" />
               {durationLabel(totalMins)}
             </span>
-            {enrolledCount > 0 && (
-              <AvatarGroup size={24} remaining={enrolledCount - 3}>
-                {[avatar1, avatar2, avatar3].slice(0, enrolledCount).map((src, i) => (
-                  <Avatar key={i} src={src} size={24} />
-                ))}
-              </AvatarGroup>
-            )}
             <span className="pad-meta__item">
+              <Profile size={16} color="var(--text-tertiary)" variant="Linear" />
               {enrolledCount} {enrolledCount === 1 ? 'learner' : 'learners'}
             </span>
             <ProgramStatusBadge status={lifecycle} />
@@ -432,7 +443,7 @@ function ProgramAdminDetails() {
               </div>
             )}
           </div>
-          <Button icon={<Eye size={20} color="currentColor" variant="Linear" />} hierarchy="text" onClick={() => navigate(`/programs/${draft.id}`)}>Preview
+          <Button icon={<Eye size={20} color="currentColor" variant="Linear" />} hierarchy="secondary" onClick={() => navigate(`/programs/${draft.id}`)}>Preview
           </Button>
           <Button onClick={() => setDrawerOpen(true)}>
             Enrol People
@@ -755,12 +766,16 @@ function ProgramAdminDetails() {
         </div>
       </ConfirmModal>
 
-      <EnrolPeopleDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        launched={enrolled}
-        onEnrol={handleEnrol}
-      />
+      {/* Mounted only while open, so every Enrol People starts fresh (as on a course). */}
+      {drawerOpen && (
+        <EnrolProgramModal
+          open
+          onClose={() => setDrawerOpen(false)}
+          programTitle={title}
+          launched={enrolled}
+          onEnrol={handleEnrol}
+        />
+      )}
 
       <LaunchSuccessModal
         open={successOpen}

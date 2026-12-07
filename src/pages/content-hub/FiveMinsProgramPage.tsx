@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowUp2, Award, Clock, Eye, Link21, MedalStar, PlayCircle } from 'iconsax-react'
 import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
@@ -7,13 +7,14 @@ import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Button from '@/components/Button/Button'
 import Collapse from '@/components/Collapse/Collapse'
+import Tooltip from '@/components/Tooltip/Tooltip'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import noResults from '@/assets/empty-state-illustrations/no-results.svg'
 import ScenarioMedia from '@/components/ScenarioMedia/ScenarioMedia'
 import { DEFAULT_PROGRAM_THEME, PROGRAM_THEMES } from '../programs/programThemes'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
-import EnrolPeopleDrawer from '../programs/components/EnrolPeopleDrawer/EnrolPeopleDrawer'
+import EnrolProgramModal, { enrolledToast } from '../programs/components/EnrolProgramModal/EnrolProgramModal'
 import LaunchSuccessModal from '../programs/components/LaunchSuccessModal/LaunchSuccessModal'
 import {
   ACTIVITY_LABEL,
@@ -22,7 +23,6 @@ import {
   getFiveMinsEnrolment,
   getFiveMinsProgram,
   programCounts,
-  parseStartDate,
   type ActivityStep,
   type CourseStep,
   type ProgramOutcome,
@@ -44,11 +44,6 @@ const CERT_DATE = new Date().toLocaleDateString('en-US', { month: 'short', day: 
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-const longDate = (iso: string) =>
-  parseStartDate(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-
-const isFuture = (iso: string) => parseStartDate(iso).getTime() > Date.now()
-
 function activityMeta(step: ActivityStep): string {
   const label = ACTIVITY_LABEL[step.assessmentType]
   if (step.assessmentType === 'situational-test') {
@@ -61,9 +56,27 @@ function activityMeta(step: ActivityStep): string {
 /** One course or activity inside an open outcome, as a course-page lesson card
  *  (ProgramCourseDetails .pcd-lesson). Read-only: 5Mins content is locked. */
 function StepRow({ step }: { step: ProgramStep }) {
+  // A situational test opens, like a course card, to show its brief.
+  if (step.type === 'activity' && step.assessmentType === 'situational-test') {
+    return (
+      <ExpandableCard
+        id={step.id}
+        media={<img className="pcd-sit__art pgp-step__art" src={getAssessmentIllustration(step.assessmentType, 'desktop')} alt="" />}
+        title={step.title}
+        meta={activityMeta(step)}
+        showLabel="Show brief"
+        hideLabel="Hide brief"
+      >
+        <div className="pgp-brief">
+          <span className="pgp-brief__label">Brief</span>
+          <p className="pgp-brief__text">{(step.data as SituationalTestData).brief}</p>
+        </div>
+      </ExpandableCard>
+    )
+  }
   if (step.type === 'activity') {
     return (
-      <article className="pcd-lesson">
+      <article className="pcd-lesson pgp-activity">
         <img
           className="pcd-sit__art pgp-step__art"
           src={getAssessmentIllustration(step.assessmentType, 'desktop')}
@@ -93,41 +106,88 @@ function courseOutline(course: CourseStep) {
   return items
 }
 
-/** A course card that opens, inside the same card, to its lessons. Read-only: 5Mins content is locked. */
-function CourseRow({ course }: { course: CourseStep }) {
+/** A card that opens, inside itself, to more detail: a course's lessons, a situational test's brief.
+ *  The whole card hovers and opens; the title and chevron are the keyboard controls, and their
+ *  clicks bubble up to the card, so they have no handler of their own. Read-only: 5Mins content is locked. */
+function ExpandableCard({
+  id,
+  media,
+  title,
+  meta,
+  showLabel,
+  hideLabel,
+  children,
+}: {
+  id: string
+  media: ReactNode
+  title: string
+  meta: ReactNode
+  showLabel: string
+  hideLabel: string
+  children: ReactNode
+}) {
   const [open, setOpen] = useState(false)
-  const panelId = `pgp-course-${course.id}`
+  const panelId = `pgp-card-${id}`
+  const chevronLabel = open ? hideLabel : showLabel
   return (
-    <article className="pcd-lesson pgp-course">
-      <button
-        type="button"
-        className="pgp-course__header"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <div className="pcd-lesson__thumb pgp-step__thumb">{course.thumbnail && <img src={course.thumbnail} alt="" />}</div>
+    <article className="pcd-lesson pgp-course" onClick={() => setOpen((o) => !o)}>
+      <div className="pgp-course__header">
+        {media}
         <div className="pcd-lesson__info">
-          <h5 className="pcd-lesson__title">{course.title}</h5>
-          <span className="pcd-lesson__metatext">
-            {plural(course.lessonCount, 'lesson')} · {durationLabel(course.durationMinutes)}
-          </span>
+          <h5 className="pcd-lesson__title">
+            <button type="button" className="pgp-course__title" aria-expanded={open} aria-controls={panelId}>
+              {title}
+            </button>
+          </h5>
+          <span className="pcd-lesson__metatext pgp-course__meta">{meta}</span>
         </div>
-        <span className={`pcd-section__chevron${open ? '' : ' pcd-section__chevron--closed'}`}>
-          <ArrowUp2 size={20} color="var(--text-secondary)" variant="Linear" />
-        </span>
-      </button>
+        <Tooltip text={chevronLabel} position="Top" icon={false}>
+          <button type="button" className="pgp-course__chevron" aria-label={chevronLabel} aria-expanded={open} aria-controls={panelId}>
+            <span className={`pcd-section__chevron${open ? '' : ' pcd-section__chevron--closed'}`}>
+              <ArrowUp2 size={20} color="var(--text-secondary)" variant="Linear" />
+            </span>
+          </button>
+        </Tooltip>
+      </div>
       <Collapse open={open}>
-        {/* The Course Outline list (CourseOutlineList, .cfo-), read-only: no row opens. */}
-        <ol className="cfo-list pgp-course__lessons" id={panelId}>
+        <div id={panelId}>{children}</div>
+      </Collapse>
+    </article>
+  )
+}
+
+function CourseRow({ course }: { course: CourseStep }) {
+  return (
+    <ExpandableCard
+      id={course.id}
+      media={<div className="pcd-lesson__thumb pgp-step__thumb">{course.thumbnail && <img src={course.thumbnail} alt="" />}</div>}
+      title={course.title}
+      meta={
+        // Learner course card metadata (WorkspaceCourseCard): play + lessons, clock + time.
+        <>
+          <span className="pgp-course__metaitem">
+            <PlayCircle size={16} color="var(--text-secondary)" variant="Linear" />
+            {plural(course.lessonCount, 'lesson')}
+          </span>
+          <span className="pgp-course__metaitem">
+            <Clock size={16} color="var(--text-secondary)" variant="Linear" />
+            {durationLabel(course.durationMinutes)}
+          </span>
+        </>
+      }
+      showLabel="Show lessons"
+      hideLabel="Hide lessons"
+    >
+      {/* The Course Outline list (CourseOutlineList, .cfo-), read-only: no row opens. */}
+      <ol className="cfo-list pgp-course__lessons">
           {courseOutline(course).map((l) => (
             <li key={l.id} className="cfo-item cfo-item--open">
               <div className="cfo-row">
                 <span className="cfo-row__icon" aria-hidden="true">
                   {l.kind === 'lesson' ? (
-                    <PlayCircle size={16} color="var(--text-secondary)" variant="Bold" />
+                    <PlayCircle size={16} color="var(--text-primary)" variant="Bold" />
                   ) : (
-                    <AssessmentIcon size={16} color="var(--text-secondary)" variant="Bold" />
+                    <AssessmentIcon size={16} color="var(--text-primary)" variant="Bold" />
                   )}
                 </span>
                 <span className="cfo-row__info">
@@ -137,9 +197,8 @@ function CourseRow({ course }: { course: CourseStep }) {
               </div>
             </li>
           ))}
-        </ol>
-      </Collapse>
-    </article>
+      </ol>
+    </ExpandableCard>
   )
 }
 
@@ -227,15 +286,13 @@ function FiveMinsProgramPage() {
       return next
     })
 
-  const handleEnrol = (summary: string, startDate: string) => {
+  const handleEnrol = (summary: string, startDate: string, personIds: string[]) => {
     const first = !enrolment
-    setEnrolment(enrolFiveMinsProgram(program.id, startDate, first ? ENROLLED_HEADCOUNT : 0))
+    setEnrolment(enrolFiveMinsProgram(program.id, startDate, first ? ENROLLED_HEADCOUNT : personIds.length))
     setDrawerOpen(false)
     if (first) setSuccessOpen(true)
-    else show('success', `${summary} enrolled in this program`)
+    else show('success', enrolledToast(summary, startDate))
   }
-
-  const scheduled = enrolment ? isFuture(enrolment.startsAt) : false
 
   /** The page actions, shown in the header and again at the end of the page. */
   const counts = programCounts(program)
@@ -405,27 +462,26 @@ function FiveMinsProgramPage() {
                   </div>
                 </section>
               )}
+              <div className="pgp-cta pgp-cta--end">{actions}</div>
             </div>
           </div>
         </div>
       </main>
 
-      <EnrolPeopleDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        launched={!!enrolment}
-        onEnrol={handleEnrol}
-      />
+      {/* Mounted only while open, so every Enrol People starts fresh (as on a course). */}
+      {drawerOpen && (
+        <EnrolProgramModal
+          open
+          onClose={() => setDrawerOpen(false)}
+          programTitle={program.title}
+          launched={!!enrolment}
+          onEnrol={handleEnrol}
+        />
+      )}
 
       <LaunchSuccessModal
         open={successOpen}
         onClose={() => setSuccessOpen(false)}
-        title={`${program.title} is ${scheduled ? 'scheduled' : 'live'}`}
-        sub={
-          enrolment && scheduled
-            ? `It starts on ${longDate(enrolment.startsAt)}. You can change release and due dates in Your Programs.`
-            : 'Learners can start now. You can change release and due dates in Your Programs.'
-        }
         onTrackProgress={() => navigate(`/programs/${program.id}/overview`, { state: { tab: 'Enrolments' } })}
       />
 

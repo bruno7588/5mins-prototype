@@ -21,6 +21,8 @@ interface DatePickerFieldProps {
   /** Shows the DS Error state (calendar.md): error border, warning icon before
       the calendar icon, and this text as the helper line below the field. */
   error?: string
+  /** Outlined-input Disabled look (input.md): muted value and icon, not clickable. */
+  disabled?: boolean
 }
 
 const formatDisplay = (iso: string) => {
@@ -47,6 +49,7 @@ function DatePickerField({
   maxDate,
   minDate,
   error,
+  disabled = false,
 }: DatePickerFieldProps) {
   const helperId = useId()
   const [open, setOpen] = useState(false)
@@ -127,6 +130,7 @@ function DatePickerField({
       <button
         type="button"
         className={`dpf-field${open ? ' dpf-field--active' : ''}${error ? ' dpf-field--error' : ''}`}
+        disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={ariaLabel}
@@ -137,7 +141,7 @@ function DatePickerField({
         <span className={`dpf-value${display ? '' : ' dpf-value--placeholder'}`}>{display || placeholder}</span>
         <span className="dpf-icons">
           {error && <Danger size={20} color="var(--text-error)" variant="Linear" />}
-          <Calendar size={20} color="var(--text-primary)" variant="Linear" />
+          <Calendar size={20} color={disabled ? 'var(--text-disabled)' : 'var(--text-primary)'} variant="Linear" />
         </span>
       </button>
       {error && (
