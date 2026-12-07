@@ -31,8 +31,13 @@ interface SideDrawerProps {
   /** Start below the course builder's page header (`--page-header-offset`) so
       its title and CTAs stay visible. */
   belowPageHeader?: boolean
+  /** Set false so a press on the backdrop does nothing; only the X and the footer close it.
+      Use it when the drawer holds unsaved work that a stray click would lose. */
+  closeOnBackdrop?: boolean
   /** Mount without the slide and fade, when one drawer hands off to another in place. */
   instant?: boolean
+  /** Panel width: default 720px; wide 900px for drawers that hold a wide table (Events attendance, invite picker). */
+  size?: 'default' | 'wide'
   /** Extra class on the panel, for page-level layout of the body. */
   className?: string
   /** Extra class on the scrolling body. */
@@ -55,6 +60,8 @@ function SideDrawer({
   ariaLabel,
   belowPageHeader = false,
   instant = false,
+  size = 'default',
+  closeOnBackdrop = true,
   className,
   bodyClassName,
   children,
@@ -105,12 +112,12 @@ function SideDrawer({
          panel instead would also stop the document listeners that close a
          portalled menu when you click outside it. */
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (closeOnBackdrop && e.target === e.currentTarget) onClose()
       }}
     >
       <aside
         ref={panelRef}
-        className={['ds-drawer', className].filter(Boolean).join(' ')}
+        className={['ds-drawer', size === 'wide' && 'ds-drawer--wide', className].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

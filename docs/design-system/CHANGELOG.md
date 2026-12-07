@@ -319,6 +319,7 @@ Add new entries here, not in the docs.
 
 ## [overlays.md](overlays.md)
 
+- 2026-12-07: SideDrawer gains `size="wide"` (900px) for drawers with a wide table; first used by the Events Mark Attendance and Invite Learners drawers, matching the Figma Events file (~900px). 720px stays the default. SideDrawer also gains `closeOnBackdrop` (default true); Mark Attendance sets it false so a backdrop click cannot drop unsaved marks.
 - 2026-11-10: Shared `SideDrawer` component (`src/components/SideDrawer`) and every side drawer migrated to it (about 30). Drawers lose per-drawer shadows and hand-built close buttons; all are 720px, close on X and backdrop, never Escape, slide 300ms in and out. `useOverlayA11y` no longer fights a dialog stacked on top for Tab.
 - 2026-10-22: (Bruno's ruling): a Side Drawer does **not** close on Escape; only its Close (×), backdrop click and footer buttons close it. Escape still closes menus, tooltips and pickers inside it. Removed from every right-hand drawer; Modals keep Escape.
 - 2026-10-14: Figma Dialog buttons swapped from an orphaned old Buttons set to the current Buttons set (labels kept).

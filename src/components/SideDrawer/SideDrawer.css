@@ -24,6 +24,11 @@
   animation: ds-drawer-slide-in 300ms ease-in-out;
 }
 
+/* Wide drawer (900px, Figma Events drawers): only for a body that holds a wide table. */
+.ds-drawer--wide {
+  width: 900px;
+}
+
 .ds-drawer--closing { animation: ds-drawer-fade-out 300ms ease-out forwards; }
 .ds-drawer--closing .ds-drawer { animation: ds-drawer-slide-out 300ms ease-in-out forwards; }
 

@@ -90,6 +90,8 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 
 **Do**
 - Make it 720px wide, full height, with `role="dialog"` and `aria-modal="true"`.
+- Use `size="wide"` (900px) only when the body holds a wide table that does not fit 720px, e.g. the Events Mark Attendance and Invite Learners drawers. Everything else stays 720px.
+- Pass `closeOnBackdrop={false}` when a stray click would lose unsaved work (e.g. Mark Attendance); the X and the footer then close it.
 - Build it with `SideDrawer`: it puts the `CloseButton` top-right, closes on backdrop press, and ignores Escape. Escape still closes menus, tooltips and pickers inside the drawer.
 - Pin the footer: a divider, then the filled primary button followed by the Tertiary Cancel.
 - Open confirmations from a drawer with `ConfirmModal`; its overlay sits above drawers.
@@ -98,7 +100,7 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 - Don't give the drawer a radius or a shadow; it sits flush with the viewport edge.
 - Don't hard-code the panel colour; use `var(--page-background)`.
 
-**Canonical spec:** width 720px; height 100vh; padding `var(--space-ml)` (20px) top and bottom, `var(--space-l)` (24px) sides; gap `var(--space-ml)` (20px); no radius, no shadow; surface `var(--page-background)`; footer gap `var(--space-m)` (16px).
+**Canonical spec:** width 720px (`size="wide"`: 900px); height 100vh; padding `var(--space-ml)` (20px) top and bottom, `var(--space-l)` (24px) sides; gap `var(--space-ml)` (20px); no radius, no shadow; surface `var(--page-background)`; footer gap `var(--space-m)` (16px).
 
 ### Bottom Sheet (mobile)
 
