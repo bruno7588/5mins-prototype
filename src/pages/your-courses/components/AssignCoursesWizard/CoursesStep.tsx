@@ -300,7 +300,7 @@ function CoursesStep({ courses, onChange, statusFor, included = [], onToggleIncl
                     {c.name}
                   </a>
                 </div>
-                {cell(c, i, 'enrolment', enrolmentSummary(c, i))}
+                {cell(c, i, 'enrolment', enrolmentSummary(c, offsets[i]))}
                 {cell(c, i, 'due', dueSummary(c, offsets[i]))}
                 {cell(c, i, 'repeat', repeatSummary(c))}
               </div>

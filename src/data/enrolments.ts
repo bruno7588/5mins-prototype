@@ -77,7 +77,9 @@ export function recordEnrolments(pairs: { personId: string; courseId: string }[]
   const byId = new Map(PEOPLE.map((p) => [p.id, p]))
   const now = new Date().toISOString()
   pairs.forEach(({ personId, courseId }) => {
-    const previous = enrolmentStatus(byId.get(personId)!, courseId)
+    // A profile person (e.g. person-m5) is not in the seeded list, so they have no seeded status.
+    const person = byId.get(personId)
+    const previous = person ? enrolmentStatus(person, courseId) : 'none'
     if (previous !== 'none') history.push({ personId, courseId, status: previous, archivedAt: now })
     launched.set(key(personId, courseId), 'not-started')
   })

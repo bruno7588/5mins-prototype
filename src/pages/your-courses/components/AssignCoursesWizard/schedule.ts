@@ -37,14 +37,13 @@ export interface CellSummary {
   desc?: string
 }
 
-/** The cell names the delay rather than a date: course 1 counts from assignment,
- *  later courses from the previous course's start. */
-export function enrolmentSummary(c: AssignCourse, index: number): CellSummary {
+/** Enrolment cell: the rule, then the date it works out to, so a chain of delayed
+ *  courses reads as real start dates rather than offsets to add up. */
+export function enrolmentSummary(c: AssignCourse, offset: number): CellSummary {
   if (c.enrolment.kind === 'immediate') {
     return { title: 'Immediate', desc: 'Starts today' }
   }
-  const days = plural(c.enrolment.days, 'day')
-  return { title: `After ${days}`, desc: `${days} after ${index === 0 ? 'assignment' : 'previous course'}` }
+  return { title: `After ${plural(c.enrolment.days, 'day')}`, desc: `Starts ${fmtDate(offset)}` }
 }
 
 export function dueSummary(c: AssignCourse, offset: number): CellSummary {
