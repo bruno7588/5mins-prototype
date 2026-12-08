@@ -101,6 +101,27 @@ function RowActionsMenu({
   const [startAligned, setStartAligned] = useState(false)
   /* Measured, to centre the menu under its trigger when `align` asks for it. */
   const [menuWidth, setMenuWidth] = useState(0)
+  /* Set when the keyboard opened the menu: where focus goes once it is on screen. */
+  const focusOnOpen = useRef<'first' | 'last' | null>(null)
+
+  /* The items the arrow keys move through: disabled and inert items are skipped. */
+  const enabledItems = () =>
+    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []).filter(
+      (el) => el.getAttribute('aria-disabled') !== 'true',
+    )
+
+  /* A long menu opens on its search field; a plain menu on its first or last item. */
+  const focusInMenu = (where: 'first' | 'last') => {
+    const input = menuRef.current?.querySelector<HTMLInputElement>('input')
+    if (input && where === 'first') return input.focus()
+    const list = enabledItems()
+    list[where === 'first' ? 0 : list.length - 1]?.focus()
+  }
+
+  const closeMenu = () => {
+    setOpen(false)
+    btnRef.current?.focus()
+  }
 
   useLayoutEffect(() => {
     if (!open) return
@@ -133,7 +154,7 @@ function RowActionsMenu({
       setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') closeMenu()
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -143,9 +164,50 @@ function RowActionsMenu({
     }
   }, [open])
 
+  useEffect(() => {
+    if (!open || !rect || !focusOnOpen.current) return
+    focusInMenu(focusOnOpen.current)
+    focusOnOpen.current = null
+  }, [open, rect])
+
   const handleSelect = (key: string) => {
-    setOpen(false)
+    closeMenu()
     onSelect(key)
+  }
+
+  /* WAI-ARIA menu button: Enter, Space and ArrowDown open on the first item,
+     ArrowUp on the last. When the menu is already open, they move into it. */
+  const onTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const where = e.key === 'ArrowUp' ? 'last' : ['Enter', ' ', 'ArrowDown'].includes(e.key) ? 'first' : null
+    if (!where) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (open) return focusInMenu(where)
+    focusOnOpen.current = where
+    setQuery('')
+    setOpen(true)
+  }
+
+  const onMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const inSearch = (e.target as HTMLElement).tagName === 'INPUT'
+    if (e.key === 'Tab') {
+      /* Tab closes the menu. Focus goes back to the trigger first, so the browser
+         then moves on from there, as if the menu was never in the page. */
+      closeMenu()
+      return
+    }
+    const list = enabledItems()
+    if (list.length === 0) return
+    const i = list.indexOf(document.activeElement as HTMLElement)
+    let next: number
+    if (e.key === 'ArrowDown') next = i < 0 ? 0 : (i + 1) % list.length
+    else if (e.key === 'ArrowUp') next = i < 0 ? list.length - 1 : (i - 1 + list.length) % list.length
+    else if (e.key === 'Home' && !inSearch) next = 0
+    else if (e.key === 'End' && !inSearch) next = list.length - 1
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+    list[next].focus()
   }
 
   return (
@@ -159,6 +221,9 @@ function RowActionsMenu({
         aria-expanded={open}
         disabled={triggerDisabled}
         aria-busy={triggerDisabled || undefined}
+        onKeyDown={onTriggerKeyDown}
+        /* Space clicks a button on key-up; the key-down above already opened the menu. */
+        onKeyUp={(e) => e.key === ' ' && e.preventDefault()}
         onClick={() => {
           setQuery('')
           setOpen((o) => !o)
@@ -172,6 +237,8 @@ function RowActionsMenu({
           <div
             ref={menuRef}
             role="menu"
+            aria-label={ariaLabel}
+            onKeyDown={onMenuKeyDown}
             className={`ram-menu${menuClassName ? ` ${menuClassName}` : ''}`}
             style={{
               position: 'fixed',

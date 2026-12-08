@@ -31,10 +31,20 @@ const formatDisplay = (iso: string) => {
   return `${d}/${m}/${y}`
 }
 
-const todayISO = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const toISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const todayISO = () => toISO(new Date())
+
+const parseISO = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, (m || 1) - 1, d || 1)
 }
+
+/* The first cell of MiniCalendar's grid for a month: the Monday on or before the 1st. */
+const gridStart = (y: number, m: number) => new Date(y, m, 1 - ((new Date(y, m, 1).getDay() + 6) % 7))
+
+const DAY_MS = 86400000
 
 /**
  * Date field + DS month-grid popover (MiniCalendar). Replaces the native
@@ -57,6 +67,121 @@ function DatePickerField({
   const popRef = useRef<HTMLDivElement>(null)
   const [rect, setRect] = useState<DOMRect | null>(null)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  /* Keyboard support (WAI-ARIA date picker dialog). MiniCalendar owns the month on
+     show, so this field keeps its own copy (`view`), changes it only through the
+     calendar's own month buttons, and finds a day's button by its grid position. */
+  const [view, setView] = useState({ y: 0, m: 0 })
+  /* The day that takes part in the Tab order and gets focus. */
+  const [focusISO, setFocusISO] = useState('')
+  /* Move focus to `focusISO` after the next render (keyboard open or month change). */
+  const moveFocus = useRef(false)
+  /* A month button pressed by the keyboard code, which sets the day itself. */
+  const navByKey = useRef(false)
+
+  const clamp = (iso: string) => (minDate && iso < minDate ? minDate : maxDate && iso > maxDate ? maxDate : iso)
+
+  const openPicker = (fromKeyboard: boolean) => {
+    const start = parseISO(value || todayISO())
+    setView({ y: start.getFullYear(), m: start.getMonth() })
+    setFocusISO(toISO(start))
+    moveFocus.current = fromKeyboard
+    setOpen(true)
+  }
+
+  const closePicker = () => {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+
+  const dayButtons = () => Array.from(popRef.current?.querySelectorAll<HTMLButtonElement>('.mc__day') ?? [])
+
+  /* Give `focusISO` the single Tab stop in the grid, and focus it when asked. If
+     it is disabled, the first enabled day of the month stands in. */
+  useEffect(() => {
+    if (!open || !size) return
+    const days = dayButtons()
+    const index = Math.round((parseISO(focusISO).getTime() - gridStart(view.y, view.m).getTime()) / DAY_MS)
+    let target: HTMLButtonElement | undefined = days[index]
+    if (!target || target.disabled)
+      target = days.find((b) => !b.disabled && !b.classList.contains('mc__day--muted')) ?? days.find((b) => !b.disabled)
+    days.forEach((b) => (b.tabIndex = b === target ? 0 : -1))
+    if (moveFocus.current) {
+      moveFocus.current = false
+      target?.focus()
+    }
+  }, [open, size, view, focusISO])
+
+  /* Track the month the calendar shows: its month buttons are the only way it changes. */
+  const onPopClickCapture = (e: React.MouseEvent) => {
+    const nav = (e.target as Element).closest<HTMLButtonElement>('.mc__nav-btn')
+    if (!nav || nav.disabled) return
+    const delta = nav === popRef.current?.querySelector('.mc__nav-btn') ? -1 : 1
+    const next = new Date(view.y, view.m + delta, 1)
+    setView({ y: next.getFullYear(), m: next.getMonth() })
+    if (navByKey.current) {
+      navByKey.current = false
+      return
+    }
+    /* A pointer or Tab user changed month: the Tab stop follows to the same day. */
+    const day = Math.min(parseISO(focusISO).getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate())
+    setFocusISO(clamp(toISO(new Date(next.getFullYear(), next.getMonth(), day))))
+  }
+
+  const onPopKeyDown = (e: React.KeyboardEvent) => {
+    const pop = popRef.current
+    if (!pop) return
+    if (e.key === 'Tab') {
+      // Modal dialog: Tab cycles through the month buttons and the day Tab stop.
+      const stops = Array.from(pop.querySelectorAll<HTMLButtonElement>('button')).filter((b) => !b.disabled && b.tabIndex >= 0)
+      if (stops.length === 0) return
+      e.preventDefault()
+      const i = stops.indexOf(document.activeElement as HTMLButtonElement)
+      stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus()
+      return
+    }
+    const days = dayButtons()
+    const index = days.indexOf(e.target as HTMLButtonElement)
+    if (index < 0) return
+    const cur = new Date(gridStart(view.y, view.m).getTime() + index * DAY_MS + DAY_MS / 2)
+    const at = (days: number) => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + days)
+    const inMonth = (months: number) => {
+      const last = new Date(cur.getFullYear(), cur.getMonth() + months + 1, 0).getDate()
+      return new Date(cur.getFullYear(), cur.getMonth() + months, Math.min(cur.getDate(), last))
+    }
+    const weekday = (cur.getDay() + 6) % 7
+    const targets: Record<string, () => Date> = {
+      ArrowLeft: () => at(-1),
+      ArrowRight: () => at(1),
+      ArrowUp: () => at(-7),
+      ArrowDown: () => at(7),
+      Home: () => at(-weekday),
+      End: () => at(6 - weekday),
+      PageUp: () => inMonth(-1),
+      PageDown: () => inMonth(1),
+    }
+    if (!targets[e.key]) return
+    e.preventDefault()
+    // Disabled days are never reached: a move past minDate or maxDate stops there.
+    const iso = clamp(toISO(targets[e.key]()))
+    if (iso === toISO(cur)) return
+    const next = parseISO(iso)
+    const delta = next.getFullYear() * 12 + next.getMonth() - (view.y * 12 + view.m)
+    if (delta === 0) {
+      setFocusISO(iso)
+      const target = days[Math.round((next.getTime() - gridStart(view.y, view.m).getTime()) / DAY_MS)]
+      days.forEach((b) => (b.tabIndex = b === target ? 0 : -1))
+      target?.focus()
+      return
+    }
+    if (Math.abs(delta) !== 1) return
+    const nav = pop.querySelectorAll<HTMLButtonElement>('.mc__nav-btn')[delta < 0 ? 0 : 1]
+    if (!nav || nav.disabled) return
+    navByKey.current = true
+    nav.click()
+    setFocusISO(iso)
+    moveFocus.current = true
+  }
 
   useEffect(() => {
     if (!open) return
@@ -72,7 +197,7 @@ function DatePickerField({
       if (e.key !== 'Escape') return
       // Close the calendar only, not the modal, drawer or wizard it sits in.
       e.stopPropagation()
-      setOpen(false)
+      closePicker()
     }
     // Capture phase: a host that stops mousedown from bubbling (a modal panel
     // guarding its scrim) would otherwise hide every click inside it from us.
@@ -128,6 +253,7 @@ function DatePickerField({
   return (
     <div className={`dpf ${className}`.trim()} ref={ref}>
       <button
+        ref={triggerRef}
         type="button"
         className={`dpf-field${open ? ' dpf-field--active' : ''}${error ? ' dpf-field--error' : ''}`}
         disabled={disabled}
@@ -136,7 +262,17 @@ function DatePickerField({
         aria-label={ariaLabel}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? helperId : undefined}
-        onClick={() => setOpen((o) => !o)}
+        /* `detail` is 0 for a click made by Enter or Space: only then does focus
+           move into the grid, so a mouse user sees the picker open as before. */
+        onClick={(e) => (open ? setOpen(false) : openPicker(e.detail === 0))}
+        onKeyDown={(e) => {
+          if (!open || e.key !== 'ArrowDown') return
+          // Opened with the mouse: ArrowDown takes focus into the grid.
+          e.preventDefault()
+          dayButtons()
+            .find((b) => b.tabIndex === 0)
+            ?.focus()
+        }}
       >
         <span className={`dpf-value${display ? '' : ' dpf-value--placeholder'}`}>{display || placeholder}</span>
         <span className="dpf-icons">
@@ -151,14 +287,21 @@ function DatePickerField({
       )}
       {open && rect &&
         createPortal(
-          <div ref={popRef} className="dpf-popover" style={placement()}>
+          <div
+            ref={popRef}
+            className="dpf-popover"
+            style={placement()}
+            onKeyDown={onPopKeyDown}
+            onClickCapture={onPopClickCapture}
+          >
             <MiniCalendar
               value={value || todayISO()}
               maxDate={maxDate}
               minDate={minDate}
               onSelect={(iso) => {
                 onChange(iso)
-                setOpen(false)
+                // Back to the field, for a pick by mouse or keyboard alike.
+                closePicker()
               }}
             />
           </div>,

@@ -61,11 +61,11 @@ describe('duplicateEvent', () => {
 describe('Delivered by display', () => {
   const internalOnly = { ...source, sessions: source.sessions.map(({ providerId: _p, ...rest }) => rest) }
 
-  it('shows Internal, a provider, or the first value plus a count', () => {
+  it('shows Internal, a provider, or every value in full', () => {
     expect(deliveredBySummary(internalOnly)).toBe('Internal')
     expect(deliveredBySummary({ ...source, sessions: [source.sessions[0]] })).toBe('St John Ambulance')
     // Sessions in date order: s1 (Internal) on the 9th, then s2 (St John Ambulance).
-    expect(deliveredBySummary(source)).toBe('Internal, +1')
+    expect(deliveredBySummary(source)).toBe('Internal, St John Ambulance')
   })
 
   it('adds a Delivered by column to Export CSV, with each value once', () => {

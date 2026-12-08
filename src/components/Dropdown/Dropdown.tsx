@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowDown2, Danger } from 'iconsax-react'
 import Button from '../Button/Button'
@@ -107,6 +107,22 @@ function Dropdown({
   const [menuSize, setMenuSize] = useState<{ w: number; h: number } | null>(null)
   /* A searchable menu keeps the width it opened at, so filtering never makes it jump. */
   const openWidth = useRef<number | null>(null)
+  const baseId = useId()
+  const labelId = `${baseId}-label`
+  const valueId = `${baseId}-value`
+  const listId = `${baseId}-list`
+  /* Keyboard position in the open list (index into `navItems`); -1 until the
+     keyboard is used, so a mouse user never sees it. A searchable list keeps focus
+     in its search field and shows this row through aria-activedescendant; any
+     other list moves focus to the row itself. */
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const navRef = useRef<{ id: string; select: () => void }[]>([])
+
+  const close = () => {
+    setIsActive(false)
+    setActiveIndex(-1)
+    triggerRef.current?.focus()
+  }
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -122,6 +138,7 @@ function Dropdown({
   useLayoutEffect(() => {
     if (!isActive) {
       setMenuSize(null)
+      setActiveIndex(-1)
       setQuery('')
       openWidth.current = null
       return
@@ -196,6 +213,112 @@ function Dropdown({
       ? !allChosen && (!summaryLabel || pickedOptions.length === 0)
       : !selected
 
+  /* The rows the arrow keys move through, in screen order; disabled rows are skipped. */
+  const pickOne = (v: string) => {
+    onChange?.(v)
+    close()
+  }
+  const navItems: { id: string; value?: string; select: () => void }[] = [
+    ...(multiple && allLabel ? [{ id: `${baseId}-all`, select: () => onChangeValues?.([]) }] : []),
+    ...visibleOptions.flatMap((opt, i) =>
+      opt.disabled
+        ? []
+        : [{ id: `${baseId}-o${i}`, value: opt.value, select: () => (multiple ? toggle(opt.value) : pickOne(opt.value)) }],
+    ),
+  ]
+  navRef.current = navItems
+  const activeId = activeIndex >= 0 ? navItems[activeIndex]?.id : undefined
+
+  /* WAI-ARIA listbox: the keyboard opens the list on the selected row (else the first). */
+  const openWithKeyboard = () => {
+    const current = multiple ? (allChosen ? undefined : picked[0]) : value
+    setActiveIndex(Math.max(0, navItems.findIndex((item) => item.value !== undefined && item.value === current)))
+    setIsActive(true)
+  }
+
+  // A new search starts the keyboard position again at the first match.
+  useEffect(() => {
+    setActiveIndex((i) => (i >= 0 ? 0 : i))
+  }, [query])
+
+  /* Move focus (or, in a searchable list, the highlight) to the keyboard position
+     once the menu is on screen; it renders hidden until it is measured. */
+  useEffect(() => {
+    if (!isActive || !menuSize || activeIndex < 0) return
+    const id = navRef.current[activeIndex]?.id
+    const row = id ? document.getElementById(id) : null
+    if (searchable) {
+      const input = menuRef.current?.querySelector('input')
+      if (!input) return
+      if (document.activeElement !== input) input.focus()
+      input.setAttribute('aria-controls', listId)
+      if (id) input.setAttribute('aria-activedescendant', id)
+      else input.removeAttribute('aria-activedescendant')
+      row?.scrollIntoView({ block: 'nearest' })
+    } else {
+      row?.focus()
+    }
+  }, [isActive, menuSize, activeIndex, query, searchable, listId])
+
+  // Escape closes the list only, not the modal or drawer it sits in.
+  useEffect(() => {
+    if (!isActive) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      close()
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [isActive])
+
+  const onTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (readOnly || !['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) return
+    e.preventDefault()
+    openWithKeyboard()
+  }
+
+  const onMenuKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    const inSearch = (e.target as HTMLElement).tagName === 'INPUT'
+    const last = navItems.length - 1
+    if (e.key === 'Tab') {
+      /* Tab moves on to the footer link or a row's action button; past the last of
+         them it closes the list. Focus goes back to the trigger first, so the browser
+         then moves on from there (Shift+Tab stops on the trigger). */
+      const menu = menuRef.current
+      const here = document.activeElement
+      if (!menu || !here) return
+      const stops = Array.from(menu.querySelectorAll<HTMLElement>('button, input, [tabindex]')).filter(
+        (el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled,
+      )
+      const more = e.shiftKey
+        ? stops.some((el) => el.compareDocumentPosition(here) & Node.DOCUMENT_POSITION_FOLLOWING)
+        : stops.some((el) => here.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+      if (more) return
+      if (e.shiftKey) e.preventDefault()
+      close()
+      return
+    }
+    let next: number
+    if (e.key === 'ArrowDown') next = Math.min(last, activeIndex + 1)
+    else if (e.key === 'ArrowUp') next = Math.max(0, activeIndex - 1)
+    else if (e.key === 'Home' && !inSearch) next = 0
+    else if (e.key === 'End' && !inSearch) next = last
+    else if (e.key === 'Enter' && inSearch && activeId) {
+      e.preventDefault()
+      navItems[activeIndex].select()
+      return
+    } else return
+    e.preventDefault()
+    e.stopPropagation()
+    if (last < 0) return
+    /* Set it even when it does not change, so focus comes back to the row after
+       a Tab to the footer link. */
+    if (next === activeIndex)
+      (searchable ? menuRef.current?.querySelector('input') : document.getElementById(navItems[next].id))?.focus()
+    setActiveIndex(next)
+  }
+
   return (
     <div
       ref={ref}
@@ -209,7 +332,7 @@ function Dropdown({
         .join(' ')}
     >
       {label && (
-        <label className={`dropdown-label${readOnly ? ' is-disabled' : error ? ' is-error' : ''}`}>{label}</label>
+        <label id={labelId} className={`dropdown-label${readOnly ? ' is-disabled' : error ? ' is-error' : ''}`}>{label}</label>
       )}
 
       <button
@@ -220,18 +343,21 @@ function Dropdown({
           .join(' ')}
         aria-haspopup="listbox"
         aria-expanded={isActive}
+        aria-controls={isActive ? listId : undefined}
+        /* Named by the visible label, then the value it shows. */
+        aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
         aria-multiselectable={multiple || undefined}
         aria-disabled={readOnly}
         disabled={readOnly}
         onClick={() => !readOnly && setIsActive((o) => !o)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setIsActive(false)
-        }}
+        onKeyDown={onTriggerKeyDown}
+        /* Space clicks a button on key-up; the key-down above already opened the list. */
+        onKeyUp={(e) => e.key === ' ' && e.preventDefault()}
       >
         {(iconLeft || (!multiple && !triggerText && selected?.icon)) && (
           <span className="dropdown-trigger-leading">{iconLeft ?? selected?.icon}</span>
         )}
-        <span className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}`}>{triggerLabel}</span>
+        <span id={valueId} className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}`}>{triggerLabel}</span>
         {error && (
           <Danger size={size === 'sm' ? 16 : 20} color="var(--text-error)" variant="Bold" className="dropdown-error-icon" aria-hidden="true" />
         )}
@@ -244,14 +370,24 @@ function Dropdown({
       </button>
 
       {isActive && rect && createPortal(
-        <ul ref={menuRef} className={`dropdown-menu ${menuClassName}`.trim()} role="listbox" style={menuStyle()}>
+        <ul
+          ref={menuRef}
+          id={listId}
+          className={`dropdown-menu ${menuClassName}`.trim()}
+          role="listbox"
+          aria-labelledby={label ? labelId : undefined}
+          aria-multiselectable={multiple || undefined}
+          style={menuStyle()}
+          onKeyDown={onMenuKeyDown}
+        >
           {multiple && allLabel && (
             <li>
               <div
+                id={`${baseId}-all`}
                 role="option"
                 aria-selected={picked.length === 0}
-                tabIndex={0}
-                className={`dropdown-option dropdown-option--all${picked.length === 0 ? ' is-selected' : ''}`}
+                tabIndex={-1}
+                className={`dropdown-option dropdown-option--all${picked.length === 0 ? ' is-selected' : ''}${activeId === `${baseId}-all` && searchable ? ' is-highlighted' : ''}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onChangeValues?.([])}
                 onKeyDown={(e) => {
@@ -281,12 +417,14 @@ function Dropdown({
           {searchable && visibleOptions.length === 0 && (
             <li className="dropdown-empty">{emptyText ? emptyText(query.trim()) : 'No results'}</li>
           )}
-          {visibleOptions.map((opt) => {
+          {visibleOptions.map((opt, i) => {
+            const optionId = `${baseId}-o${i}`
             const isSelected = multiple ? isPicked(opt.value) : opt.value === value
             const optionClass = [
               'dropdown-option',
               isSelected && 'is-selected',
               opt.disabled && 'is-disabled',
+              searchable && activeId === optionId && 'is-highlighted',
             ]
               .filter(Boolean)
               .join(' ')
@@ -308,10 +446,11 @@ function Dropdown({
               return (
                 <li key={opt.value}>
                   <div
+                    id={optionId}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={opt.disabled || undefined}
-                    tabIndex={opt.disabled ? -1 : 0}
+                    tabIndex={-1}
                     className={`${optionClass} dropdown-option--check`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => !opt.disabled && toggle(opt.value)}
@@ -335,16 +474,16 @@ function Dropdown({
             if (radio) {
               const pick = () => {
                 if (opt.disabled) return
-                onChange?.(opt.value)
-                setIsActive(false)
+                pickOne(opt.value)
               }
               return (
                 <li key={opt.value}>
                   <div
+                    id={optionId}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={opt.disabled || undefined}
-                    tabIndex={opt.disabled ? -1 : 0}
+                    tabIndex={-1}
                     className={`${optionClass} dropdown-option--check dropdown-option--radio`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={pick}
@@ -368,16 +507,16 @@ function Dropdown({
               const { action } = opt
               const pick = () => {
                 if (opt.disabled) return
-                onChange?.(opt.value)
-                setIsActive(false)
+                pickOne(opt.value)
               }
               return (
                 <li key={opt.value}>
                   <div
+                    id={optionId}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={opt.disabled || undefined}
-                    tabIndex={opt.disabled ? -1 : 0}
+                    tabIndex={-1}
                     className={`${optionClass} dropdown-option--action`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={pick}
@@ -412,16 +551,17 @@ function Dropdown({
             return (
               <li key={opt.value}>
                 <button
+                  id={optionId}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={isSelected}
                   disabled={opt.disabled}
                   className={optionClass}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     if (opt.disabled) return
-                    onChange?.(opt.value)
-                    setIsActive(false)
+                    pickOne(opt.value)
                   }}
                 >
                   {text}

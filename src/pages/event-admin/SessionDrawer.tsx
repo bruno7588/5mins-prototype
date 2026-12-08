@@ -43,7 +43,7 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
   }, [draft, event.sessions, session])
 
   const online = event.delivery === 'online'
-  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft)
+  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft, session?.providerId)
   const nextName = `Session ${event.sessions.length + 1}`
 
   const save = () => {
@@ -83,6 +83,7 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
           value={draft}
           onChange={setDraft}
           online={online}
+          savedProviderId={session?.providerId}
           startError={clash ? `This overlaps with ${clash.name}` : undefined}
         />
       </div>

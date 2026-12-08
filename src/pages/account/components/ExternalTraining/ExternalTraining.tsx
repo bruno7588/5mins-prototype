@@ -24,6 +24,7 @@ import {
   type ExternalCourse,
   type ExternalProvider,
 } from '@/data/externalTraining'
+import { useEventsState } from '@/data/events'
 import CourseDrawer from './CourseDrawer'
 import ProviderModal from './ProviderModal'
 import BulkUploadCoursesDrawer from './BulkUploadCoursesDrawer'
@@ -62,6 +63,10 @@ function ExternalTraining() {
 
   const courseRecords = (id: string) => records.filter((r) => r.courseId === id).length
   const providerRecords = (id: string) => records.filter((r) => r.providerId === id).length
+  // Event sessions record who delivered them (DES-379): a provider in use can't be deleted either.
+  const { events } = useEventsState()
+  const providerSessions = (id: string) =>
+    events.reduce((n, e) => n + e.sessions.filter((s) => s.providerId === id).length, 0)
   const providerCourses = (id: string) => courses.filter((c) => c.providerIds.includes(id)).length
   const providerName = (id: string) => providers.find((p) => p.id === id)?.name ?? ''
 
@@ -86,8 +91,10 @@ function ExternalTraining() {
      (management review 2026-11-12: archive was hidden inside the delete flow). Delete is
      last; with training records it stays greyed and its line says to archive instead. */
   const recordCount = (n: number) => `${n} training record${n === 1 ? '' : 's'}`
-  const menuFor = (thing: 'course' | 'provider', archived: boolean, records: number): RowMenuItem[] => {
-    const why = `This ${thing} has ${recordCount(records)}, so it can't be deleted. Archive it instead.`
+  const menuFor = (thing: 'course' | 'provider', archived: boolean, records: number, sessions = 0): RowMenuItem[] => {
+    const why = records
+      ? `This ${thing} has ${recordCount(records)}, so it can't be deleted. Archive it instead.`
+      : `This ${thing} delivers ${sessions} event session${sessions === 1 ? '' : 's'}, so it can't be deleted. Archive it instead.`
     return [
       {
         key: 'edit',
@@ -104,8 +111,8 @@ function ExternalTraining() {
         description: 'Permanently remove it from the approved list',
         icon: <Trash size={20} color="currentColor" variant="Linear" />,
         danger: true,
-        disabled: records > 0,
-        title: records ? why : undefined,
+        disabled: records > 0 || sessions > 0,
+        title: records || sessions ? why : undefined,
       },
     ]
   }
@@ -207,7 +214,7 @@ function ExternalTraining() {
       render: (p) => (
         <RowActionsMenu
           ariaLabel={`Actions for ${p.name}`}
-          items={menuFor('provider', p.archived, providerRecords(p.id))}
+          items={menuFor('provider', p.archived, providerRecords(p.id), providerSessions(p.id))}
           onSelect={(key) => onProviderAction(key, p)}
         />
       ),

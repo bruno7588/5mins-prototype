@@ -124,8 +124,9 @@ function EventsList() {
       <main className="eva-main">
         <header className="eva-list-header">
           <h2 className="eva-list-title">Events</h2>
-          {events.length > 0 && (
-            <div className="eva-list-header__actions">
+          {/* Create Event stays in the header when the list is empty, so online is offered too. */}
+          <div className="eva-list-header__actions">
+            {events.length > 0 && (
               <Button
                 hierarchy="tertiary"
                 icon={<CsvIcon size={20} color="currentColor" />}
@@ -143,9 +144,9 @@ function EventsList() {
               >
                 Export CSV
               </Button>
-              <CreateEventMenu />
-            </div>
-          )}
+            )}
+            <CreateEventMenu />
+          </div>
         </header>
         <div className="eva-divider eva-divider--list" aria-hidden="true" />
 
@@ -154,7 +155,6 @@ function EventsList() {
             illustration={<img src={calendarIllustration} alt="" width={72} height={72} />}
             title="No upcoming events!"
             description="To schedule a new event, click Create Event."
-            primaryAction={{ label: 'Create Event', onClick: () => navigate('/manage/events/new?type=in_person') }}
           />
         ) : (
           <div className="eva-sections">

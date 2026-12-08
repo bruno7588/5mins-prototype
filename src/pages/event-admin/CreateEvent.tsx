@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import CloseButton from '@/components/CloseButton/CloseButton'
 import InputInline from '@/components/InputInline/InputInline'
@@ -127,8 +127,19 @@ function CreateEvent() {
     />
   )
 
+  // A new event opens with the cursor in the event name (a duplicate already has one).
+  const titleRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (!draft) titleRef.current?.focus()
+  }, [draft])
+
+  // One event per click: a double-click must not create two (test F3).
+  const [creating, setCreating] = useState(false)
+  const created = useRef(false)
   const create = () => {
-    if (!ready) return
+    if (!ready || created.current) return
+    created.current = true
+    setCreating(true)
     const id = createEvent({
       title: title.trim(),
       description: description.trim(),
@@ -146,11 +157,12 @@ function CreateEvent() {
   return (
     <div className="eva-create" style={accents ? ({ '--eva-create-wash': themeWash(accents, '112.73deg') } as CSSProperties) : undefined}>
       <div className="eva-create__close">
-        <CloseButton variant="fullscreen" ariaLabel="Close" onClick={() => navigate('/manage/events')} />
+        <CloseButton variant="fullscreen" ariaLabel="Close" onClick={() => navigate(source ? `/manage/events/${source.id}` : '/manage/events')} />
       </div>
       <div className="eva-create__column">
         <InputInline
           size="H2"
+          titleRef={titleRef}
           title={title}
           onTitleChange={setTitle}
           titlePlaceholder="Add an event name"
@@ -193,7 +205,15 @@ function CreateEvent() {
                   value={value}
                   onChange={(v) => setSession(i, v)}
                   online={online}
-                  startError={clashes[i] >= 0 ? `This overlaps with ${label(clashes[i])}` : undefined}
+                  /* Duplicate: the date and start the admin must pick show in the error state. */
+                  dateError={draft && !value.date ? 'Select a date.' : undefined}
+                  startError={
+                    clashes[i] >= 0
+                      ? `This overlaps with ${label(clashes[i])}`
+                      : draft && !value.start
+                        ? 'Select a start time.'
+                        : undefined
+                  }
                 />
               </motion.div>
             ))}
@@ -234,7 +254,7 @@ function CreateEvent() {
         <ThemeField value={theme} onChange={setTheme} />
 
         <Tooltip icon={false} text={gap ?? ''} position="Top" disabled={ready} className="eva-create__cta">
-          <Button size="lg" disabled={!ready} onClick={create}>
+          <Button size="lg" disabled={!ready} loading={creating} onClick={create}>
             {kind === 'course' ? 'Create Course Event' : 'Create Event'}
           </Button>
         </Tooltip>

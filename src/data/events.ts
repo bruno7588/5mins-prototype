@@ -210,10 +210,9 @@ export const deliveredBy = (s: EventSession) => (s.providerId && providerById(s.
 /** Each Delivered by value of an event once, in session order. */
 export const deliveredByValues = (e: EventItem) => [...new Set(sortedSessions(e).map(deliveredBy))]
 
-/** Cards and Overview: the first value, plus a count of the others ("St John Ambulance, +1"). */
+/** Overview: every value in full, in session order ("Internal, St John Ambulance"). */
 export function deliveredBySummary(e: EventItem): string {
-  const [first = 'Internal', ...rest] = deliveredByValues(e)
-  return rest.length ? `${first}, +${rest.length}` : first
+  return deliveredByValues(e).join(', ') || 'Internal'
 }
 
 /** ", +2 sessions" style suffixes for cards with more than one session. */

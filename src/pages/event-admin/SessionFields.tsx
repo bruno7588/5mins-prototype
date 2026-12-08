@@ -17,9 +17,11 @@ const TIME_ZONE_OPTIONS = TIME_ZONES.map((tz) => ({ value: tz, label: tz }))
 export type SessionDraft = Omit<EventSession, 'id' | 'name'> & { external?: boolean }
 
 /** Delivered by (DES-379): what still stops this session from saving, if anything. */
-export function providerGap(d: SessionDraft): 'missing' | 'archived' | null {
+export function providerGap(d: SessionDraft, savedProviderId?: string): 'missing' | 'archived' | null {
   if (!d.external) return null
   if (!d.providerId) return 'missing'
+  // An existing session keeps its archived provider; only a new choice must be active.
+  if (d.providerId === savedProviderId) return null
   return providerById(d.providerId)?.archived ? 'archived' : null
 }
 
@@ -70,23 +72,39 @@ interface Props {
   online?: boolean
   /** Error under Start, e.g. "This overlaps with Session 1". */
   startError?: string
+  /** Error under Date, e.g. "Select a date." on a duplicate. */
+  dateError?: string
+  /** Editing a saved session: its provider stays valid even if it is archived now. */
+  savedProviderId?: string
 }
 
 /** Date, start, duration, time zone, location, instructor and Delivered by for one session. */
-function SessionFields({ value, onChange, online = false, startError }: Props) {
+function SessionFields({ value, onChange, online = false, startError, dateError, savedProviderId }: Props) {
   const set = <K extends keyof SessionDraft>(key: K, v: SessionDraft[K]) => onChange({ ...value, [key]: v })
   const radioName = useId()
   const { providers } = useExternalTraining()
   const [providerModal, setProviderModal] = useState(false)
+  // Add Provider starts with the text typed in the provider search.
+  const [providerQuery, setProviderQuery] = useState('')
   const reduceMotion = useReducedMotion()
-  // Archived providers are not offered (DEV-4740). A copied session can still point to one.
-  const providerOptions = providers.filter((p) => !p.archived).map((p) => ({ value: p.id, label: p.name }))
+  // Archived providers are not offered for a new choice (DEV-4740). A saved session keeps
+  // its archived provider, shown as an option so the field still reads its name.
   const current = value.providerId ? providerById(value.providerId) : undefined
+  const keepArchived = !!current?.archived && current.id === savedProviderId
+  const providerOptions = providers
+    .filter((p) => !p.archived || (keepArchived && p.id === current?.id))
+    .map((p) => ({ value: p.id, label: p.archived ? `${p.name} (archived)` : p.name }))
   return (
     <div className="eva-session-grid">
       <div className="input-field">
         <span className="input-field__label">Date</span>
-        <DatePickerField value={value.date} onChange={(iso) => set('date', iso)} ariaLabel="Date" minDate={isoDay(new Date())} />
+        <DatePickerField
+          value={value.date}
+          onChange={(iso) => set('date', iso)}
+          ariaLabel="Date"
+          minDate={isoDay(new Date())}
+          error={dateError}
+        />
       </div>
       <Dropdown
         label="Start"
@@ -156,13 +174,16 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
               searchPlaceholder="Search approved providers"
               emptyText={(q) => `No approved providers match "${q}"`}
               options={providerOptions}
-              value={current && !current.archived ? current.id : ''}
+              value={current && (!current.archived || keepArchived) ? current.id : ''}
               onChange={(id) => set('providerId', id)}
-              error={current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
+              error={current?.archived && !keepArchived ? `${current.name} is archived. Select another provider.` : undefined}
               footerLink={{
                 label: 'Add Provider',
                 icon: <Add size={20} color="currentColor" variant="Linear" />,
-                onClick: () => setProviderModal(true),
+                onClick: (q) => {
+                  setProviderQuery(q.trim())
+                  setProviderModal(true)
+                },
               }}
             />
           </motion.div>
@@ -171,6 +192,7 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
       <ProviderModal
         open={providerModal}
         provider={null}
+        initialName={providerQuery}
         onClose={() => setProviderModal(false)}
         onSaved={(p) => {
           setProviderModal(false)
