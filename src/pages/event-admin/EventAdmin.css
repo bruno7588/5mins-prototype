@@ -97,6 +97,11 @@
   color: var(--text-primary);
 }
 
+/* Overview tab block titles are H4. */
+.eva-overview__block .eva-section-title {
+  font-size: var(--font-size-h4);
+}
+
 /* ---- Icon-only buttons: circular hover (feedback_icon_hover_circular) ---- */
 .eva-icon-btn {
   display: inline-flex;
@@ -398,7 +403,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-sm);
+  gap: var(--space-s);
 }
 
 .eva-overview__text {
