@@ -89,14 +89,14 @@ Date is required.                 ← helper line (Error only)
 - **Trigger.** A `<button>`; clicking toggles the popover.
 - **Display.** The ISO value is shown as `dd/mm/yyyy`; an empty value shows the placeholder.
 - **Popover.** Rendered with `createPortal` into `<body>` at `position: fixed` and `z-index: 1060`, which sits above the modal and drawer layers (1000 to 1050) and below toasts (1100), 6px below the field. It follows the field on scroll and resize, flips above the field when there isn't room below, and is clamped 8px inside the viewport.
-- **Default.** Today's date. Every single-date call site (`ExtendDueDateModal`, `EditStartDateModal`, `SetCompletedModal`, `ProgramEnrollmentPopover`) initialises its value to today, or to the saved date when editing. With no value set, the grid still opens on today's month with today drawn as the selection (the component passes today to `MiniCalendar`).
+- **Default.** Today's date. Every single-date call site (`ExtendDueDateModal`, `EditStartDateModal`, `SetCompletedModal`, `ProgramEnrollmentPopover`) initialises its value to today, or to the saved date when editing. If the value is empty, the grid opens on today's month with no day selected. Today shows only the current-day ring (Library, 2026-12-08).
 - **Selecting.** Picking a day calls `onChange(iso)` and closes the popover.
 - **Closing.** A mousedown outside both the field and the popover closes it (listened for in the capture phase, so a modal that stops mousedown bubbling doesn't block it), and so does Escape.
 - **Grid.** `MiniCalendar` (`src/pages/programs/components/CourseOutline/MiniCalendar.tsx`) draws the month header, weekday row and day cells per `calendar.md`, and disables days after `maxDate`.
 
 ## States
 
-Enabled, Hover (`--border-hover` border, `--input-background` fill), Active while open (`--selected` border), Error (`--text-error` border, warning icon, helper). Placeholder and value colours follow `input.md`: `--text-disabled` empty, `--text-primary` filled. Full state table in [calendar.md](calendar.md).
+Enabled, Hover (`--border-hover` border, `--input-background` fill), Active while open (`--selected` border, no fill; it wins over Hover, because the pointer is still on the field after the click), Error (`--text-error` border, warning icon, helper). Placeholder and value colours follow `input.md`: `--text-disabled` empty, `--text-primary` filled. Full state table in [calendar.md](calendar.md).
 
 ## Accessibility
 

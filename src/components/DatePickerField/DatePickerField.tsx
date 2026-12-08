@@ -295,7 +295,7 @@ function DatePickerField({
             onClickCapture={onPopClickCapture}
           >
             <MiniCalendar
-              value={value || todayISO()}
+              value={value}
               maxDate={maxDate}
               minDate={minDate}
               onSelect={(iso) => {

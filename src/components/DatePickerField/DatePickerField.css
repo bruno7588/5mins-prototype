@@ -27,8 +27,12 @@
   background: var(--input-background);
 }
 
-.dpf-field--active {
+/* Active (popover open) wins over Hover: amber border, no fill (Library
+   Calendar=Active 11529:425). The pointer is still on the field after the click. */
+.dpf-field--active,
+.dpf-field--active:hover {
   border-color: var(--selected);
+  background: transparent;
 }
 
 /* Keyboard focus shows the Active look, like Dropdown and the inputs. */

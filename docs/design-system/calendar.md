@@ -48,7 +48,7 @@ A date input field that opens a month-grid calendar popover. Weeks start on **Mo
 
 **Do**
 - Reuse `MiniCalendar` rather than building a new picker.
-- Open on today's month with today selected when there is no value yet.
+- If there is no value yet, open on today's month with no day selected. Today keeps only its current-day ring.
 - Pass `maxDate` when later days aren't valid (e.g. a completion date of today or earlier); later days then render disabled and the next-month chevron stops.
 - Mark the selected day with a `--secondary-500` fill (mode-invariant) and a Bold `--text-on-selected` label (dark in both modes).
 
@@ -137,7 +137,7 @@ Source:      Figma Library Calendar 11529:430
 
 ### Behaviour
 
-- **Default: today's date.** The field opens with today filled in, and the grid opens on today's month with today drawn as selected. If a field is deliberately empty, the grid still opens on today's month with today selected.
+- **Default: today's date.** The field opens with today filled in, and the grid opens on today's month with today drawn as selected. If a field is deliberately empty, the grid opens on today's month with no day selected, and today shows only the current-day ring.
 - Clicking the field toggles the popover; selecting a day fills the field (`dd/mm/yyyy`) and closes it.
 - Chevrons page months; the grid always renders full weeks, padding with prev/next-month days (outside-month styling).
 - Weeks are **Monday-first**.
@@ -151,7 +151,7 @@ Source:      Figma Library Calendar 11529:430
 |---|---|---|---|---|
 | Enabled | `--border-elevated` | transparent | `--text-primary` (placeholder `--text-disabled`) | - |
 | Hover | `--border-hover` | `--input-background` | `--text-primary` (placeholder `--text-disabled`) | - |
-| Active (open) | `--selected` (`#EDA30D` light / `#FFBB38` dark) | transparent | `--text-primary` | popover renders below |
+| Active (open) | `--selected` (`#EDA30D` light / `#FFBB38` dark) | transparent, also under the pointer (Active wins over Hover) | `--text-primary` | popover renders below |
 | Error | `--text-error` | transparent | `--text-primary` | 20px Bold `Danger` icon before the calendar icon, as in Input field and Dropdown; helper text below. The label turns `--text-error`: the caller renders it as the field's previous sibling and `DatePickerField.css` colours it |
 
 - **Error helper:** Poppins Regular 14, `var(--text-error)` (e.g. "Date is required!").

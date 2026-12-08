@@ -566,6 +566,12 @@
   transition: border-color 150ms ease, background 150ms ease;
 }
 
+/* Height fits the text (autoGrow in EditEventDrawer), so no resize handle. */
+.eva-textarea--auto {
+  resize: none;
+  overflow: hidden;
+}
+
 .eva-textarea::placeholder {
   color: var(--text-tertiary);
 }
@@ -917,7 +923,7 @@
 
 /* Fields on a card fill hover with the elevated tint (input.md). */
 .eva-create__session .input-field__wrapper:hover,
-.eva-create__session .dpf-field:hover,
+.eva-create__session .dpf-field:hover:not(.dpf-field--active),
 .eva-create__session .dropdown-trigger:hover:not(:disabled):not(.is-active) {
   background: var(--input-background-elevated);
 }

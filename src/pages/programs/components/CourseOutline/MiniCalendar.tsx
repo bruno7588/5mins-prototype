@@ -12,7 +12,8 @@ const parseISO = (iso: string) => {
 }
 
 interface Props {
-  value: string // ISO yyyy-mm-dd
+  /** ISO yyyy-mm-dd. Empty: no day is selected, and the grid opens on this month. */
+  value: string
   onSelect: (iso: string) => void
   /** ISO yyyy-mm-dd. Days after it render disabled (calendar.md "Outside month
       / disabled" cell) so the grid itself enforces the bound. */
@@ -23,8 +24,8 @@ interface Props {
 
 /** Month-grid date picker (Figma 2420:44116 calendar). Mon-first week. */
 function MiniCalendar({ value, onSelect, maxDate, minDate }: Props) {
-  const selected = parseISO(value)
-  const [view, setView] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1))
+  const start = value ? parseISO(value) : new Date()
+  const [view, setView] = useState(new Date(start.getFullYear(), start.getMonth(), 1))
 
   const year = view.getFullYear()
   const month = view.getMonth()
@@ -43,7 +44,7 @@ function MiniCalendar({ value, onSelect, maxDate, minDate }: Props) {
   const weeks = cells.length / 7
   const trimmed = weeks > 5 && cells.slice(35).every((c) => !c.inMonth) ? cells.slice(0, 35) : cells
 
-  const selISO = toISO(selected)
+  const selISO = value ? toISO(parseISO(value)) : ''
   const todayISO = toISO(new Date())
   const monthLabel = view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   const shift = (delta: number) => setView(new Date(year, month + delta, 1))

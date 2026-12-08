@@ -8,7 +8,7 @@ import EmptyState from '@/components/EmptyState/EmptyState'
 import Search from '@/components/Search/Search'
 import noResults from '@/assets/empty-state-illustrations/no-results.svg'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
-import calendarIllustration from '@/assets/empty-state-illustrations/calendar.svg'
+import emptyBox from '@/assets/empty-state-illustrations/empty-box.svg'
 import { EventCard } from '../calendar/CalendarView'
 import { MEETING_TOOL_LABEL, eventsCsv, isEventPast, sortedSessions, startsInDays, useEventsState, type EventItem } from '@/data/events'
 import CsvIcon from '@/components/icons/CsvIcon'
@@ -152,7 +152,7 @@ function EventsList() {
 
         {events.length === 0 ? (
           <EmptyState
-            illustration={<img src={calendarIllustration} alt="" width={72} height={72} />}
+            illustration={<img src={emptyBox} alt="" width={72} height={72} />}
             title="No upcoming events!"
             description="To schedule a new event, click Create Event."
           />

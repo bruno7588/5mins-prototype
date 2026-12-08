@@ -5,6 +5,7 @@ import InputField from '@/components/InputField/InputField'
 import { updateEvent, type EventItem } from '@/data/events'
 import ThemeField from './ThemeField'
 import { themeWash } from './EventBits'
+import { autoGrow, autoGrowRef } from '@/pages/your-courses/components/InteractiveDrawer/autoGrow'
 import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
 
 interface Props {
@@ -57,8 +58,10 @@ function EditEventDrawer({ open, event, onClose, onSaved }: Props) {
         <label className="input-field">
           <span className="input-field__label">Description</span>
           <textarea
-            className="eva-textarea"
-            rows={6}
+            className="eva-textarea eva-textarea--auto"
+            rows={1}
+            ref={autoGrowRef}
+            onInput={(e) => autoGrow(e.currentTarget)}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Add a description to your event"
