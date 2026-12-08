@@ -751,15 +751,23 @@
   background: var(--input-background);
 }
 
+/* The selected card's border is the amber selected colour, on rest and on hover. */
+.eva-type-card:has(input:checked),
+.eva-type-card:has(input:checked):hover {
+  border-color: var(--selected);
+}
+
 .eva-type-card__text {
   display: flex;
   flex-direction: column;
   gap: var(--space-xxs);
 }
 
+/* Paragraph M medium. */
 .eva-type-card__title {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--text-primary);
 }
 
@@ -946,11 +954,25 @@
 /* Delivered by (DES-379): Internal and External provider radios on one line, 8px under the label.
    The row keeps the 37px height of the Provider field beside it, so the card does not
    jump when External provider shows that field. */
-.eva-delivered-by {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-l);
-  min-height: 37px;
+/* Delivered by spans the session grid, as the Event type cards span the form. */
+.eva-delivered-by.input-field {
+  grid-column: 1 / -1;
+  align-items: stretch;
+}
+
+/* Provider expands below Delivered by (Collapse stays mounted, so cancel the grid gap
+   and pad the inner wrapper instead), at half width like Event availability. */
+.eva-provider-collapse {
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--space-m));
+}
+
+.eva-provider-collapse__inner {
+  padding-top: var(--space-m);
+}
+
+.eva-provider.dropdown-field {
+  width: calc((100% - var(--space-m)) / 2);
 }
 
 /* Edit Details drawer: the session-card theme wash over the drawer surface. */

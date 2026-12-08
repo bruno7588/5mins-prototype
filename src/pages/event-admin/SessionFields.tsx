@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Add, Clock, Global } from 'iconsax-react'
+import Collapse from '@/components/Collapse/Collapse'
 import DatePickerField from '@/components/DatePickerField/DatePickerField'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
@@ -12,6 +12,16 @@ import { DEFAULT_TIME_ZONE, TIME_ZONES } from '@/data/timezones'
 import ProviderModal from '@/pages/account/components/ExternalTraining/ProviderModal'
 
 const TIME_ZONE_OPTIONS = TIME_ZONES.map((tz) => ({ value: tz, label: tz }))
+
+const DELIVERED_BY_OPTIONS = [
+  { key: 'internal', external: false, title: 'Internal', description: 'Run by your own team.' },
+  {
+    key: 'external',
+    external: true,
+    title: 'External provider',
+    description: 'Run by an outside training provider, on site or off site.',
+  },
+]
 
 /** `external` is form state only: External provider selected, with or without a provider yet. */
 export type SessionDraft = Omit<EventSession, 'id' | 'name'> & { external?: boolean }
@@ -86,7 +96,6 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
   const [providerModal, setProviderModal] = useState(false)
   // Add Provider starts with the text typed in the provider search.
   const [providerQuery, setProviderQuery] = useState('')
-  const reduceMotion = useReducedMotion()
   // Archived providers are not offered for a new choice (DEV-4740). A saved session keeps
   // its archived provider, shown as an option so the field still reads its name.
   const current = value.providerId ? providerById(value.providerId) : undefined
@@ -147,27 +156,32 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
           />
         </>
       )}
-      <div className="input-field">
+      {/* Same UI and behaviour as Event type: two option cards, and the extra field
+          expands below with Collapse when External provider is selected. */}
+      <div className="input-field eva-delivered-by">
         <span className="input-field__label" id={`${radioName}-label`}>
           Delivered by
         </span>
-        <div className="eva-delivered-by" role="radiogroup" aria-labelledby={`${radioName}-label`}>
-          <Radio name={radioName} label="Internal" checked={!value.external} onChange={() => onChange({ ...value, external: false })} />
-          <Radio name={radioName} label="External provider" checked={!!value.external} onChange={() => onChange({ ...value, external: true })} />
+        <div className="eva-type-grid" role="radiogroup" aria-labelledby={`${radioName}-label`}>
+          {DELIVERED_BY_OPTIONS.map((o) => (
+            <label key={o.key} className="eva-type-card">
+              <Radio
+                name={radioName}
+                checked={!!value.external === o.external}
+                onChange={() => onChange({ ...value, external: o.external })}
+              />
+              <span className="eva-type-card__text">
+                <span className="eva-type-card__title">{o.title}</span>
+                <span className="eva-type-card__desc">{o.description}</span>
+              </span>
+            </label>
+          ))}
         </div>
       </div>
-      {/* Provider shows only for External provider. It fades (100ms ease-out) into the empty cell beside
-          Delivered by, so the card height does not change. */}
-      <AnimatePresence initial={false}>
-        {value.external && (
-          <motion.div
-            key="provider"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'easeOut' }}
-          >
+      <Collapse open={!!value.external} duration={0.1} className="eva-provider-collapse">
+        <div className="eva-provider-collapse__inner">
             <Dropdown
+              className="eva-provider"
               label="Provider"
               placeholder="Select a provider"
               searchable
@@ -186,9 +200,8 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
                 },
               }}
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      </Collapse>
       <ProviderModal
         open={providerModal}
         provider={null}

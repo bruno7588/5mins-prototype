@@ -246,7 +246,7 @@ function CreateEvent() {
             ))}
           </div>
           {/* Expands and collapses (Collapse) when the event type changes, never a jump cut. */}
-          <Collapse open={kind === 'standalone'} className="eva-availability-collapse">
+          <Collapse open={kind === 'standalone'} duration={0.1} className="eva-availability-collapse">
             <div className="eva-availability-collapse__inner">{availabilityField}</div>
           </Collapse>
         </section>

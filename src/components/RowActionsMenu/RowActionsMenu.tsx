@@ -104,10 +104,12 @@ function RowActionsMenu({
   /* Set when the keyboard opened the menu: where focus goes once it is on screen. */
   const focusOnOpen = useRef<'first' | 'last' | null>(null)
 
-  /* The items the arrow keys move through: disabled and inert items are skipped. */
+  /* The items the arrow keys move through. A disabled item stays reachable (WAI-ARIA menu
+     pattern), so its reason tooltip shows on focus; it does nothing on Enter. Inert items
+     (not built yet) are skipped. */
   const enabledItems = () =>
     Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []).filter(
-      (el) => el.getAttribute('aria-disabled') !== 'true',
+      (el) => !el.classList.contains('ram-item--inert'),
     )
 
   /* A long menu opens on its search field; a plain menu on its first or last item. */
