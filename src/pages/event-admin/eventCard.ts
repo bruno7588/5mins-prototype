@@ -6,6 +6,7 @@ import {
   eventInvites,
   eventPerson,
   firstSession,
+  deliveredBySummary,
   moreSuffix,
   sessionEnd,
   sessionStart,
@@ -13,8 +14,9 @@ import {
   type EventsState,
 } from '@/data/events'
 
-/** An events-store event in the shape the shared EventCard (CalendarView) draws. */
-export function toCardItem(s: EventsState, e: EventItem): CalendarItem {
+/** An events-store event in the shape the shared EventCard (CalendarView) draws.
+ *  `admin` adds admin-only lines (Delivered by); learners never see them. */
+export function toCardItem(s: EventsState, e: EventItem, admin = false): CalendarItem {
   const first = firstSession(e)
   const invites = eventInvites(s, e.id)
   const shown = invites.slice(0, 3)
@@ -39,6 +41,7 @@ export function toCardItem(s: EventsState, e: EventItem): CalendarItem {
     dateSuffix: moreSuffix(distinctCount(e, 'date'), 'date'),
     timeSuffix: moreSuffix(e.sessions.length, 'session'),
     locationSuffix: online ? '' : moreSuffix(distinctCount(e, 'location'), 'location'),
+    deliveredBy: admin ? deliveredBySummary(e) : undefined,
     courseEvent: e.kind === 'course',
     cancelled: e.status === 'cancelled',
   }

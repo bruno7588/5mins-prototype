@@ -37,6 +37,8 @@ export interface CalendarItem {
   dateSuffix?: string
   timeSuffix?: string
   locationSuffix?: string
+  /** Delivered by (DES-379), admin Events list only: "Internal" or the provider. */
+  deliveredBy?: string
   /** Shows the "Course Event" badge. */
   courseEvent?: boolean
   /** Shows the "Cancelled" badge (admin list). */

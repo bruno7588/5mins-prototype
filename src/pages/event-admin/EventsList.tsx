@@ -105,7 +105,7 @@ function EventsList() {
     return (
       <EventCard
         key={e.id}
-        item={toCardItem(state, e)}
+        item={toCardItem(state, e, true)}
         tab={tab}
         countdown={tab === 'upcoming' && e.status === 'active' && days >= 0 ? days : null}
         onClick={() => navigate(`/manage/events/${e.id}`)}

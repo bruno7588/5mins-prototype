@@ -18,6 +18,7 @@ import {
   sessionLearnerCount,
   sortedSessions,
   useEventsState,
+  deliveredBySummary,
   type EventSession,
 } from '@/data/events'
 import { EventTypeLabel, SessionCard } from './EventBits'
@@ -87,10 +88,12 @@ function EventDetails() {
                   triggerContent={<MoreIcon size={20} color="var(--text-secondary)" />}
                   items={[
                     { key: 'copy', label: 'Copy event link', icon: <Link2 size={20} color="var(--text-primary)" variant="Linear" /> },
+                    { key: 'duplicate', label: 'Duplicate event', icon: <Copy size={20} color="var(--text-primary)" variant="Linear" /> },
                     { key: 'cancel', label: 'Cancel event', danger: true, icon: <Trash size={20} color="var(--text-error)" variant="Linear" /> },
                   ]}
                   onSelect={(key) => {
                     if (key === 'copy') copy(`${window.location.origin}/events?event=${event.id}`, 'Event link copied to clipboard')
+                    if (key === 'duplicate') navigate(`/manage/events/new?from=${event.id}`)
                     if (key === 'cancel') setCancelOpen(true)
                   }}
                 />
@@ -135,6 +138,7 @@ function EventDetails() {
           <section className="eva-sessions" aria-label="Sessions">
             {sessions.map((s) => (
               <SessionCard
+                showDeliveredBy
                 key={s.id}
                 event={event}
                 session={s}
@@ -143,14 +147,6 @@ function EventDetails() {
                 actions={
                   cancelled ? undefined : (
                     <>
-                      <Button
-                        hierarchy="secondary"
-                        icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
-                        aria-label={`Edit ${s.name}`}
-                        onClick={() => setSessionDrawer({ open: true, session: s })}
-                      >
-                        Edit
-                      </Button>
                       {sessions.length > 1 && (
                         <Tooltip icon={false} text="Delete session" position="Top">
                           <button
@@ -163,6 +159,16 @@ function EventDetails() {
                           </button>
                         </Tooltip>
                       )}
+                      <Tooltip icon={false} text="Edit session" position="Top">
+                        <button
+                          type="button"
+                          className="eva-icon-btn"
+                          aria-label={`Edit ${s.name}`}
+                          onClick={() => setSessionDrawer({ open: true, session: s })}
+                        >
+                          <Edit2 size={20} color="currentColor" variant="Linear" />
+                        </button>
+                      </Tooltip>
                     </>
                   )
                 }
@@ -172,7 +178,7 @@ function EventDetails() {
               <Button
                 hierarchy="text"
                 className="eva-add-session"
-                icon={<Add size={20} color="currentColor" variant="Linear" />}
+                trailingIcon={<Add size={20} color="currentColor" variant="Linear" />}
                 onClick={() => setSessionDrawer({ open: true, session: null })}
               >
                 Add Session
@@ -200,6 +206,10 @@ function EventDetails() {
                 <Avatar name={event.organizer} size={32} />
                 Organised by {event.organizer}
               </span>
+            </div>
+            <div className="eva-overview__block">
+              <h3 className="eva-section-title">Delivered by</h3>
+              <p className="eva-overview__text">{deliveredBySummary(event)}</p>
             </div>
             {event.kind === 'course' && <LinkedCourses event={event} />}
           </section>

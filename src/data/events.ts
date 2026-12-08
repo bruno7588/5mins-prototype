@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { PEOPLE, type PersonRow } from './people'
+import { providerById } from './externalTraining'
 import { PROGRAM_THEMES } from '@/pages/programs/programThemes'
 import course1 from '@/assets/programs/course-1.png'
 import course2 from '@/assets/programs/course-2.png'
@@ -35,6 +36,9 @@ export interface EventSession {
   timezone: string
   location?: string
   instructor?: string
+  /** Who delivers the session (DES-379): an approved provider's id from External
+   *  Training (DEV-4740). Empty = Internal. */
+  providerId?: string
 }
 
 export interface EventItem {
@@ -194,6 +198,18 @@ export function overlaps(a: EventSession, b: EventSession): boolean {
   return sessionStart(a) < sessionEnd(b) && sessionStart(b) < sessionEnd(a)
 }
 
+/** Delivered by (DES-379): the provider's name, or "Internal" when the session has none. */
+export const deliveredBy = (s: EventSession) => (s.providerId && providerById(s.providerId)?.name) || 'Internal'
+
+/** Each Delivered by value of an event once, in session order. */
+export const deliveredByValues = (e: EventItem) => [...new Set(sortedSessions(e).map(deliveredBy))]
+
+/** Cards and Overview: the first value, plus a count of the others ("St John Ambulance, +1"). */
+export function deliveredBySummary(e: EventItem): string {
+  const [first = 'Internal', ...rest] = deliveredByValues(e)
+  return rest.length ? `${first}, +${rest.length}` : first
+}
+
 /** ", +2 sessions" style suffixes for cards with more than one session. */
 export const moreSuffix = (count: number, noun: string) => (count > 1 ? `, +${count - 1} ${noun}${count - 1 === 1 ? '' : 's'}` : '')
 export const distinctCount = (e: EventItem, key: 'date' | 'location') =>
@@ -269,7 +285,8 @@ function seed(): EventsState {
       themeImage: EVENT_THEME_GALLERY[6],
       organizer: EVENT_ORGANIZER,
       status: 'active',
-      sessions: [seedSession('s-fa-1', 'Session 1', 3, '10:00', 180, 'Training centre, hall A', 'Grace Bennett')],
+      // Delivered by an outside provider (DES-379): St John Ambulance from the External Training approved list.
+      sessions: [{ ...seedSession('s-fa-1', 'Session 1', 3, '10:00', 180, 'Training centre, hall A', 'Grace Bennett'), providerId: 'p1' }],
       courseIds: [],
       createdAt: created(6),
     },
@@ -312,7 +329,10 @@ function seed(): EventsState {
       themeImage: EVENT_THEME_GALLERY[6],
       organizer: EVENT_ORGANIZER,
       status: 'active',
-      sessions: [seedSession('s-al-1', 'Session 1', 20, '14:00', 120, 'Training centre, kitchen', 'Omar Haddad')],
+      sessions: [
+        seedSession('s-al-1', 'Session 1', 20, '14:00', 120, 'Training centre, kitchen', 'Omar Haddad'),
+        { ...seedSession('s-al-2', 'Session 2', 27, '14:00', 120, 'Training centre, kitchen', 'Omar Haddad'), providerId: 'p7' },
+      ],
       courseIds: [],
       createdAt: created(2),
     },
@@ -381,7 +401,7 @@ function seed(): EventsState {
 
 /* ── Store ── */
 
-const STORAGE_KEY = '5mins-events-v2'
+const STORAGE_KEY = '5mins-events-v3'
 const listeners = new Set<() => void>()
 
 function load(): EventsState {
@@ -442,6 +462,42 @@ export function createEvent(input: Omit<EventItem, 'id' | 'status' | 'createdAt'
   }
   commit({ ...state, events: [event, ...state.events] })
   return id
+}
+
+/** One session of a duplicate, before the admin picks its date and start. */
+export type EventSessionDraft = Omit<EventSession, 'id' | 'name'>
+
+/** What the Create Event form opens with in duplicate mode (DES-379). */
+export interface EventDraft {
+  copiedFrom: { id: string; title: string }
+  title: string
+  description: string
+  delivery: EventDelivery
+  kind: EventKind
+  themeImage: string
+  passcode?: string
+  courseIds: string[]
+  sessions: EventSessionDraft[]
+}
+
+/**
+ * Duplicate an event (DES-379): every field is copied, except each session's date and
+ * start, which stay empty so an old date cannot be kept by accident. Invitations,
+ * registrations and attendance are not copied: a new run gets new people. Online or in
+ * person comes from the source event. Pure: nothing is saved until Create Event.
+ */
+export function duplicateEvent(source: EventItem): EventDraft {
+  return {
+    copiedFrom: { id: source.id, title: source.title },
+    title: `${source.title} (copy)`,
+    description: source.description,
+    delivery: source.delivery,
+    kind: source.kind,
+    themeImage: source.themeImage,
+    passcode: source.passcode,
+    courseIds: [...source.courseIds],
+    sessions: sortedSessions(source).map(({ id: _id, name: _name, ...rest }) => ({ ...rest, date: '', start: '' })),
+  }
 }
 
 export function updateEvent(id: string, patch: Partial<EventItem>) {
@@ -604,11 +660,12 @@ export function eventsCsv(s: EventsState, events: EventItem[]): string {
       String(stats.total),
       String(stats.attended),
       stats.marked ? `${stats.pct}%` : '',
+      deliveredByValues(e).join('; ') || 'Internal',
     ]
       .map(cell)
       .join(',')
   })
-  return '\uFEFF' + ['Event,Type,Event type,Status,First session,Sessions,Learners,Attendees,Attendance', ...lines].join('\n')
+  return '\uFEFF' + ['Event,Type,Event type,Status,First session,Sessions,Learners,Attendees,Attendance,Delivered by', ...lines].join('\n')
 }
 
 /** Active course events linked to a course (by title), soonest first. */

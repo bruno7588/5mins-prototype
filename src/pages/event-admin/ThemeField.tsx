@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GalleryEdit } from 'iconsax-react'
+import { GalleryAdd } from 'iconsax-react'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import AddImageModal from '@/pages/add-content/components/AddImageModal/AddImageModal'
 import { EVENT_THEME_GALLERY } from '@/data/events'
@@ -24,7 +24,7 @@ function ThemeField({ value, onChange }: Props) {
       <div className="eva-theme__preview" style={{ backgroundImage: `url(${value})` }}>
         <Tooltip icon={false} text="Choose image" position="Top" className="eva-theme__edit">
           <button type="button" className="eva-icon-btn" aria-label="Choose image" onClick={() => setOpen(true)}>
-            <GalleryEdit size={20} color="var(--text-primary)" variant="Linear" />
+            <GalleryAdd size={20} color="currentColor" variant="Linear" />
           </button>
         </Tooltip>
       </div>

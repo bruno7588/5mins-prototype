@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
 import { addSession, isoDay, overlaps, sortedSessions, updateSession, type EventItem, type EventSession } from '@/data/events'
-import SessionFields, { draftFromSession, emptySessionDraft, type SessionDraft } from './SessionFields'
+import SessionFields, { draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 
 interface Props {
   open: boolean
@@ -41,12 +41,12 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
   }, [draft, event.sessions, session])
 
   const online = event.delivery === 'online'
-  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash
+  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft)
   const nextName = `Session ${event.sessions.length + 1}`
 
   const save = () => {
     if (!ready) return
-    const clean = { ...draft, location: draft.location?.trim(), instructor: draft.instructor?.trim() || undefined }
+    const clean = sessionValues(draft, online)
     if (session) {
       updateSession(event.id, session.id, clean)
       onSaved(`${session.name} updated`)

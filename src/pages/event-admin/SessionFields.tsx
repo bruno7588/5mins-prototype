@@ -1,11 +1,33 @@
-import { Clock, Global } from 'iconsax-react'
+import { useId, useState } from 'react'
+import { Add, Clock, Global } from 'iconsax-react'
 import DatePickerField from '@/components/DatePickerField/DatePickerField'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
 import InputInteger from '@/components/InputInteger/InputInteger'
+import Radio from '@/components/Radio/Radio'
 import { isoDay, type DurationUnit, type EventSession } from '@/data/events'
+import { providerById, useExternalTraining } from '@/data/externalTraining'
+import ProviderModal from '@/pages/account/components/ExternalTraining/ProviderModal'
 
-export type SessionDraft = Omit<EventSession, 'id' | 'name'>
+/** `external` is form state only: External provider selected, with or without a provider yet. */
+export type SessionDraft = Omit<EventSession, 'id' | 'name'> & { external?: boolean }
+
+/** Delivered by (DES-379): what still stops this session from saving, if anything. */
+export function providerGap(d: SessionDraft): 'missing' | 'archived' | null {
+  if (!d.external) return null
+  if (!d.providerId) return 'missing'
+  return providerById(d.providerId)?.archived ? 'archived' : null
+}
+
+/** The draft as a saved session: trimmed text, and a provider only when External is selected. */
+export function sessionValues({ external, providerId, ...rest }: SessionDraft, online: boolean): Omit<EventSession, 'id' | 'name'> {
+  return {
+    ...rest,
+    location: online ? undefined : rest.location?.trim(),
+    instructor: online ? undefined : rest.instructor?.trim() || undefined,
+    providerId: external && providerId ? providerId : undefined,
+  }
+}
 
 export const emptySessionDraft = (): SessionDraft => ({
   date: isoDay(new Date()),
@@ -15,12 +37,14 @@ export const emptySessionDraft = (): SessionDraft => ({
   timezone: 'GMT',
   location: '',
   instructor: '',
+  external: false,
 })
 
-export const draftFromSession = ({ id: _id, name: _name, ...rest }: EventSession): SessionDraft => ({
+export const draftFromSession = ({ id: _id, name: _name, ...rest }: Omit<EventSession, 'id' | 'name'> & { id?: string; name?: string }): SessionDraft => ({
   ...rest,
   location: rest.location ?? '',
   instructor: rest.instructor ?? '',
+  external: !!rest.providerId,
 })
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -44,9 +68,15 @@ interface Props {
   startError?: string
 }
 
-/** Date, start, duration, time zone, location and instructor for one session. */
+/** Date, start, duration, time zone, location, instructor and Delivered by for one session. */
 function SessionFields({ value, onChange, online = false, startError }: Props) {
   const set = <K extends keyof SessionDraft>(key: K, v: SessionDraft[K]) => onChange({ ...value, [key]: v })
+  const radioName = useId()
+  const { providers } = useExternalTraining()
+  const [providerModal, setProviderModal] = useState(false)
+  // Archived providers are not offered (DEV-4740). A copied session can still point to one.
+  const providerOptions = providers.filter((p) => !p.archived).map((p) => ({ value: p.id, label: p.name }))
+  const current = value.providerId ? providerById(value.providerId) : undefined
   return (
     <div className="eva-session-grid">
       <div className="input-field">
@@ -91,6 +121,42 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
           />
         </>
       )}
+      <div className="input-field">
+        <span className="input-field__label" id={`${radioName}-label`}>
+          Delivered by
+        </span>
+        <div className="eva-delivered-by" role="radiogroup" aria-labelledby={`${radioName}-label`}>
+          <Radio name={radioName} label="Internal" checked={!value.external} onChange={() => onChange({ ...value, external: false })} />
+          <Radio name={radioName} label="External provider" checked={!!value.external} onChange={() => onChange({ ...value, external: true })} />
+        </div>
+      </div>
+      {value.external && (
+        <Dropdown
+          label="Provider"
+          placeholder="Select a provider"
+          searchable
+          searchPlaceholder="Search approved providers"
+          emptyText={(q) => `No approved providers match "${q}"`}
+          options={providerOptions}
+          value={current && !current.archived ? current.id : ''}
+          onChange={(id) => set('providerId', id)}
+          error={current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
+          footerLink={{
+            label: 'Add Provider',
+            icon: <Add size={20} color="currentColor" variant="Linear" />,
+            onClick: () => setProviderModal(true),
+          }}
+        />
+      )}
+      <ProviderModal
+        open={providerModal}
+        provider={null}
+        onClose={() => setProviderModal(false)}
+        onSaved={(p) => {
+          setProviderModal(false)
+          set('providerId', p.id)
+        }}
+      />
     </div>
   )
 }

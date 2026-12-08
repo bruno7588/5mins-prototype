@@ -114,12 +114,9 @@
   transition: background 150ms ease, color 150ms ease;
 }
 
+/* DS rule: every icon-only button fills --input-background on hover (circular). */
 .eva-icon-btn:hover {
-  background: var(--page-background-hover);
-}
-
-.eva-session-card .eva-icon-btn:hover {
-  background: var(--cards-background-hover);
+  background: var(--input-background);
 }
 
 .eva-icon-btn:focus-visible {
@@ -197,16 +194,23 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-m);
+  /* Cards are 900px at most: centre the column so Add Session lines up with their left edge. */
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
 }
 
 .eva-session-card {
   --control-hover-background: var(--cards-background-hover);
   align-self: stretch;
+  max-width: 900px;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-m);
-  background: var(--cards-background);
-  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  /* Figma 10113:225916: no fill or shadow, only a 16% wash from the theme image and a page-coloured 1px border. */
+  border: 1px solid var(--page-background);
+  background: var(--eva-session-wash, var(--cards-background));
 }
 
 /* Figma 10113:222080: header and body padded 20px 24px, full-width divider between. */
@@ -227,7 +231,7 @@
 
 .eva-session-card__name {
   margin: 0;
-  font-size: var(--font-size-h3);
+  font-size: var(--font-size-h4);
   font-weight: 700;
   line-height: 1.5;
   color: var(--text-primary);
@@ -241,13 +245,21 @@
 .eva-session-card__divider {
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--border-elevated);
+  height: 1px;
+  /* The card wash at 24%: a gradient line, set on the card as --eva-session-line. */
+  background: var(--eva-session-line, var(--border-elevated));
 }
 
 .eva-session-card__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-s);
+}
+
+/* Figma 10113:225921: 20px icons in a 28px box (4px padding), 8px apart. */
+.eva-session-card__actions .eva-icon-btn {
+  width: 28px;
+  height: 28px;
 }
 
 .eva-session-card__body {
@@ -262,9 +274,37 @@
   height: 80px;
 }
 
+.eva-session-card .eva-date-tile::before {
+  opacity: 0.5;
+}
+
+/* Figma 10113:225927: month on a darker band at the top, day centred below. */
+.eva-session-card .eva-date-tile {
+  justify-content: flex-start;
+}
+
 .eva-session-card .eva-date-tile__month {
-  text-transform: none;
+  align-self: stretch;
+  padding: var(--space-xs) var(--space-s);
+  text-align: center;
+  font-size: var(--font-size-md);
   font-weight: 400;
+  line-height: 1.5;
+  text-transform: none;
+  background: color-mix(in srgb, var(--neutral-900) 32%, transparent);
+}
+
+.eva-session-card .eva-date-tile__month,
+.eva-session-card .eva-date-tile__day {
+  /* stylelint-disable-next-line -- text on the theme image: Neutral-25 in both modes (Figma) */
+  color: var(--neutral-25);
+}
+
+.eva-session-card .eva-date-tile__day {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  line-height: 1.5;
 }
 
 .eva-session-card__meta {
@@ -277,7 +317,18 @@
 .eva-session-card__row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-m);
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.eva-session-card .eva-meta {
+  gap: var(--space-xss);
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+}
+
+/* Figma: the time item has 8px between icon and text, the others about 6px. */
+.eva-session-card__row > .eva-meta:first-child {
+  gap: var(--space-s);
 }
 
 .eva-meta {
@@ -339,7 +390,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
-  max-width: 800px;
+  max-width: 900px;
+  margin-inline: auto;
 }
 
 .eva-overview__block {
@@ -588,6 +640,7 @@
   min-height: 0;
   overflow-y: auto;
   background: var(--page-background);
+  background-image: var(--eva-create-wash, none);
 }
 
 .eva-create__close {
@@ -716,11 +769,12 @@
 }
 
 .eva-theme__edit .eva-icon-btn {
-  background: var(--cards-background);
+  background: color-mix(in srgb, var(--neutral-900) 50%, transparent);
+  color: var(--neutral-25);
 }
 
 .eva-theme__edit .eva-icon-btn:hover {
-  background: var(--cards-background-hover);
+  background: color-mix(in srgb, var(--neutral-900) 70%, transparent);
 }
 
 /* ---- Connect conferencing tool ---- */
@@ -798,4 +852,40 @@
 /* 720px drawer: the Table's sticky name column (240px min) leaves no room for both marks. */
 .eva-att .tbl-cell.is-sticky-last {
   min-width: 160px;
+}
+
+/* Add Session: a DS text button in --text-primary, as Add Option and Add Item (.iq-drawer__add-btn). */
+.eva-add-session.ds-btn--text {
+  color: var(--text-primary);
+}
+
+/* Duplicate mode (DES-379): one block for each copied session, "Session N" and a delete icon. */
+.eva-create__session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.eva-create__session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 40px;
+}
+
+.eva-create__session-title {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* Delivered by (DES-379): Internal and External provider radios on one line, at field height. */
+.eva-delivered-by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  min-height: 40px;
 }
