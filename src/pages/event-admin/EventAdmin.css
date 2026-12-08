@@ -119,6 +119,12 @@
   transition: background 150ms ease, color 150ms ease;
 }
 
+/* The session card bin is 28px, as in Figma (session card header). */
+.eva-create__session-head .eva-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
 /* DS rule: every icon-only button fills --input-background on hover (circular). */
 .eva-icon-btn:hover {
   background: var(--input-background);
@@ -525,6 +531,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-l);
+}
+
+/* Add Session: 16px from the session name to the fields (Figma). */
+.eva-drawer-form:has(> .eva-drawer-sub) {
+  gap: var(--space-m);
 }
 
 .eva-drawer-sub {
