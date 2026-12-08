@@ -77,6 +77,8 @@ export function useThumbnailAccents(src?: string): ThumbnailAccents | null {
     if (!src) return
     let live = true
     const image = new Image()
+    // Stock and AI images come from another origin: ask for CORS, or the canvas cannot read their colours.
+    if (/^https?:/.test(src)) image.crossOrigin = 'anonymous'
     image.src = src
     image
       .decode()

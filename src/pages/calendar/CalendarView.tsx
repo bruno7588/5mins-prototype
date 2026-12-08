@@ -3,7 +3,6 @@ import {
   ArrowDown2,
   ArrowLeft2,
   ArrowRight2,
-  Building,
   Calendar as CalendarIcon,
   Clock,
   CloseCircle,
@@ -262,22 +261,11 @@ export function EventCard({
               <span>{formatItemTime(item)}{item.timeSuffix}</span>
             </span>
           </div>
-          {item.location || item.deliveredBy ? (
-            /* Delivered by shares the location row, so the admin card keeps its height (DES-379). */
-            <div className="cal-card__metarow">
-              {item.location ? (
-                <span className="cal-card__meta">
-                  <LocationIcon size={20} color="var(--text-secondary)" variant="Linear" />
-                  <span>{item.locationKind === 'venue' ? 'Where: ' : ''}{item.location}{item.locationSuffix}</span>
-                </span>
-              ) : null}
-              {item.deliveredBy ? (
-                <span className="cal-card__meta">
-                  <Building size={20} color="var(--text-secondary)" variant="Linear" />
-                  <span>{item.deliveredBy}</span>
-                </span>
-              ) : null}
-            </div>
+          {item.location ? (
+            <span className="cal-card__meta">
+              <LocationIcon size={20} color="var(--text-secondary)" variant="Linear" />
+              <span>{item.locationKind === 'venue' ? 'Where: ' : ''}{item.location}{item.locationSuffix}</span>
+            </span>
           ) : null}
         </div>
         <div className="cal-card__bottomrow">

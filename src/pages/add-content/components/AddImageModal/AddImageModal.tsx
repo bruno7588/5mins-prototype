@@ -7,6 +7,7 @@ import Button from '@/components/Button/Button'
 import Slider from '@/components/Slider/Slider'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import Tabs from '@/components/Tabs/Tabs'
+import InputField from '@/components/InputField/InputField'
 import './AddImageModal.css'
 
 export type ImageModalTab = 'upload' | 'generate' | 'freepik' | 'defaults'
@@ -205,7 +206,8 @@ function AddImageModal({
   const [suggestTooltipPos, setSuggestTooltipPos] = useState<{ top: number; left: number } | null>(null)
   const generationTimer = useRef<number | null>(null)
   const suggestTimer = useRef<number | null>(null)
-  const promptRef = useRef<HTMLTextAreaElement>(null)
+  // Wraps the DS InputField, which takes no ref: focus its input after a suggestion.
+  const promptRef = useRef<HTMLDivElement>(null)
   const suggestBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -389,7 +391,7 @@ function AddImageModal({
       setPrompt(buildSuggestedPrompt(cardContent))
       setSuggesting(false)
       suggestTimer.current = null
-      promptRef.current?.focus()
+      promptRef.current?.querySelector('input')?.focus()
     }, SUGGEST_DELAY_MS)
   }
 
@@ -516,9 +518,7 @@ function AddImageModal({
           <div className="aim-generate">
             <div className="aim-generate-section">
               <div className="aim-generate-header">
-                <label className="aim-generate-label" htmlFor="aim-generate-prompt">
-                  Describe the image you want
-                </label>
+                <span className="aim-generate-label">Describe the image you want</span>
                 {showSuggest && (
                   <>
                     <button
@@ -550,16 +550,15 @@ function AddImageModal({
                   </>
                 )}
               </div>
-              <textarea
-                ref={promptRef}
-                id="aim-generate-prompt"
-                className="aim-generate-textarea"
-                placeholder="e.g. A friendly illustration of a team in a meeting room, soft pastel colours"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                rows={1}
-                disabled={generating || suggesting}
-              />
+              <div ref={promptRef}>
+                <InputField
+                  ariaLabel="Describe the image you want"
+                  placeholder="e.g. A friendly illustration of a team in a meeting room, soft pastel colours"
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  disabled={generating || suggesting}
+                />
+              </div>
             </div>
 
 {(generating || generatedUrl) && (

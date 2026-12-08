@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
 import InputField from '@/components/InputField/InputField'
 import { updateEvent, type EventItem } from '@/data/events'
 import ThemeField from './ThemeField'
+import { themeWash } from './EventBits'
+import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
 
 interface Props {
   open: boolean
@@ -31,8 +33,15 @@ function EditEventDrawer({ open, event, onClose, onSaved }: Props) {
     onSaved()
   }
 
+  // Same wash as the session cards, from the theme being edited (12%).
+  const accents = useThumbnailAccents(theme)
+  const wash = accents ? ({ '--eva-drawer-wash': themeWash(accents, '140deg', 0.12) } as CSSProperties) : undefined
+
   return (
+    // display: contents: the wrapper only passes the wash variable down to the drawer.
+    <div className="eva-drawer-tint" style={wash}>
     <SideDrawer
+      className="eva-edit-drawer"
       open={open}
       onClose={onClose}
       title={event.delivery === 'online' ? 'Edit online event' : 'Edit in-person event'}
@@ -58,6 +67,7 @@ function EditEventDrawer({ open, event, onClose, onSaved }: Props) {
         <ThemeField value={theme} onChange={setTheme} />
       </div>
     </SideDrawer>
+    </div>
   )
 }
 

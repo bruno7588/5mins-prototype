@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Building, Clock, Location, People, Video } from 'iconsax-react'
+import { Clock, Location, People, Video } from 'iconsax-react'
 import {
   MEETING_TOOL_LABEL,
-  deliveredBy,
   sessionTile,
   sessionTimeRange,
   type EventItem,
@@ -50,17 +49,15 @@ interface SessionCardProps {
   actions?: ReactNode
   /** A line under the header, e.g. a helper sentence. */
   className?: string
-  /** Admin event page only: who delivers the session (DES-379). */
-  showDeliveredBy?: boolean
 }
 
 /** One session: name and instructor, then date tile, time, place and learner count (Figma 10113:204685). */
-export function SessionCard({ event, session, learners, meetingTool, actions, className = '', showDeliveredBy = false }: SessionCardProps) {
+export function SessionCard({ event, session, learners, meetingTool, actions, className = '' }: SessionCardProps) {
   const online = event.delivery === 'online'
   const where = online ? (meetingTool ? MEETING_TOOL_LABEL[meetingTool] : 'Online') : session.location
   const accents = useThumbnailAccents(event.themeImage)
   const tint = accents
-    ? ({ '--eva-session-wash': themeWash(accents, '140deg', 0.16), '--eva-session-line': themeWash(accents, '90deg', 0.24) } as CSSProperties)
+    ? ({ '--eva-session-wash': themeWash(accents, '140deg', 0.12), '--eva-session-line': themeWash(accents, '320deg', 0.16) } as CSSProperties)
     : undefined
   return (
     <article className={`eva-session-card ${className}`.trim()} style={tint} aria-label={session.name}>
@@ -88,12 +85,6 @@ export function SessionCard({ event, session, learners, meetingTool, actions, cl
                   <Location size={20} color="var(--text-primary)" variant="Linear" />
                 )}
                 {online ? where : `Where: ${where}`}
-              </span>
-            )}
-            {showDeliveredBy && (
-              <span className="eva-meta">
-                <Building size={20} color="var(--text-primary)" variant="Linear" />
-                {deliveredBy(session)}
               </span>
             )}
           </div>

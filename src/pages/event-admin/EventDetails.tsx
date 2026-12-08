@@ -138,7 +138,6 @@ function EventDetails() {
           <section className="eva-sessions" aria-label="Sessions">
             {sessions.map((s) => (
               <SessionCard
-                showDeliveredBy
                 key={s.id}
                 event={event}
                 session={s}

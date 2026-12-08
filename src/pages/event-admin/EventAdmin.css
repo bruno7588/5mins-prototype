@@ -748,8 +748,10 @@
 }
 
 .eva-theme__help {
-  font-size: var(--font-size-sm);
-  color: var(--text-tertiary);
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .eva-theme__preview {
@@ -762,19 +764,9 @@
   background-position: center;
 }
 
-.eva-theme__edit {
-  position: absolute;
-  right: var(--space-s);
-  bottom: var(--space-s);
-}
-
-.eva-theme__edit .eva-icon-btn {
-  background: color-mix(in srgb, var(--neutral-900) 50%, transparent);
-  color: var(--neutral-25);
-}
-
-.eva-theme__edit .eva-icon-btn:hover {
-  background: color-mix(in srgb, var(--neutral-900) 70%, transparent);
+.eva-theme__change {
+  align-self: flex-start;
+  margin-top: var(--space-xs);
 }
 
 /* ---- Connect conferencing tool ---- */
@@ -888,4 +880,13 @@
   align-items: center;
   gap: var(--space-l);
   min-height: 40px;
+}
+
+/* Edit Details drawer: the session-card theme wash over the drawer surface. */
+.eva-drawer-tint {
+  display: contents;
+}
+
+.eva-edit-drawer.ds-drawer {
+  background-image: var(--eva-drawer-wash, none);
 }
