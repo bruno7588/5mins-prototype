@@ -41,6 +41,9 @@ export interface EventSession {
   providerId?: string
 }
 
+/** Who can see and register for a standalone event. Course events follow the course. */
+export type EventAvailability = 'public' | 'invite'
+
 export interface EventItem {
   id: string
   title: string
@@ -51,6 +54,8 @@ export interface EventItem {
   themeImage: string
   organizer: string
   passcode?: string
+  /** Standalone events only. Empty = invite only. */
+  availability?: EventAvailability
   status: 'active' | 'cancelled'
   sessions: EventSession[]
   /** Courses that include this event (course events only), keyed by course title:
@@ -476,6 +481,7 @@ export interface EventDraft {
   kind: EventKind
   themeImage: string
   passcode?: string
+  availability?: EventAvailability
   courseIds: string[]
   sessions: EventSessionDraft[]
 }
@@ -495,6 +501,7 @@ export function duplicateEvent(source: EventItem): EventDraft {
     kind: source.kind,
     themeImage: source.themeImage,
     passcode: source.passcode,
+    availability: source.availability,
     courseIds: [...source.courseIds],
     sessions: sortedSessions(source).map(({ id: _id, name: _name, ...rest }) => ({ ...rest, date: '', start: '' })),
   }

@@ -68,7 +68,7 @@ export interface DropdownProps {
   emptyText?: (query: string) => string
   /** One link pinned under the options after a divider, e.g. "Not on the list" (proposed,
       Revolut-style). Closes the menu and gets the current search text. */
-  footerLink?: { label: string; onClick: (query: string) => void; /** Leading icon: renders a text button instead of a link. */ icon?: ReactNode }
+  footerLink?: { label: string; onClick: (query: string) => void; /** Leading icon: renders a primary Text button instead of a link. */ icon?: ReactNode }
 }
 
 function Dropdown({
@@ -432,7 +432,7 @@ function Dropdown({
           {footerLink && (
             <li className="dropdown-footer">
               <Button
-                hierarchy={footerLink.icon ? 'text-2' : 'link'}
+                hierarchy={footerLink.icon ? 'text' : 'link'}
                 icon={footerLink.icon}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {

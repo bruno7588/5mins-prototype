@@ -130,24 +130,24 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
           <Radio name={radioName} label="External provider" checked={!!value.external} onChange={() => onChange({ ...value, external: true })} />
         </div>
       </div>
-      {value.external && (
-        <Dropdown
-          label="Provider"
-          placeholder="Select a provider"
-          searchable
-          searchPlaceholder="Search approved providers"
-          emptyText={(q) => `No approved providers match "${q}"`}
-          options={providerOptions}
-          value={current && !current.archived ? current.id : ''}
-          onChange={(id) => set('providerId', id)}
-          error={current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
-          footerLink={{
-            label: 'Add Provider',
-            icon: <Add size={20} color="currentColor" variant="Linear" />,
-            onClick: () => setProviderModal(true),
-          }}
-        />
-      )}
+      {/* Like Time zone: always visible, read-only until External provider is selected. */}
+      <Dropdown
+        label="Provider"
+        readOnly={!value.external}
+        placeholder="Select a provider"
+        searchable
+        searchPlaceholder="Search approved providers"
+        emptyText={(q) => `No approved providers match "${q}"`}
+        options={providerOptions}
+        value={value.external && current && !current.archived ? current.id : ''}
+        onChange={(id) => set('providerId', id)}
+        error={value.external && current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
+        footerLink={{
+          label: 'Add Provider',
+          icon: <Add size={20} color="currentColor" variant="Linear" />,
+          onClick: () => setProviderModal(true),
+        }}
+      />
       <ProviderModal
         open={providerModal}
         provider={null}

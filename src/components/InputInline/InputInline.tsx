@@ -53,6 +53,17 @@ function InputInline({
     fit(titleEl.current)
   }, [title])
 
+  /* Fit again when the width changes or the web font loads: a height measured before
+     either leaves the field taller (or shorter) than its text. */
+  useLayoutEffect(() => {
+    const refit = () => { fit(titleEl.current); fit(descRef.current) }
+    const ro = new ResizeObserver(refit)
+    if (titleEl.current) ro.observe(titleEl.current)
+    if (descRef.current) ro.observe(descRef.current)
+    document.fonts?.ready.then(refit)
+    return () => ro.disconnect()
+  }, [])
+
   const classes = ['input-inline', `input-inline--${size.toLowerCase()}`, className]
     .filter(Boolean)
     .join(' ')

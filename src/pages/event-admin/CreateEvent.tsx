@@ -4,11 +4,12 @@ import CloseButton from '@/components/CloseButton/CloseButton'
 import InputInline from '@/components/InputInline/InputInline'
 import InputField from '@/components/InputField/InputField'
 import Radio from '@/components/Radio/Radio'
-import Alert from '@/components/Alert/Alert'
 import Button from '@/components/Button/Button'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Trash } from 'iconsax-react'
+import { Global, Lock, Trash } from 'iconsax-react'
+import Dropdown from '@/components/Dropdown/Dropdown'
+import Collapse from '@/components/Collapse/Collapse'
 import {
   DEFAULT_EVENT_THEME,
   createEvent,
@@ -16,6 +17,7 @@ import {
   makeId,
   overlaps,
   useEventsState,
+  type EventAvailability,
   type EventKind,
   type EventSession,
 } from '@/data/events'
@@ -29,12 +31,27 @@ const TYPE_OPTIONS: { key: EventKind; title: string; description: string }[] = [
   {
     key: 'standalone',
     title: 'Standalone event',
-    description: 'Independent training session, where you can invite specific users to attend',
+    description: 'Independent training session. Can be public or invite-only.',
   },
   {
     key: 'course',
     title: 'Course event',
     description: 'Linked to a course. Learners are added automatically through course enrolment.',
+  },
+]
+
+const AVAILABILITY_OPTIONS = [
+  {
+    value: 'public',
+    label: 'Public',
+    description: 'All users in your organisation can discover and register for this event.',
+    icon: <Global size={20} color="currentColor" variant="Linear" />,
+  },
+  {
+    value: 'invite',
+    label: 'Invite only',
+    description: 'Only invited users can see this event on their workspace.',
+    icon: <Lock size={20} color="currentColor" variant="Linear" />,
   },
 ]
 
@@ -59,6 +76,7 @@ function CreateEvent() {
   // Opened from a course's Add Events drawer: start as a course event.
   const [kind, setKind] = useState<EventKind>(draft?.kind ?? (params.get('kind') === 'course' ? 'course' : 'standalone'))
   const [passcode, setPasscode] = useState(draft?.passcode ?? '')
+  const [availability, setAvailability] = useState<EventAvailability>(draft?.availability ?? 'invite')
   const [theme, setTheme] = useState(draft?.themeImage ?? DEFAULT_EVENT_THEME)
   // Page wash from the theme image: its darkest to its lightest main colour, at 8% (Figma 10113:219619).
   const accents = useThumbnailAccents(theme)
@@ -96,6 +114,19 @@ function CreateEvent() {
   })()
   const ready = gap === null
 
+  /* Standalone events only (online events are always standalone). */
+  const availabilityField = (
+    <Dropdown
+      label="Event availability"
+      className="eva-availability"
+      options={AVAILABILITY_OPTIONS}
+      value={availability}
+      onChange={(v) => setAvailability(v as EventAvailability)}
+      iconLeft={AVAILABILITY_OPTIONS.find((o) => o.value === availability)?.icon}
+      helperText="Choose who can see and register for this event."
+    />
+  )
+
   const create = () => {
     if (!ready) return
     const id = createEvent({
@@ -105,6 +136,7 @@ function CreateEvent() {
       kind: online ? 'standalone' : kind,
       themeImage: theme,
       passcode: online && passcode.trim() ? passcode.trim() : undefined,
+      availability: online || kind === 'standalone' ? availability : undefined,
       courseIds: draft && kind === 'course' ? draft.courseIds : undefined,
       sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: label(i) })),
     })
@@ -129,10 +161,17 @@ function CreateEvent() {
           descriptionAriaLabel="Event description"
         />
 
-        <section className="eva-create__section" aria-labelledby="eva-session-h">
-          <h3 id="eva-session-h" className="eva-section-title">
-            Session details
-          </h3>
+        <section
+          className="eva-create__section"
+          aria-labelledby={draft ? undefined : 'eva-session-h'}
+          aria-label={draft ? 'Session details' : undefined}
+        >
+          {/* Duplicate mode: each session card carries its own "Session N" title. */}
+          {!draft && (
+            <h3 id="eva-session-h" className="eva-section-title">
+              Session details
+            </h3>
+          )}
           {draft ? (
             <AnimatePresence mode="popLayout" initial={false}>
               {sessions.map(({ key, value }, i) => (
@@ -189,7 +228,7 @@ function CreateEvent() {
             </h3>
             <div className="eva-type-grid" role="radiogroup" aria-labelledby="eva-type-h">
               {TYPE_OPTIONS.map((o) => (
-                <label key={o.key} className={`eva-type-card${kind === o.key ? ' eva-type-card--selected' : ''}`}>
+                <label key={o.key} className="eva-type-card">
                   <Radio name="event-type" checked={kind === o.key} onChange={() => setKind(o.key)} />
                   <span className="eva-type-card__text">
                     <span className="eva-type-card__title">{o.title}</span>
@@ -198,17 +237,15 @@ function CreateEvent() {
                 </label>
               ))}
             </div>
+            {/* Expands and collapses (Collapse) when the event type changes, never a jump cut. */}
+            <Collapse open={kind === 'standalone'} className="eva-availability-collapse">
+              <div className="eva-availability-collapse__inner">{availabilityField}</div>
+            </Collapse>
           </section>
         )}
+        {online && availabilityField}
 
         <ThemeField value={theme} onChange={setTheme} />
-
-        {!online && kind === 'course' && (
-          <Alert
-            type="Alert"
-            message="This is a course event. Learners will be automatically enrolled when they join courses that include this event."
-          />
-        )}
 
         <Tooltip icon={false} text={gap ?? ''} position="Top" disabled={ready} className="eva-create__cta">
           <Button disabled={!ready} onClick={create}>
