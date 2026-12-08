@@ -152,7 +152,7 @@ Source:      Figma Library Calendar 11529:430
 | Enabled | `--border-elevated` | transparent | `--text-primary` (placeholder `--text-disabled`) | - |
 | Hover | `--border-hover` | `--input-background` | `--text-primary` (placeholder `--text-disabled`) | - |
 | Active (open) | `--selected` (`#EDA30D` light / `#FFBB38` dark) | transparent | `--text-primary` | popover renders below |
-| Error | `--text-error` | transparent | `--text-primary` | warning-triangle icon (20px) before the calendar icon; helper text below. The label turns `--text-error`: the caller renders it as the field's previous sibling and `DatePickerField.css` colours it |
+| Error | `--text-error` | transparent | `--text-primary` | 20px Bold `Danger` icon before the calendar icon, as in Input field and Dropdown; helper text below. The label turns `--text-error`: the caller renders it as the field's previous sibling and `DatePickerField.css` colours it |
 
 - **Error helper:** Poppins Regular 14, `var(--text-error)` (e.g. "Date is required!").
 - Token rule: **form-field active borders use the mode-aware `--selected` token** (`#EDA30D` light / `#FFBB38` dark - date field, dropdown, inputs, search), the same token as the tab indicator. The selected day cell is the exception: raw `--secondary-500` in both modes (Figma).

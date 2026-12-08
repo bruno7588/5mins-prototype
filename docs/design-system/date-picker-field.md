@@ -40,7 +40,7 @@ description: DatePickerField for 5Mins.ai, the shared date input that shows a dd
 - Don't use raw `--secondary-500` for the open border; use the mode-aware `--selected`.
 - Don't pass a display-formatted string (`dd/mm/yyyy`) as `value`.
 
-**Canonical spec:** min width 160px, min height 37px, padding `var(--space-s) var(--space-sm)` (8px 12px), radius `var(--radius-sm)` (12px), gap `var(--space-s)` (8px), text 14px Poppins. Border `--border-elevated`, `--border-hover` on hover (with an `--input-background` fill), `--selected` while open, `--text-error` on error. Value `--text-primary`, placeholder `--text-disabled`. Calendar icon 20px Linear `--text-primary`; on error a 20px Linear `Danger` in `--text-error` sits before it; error helper 14px / 400 / 1.5 `--text-error`, `var(--space-s)` (8px) below. Popover per `calendar.md`, with Shadow L (`var(--shadow-l)`). Figma: Library `EC26cSVe9KNTCWXvYovakw`, `11529:406`.
+**Canonical spec:** min width 160px, min height 37px, padding `var(--space-s) var(--space-sm)` (8px 12px), radius `var(--radius-sm)` (12px), gap `var(--space-s)` (8px), text 14px Poppins. Border `--border-elevated`, `--border-hover` on hover (with an `--input-background` fill), `--selected` while open, `--text-error` on error. Value `--text-primary`, placeholder `--text-disabled`. Calendar icon 20px Linear `--text-primary`; on error a 20px Bold `Danger` in `--text-error` sits before it, the same icon as the Input field and Dropdown error states (aligned 2026-12-08); error helper 14px / 400 / 1.5 `--text-error`, `var(--space-s)` (8px) below. Popover per `calendar.md`, with Shadow L (`var(--shadow-l)`). Figma: Library `EC26cSVe9KNTCWXvYovakw`, `11529:406`.
 
 ## Figma to code
 

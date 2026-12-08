@@ -276,7 +276,7 @@ function DatePickerField({
       >
         <span className={`dpf-value${display ? '' : ' dpf-value--placeholder'}`}>{display || placeholder}</span>
         <span className="dpf-icons">
-          {error && <Danger size={20} color="var(--text-error)" variant="Linear" />}
+          {error && <Danger size={20} color="var(--text-error)" variant="Bold" />}
           <Calendar size={20} color={disabled ? 'var(--text-disabled)' : 'var(--text-primary)'} variant="Linear" />
         </span>
       </button>
