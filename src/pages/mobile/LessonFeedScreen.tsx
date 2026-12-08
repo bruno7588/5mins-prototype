@@ -5,10 +5,10 @@ import {
   Discover,
   Forward10Seconds,
   MessageText1,
-  More,
   PlayCircle,
   Send2,
 } from 'iconsax-react'
+import MoreIcon from '@/components/icons/MoreIcon'
 import Avatar from '@/components/Avatar/Avatar'
 import CompanyAvatar from '@/components/CompanyAvatar/CompanyAvatar'
 import { getLevelIllustration } from '@/assets/level-illustrations'
@@ -121,7 +121,7 @@ function LessonFeedScreen({ lessons, startIndex, onMore, sheetIndex, onIndexChan
                 label={`${COMMENT_COUNTS[i % COMMENT_COUNTS.length]} Comments`}
               />
               <button type="button" className="m-lf-side__more" aria-label="More options">
-                <More size={32} color="var(--neutral-0)" variant="Linear" style={{ transform: 'rotate(90deg)' }} />
+                <MoreIcon size={32} color="var(--neutral-0)" style={{ transform: 'rotate(90deg)' }} />
               </button>
               <span className="m-lf-side__time">{lesson.duration.padStart(5, '0')}</span>
             </div>

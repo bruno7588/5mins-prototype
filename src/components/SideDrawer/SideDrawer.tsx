@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import CloseButton from '@/components/CloseButton/CloseButton'
+import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
 import { useOverlayA11y } from '@/hooks/useOverlayA11y'
 import './SideDrawer.css'
 
@@ -124,18 +125,25 @@ function SideDrawer({
         aria-label={labelledBy ? undefined : ariaLabel}
         tabIndex={-1}
       >
-        <header className="ds-drawer__header">
-          <div className="ds-drawer__headline">
-            {header ?? (
-              <div className="ds-drawer__titles">
-                {title && <h2 id={titleId} className="ds-drawer__title">{title}</h2>}
-                {subtitle && <p className="ds-drawer__subtitle">{subtitle}</p>}
-              </div>
-            )}
-            <CloseButton onClick={onClose} className="ds-drawer__close" />
+        {header ? (
+          <header className="ds-drawer__header">
+            <div className="ds-drawer__headline">
+              {header}
+              <CloseButton onClick={onClose} className="ds-drawer__close" />
+            </div>
+            <div className="ds-drawer__divider" />
+          </header>
+        ) : (
+          /* Title, supporting text and divider: the DS Section Header (overlays.md). */
+          <div className="ds-drawer__header">
+            <SectionHeader
+              title={title ?? ''}
+              titleId={titleId}
+              description={subtitle}
+              ctas={<CloseButton onClick={onClose} className="ds-drawer__close" />}
+            />
           </div>
-          <div className="ds-drawer__divider" />
-        </header>
+        )}
 
         {subheader && <div className="ds-drawer__subheader">{subheader}</div>}
 

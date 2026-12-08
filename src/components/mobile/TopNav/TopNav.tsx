@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Add, Notification, More, Save2, Setting2, SearchNormal1 } from 'iconsax-react'
+import { ArrowLeft, Add, Notification, Save2, Setting2, SearchNormal1 } from 'iconsax-react'
+import MoreIcon from '@/components/icons/MoreIcon'
 import { getProgressIllustration } from '@/assets/progress-illustrations'
 import Avatar from '@/components/Avatar/Avatar'
 import './TopNav.css'
@@ -169,7 +170,7 @@ function MobileTopNav({
             <h1 className="m-topnav__title m-topnav__title--s">{title}</h1>
           </div>
           <button type="button" className="m-topnav__iconbtn" aria-label="More options" onClick={onMore}>
-            <More size={24} color="var(--text-primary)" variant="Linear" style={{ transform: 'rotate(90deg)' }} />
+            <MoreIcon size={24} color="var(--text-primary)" style={{ transform: 'rotate(90deg)' }} />
           </button>
         </>
       )

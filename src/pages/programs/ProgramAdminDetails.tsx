@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, More, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
+import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
+import MoreIcon from '@/components/icons/MoreIcon'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
@@ -381,7 +382,7 @@ function ProgramAdminDetails() {
               aria-expanded={openMenuId === 'header-more'}
               onClick={() => setOpenMenuId((cur) => (cur === 'header-more' ? null : 'header-more'))}
             >
-              <More size={24} color="var(--text-secondary)" variant="Linear" />
+              <MoreIcon size={24} color="var(--text-secondary)" />
             </button>
             {openMenuId === 'header-more' && (
               <div className="pad-menu__list pad-menu__list--fit" role="menu">
@@ -638,7 +639,7 @@ function ProgramAdminDetails() {
                       aria-expanded={openMenuId === l.id}
                       onClick={() => setOpenMenuId((cur) => (cur === l.id ? null : l.id))}
                     >
-                      <More size={20} color="var(--text-secondary)" variant="Linear" />
+                      <MoreIcon size={20} color="var(--text-secondary)" />
                     </button>
                     {openMenuId === l.id && (
                       <div className="pad-menu__list" role="menu">

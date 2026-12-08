@@ -847,10 +847,6 @@
 }
 
 /* Add Session: a DS text button in --text-primary, as Add Option and Add Item (.iq-drawer__add-btn). */
-.eva-add-session.ds-btn--text {
-  color: var(--text-primary);
-}
-
 /* Duplicate mode (DES-379): one block for each copied session, "Session N" and a delete icon. */
 .eva-create__session {
   display: flex;

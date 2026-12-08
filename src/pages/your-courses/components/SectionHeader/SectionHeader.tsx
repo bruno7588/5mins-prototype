@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import './SectionHeader.css'
 
 interface SectionHeaderProps {
-  title: string
+  title: ReactNode
+  /** id on the title, for a dialog's aria-labelledby. */
+  titleId?: string
   /** Rich content allowed: some headers carry an inline status colour. */
   description?: ReactNode
   ctas?: ReactNode
@@ -12,13 +14,13 @@ interface SectionHeaderProps {
   divider?: boolean
 }
 
-function SectionHeader({ title, description, ctas, leading, divider = true }: SectionHeaderProps) {
+function SectionHeader({ title, titleId, description, ctas, leading, divider = true }: SectionHeaderProps) {
   return (
     <header className="section-header">
       <div className="section-header__headline">
         {leading}
         <div className="section-header__title-group">
-          <h3 className="section-header__title">{title}</h3>
+          <h3 id={titleId} className="section-header__title">{title}</h3>
           {description && (
             <p className="section-header__description">{description}</p>
           )}

@@ -1,10 +1,14 @@
+import type { CSSProperties } from 'react'
+
+/** Library "more-horizontal" (ri/RiMoreLine, EC26cSVe9KNTCWXvYovakw 9986:44145). */
 interface MoreIconProps {
   size?: number
   color?: string
   className?: string
+  style?: CSSProperties
 }
 
-function MoreIcon({ size = 24, color = 'currentColor', className }: MoreIconProps) {
+function MoreIcon({ size = 24, color = 'currentColor', className, style }: MoreIconProps) {
   return (
     <svg
       width={size}
@@ -13,6 +17,7 @@ function MoreIcon({ size = 24, color = 'currentColor', className }: MoreIconProp
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      style={style}
       aria-hidden="true"
     >
       <path

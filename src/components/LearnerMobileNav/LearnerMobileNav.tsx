@@ -4,7 +4,6 @@ import {
   Home,
   SearchNormal1,
   Award,
-  More,
   ShieldSecurity,
   Profile2User,
   Save2,
@@ -13,6 +12,7 @@ import {
   LogoutCurve,
   CloseCircle,
 } from 'iconsax-react'
+import MoreIcon from '@/components/icons/MoreIcon'
 import FeedIcon from '@/components/icons/FeedIcon'
 import Button from '@/components/Button/Button'
 import Toggle from '@/components/Toggle/Toggle'
@@ -174,7 +174,7 @@ function LearnerMobileNav() {
             aria-expanded={moreOpen}
             onClick={() => setMoreOpen((o) => !o)}
           >
-            <More size={24} color="var(--brand-nav, var(--text-secondary))" variant="Linear" />
+            <MoreIcon size={24} color="var(--brand-nav, var(--text-secondary))" />
             <span className="lmn-tab__label">More</span>
           </button>
         </div>

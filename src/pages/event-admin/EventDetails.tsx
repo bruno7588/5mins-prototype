@@ -175,9 +175,8 @@ function EventDetails() {
             ))}
             {!cancelled && (
               <Button
-                hierarchy="text"
-                className="eva-add-session"
-                trailingIcon={<Add size={20} color="currentColor" variant="Linear" />}
+                hierarchy="text-2"
+                icon={<Add size={20} color="currentColor" variant="Linear" />}
                 onClick={() => setSessionDrawer({ open: true, session: null })}
               >
                 Add Session
