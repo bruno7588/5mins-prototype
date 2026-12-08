@@ -60,6 +60,7 @@ Playful or witty copy has almost no place in 5Mins product UI; the audience is p
 
 ## Always-apply rules
 
+- **ASD-STE100 for in-product copy (Bruno, 2026-12-08).** Use Simplified Technical English inside the 5Mins conventions (Title Case buttons, nav and tabs; British spelling; the word list). Write one idea in each sentence, use the active voice and plain verbs, put the condition first, and keep the articles. Never repeat what the screen already shows: "Search by event name, instructor or location." not "Nothing matches "Zumba". Search by event name, instructor or location."
 - **Say what happens and what is next.** Where the reader is, what an action does, how long it takes, what just happened. Acknowledge completed actions.
 - **Action-based labels.** Buttons are verb + object naming the outcome ("Assign Courses", "Delete Automation"), never "Submit", "OK", "Yes" or "Click here".
 - **One term per concept** across the whole product (see `references/word-list.md`). Never "enrol" here and "assign" there for the same action.

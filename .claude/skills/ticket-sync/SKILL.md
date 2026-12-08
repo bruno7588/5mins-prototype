@@ -63,7 +63,7 @@ The agent reads the components' code and splits the ticket into single claims (o
 
 - **Changed**: the ticket says X, the prototype does Y.
 - **Dropped**: the ticket asks for it; the prototype does not build it.
-- **New**: the prototype does it; the ticket does not say so. Only behaviour that changes what engineering builds or what Product decides: edge cases, disabled reasons, limits, empty and error states, rules, user-facing copy that carries a rule. Not layout, spacing, tokens or component names; those live in Figma.
+- **New**: the prototype does it; the ticket does not say so. Only behaviour that changes what engineering builds or what Product decides: edge cases, disabled reasons, limits, empty and error states, rules, user-facing copy that carries a rule. Not layout, spacing, tokens or component names; those live in Figma. Keep the ticket short (Bruno, 2026-12-08): propose a New item only when it changes scope or a product decision. Detail rules (case, spaces, typing behaviour, copy shown on a screen) stay in Figma and the prototype; list them as "Seen, not proposed" in one line.
 
 Each difference gets: the ticket text it affects (quoted, or "none" for New), what the prototype does with `file:line` evidence, and proposed ticket wording. Matching claims are not listed, only counted.
 
