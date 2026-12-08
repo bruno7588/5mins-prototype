@@ -248,7 +248,7 @@ function CreateEvent() {
         <ThemeField value={theme} onChange={setTheme} />
 
         <Tooltip icon={false} text={gap ?? ''} position="Top" disabled={ready} className="eva-create__cta">
-          <Button disabled={!ready} onClick={create}>
+          <Button size="lg" disabled={!ready} onClick={create}>
             {kind === 'course' && !online ? 'Create Course Event' : 'Create Event'}
           </Button>
         </Tooltip>
