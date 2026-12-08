@@ -952,3 +952,10 @@
 .eva-edit-drawer.ds-drawer {
   background-image: var(--eva-drawer-wash, none);
 }
+
+/* "(optional)" after a field label: Paragraph S regular, text-tertiary. */
+.eva-optional {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}

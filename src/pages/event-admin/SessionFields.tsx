@@ -114,7 +114,7 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
             onChange={(e) => set('location', e.target.value)}
           />
           <InputField
-            label="Instructor (optional)"
+            label={<>Instructor <span className="eva-optional">(optional)</span></>}
             placeholder="Add the instructor's name"
             value={value.instructor ?? ''}
             onChange={(e) => set('instructor', e.target.value)}

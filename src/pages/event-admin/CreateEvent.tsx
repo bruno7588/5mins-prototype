@@ -213,7 +213,7 @@ function CreateEvent() {
           )}
           {online && (
             <InputField
-              label="Passcode (optional)"
+              label={<>Passcode <span className="eva-optional">(optional)</span></>}
               placeholder="Add code..."
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
