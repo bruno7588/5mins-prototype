@@ -1,17 +1,18 @@
-import { useId, useLayoutEffect, useRef, type Ref } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
 import './InputInline.css'
 
 interface InputInlineProps {
-  /** L: Bold 32 title over Regular 16 description (page headlines). M: Bold 20 over
-      Regular 14 (drawers, modals, cards). */
-  size?: 'L' | 'M'
+  /** Named after the title style. H1: Bold 32 over Regular 16 (page headlines).
+      H2: Bold 24 over Regular 14 (create event). H3: Bold 20 over Regular 14
+      (drawers, modals, cards). */
+  size?: 'H1' | 'H2' | 'H3'
   title: string
   onTitleChange: (value: string) => void
   titlePlaceholder?: string
   /** Names the field for assistive tech; there is no visible label by design. */
   titleAriaLabel: string
   onTitleBlur?: () => void
-  titleRef?: Ref<HTMLInputElement>
+  titleRef?: Ref<HTMLTextAreaElement>
   /** For a dialog that takes its name from the title (`aria-labelledby`). */
   titleId?: string
   /** Pass `onDescriptionChange` to show the optional description line. */
@@ -24,7 +25,7 @@ interface InputInlineProps {
   className?: string
 }
 
-/* Grows the description with its text: it wraps rather than scrolls. */
+/* Grows the title and the description with their text: they wrap rather than scroll. */
 const fit = (el: HTMLTextAreaElement | null) => {
   if (!el) return
   el.style.height = 'auto'
@@ -35,16 +36,22 @@ const fit = (el: HTMLTextAreaElement | null) => {
    description) edited in place: the type scale is the affordance, so there is no box,
    no hover and no focus ring; Active is the caret alone. */
 function InputInline({
-  size = 'L', title, onTitleChange, titlePlaceholder = 'Add Title', titleAriaLabel,
+  size = 'H1', title, onTitleChange, titlePlaceholder = 'Add Title', titleAriaLabel,
   onTitleBlur, titleRef, titleId, description = '', onDescriptionChange,
   descriptionPlaceholder = 'Add a description', descriptionAriaLabel, error, className,
 }: InputInlineProps) {
   const errorId = useId()
   const descRef = useRef<HTMLTextAreaElement>(null)
+  const titleEl = useRef<HTMLTextAreaElement>(null)
+  useImperativeHandle(titleRef, () => titleEl.current as HTMLTextAreaElement)
 
   useLayoutEffect(() => {
     fit(descRef.current)
   }, [description])
+
+  useLayoutEffect(() => {
+    fit(titleEl.current)
+  }, [title])
 
   const classes = ['input-inline', `input-inline--${size.toLowerCase()}`, className]
     .filter(Boolean)
@@ -52,13 +59,17 @@ function InputInline({
 
   return (
     <div className={classes}>
-      <input
-        ref={titleRef}
+      {/* A one-line title that wraps, so a long title shows in full. Enter adds no
+          new line, and a pasted line break becomes a space. */}
+      <textarea
+        ref={titleEl}
         id={titleId}
         className={`input-inline__title${error ? ' input-inline__title--error' : ''}`}
+        rows={1}
         value={title}
         placeholder={titlePlaceholder}
-        onChange={(e) => onTitleChange(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
+        onChange={(e) => onTitleChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
         onBlur={onTitleBlur}
         aria-label={titleAriaLabel}
         aria-invalid={error ? true : undefined}

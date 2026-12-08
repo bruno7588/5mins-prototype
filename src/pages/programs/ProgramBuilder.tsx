@@ -187,7 +187,7 @@ function ProgramBuilder() {
 
               {/* Inline input (input.md), size L. */}
               <InputInline
-                size="L"
+                size="H1"
                 title={draft.title}
                 onTitleChange={(title) => setDraft((d) => ({ ...d, title }))}
                 titlePlaceholder="Add program title"

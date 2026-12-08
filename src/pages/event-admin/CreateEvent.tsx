@@ -117,11 +117,8 @@ function CreateEvent() {
         <CloseButton variant="fullscreen" ariaLabel="Close" onClick={() => navigate('/manage/events')} />
       </div>
       <div className="eva-create__column">
-        {draft && (
-          <Alert type="Callout" icon title={`Copied from ${draft.copiedFrom.title}`} message="Select a date and a start time for each session." />
-        )}
         <InputInline
-          size="L"
+          size="H2"
           title={title}
           onTitleChange={setTitle}
           titlePlaceholder="Add an event name"

@@ -16,7 +16,7 @@ Text and number entry: the labelled form field, the in-place title editor, the o
 | Type | What it is | Built component |
 |---|---|---|
 | **Outlined** | Standard labeled text field | `src/components/InputField` |
-| **Inline** | Borderless title + optional description editor, sizes L (Bold 32 / Regular 16) and M (Bold 20 / Regular 14), e.g. course title | `src/components/InputInline` |
+| **Inline** | Borderless title + optional description editor, sizes H1 (Bold 32 / Regular 16), H2 (Bold 24 / Regular 14) and H3 (Bold 20 / Regular 14), e.g. course title. A long title wraps onto more lines; Enter adds no new line | `src/components/InputInline` |
 | **Radio** | Bordered field row with a 21px radio inside - pick an option AND type its value | not built yet |
 | **Integer** | Compact numeric stepper (− / value / +) | `src/components/InputInteger` |
 
@@ -408,7 +408,7 @@ A borderless editor for a title and optional description, used where the content
 - The title only needs a short name in a drawer or card form (e.g. a situational test title) → use InputField
 
 **Do**
-- Use `size="L"` for page headlines (course, program) and `size="M"` inside modals and drawers (automation details).
+- Use `size="H1"` for page headlines (course, program), `size="H2"` for the Create Event name, and `size="H3"` inside modals and drawers (automation details).
 - Pass `titleAriaLabel` (and `descriptionAriaLabel`); there is no visible label.
 - Pass the error as a short message via `error`; it shows between the title and the description, and the title turns `--text-error`.
 - Hold the error back until the field has been left (`onTitleBlur`), so an untouched form never opens in red.
@@ -418,15 +418,15 @@ A borderless editor for a title and optional description, used where the content
 - Don't add an error icon; the red title and the message carry the error.
 - Don't hand-roll a borderless title `<input>`; use `InputInline`.
 
-**Canonical spec:** L title H1 Bold 32 / 1.5, description Paragraph L Regular 16 / 1.5; M title H3 Bold 20 / 1.5, description Paragraph M Regular 14 / 1.5. Gap `var(--space-xs)` (4px). Placeholders `--text-disabled` ("Add Title", "Add a description"); filled title `--text-primary`, description `--text-secondary`; caret `--text-primary`. Error: title and message `--text-error`, message Paragraph M Regular 14. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `10330:4736`.
+**Canonical spec:** H1 title H1 Bold 32 / 1.5, description Paragraph L Regular 16 / 1.5; H2 title H2 Bold 24 / 1.5, description Paragraph M Regular 14 / 1.5; H3 title H3 Bold 20 / 1.5, description Paragraph M Regular 14 / 1.5. The title wraps onto more lines and grows with its text; Enter adds no new line. Gap `var(--space-xs)` (4px). Placeholders `--text-disabled` ("Add Title", "Add a description"); filled title `--text-primary`, description `--text-secondary`; caret `--text-primary`. Error: title and message `--text-error`, message Paragraph M Regular 14. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `10330:4736`.
 
-Used by Course details (L, with error), Program builder (L) and Automation details (M, title only).
+Used by Course details (H1, with error), Program builder (H1), Create Event (H2) and Automation details (H3, title only).
 
 ### Figma to code
 
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
-| Size | L / M | `size` | `'L'` (default) / `'M'` | |
+| Size | H1 / H2 / H3 | `size` | `'H1'` (default) / `'H2'` / `'H3'` | Renamed from L / M on 2026-12-08 (L = H1, M = H3) |
 | State | Enabled / Active / Filled | n/a | CSS `:focus` (caret); Filled = `title` non-empty | |
 | Validation + Error message (text) | none / error; "Error message" | `error` | `string` message, omitted = none | |
 | Description | true / false | `onDescriptionChange` | pass it to show the description line | still a variant: the gap changes (4px with a description, 8px without) |
@@ -447,18 +447,18 @@ Used by Course details (L, with error), Program builder (L) and Automation detai
 
 ### Anatomy
 
-| Element | Size L | Size M | Placeholder | Filled |
-|---|---|---|---|---|
-| Title | H1 Bold 32 / 1.5 | H3 Bold 20 / 1.5 | `--text-disabled` ("Add Title") | `--text-primary` |
-| Description (optional) | Paragraph L Regular 16 / 1.5 | Paragraph M Regular 14 / 1.5 | `--text-disabled` ("Add a description") | `--text-secondary` |
-| Error message | Paragraph M Regular 14 | Paragraph M Regular 14 | - | `--text-error` |
+| Element | Size H1 | Size H2 | Size H3 | Placeholder | Filled |
+|---|---|---|---|---|---|
+| Title | H1 Bold 32 / 1.5 | H2 Bold 24 / 1.5 | H3 Bold 20 / 1.5 | `--text-disabled` ("Add Title") | `--text-primary` |
+| Description (optional) | Paragraph L Regular 16 / 1.5 | Paragraph M Regular 14 / 1.5 | Paragraph M Regular 14 / 1.5 | `--text-disabled` ("Add a description") | `--text-secondary` |
+| Error message | Paragraph M Regular 14 | Paragraph M Regular 14 | Paragraph M Regular 14 | - | `--text-error` |
 
 - Column gap `var(--space-xs)` (4px); reference width 900px.
-- The description wraps and grows with its text; it never scrolls.
+- The title and the description wrap and grow with their text; they never scroll.
 
 ### Sizes
 
-L for page headlines (course, program); M inside modals and drawers (automation details). See the Anatomy table for type per size.
+H1 for page headlines (course, program); H2 for the Create Event name; H3 inside modals and drawers (automation details). See the Anatomy table for type per size.
 
 ### States
 
@@ -477,7 +477,7 @@ L for page headlines (course, program); M inside modals and drawers (automation 
 import InputInline from '@/components/InputInline/InputInline'
 
 <InputInline
-  size="L"
+  size="H1"
   title={draft.title}
   onTitleChange={(title) => set({ title })}
   onTitleBlur={() => setTitleBlurred(true)}

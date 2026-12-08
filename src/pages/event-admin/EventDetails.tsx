@@ -85,7 +85,7 @@ function EventDetails() {
                 <RowActionsMenu
                   ariaLabel="More options"
                   triggerClassName="eva-icon-btn"
-                  triggerContent={<MoreIcon size={20} color="var(--text-secondary)" />}
+                  triggerContent={<MoreIcon size={24} color="var(--text-secondary)" />}
                   items={[
                     { key: 'copy', label: 'Copy event link', icon: <Link21 size={20} color="var(--text-primary)" variant="Linear" /> },
                     { key: 'duplicate', label: 'Duplicate event', icon: <Copy size={20} color="var(--text-primary)" variant="Linear" /> },

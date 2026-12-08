@@ -263,6 +263,7 @@ Add new entries here, not in the docs.
 
 ## [input.md](input.md)
 
+- 2026-12-08: Inline sizes renamed after the title style, in code and Library: L → `H1`, M → `H3`, and a new `H2` size (H2 Bold 24 title over Paragraph M 14 description) for the Create Event name. The title wraps onto more lines and grows with its text (was a one-line input that cut off a long title); Enter adds no new line.
 - 2026-10-14: Figma Input sets reworked: Outlined Label and Helper text axes became Show label / Show helper text booleans, Radio Label became Show label; text properties (Label, Placeholder, Value, Helper text, Error message, Title, Description and placeholders) and an Icon swap on Outlined added; descriptions rewritten. Figma to code tables updated.
 - 2026-10-14: `--input-background-elevated` is 32% in both modes, matching Figma (was 24%).
 - 2026-10-09: **Updated 2026-10-09 (Integer re-verified against Figma `10145:10895`):** the Integer field is **37px** high, the same as the medium Dropdown (`8925:1408`), so the two line up in a row. Its 24px hover circles overhang the 8px padding instead of growing the field to 42px.

@@ -224,7 +224,7 @@ function AutomationDetailsModal({
   const [pendingActionType, setPendingActionType] = useState<AutomationActionType | null>(null)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const draggingIndexRef = useRef<number | null>(null)
-  const titleRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLTextAreaElement>(null)
   const { toasts, show: showToast } = useToast()
   /* The two safeguards on the way out and the way in: an exit guard when the
      draft has moved (DEV-4770), and a review of what will run before it is
@@ -316,7 +316,7 @@ function AutomationDetailsModal({
           {/* Inline input (input.md), size M: the name is the field, so it is always
               editable and reaches the draft as it is typed. */}
           <InputInline
-            size="M"
+            size="H3"
             titleRef={titleRef}
             titleId="automation-details-title"
             title={automation.name}

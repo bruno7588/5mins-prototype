@@ -35,6 +35,10 @@
 .input-inline__desc {
   font-weight: 400;
   color: var(--text-secondary);
+}
+
+.input-inline__title,
+.input-inline__desc {
   resize: none;
   overflow: hidden;
 }
@@ -56,8 +60,11 @@
   color: var(--text-error);
 }
 
-/* Sizes: L = H1 32 over Paragraph L 16; M = H3 20 over Paragraph M 14. */
-.input-inline--l .input-inline__title { font-size: var(--font-size-h1); }
-.input-inline--l .input-inline__desc { font-size: var(--font-size-lg); }
-.input-inline--m .input-inline__title { font-size: var(--font-size-h3); }
-.input-inline--m .input-inline__desc { font-size: var(--font-size-md); }
+/* Sizes, named after the title style: H1 = H1 32 over Paragraph L 16;
+   H2 = H2 24 over Paragraph M 14; H3 = H3 20 over Paragraph M 14. */
+.input-inline--h1 .input-inline__title { font-size: var(--font-size-h1); }
+.input-inline--h1 .input-inline__desc { font-size: var(--font-size-lg); }
+.input-inline--h2 .input-inline__title { font-size: var(--font-size-h2); }
+.input-inline--h2 .input-inline__desc { font-size: var(--font-size-md); }
+.input-inline--h3 .input-inline__title { font-size: var(--font-size-h3); }
+.input-inline--h3 .input-inline__desc { font-size: var(--font-size-md); }
