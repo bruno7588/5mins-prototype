@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import StarterKit from '@tiptap/starter-kit'
 import { Placeholder } from '@tiptap/extensions'
 import { Color, TextStyle } from '@tiptap/extension-text-style'
-import { Danger, Eye, Link1, Mobile, Slack, TextBold, TextItalic, TextUnderline, InfoCircle } from 'iconsax-react'
+import { Danger, Eye, Mobile, Slack, TextBold, TextItalic, TextUnderline, InfoCircle, Link21 } from 'iconsax-react'
 import Alert from '@/components/Alert/Alert'
 import ColourPicker from '@/components/ColourField/ColourPicker'
 import Button from '@/components/Button/Button'
@@ -713,7 +713,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
                 </ToolButton>
                 <span className="eed-toolbar__sep" aria-hidden="true" />
                 <ToolButton label="Link" active={marked('link')} onClick={openLink}>
-                  <Link1 size={20} color="currentColor" variant="Linear" />
+                  <Link21 size={20} color="currentColor" variant="Linear" />
                 </ToolButton>
                 <div className="eed-menu-anchor">
                   <ToolButton

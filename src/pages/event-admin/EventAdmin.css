@@ -327,7 +327,7 @@
 }
 
 /* Figma: the time item has 8px between icon and text, the others about 6px. */
-.eva-session-card__row > .eva-meta:first-child {
+.eva-session-card__meta > .eva-meta:first-child {
   gap: var(--space-s);
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Link2, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus } from 'iconsax-react'
+import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus, Link21 } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
@@ -369,7 +369,7 @@ function ProgramAdminDetails() {
         <div className="pad-cta">
           <Tooltip text="Copy link" position="Top" icon={false}>
             <button type="button" className="pad-icon-btn" aria-label="Copy program link" onClick={copyLink}>
-              <Link2 size={24} color="var(--text-secondary)" variant="Linear" />
+              <Link21 size={24} color="var(--text-secondary)" variant="Linear" />
             </button>
           </Tooltip>
           {/* Program actions — Figma 2464:14871 / 2469:51780 */}

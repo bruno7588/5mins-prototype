@@ -4,11 +4,11 @@ import {
   Add,
   VideoCircle,
   DocumentText1,
-  Link1,
   Calendar,
   Clipboard,
   FolderOpen,
   ArrowDown2,
+  Link21,
 } from 'iconsax-react'
 import Tabs from '@/components/Tabs/Tabs'
 import './CreateCourseModal.css'
@@ -97,7 +97,7 @@ function CreateCourseModal({ onClose }: CreateCourseModalProps) {
             SCORM
           </button>
           <button className="create-course-menu-item">
-            <Link1 size={20} color="var(--text-primary)" variant="Linear" />
+            <Link21 size={20} color="var(--text-primary)" variant="Linear" />
             Embed Links
           </button>
           <button className="create-course-menu-item">

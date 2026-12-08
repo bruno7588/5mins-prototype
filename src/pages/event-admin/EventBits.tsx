@@ -72,11 +72,11 @@ export function SessionCard({ event, session, learners, meetingTool, actions, cl
       <div className="eva-session-card__body">
         <DateTile session={session} image={event.themeImage} />
         <div className="eva-session-card__meta">
+          <span className="eva-meta">
+            <Clock size={20} color="var(--text-primary)" variant="Linear" />
+            {sessionTimeRange(session)}
+          </span>
           <div className="eva-session-card__row">
-            <span className="eva-meta">
-              <Clock size={20} color="var(--text-primary)" variant="Linear" />
-              {sessionTimeRange(session)}
-            </span>
             {where && (
               <span className="eva-meta">
                 {online ? (
@@ -87,11 +87,11 @@ export function SessionCard({ event, session, learners, meetingTool, actions, cl
                 {online ? where : `Where: ${where}`}
               </span>
             )}
+            <span className="eva-meta">
+              <People size={20} color="var(--text-primary)" variant="Linear" />
+              {learners} {learners === 1 ? 'learner' : 'learners'}
+            </span>
           </div>
-          <span className="eva-meta">
-            <People size={20} color="var(--text-primary)" variant="Linear" />
-            {learners} {learners === 1 ? 'learner' : 'learners'}
-          </span>
         </div>
       </div>
     </article>

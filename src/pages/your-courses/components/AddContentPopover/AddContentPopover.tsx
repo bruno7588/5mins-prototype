@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Book1,
   FolderOpen,
-  Link1,
   DocumentCode,
   Calendar,
   DocumentText,
@@ -10,6 +9,7 @@ import {
   Text,
   ClipboardText,
   Chart,
+  Link21,
 } from 'iconsax-react'
 import AddContentMenuItem from '../AddContentSidebar/AddContentMenuItem'
 import AssessmentIcon from '../../../../components/icons/AssessmentIcon'
@@ -94,7 +94,7 @@ function AddContentPopover({ open, onClose, onLibraryClick, onScormClick, onAsse
         label="Your Content"
       />
       <AddContentMenuItem
-        icon={<Link1 size={iconSize} color={iconColor} variant="Linear" />}
+        icon={<Link21 size={iconSize} color={iconColor} variant="Linear" />}
         label="Embed Links"
       />
       <AddContentMenuItem

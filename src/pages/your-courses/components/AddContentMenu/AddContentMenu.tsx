@@ -6,7 +6,6 @@ import {
   PlayCircle,
   DocumentUpload,
   DirectboxNotif,
-  Link2,
   CalendarEdit,
   ClipboardText,
   RecordCircle,
@@ -20,6 +19,7 @@ import {
   ArrangeHorizontal,
   Category,
   ArrowRight2,
+  Link21,
 } from 'iconsax-react'
 import AssessmentIcon from '@/components/icons/AssessmentIcon'
 import SituationalAIIcon from '@/components/icons/SituationalAIIcon'
@@ -251,7 +251,7 @@ function AddContentMenu({ open, anchor, onClose, onSelect }: AddContentMenuProps
           {leafRow({ key: 'library', label: '5Mins Library', icon: <PlayCircle size={ICON} color={C} variant="Linear" />, action: { kind: 'library' } }, scheduleCloseSub)}
           {leafRow({ key: 'your-content', label: 'Your Content', icon: <DocumentUpload size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
           {leafRow({ key: 'scorm', label: 'SCORM', icon: <DirectboxNotif size={ICON} color={C} variant="Linear" />, action: { kind: 'scorm' } }, scheduleCloseSub)}
-          {leafRow({ key: 'embed', label: 'Embed Links', icon: <Link2 size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
+          {leafRow({ key: 'embed', label: 'Embed Links', icon: <Link21 size={ICON} color={C} variant="Linear" />, action: UNBUILT }, scheduleCloseSub)}
           {leafRow({ key: 'events', label: 'Events', icon: <CalendarEdit size={ICON} color={C} variant="Linear" />, action: { kind: 'events' } }, scheduleCloseSub)}
           {parentRow('situational', 'Situational Tests', <ClipboardText size={ICON} color={C} variant="Linear" />, SITUATIONAL)}
           {parentRow('assessments', 'Assessments', <AssessmentIcon size={ICON} color={C} />, ASSESSMENTS)}

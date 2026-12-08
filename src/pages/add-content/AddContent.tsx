@@ -5,8 +5,8 @@ import {
   VideoSquare,
   VolumeHigh,
   DocumentText,
-  Link2,
   ArrowRight2,
+  Link21,
 } from 'iconsax-react'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import CreateFlashcardsModal from './components/CreateFlashcardsModal'
@@ -71,7 +71,7 @@ const cards: CardDef[] = [
     key: 'link',
     color: '42, 144, 216',
     iconColor: '#2A90D8',
-    icon: <Link2 size={iconSize} color="var(--accent-blue)" variant="Linear" />,
+    icon: <Link21 size={iconSize} color="var(--accent-blue)" variant="Linear" />,
     title: 'Add External Link',
     description: 'Embed web content, YouTube videos, TikToks, and more into any lesson',
     caption: 'YouTube, TikTok & more',

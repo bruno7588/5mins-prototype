@@ -6,7 +6,6 @@ import {
   CalendarEdit,
   Clock,
   ImportCurve,
-  Link2,
   MedalStar,
   PlayCircle,
   Repeat,
@@ -14,6 +13,7 @@ import {
   TaskSquare,
   TickCircle,
   UserMinus,
+  Link21,
 } from 'iconsax-react'
 import Table, { type Column } from '@/components/Table/Table'
 import StatTile from '@/components/StatTile/StatTile'
@@ -718,7 +718,7 @@ function CourseDetails() {
             </div>
             <div className="cd-header-ctas">
               <button className="cd-icon-btn ui-disabled" aria-label="Copy course link (coming soon)" disabled>
-                <Link2 size={20} color="var(--text-secondary)" variant="Linear" className="cd-link-icon" />
+                <Link21 size={20} color="var(--text-secondary)" variant="Linear" className="cd-link-icon" />
               </button>
               {/* Edit, Duplicate, Delete and Enrol People are an admin's, not a manager's. */}
               {!fromMyTeam && (<>

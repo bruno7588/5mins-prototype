@@ -1,7 +1,6 @@
 import {
   Book1,
   FolderOpen,
-  Link1,
   DocumentCode,
   Calendar,
   DocumentText,
@@ -9,6 +8,7 @@ import {
   Text,
   ClipboardText,
   Chart,
+  Link21,
 } from 'iconsax-react'
 import AddContentMenuItem from './AddContentMenuItem'
 import AssessmentIcon from '../../../../components/icons/AssessmentIcon'
@@ -47,7 +47,7 @@ function AddContentSidebar({ collapsed, activeDrawer = null, onAssessmentClick, 
         collapsed={collapsed}
       />
       <AddContentMenuItem
-        icon={<Link1 size={iconSize} color={iconColor} variant="Linear" />}
+        icon={<Link21 size={iconSize} color={iconColor} variant="Linear" />}
         label="Embed Links"
         collapsed={collapsed}
       />

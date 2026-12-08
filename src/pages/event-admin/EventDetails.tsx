@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Add, Copy, Danger, Edit2, Link2, Location, Routing, Trash } from 'iconsax-react'
+import { Add, Copy, Danger, Edit2, Location, Routing, Trash, Link21 } from 'iconsax-react'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Badge from '@/components/Badge/Badge'
@@ -87,7 +87,7 @@ function EventDetails() {
                   triggerClassName="eva-icon-btn"
                   triggerContent={<MoreIcon size={20} color="var(--text-secondary)" />}
                   items={[
-                    { key: 'copy', label: 'Copy event link', icon: <Link2 size={20} color="var(--text-primary)" variant="Linear" /> },
+                    { key: 'copy', label: 'Copy event link', icon: <Link21 size={20} color="var(--text-primary)" variant="Linear" /> },
                     { key: 'duplicate', label: 'Duplicate event', icon: <Copy size={20} color="var(--text-primary)" variant="Linear" /> },
                     { key: 'cancel', label: 'Cancel event', danger: true, icon: <Trash size={20} color="var(--text-error)" variant="Linear" /> },
                   ]}

@@ -270,7 +270,7 @@ No shared component: each card draws it with a page-prefixed `__tag` class.
 
 | Figma property | Figma values | Code | Values | Notes |
 |---|---|---|---|---|
-| Media Type | Video / Audio / PDF / Link / SCORM / Flashcard | Iconsax Bold icon | `PlayCircle` / `VolumeHigh` / `DocumentText` / `Link2` / `DirectboxNotif` / `Note2` | |
+| Media Type | Video / Audio / PDF / Link / SCORM / Flashcard | Iconsax Bold icon | `PlayCircle` / `VolumeHigh` / `DocumentText` / `Link21` / `DirectboxNotif` / `Note2` | |
 | Size | L / M / S | icon size + bottom-right radius | 32px + 12px / 20px + 8px / 16px + 8px | |
 
 ### Production
@@ -300,7 +300,7 @@ The square tag that sits flush in the top-left corner of a card thumbnail and sa
 | S | 16px | `var(--space-xs)` (4px) | `var(--radius-s)` (8px) | compact rows, mobile lesson cards, outline cards |
 
 - Fill `var(--border)`; icon Iconsax **Bold** in `var(--text-secondary)`. Only the bottom-right corner is rounded; the other three sit flush with the thumbnail edge.
-- Icon by media type: Video `PlayCircle`, Audio `VolumeHigh`, PDF `DocumentText`, Link `Link2`, SCORM `DirectboxNotif`, Flashcard `Note2`.
+- Icon by media type: Video `PlayCircle`, Audio `VolumeHigh`, PDF `DocumentText`, Link `Link21`, SCORM `DirectboxNotif`, Flashcard `Note2`.
 - Don't round all four corners, and don't use 6px or other off-scale radii: 12px for L, 8px for M and S.
 
 ### Lesson card

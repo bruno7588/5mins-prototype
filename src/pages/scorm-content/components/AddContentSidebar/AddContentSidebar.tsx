@@ -2,11 +2,11 @@ import { useState } from 'react'
 import {
   Book1,
   FolderOpen,
-  Link1,
   DocumentCode,
   Calendar,
   Edit,
   DocumentText,
+  Link21,
 } from 'iconsax-react'
 import AddContentMenuItem from './AddContentMenuItem'
 import ScormDrawer, { type ScormFile } from '../ScormDrawer/ScormDrawer'
@@ -37,7 +37,7 @@ function AddContentSidebar({ addedScormIds, onAddScorm, onRemoveScorm }: AddCont
         label="Your Content"
       />
       <AddContentMenuItem
-        icon={<Link1 size={iconSize} color={iconColor} variant="Linear" />}
+        icon={<Link21 size={iconSize} color={iconColor} variant="Linear" />}
         label="Embed Links"
       />
       <AddContentMenuItem

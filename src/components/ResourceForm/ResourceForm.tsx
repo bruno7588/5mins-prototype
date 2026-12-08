@@ -3,7 +3,7 @@ import Button from '@/components/Button/Button'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
 import { FileUploader } from '@/components/FileUploader/FileUploader'
-import { Gallery, Link2 } from 'iconsax-react'
+import { Gallery, Link21 } from 'iconsax-react'
 import pdfIcon from '@/assets/resource-type-icons/pdf.svg'
 import wordIcon from '@/assets/resource-type-icons/word.svg'
 import excelIcon from '@/assets/resource-type-icons/excel.svg'
@@ -43,7 +43,7 @@ const FILE_ICONS: Partial<Record<ResourceType, string>> = {
 
 function TypeIcon({ type }: { type: ResourceType }) {
   if (type === 'image') return <Gallery size={20} color="currentColor" variant="Linear" />
-  if (type === 'link') return <Link2 size={20} color="currentColor" variant="Linear" />
+  if (type === 'link') return <Link21 size={20} color="currentColor" variant="Linear" />
   return (
     <span
       className="resource-form__type-icon"
