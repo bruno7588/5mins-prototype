@@ -758,8 +758,11 @@
   color: var(--text-primary);
 }
 
+/* Paragraph M regular. */
 .eva-type-card__desc {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
@@ -959,4 +962,19 @@
   font-size: var(--font-size-sm);
   font-weight: 400;
   color: var(--text-tertiary);
+}
+
+/* Passcode: half the column (442px, as Event availability), label aligned left. */
+.eva-passcode.input-field {
+  align-self: flex-start;
+  align-items: stretch;
+  width: calc((100% - var(--space-m)) / 2);
+}
+
+/* Passcode label: H4, like the other section titles on the create form. */
+.eva-passcode .input-field__label {
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
 }

@@ -114,7 +114,7 @@ function CreateEvent() {
   })()
   const ready = gap === null
 
-  /* Standalone events only (online events are always standalone). */
+  /* Standalone events only. */
   const availabilityField = (
     <Dropdown
       label="Event availability"
@@ -133,10 +133,10 @@ function CreateEvent() {
       title: title.trim(),
       description: description.trim(),
       delivery: online ? 'online' : 'in_person',
-      kind: online ? 'standalone' : kind,
+      kind,
       themeImage: theme,
       passcode: online && passcode.trim() ? passcode.trim() : undefined,
-      availability: online || kind === 'standalone' ? availability : undefined,
+      availability: kind === 'standalone' ? availability : undefined,
       courseIds: draft && kind === 'course' ? draft.courseIds : undefined,
       sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: label(i) })),
     })
@@ -200,6 +200,7 @@ function CreateEvent() {
           </AnimatePresence>
           {online && (
             <InputField
+              className="eva-passcode"
               label={<>Passcode <span className="eva-optional">(optional)</span></>}
               placeholder="Add code..."
               value={passcode}
@@ -208,35 +209,33 @@ function CreateEvent() {
           )}
         </section>
 
-        {!online && (
-          <section className="eva-create__section" aria-labelledby="eva-type-h">
-            <h3 id="eva-type-h" className="eva-section-title">
-              Event type
-            </h3>
-            <div className="eva-type-grid" role="radiogroup" aria-labelledby="eva-type-h">
-              {TYPE_OPTIONS.map((o) => (
-                <label key={o.key} className="eva-type-card">
-                  <Radio name="event-type" checked={kind === o.key} onChange={() => setKind(o.key)} />
-                  <span className="eva-type-card__text">
-                    <span className="eva-type-card__title">{o.title}</span>
-                    <span className="eva-type-card__desc">{o.description}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            {/* Expands and collapses (Collapse) when the event type changes, never a jump cut. */}
-            <Collapse open={kind === 'standalone'} className="eva-availability-collapse">
-              <div className="eva-availability-collapse__inner">{availabilityField}</div>
-            </Collapse>
-          </section>
-        )}
-        {online && availabilityField}
+        {/* In person and online events both have an event type. */}
+        <section className="eva-create__section" aria-labelledby="eva-type-h">
+          <h3 id="eva-type-h" className="eva-section-title">
+            Event type
+          </h3>
+          <div className="eva-type-grid" role="radiogroup" aria-labelledby="eva-type-h">
+            {TYPE_OPTIONS.map((o) => (
+              <label key={o.key} className="eva-type-card">
+                <Radio name="event-type" checked={kind === o.key} onChange={() => setKind(o.key)} />
+                <span className="eva-type-card__text">
+                  <span className="eva-type-card__title">{o.title}</span>
+                  <span className="eva-type-card__desc">{o.description}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {/* Expands and collapses (Collapse) when the event type changes, never a jump cut. */}
+          <Collapse open={kind === 'standalone'} className="eva-availability-collapse">
+            <div className="eva-availability-collapse__inner">{availabilityField}</div>
+          </Collapse>
+        </section>
 
         <ThemeField value={theme} onChange={setTheme} />
 
         <Tooltip icon={false} text={gap ?? ''} position="Top" disabled={ready} className="eva-create__cta">
           <Button size="lg" disabled={!ready} onClick={create}>
-            {kind === 'course' && !online ? 'Create Course Event' : 'Create Event'}
+            {kind === 'course' ? 'Create Course Event' : 'Create Event'}
           </Button>
         </Tooltip>
       </div>
