@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from './timezones'
 import { useSyncExternalStore } from 'react'
 import { PEOPLE, type PersonRow } from './people'
 import { providerById } from './externalTraining'
@@ -162,7 +163,7 @@ export function sessionEnd(s: EventSession): Date {
 }
 const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 
-/** "12:00 - 16:00 GMT" */
+/** "12:00 - 16:00 London (GMT +00:00)" */
 export const sessionTimeRange = (s: EventSession) => `${s.start} - ${hhmm(sessionEnd(s))} ${s.timezone}`
 /** "Aug 30, 12:00-16:00" */
 export const sessionShortLabel = (s: EventSession) =>
@@ -229,7 +230,7 @@ const seedSession = (id: string, name: string, offset: number, start: string, du
   start,
   duration,
   unit: 'mins',
-  timezone: 'GMT',
+  timezone: DEFAULT_TIME_ZONE,
   location,
   instructor,
 })
@@ -406,7 +407,7 @@ function seed(): EventsState {
 
 /* ── Store ── */
 
-const STORAGE_KEY = '5mins-events-v3'
+const STORAGE_KEY = '5mins-events-v4'
 const listeners = new Set<() => void>()
 
 function load(): EventsState {

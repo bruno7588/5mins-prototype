@@ -936,7 +936,8 @@
 }
 
 /* Delivered by (DES-379): Internal and External provider radios on one line, 8px under the label.
-   The row keeps the 37px height of the Provider field beside it, so the two cells line up. */
+   The row keeps the 37px height of the Provider field beside it, so the card does not
+   jump when External provider shows that field. */
 .eva-delivered-by {
   display: flex;
   align-items: flex-start;

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Add, Clock, Global } from 'iconsax-react'
 import DatePickerField from '@/components/DatePickerField/DatePickerField'
 import Dropdown from '@/components/Dropdown/Dropdown'
@@ -7,7 +8,10 @@ import InputInteger from '@/components/InputInteger/InputInteger'
 import Radio from '@/components/Radio/Radio'
 import { isoDay, type DurationUnit, type EventSession } from '@/data/events'
 import { providerById, useExternalTraining } from '@/data/externalTraining'
+import { DEFAULT_TIME_ZONE, TIME_ZONES } from '@/data/timezones'
 import ProviderModal from '@/pages/account/components/ExternalTraining/ProviderModal'
+
+const TIME_ZONE_OPTIONS = TIME_ZONES.map((tz) => ({ value: tz, label: tz }))
 
 /** `external` is form state only: External provider selected, with or without a provider yet. */
 export type SessionDraft = Omit<EventSession, 'id' | 'name'> & { external?: boolean }
@@ -34,7 +38,7 @@ export const emptySessionDraft = (): SessionDraft => ({
   start: '12:00',
   duration: 60,
   unit: 'mins',
-  timezone: 'GMT',
+  timezone: DEFAULT_TIME_ZONE,
   location: '',
   instructor: '',
   external: false,
@@ -74,6 +78,7 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
   const radioName = useId()
   const { providers } = useExternalTraining()
   const [providerModal, setProviderModal] = useState(false)
+  const reduceMotion = useReducedMotion()
   // Archived providers are not offered (DEV-4740). A copied session can still point to one.
   const providerOptions = providers.filter((p) => !p.archived).map((p) => ({ value: p.id, label: p.name }))
   const current = value.providerId ? providerById(value.providerId) : undefined
@@ -100,9 +105,12 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
       </div>
       <Dropdown
         label="Time zone"
-        options={[{ value: 'GMT', label: 'UTC GMT +00:00' }]}
+        options={TIME_ZONE_OPTIONS}
         value={value.timezone}
-        readOnly
+        onChange={(tz) => set('timezone', tz)}
+        searchable
+        searchPlaceholder="Search time zones"
+        emptyText={(q) => `No time zones match "${q}"`}
         iconLeft={<Global size={20} color="currentColor" variant="Linear" />}
       />
       {!online && (
@@ -130,24 +138,36 @@ function SessionFields({ value, onChange, online = false, startError }: Props) {
           <Radio name={radioName} label="External provider" checked={!!value.external} onChange={() => onChange({ ...value, external: true })} />
         </div>
       </div>
-      {/* Like Time zone: always visible, read-only until External provider is selected. */}
-      <Dropdown
-        label="Provider"
-        readOnly={!value.external}
-        placeholder="Select a provider"
-        searchable
-        searchPlaceholder="Search approved providers"
-        emptyText={(q) => `No approved providers match "${q}"`}
-        options={providerOptions}
-        value={value.external && current && !current.archived ? current.id : ''}
-        onChange={(id) => set('providerId', id)}
-        error={value.external && current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
-        footerLink={{
-          label: 'Add Provider',
-          icon: <Add size={20} color="currentColor" variant="Linear" />,
-          onClick: () => setProviderModal(true),
-        }}
-      />
+      {/* Provider shows only for External provider. It fades (100ms ease-out) into the empty cell beside
+          Delivered by, so the card height does not change. */}
+      <AnimatePresence initial={false}>
+        {value.external && (
+          <motion.div
+            key="provider"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'easeOut' }}
+          >
+            <Dropdown
+              label="Provider"
+              placeholder="Select a provider"
+              searchable
+              searchPlaceholder="Search approved providers"
+              emptyText={(q) => `No approved providers match "${q}"`}
+              options={providerOptions}
+              value={current && !current.archived ? current.id : ''}
+              onChange={(id) => set('providerId', id)}
+              error={current?.archived ? `${current.name} is archived. Select another provider.` : undefined}
+              footerLink={{
+                label: 'Add Provider',
+                icon: <Add size={20} color="currentColor" variant="Linear" />,
+                onClick: () => setProviderModal(true),
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <ProviderModal
         open={providerModal}
         provider={null}

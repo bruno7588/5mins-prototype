@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
 import { addSession, isoDay, overlaps, sortedSessions, updateSession, type EventItem, type EventSession } from '@/data/events'
+import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
+import { themeWash } from './EventBits'
 import SessionFields, { draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 
 interface Props {
@@ -56,8 +58,15 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
     }
   }
 
+  // Same theme wash as the Edit Details drawer (8%), from the event's theme image.
+  const accents = useThumbnailAccents(event.themeImage)
+  const wash = accents ? ({ '--eva-drawer-wash': themeWash(accents, '140deg', 0.08) } as CSSProperties) : undefined
+
   return (
+    // display: contents: the wrapper only passes the wash variable down to the drawer.
+    <div className="eva-drawer-tint" style={wash}>
     <SideDrawer
+      className="eva-edit-drawer"
       open={open}
       onClose={onClose}
       title={editing ? 'Edit session' : 'Add session'}
@@ -78,6 +87,7 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
         />
       </div>
     </SideDrawer>
+    </div>
   )
 }
 

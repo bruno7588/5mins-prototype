@@ -33,9 +33,9 @@ function EditEventDrawer({ open, event, onClose, onSaved }: Props) {
     onSaved()
   }
 
-  // Same wash as the session cards, from the theme being edited (12%).
+  // Same wash as the session cards, from the theme being edited (8%).
   const accents = useThumbnailAccents(theme)
-  const wash = accents ? ({ '--eva-drawer-wash': themeWash(accents, '140deg', 0.12) } as CSSProperties) : undefined
+  const wash = accents ? ({ '--eva-drawer-wash': themeWash(accents, '140deg', 0.08) } as CSSProperties) : undefined
 
   return (
     // display: contents: the wrapper only passes the wash variable down to the drawer.

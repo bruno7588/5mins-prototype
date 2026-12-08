@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Add, Copy, Danger, Edit2, Location, Routing, Trash, Link21 } from 'iconsax-react'
+import { Add, Copy, Danger, Edit2, Global, Location, Lock, Routing, Trash, Link21 } from 'iconsax-react'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
 import Badge from '@/components/Badge/Badge'
@@ -78,6 +78,21 @@ function EventDetails() {
                 }
                 label={event.kind === 'course' ? 'Course Event' : 'Standalone Event'}
               />
+              {/* Standalone events show who can see them: Public, or Invite Only (no value = invite only). */}
+              {event.kind === 'standalone' && (
+                <Badge
+                  type="in-progress"
+                  icon
+                  customIcon={
+                    event.availability === 'public' ? (
+                      <Global size={16} color="currentColor" variant="Linear" />
+                    ) : (
+                      <Lock size={16} color="currentColor" variant="Linear" />
+                    )
+                  }
+                  label={event.availability === 'public' ? 'Public' : 'Invite Only'}
+                />
+              )}
               {cancelled && <Badge type="error" icon={false} label="Cancelled" />}
             </div>
             {!cancelled && (

@@ -161,56 +161,43 @@ function CreateEvent() {
           descriptionAriaLabel="Event description"
         />
 
-        <section
-          className="eva-create__section"
-          aria-labelledby={draft ? undefined : 'eva-session-h'}
-          aria-label={draft ? 'Session details' : undefined}
-        >
-          {/* Duplicate mode: each session card carries its own "Session N" title. */}
-          {!draft && (
-            <h3 id="eva-session-h" className="eva-section-title">
-              Session details
-            </h3>
-          )}
-          {draft ? (
-            <AnimatePresence mode="popLayout" initial={false}>
-              {sessions.map(({ key, value }, i) => (
-                <motion.div
-                  key={key}
-                  layout={!reduceMotion}
-                  className="eva-create__session"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.42, 0, 0.58, 1] }}
-                >
-                  <div className="eva-create__session-head">
-                    <h4 className="eva-create__session-title">{label(i)}</h4>
-                    {many && (
-                      <Tooltip icon={false} text="Delete session" position="Top">
-                        <button
-                          type="button"
-                          className="eva-icon-btn eva-icon-btn--danger"
-                          aria-label={`Delete ${label(i)}`}
-                          onClick={() => removeSession(i)}
-                        >
-                          <Trash size={20} color="currentColor" variant="Linear" />
-                        </button>
-                      </Tooltip>
-                    )}
-                  </div>
-                  <SessionFields
-                    value={value}
-                    onChange={(v) => setSession(i, v)}
-                    online={online}
-                    startError={clashes[i] >= 0 ? `This overlaps with ${label(clashes[i])}` : undefined}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          ) : (
-            <SessionFields value={sessions[0].value} onChange={(v) => setSession(0, v)} online={online} />
-          )}
+        {/* Create and duplicate: each session is a card with its own "Session N" title. */}
+        <section className="eva-create__section" aria-label="Session details">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {sessions.map(({ key, value }, i) => (
+              <motion.div
+                key={key}
+                layout={!reduceMotion}
+                className="eva-create__session"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.42, 0, 0.58, 1] }}
+              >
+                <div className="eva-create__session-head">
+                  <h4 className="eva-create__session-title">{label(i)}</h4>
+                  {many && (
+                    <Tooltip icon={false} text="Delete session" position="Top">
+                      <button
+                        type="button"
+                        className="eva-icon-btn eva-icon-btn--danger"
+                        aria-label={`Delete ${label(i)}`}
+                        onClick={() => removeSession(i)}
+                      >
+                        <Trash size={20} color="currentColor" variant="Linear" />
+                      </button>
+                    </Tooltip>
+                  )}
+                </div>
+                <SessionFields
+                  value={value}
+                  onChange={(v) => setSession(i, v)}
+                  online={online}
+                  startError={clashes[i] >= 0 ? `This overlaps with ${label(clashes[i])}` : undefined}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
           {online && (
             <InputField
               label={<>Passcode <span className="eva-optional">(optional)</span></>}

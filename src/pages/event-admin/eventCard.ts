@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from '@/data/timezones'
 import type { CalendarItem } from '../calendar/mockItems'
 import { initialsFrom } from '@/components/Avatar/Avatar'
 import {
@@ -25,7 +26,7 @@ export function toCardItem(s: EventsState, e: EventItem): CalendarItem {
     title: e.title,
     startsAt: first ? sessionStart(first).toISOString() : e.createdAt,
     endsAt: first ? sessionEnd(first).toISOString() : e.createdAt,
-    timezone: first?.timezone ?? 'GMT',
+    timezone: first?.timezone ?? DEFAULT_TIME_ZONE,
     location: online ? (s.meetingTool ? MEETING_TOOL_LABEL[s.meetingTool] : 'Online') : first?.location,
     locationKind: online ? 'virtual' : 'venue',
     kind: online ? 'Online Event' : 'In-Person Event',
