@@ -309,3 +309,17 @@
 :root[data-theme='dark'] .lmail-social svg {
   fill: var(--text-primary);
 }
+
+/* Locked "You have been invited with" line above the Activate Your Account button. */
+.lmail-body > .lmail-invited {
+  margin: 0 0 var(--space-sm);
+}
+
+/* Google and Microsoft logos next to the sign-up options (invitation email). */
+.lmail-text img[data-email-logo] {
+  display: inline;
+  width: var(--space-m);
+  height: var(--space-m);
+  margin-right: var(--space-xs);
+  vertical-align: text-bottom;
+}

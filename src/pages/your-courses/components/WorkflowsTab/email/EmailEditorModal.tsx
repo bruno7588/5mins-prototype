@@ -24,6 +24,7 @@ import {
   FieldNode,
   LockedBlockNode,
   EmailImageNode,
+  EmailLogoNode,
   SingleLine,
   SubjectDocument,
   visibleLength,
@@ -394,6 +395,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
       FieldNode,
       LockedBlockNode,
       EmailImageNode,
+      EmailLogoNode,
       Placeholder.configure({
         placeholder: ({ pos, editor }) =>
           pos > 0 && editor.state.doc.resolve(pos).index(0) > 0 ? 'Add text below (optional)' : 'Write your message',

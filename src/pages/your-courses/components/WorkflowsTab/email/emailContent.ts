@@ -4,6 +4,8 @@ import avatar1 from '@/assets/avatars/avatar-1.jpg'
 import avatar2 from '@/assets/avatars/avatar-2.jpg'
 import avatar3 from '@/assets/avatars/avatar-3.jpg'
 import avatar4 from '@/assets/avatars/avatar-4.jpg'
+import googleLogo from '@/assets/email/google.svg'
+import microsoftLogo from '@/assets/email/microsoft.svg'
 
 /* Content for the customisable emails (DES-348): personal fields, today's 5Mins
    text for each email, starter text for new reminders, and the sample values the
@@ -91,6 +93,16 @@ export type EmailImageKey = keyof typeof EMAIL_IMAGES
 const img = (key: EmailImageKey) =>
   `<img data-email-image="${key}" src="${EMAIL_IMAGES[key].src}" alt="${EMAIL_IMAGES[key].alt}">`
 
+/** Sign-in logos in the invitation email, next to the sign-up options. Admins can
+    delete them, not replace them. */
+export const EMAIL_LOGOS = {
+  google: { src: googleLogo, alt: 'Google' },
+  microsoft: { src: microsoftLogo, alt: 'Microsoft' },
+} as const
+export type EmailLogoKey = keyof typeof EMAIL_LOGOS
+const logo = (key: EmailLogoKey) =>
+  `<img data-email-logo="${key}" src="${EMAIL_LOGOS[key].src}" alt="${EMAIL_LOGOS[key].alt}">`
+
 /** The locked block's button label, by kind. */
 export const LOCKED_LABEL = { button: 'Download Now', activate: 'Activate Your Account' } as const
 
@@ -172,8 +184,8 @@ export const INVITE_DEFAULT: EmailText = {
     '<li><p>🏆 Interactive quizzes and courses that make learning fun</p></li>' +
     '<li><p>🔥 A personalised journey to help you achieve your goals</p></li></ul>' +
     "<p>Here's a tip, you can sign up in minutes with:</p>" +
-    '<ul><li><p>Your work Google or Gmail account</p></li><li><p>Your work Microsoft or Outlook account</p></li></ul>' +
-    `<p>You have been invited with: 📧 ${f('email')}</p>` +
+    `<ul><li><p>${logo('google')} Your work Google or Gmail account</p></li>` +
+    `<li><p>${logo('microsoft')} Your work Microsoft or Outlook account</p></li></ul>` +
     '<p><strong>Are you ready for lift-off? 🚀</strong></p>' +
     LOCKED_ACTIVATE,
 }
@@ -189,7 +201,6 @@ const joinedPhotos =
   `</span><span class="email-joined__line">${JOINED_LINE}</span></div>`
 
 const MADDIE_SIGN_OFF = '<p>See you in 5Mins! 🚀</p><p>Maddie, Head of Community at 5Mins</p>'
-const invitedWith = `<p>You have been invited with: 📧 ${f('email')}</p>`
 
 export type InviteReminderDay = 3 | 5 | 7
 export const INVITE_REMINDER_DAYS: InviteReminderDay[] = [3, 5, 7]
@@ -207,7 +218,6 @@ export const inviteReminderDefault = (day: InviteReminderDay): EmailText => {
         '<p>Your teammates have already started learning and growing!</p>' +
         joinedPhotos +
         '<p>Your team is all set up, activate your account below to get going!</p>' +
-        invitedWith +
         LOCKED_ACTIVATE +
         MADDIE_SIGN_OFF,
     }
@@ -218,7 +228,6 @@ export const inviteReminderDefault = (day: InviteReminderDay): EmailText => {
         hey +
         '<p>Lessons on 5Mins take about 5 minutes, so you can learn on your phone or computer whenever it suits you.</p>' +
         `<p>Activate your account to see what ${f('org')} has lined up for you.</p>` +
-        invitedWith +
         LOCKED_ACTIVATE +
         MADDIE_SIGN_OFF,
     }
@@ -228,7 +237,6 @@ export const inviteReminderDefault = (day: InviteReminderDay): EmailText => {
       hey +
       `<p>Just a quick reminder that your ${f('org')} account on 5Mins isn't active yet. It only takes a minute to activate.</p>` +
       "<p>This is the last reminder we'll send you.</p>" +
-      invitedWith +
       LOCKED_ACTIVATE +
       MADDIE_SIGN_OFF,
   }

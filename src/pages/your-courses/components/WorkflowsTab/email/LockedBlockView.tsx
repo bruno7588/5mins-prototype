@@ -1,5 +1,5 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
-import { EmailButton, EmailCourseCard } from './LiveEmail'
+import { EmailButton, EmailCourseCard, InvitedWith } from './LiveEmail'
 import { LOCKED_LABEL } from './emailContent'
 
 /* The locked button or course card inside the editor (1.8): shown as sent, can't
@@ -13,6 +13,7 @@ function LockedBlockView({ node }: ReactNodeViewProps) {
       contentEditable={false}
       aria-label="Part of the email added by 5Mins"
     >
+      {kind === 'activate' && <InvitedWith inEditor />}
       {isCourse ? <EmailCourseCard /> : <EmailButton label={LOCKED_LABEL[kind]} />}
     </NodeViewWrapper>
   )

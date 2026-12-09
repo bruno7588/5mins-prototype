@@ -22,6 +22,16 @@ export function EmailButton({ label }: { label: string }) {
   )
 }
 
+/** Locked with the Activate Your Account button: reminds each person which email to
+    sign in with. The editor shows the Email field; the preview shows a sample. */
+export function InvitedWith({ inEditor = false }: { inEditor?: boolean }) {
+  return (
+    <p className="lmail-invited">
+      You have been invited with: 📧 {inEditor ? <span className="eed-field">{FIELDS.email.label}</span> : FIELDS.email.sample}
+    </p>
+  )
+}
+
 /** Course card, Emails Figma 8003:11293: image left, title, lessons and duration, View Course. */
 export function EmailCourseCard() {
   return (
@@ -102,6 +112,7 @@ function LiveEmail({ locked, above, below }: Props) {
       <hr className="lmail-rule" />
       <div className="lmail-body">
         <div className="lmail-text" dangerouslySetInnerHTML={{ __html: above }} />
+        {locked === 'activate' && <InvitedWith />}
         {isCourse ? <EmailCourseCard /> : <EmailButton label={LOCKED_LABEL[locked]} />}
         <div className="lmail-text" dangerouslySetInnerHTML={{ __html: below }} />
       </div>

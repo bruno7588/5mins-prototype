@@ -1,7 +1,7 @@
 import { Extension, Node, mergeAttributes, ReactNodeViewRenderer } from '@tiptap/react'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'
-import { EMAIL_IMAGES, FIELDS, JOINED_LINE, JOINED_PHOTOS, type EmailImageKey, type FieldKey } from './emailContent'
+import { EMAIL_IMAGES, EMAIL_LOGOS, FIELDS, JOINED_LINE, JOINED_PHOTOS, type EmailImageKey, type EmailLogoKey, type FieldKey } from './emailContent'
 import LockedBlockView from './LockedBlockView'
 
 /* Tiptap pieces for the email editor (D5): personal fields as one-unit inline
@@ -154,6 +154,40 @@ export const EmailImageNode = Node.create({
       ]
     const image = EMAIL_IMAGES[node.attrs.key as EmailImageKey]
     return ['img', mergeAttributes(HTMLAttributes, { src: image?.src, alt: image?.alt ?? '' })]
+  },
+
+  renderText() {
+    return ''
+  },
+})
+
+/** A sign-in logo inside a line of text (invitation email). Deletes as one unit; its
+    picture comes from EMAIL_LOGOS, so admins can remove it but can't replace it. */
+export const EmailLogoNode = Node.create({
+  name: 'emailLogo',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  selectable: true,
+  draggable: false,
+
+  addAttributes() {
+    return {
+      key: {
+        default: 'google',
+        parseHTML: (el) => el.getAttribute('data-email-logo'),
+        renderHTML: (attrs) => ({ 'data-email-logo': attrs.key }),
+      },
+    }
+  },
+
+  parseHTML() {
+    return [{ tag: 'img[data-email-logo]' }]
+  },
+
+  renderHTML({ node, HTMLAttributes }) {
+    const logo = EMAIL_LOGOS[node.attrs.key as EmailLogoKey]
+    return ['img', mergeAttributes(HTMLAttributes, { src: logo?.src, alt: logo?.alt ?? '' })]
   },
 
   renderText() {

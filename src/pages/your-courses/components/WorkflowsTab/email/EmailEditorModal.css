@@ -590,3 +590,12 @@
   border-color: var(--text-selected);
   box-shadow: inset 0 0 0 1px var(--text-selected);
 }
+
+/* Google and Microsoft logos next to the sign-up options: delete only. */
+.eed-body-input img[data-email-logo] {
+  display: inline;
+  width: var(--space-m);
+  height: var(--space-m);
+  margin-right: var(--space-xs);
+  vertical-align: text-bottom;
+}
