@@ -1,5 +1,9 @@
 import coachesImg from '@/assets/email/welcome-coaches.png'
 import appImg from '@/assets/email/welcome-app.gif'
+import avatar1 from '@/assets/avatars/avatar-1.jpg'
+import avatar2 from '@/assets/avatars/avatar-2.jpg'
+import avatar3 from '@/assets/avatars/avatar-3.jpg'
+import avatar4 from '@/assets/avatars/avatar-4.jpg'
 
 /* Content for the customisable emails (DES-348): personal fields, today's 5Mins
    text for each email, starter text for new reminders, and the sample values the
@@ -174,14 +178,60 @@ export const INVITE_DEFAULT: EmailText = {
     LOCKED_ACTIVATE,
 }
 
-/** New starter text for invite reminders: today each one has different text (2.2). */
-export const INVITE_REMINDER_STARTER: EmailText = {
-  subject: `<p>Your ${f('org')} account is waiting for you</p>`,
-  body:
-    `<p>Hey ${f('first_name')} 👋,</p>` +
-    `<p>Your ${f('org')} account on 5Mins is ready, and your colleagues have already started learning.</p>` +
-    `<p>Activating takes less than a minute. Use the email you were invited with: 📧 ${f('email')}</p>` +
-    LOCKED_ACTIVATE,
+/** Sample photos of colleagues who've joined, in the 3-day invite reminder (DES-380).
+    Each person gets photos and the real number from their own organisation. Admins
+    can delete the block, not change it. */
+export const JOINED_PHOTOS = [avatar1, avatar2, avatar3, avatar4]
+export const JOINED_LINE = `+12 joined ${ORG_NAME}`
+const joinedPhotos =
+  '<div data-email-image="joined" class="email-joined"><span class="email-joined__photos">' +
+  JOINED_PHOTOS.map((src) => `<img src="${src}" alt="">`).join('') +
+  `</span><span class="email-joined__line">${JOINED_LINE}</span></div>`
+
+const MADDIE_SIGN_OFF = '<p>See you in 5Mins! 🚀</p><p>Maddie, Head of Community at 5Mins</p>'
+const invitedWith = `<p>You have been invited with: 📧 ${f('email')}</p>`
+
+export type InviteReminderDay = 3 | 5 | 7
+export const INVITE_REMINDER_DAYS: InviteReminderDay[] = [3, 5, 7]
+
+/** Today's 5Mins text for each invite reminder (DEV-5468). Day 3 has a different line
+    for Managers; a custom Day 3 is one text for everyone, so it starts with the Users' line. */
+export const inviteReminderDefault = (day: InviteReminderDay): EmailText => {
+  const hey = `<p>Hey ${f('first_name')} 👋,</p>`
+  if (day === 3)
+    return {
+      subject: '<p>Your team is missing you on 5Mins! ☹️</p>',
+      body:
+        hey +
+        '<p>This is Maddie, Head of Community from 5Mins. Very excited to have you here!</p>' +
+        '<p>Your teammates have already started learning and growing!</p>' +
+        joinedPhotos +
+        '<p>Your team is all set up, activate your account below to get going!</p>' +
+        invitedWith +
+        LOCKED_ACTIVATE +
+        MADDIE_SIGN_OFF,
+    }
+  if (day === 5)
+    return {
+      subject: '<p>5 minutes a day is all it takes ⏱️</p>',
+      body:
+        hey +
+        '<p>Lessons on 5Mins take about 5 minutes, so you can learn on your phone or computer whenever it suits you.</p>' +
+        `<p>Activate your account to see what ${f('org')} has lined up for you.</p>` +
+        invitedWith +
+        LOCKED_ACTIVATE +
+        MADDIE_SIGN_OFF,
+    }
+  return {
+    subject: '<p>Activate your 5Mins account</p>',
+    body:
+      hey +
+      `<p>Just a quick reminder that your ${f('org')} account on 5Mins isn't active yet. It only takes a minute to activate.</p>` +
+      "<p>This is the last reminder we'll send you.</p>" +
+      invitedWith +
+      LOCKED_ACTIVATE +
+      MADDIE_SIGN_OFF,
+  }
 }
 
 /** Sender name (D19): customised emails come from the organisation via 5Mins. */

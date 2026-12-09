@@ -802,8 +802,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
         days={days}
         subject={subject.getHTML()}
         body={body.getHTML()}
-        // Invite reminders preview the new single message, never today's varied set.
-        customised={target.customised || isDirty || target.type === 'inviteReminder'}
+        customised={target.customised || isDirty}
       />
 
       <ConfirmModal open={confirm === 'discard'} onClose={() => setConfirm(null)} ariaLabel="Discard your changes?">

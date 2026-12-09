@@ -30,8 +30,10 @@ function WorkflowsTab() {
   const [reminders, setReminders] = useState<Reminder[]>(SEED_REMINDERS)
   const [joinEmails, setJoinEmails] = useState<JoinEmails>({
     invite: { ...JOIN_DEFAULTS.invite, custom: false },
+    inviteReminder3: { ...JOIN_DEFAULTS.inviteReminder3, custom: false, on: true },
+    inviteReminder5: { ...JOIN_DEFAULTS.inviteReminder5, custom: false, on: true },
+    inviteReminder7: { ...JOIN_DEFAULTS.inviteReminder7, custom: false, on: true },
     welcome: { ...JOIN_DEFAULTS.welcome, custom: false },
-    inviteReminder: { ...JOIN_DEFAULTS.inviteReminder, custom: false },
   })
 
   if (user.role !== 'admin') {

@@ -1,7 +1,7 @@
 import { Extension, Node, mergeAttributes, ReactNodeViewRenderer } from '@tiptap/react'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'
-import { EMAIL_IMAGES, FIELDS, type EmailImageKey, type FieldKey } from './emailContent'
+import { EMAIL_IMAGES, FIELDS, JOINED_LINE, JOINED_PHOTOS, type EmailImageKey, type FieldKey } from './emailContent'
 import LockedBlockView from './LockedBlockView'
 
 /* Tiptap pieces for the email editor (D5): personal fields as one-unit inline
@@ -140,10 +140,18 @@ export const EmailImageNode = Node.create({
   },
 
   parseHTML() {
-    return [{ tag: 'img[data-email-image]' }]
+    return [{ tag: 'img[data-email-image]' }, { tag: 'div[data-email-image="joined"]' }]
   },
 
   renderHTML({ node, HTMLAttributes }) {
+    // Colleagues' photos (3-day invite reminder): sample photos and the joined line.
+    if (node.attrs.key === 'joined')
+      return [
+        'div',
+        mergeAttributes(HTMLAttributes, { class: 'email-joined' }),
+        ['span', { class: 'email-joined__photos' }, ...JOINED_PHOTOS.map((src) => ['img', { src, alt: '' }])],
+        ['span', { class: 'email-joined__line' }, JOINED_LINE],
+      ]
     const image = EMAIL_IMAGES[node.attrs.key as EmailImageKey]
     return ['img', mergeAttributes(HTMLAttributes, { src: image?.src, alt: image?.alt ?? '' })]
   },

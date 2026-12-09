@@ -1,38 +1,73 @@
 import { useState } from 'react'
 import { Edit2 } from 'iconsax-react'
 import Button from '@/components/Button/Button'
+import Badge from '@/components/Badge/Badge'
+import Collapse from '@/components/Collapse/Collapse'
+import Toggle from '@/components/Toggle/Toggle'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import EmailEditorModal, { type EmailEditorTarget } from './email/EmailEditorModal'
 import {
   INVITE_DEFAULT,
-  INVITE_REMINDER_STARTER,
+  INVITE_REMINDER_DAYS,
   ORG_NAME,
   WELCOME_DEFAULT,
+  inviteReminderDefault,
   type EmailText,
+  type InviteReminderDay,
 } from './email/emailContent'
 
 export interface JoinEmail extends EmailText {
   custom: boolean
+  /** Invite reminders only: false when the admin turned this reminder off. */
+  on?: boolean
 }
 
-export type JoinEmailKey = 'invite' | 'welcome' | 'inviteReminder'
+export type JoinEmailKey = 'invite' | 'inviteReminder3' | 'inviteReminder5' | 'inviteReminder7' | 'welcome'
 export type JoinEmails = Record<JoinEmailKey, JoinEmail>
 
-/** Text each email starts from, and returns to on Reset. Invite reminders have no
-    single 5Mins text today, so they start from new starter text (2.2). */
+const reminderKey = (day: InviteReminderDay) => `inviteReminder${day}` as JoinEmailKey
+
+/** Text each email starts from, and returns to on Reset. Each invite reminder has its
+    own 5Mins text (DES-380). */
 export const JOIN_DEFAULTS: Record<JoinEmailKey, EmailText> = {
   invite: INVITE_DEFAULT,
+  inviteReminder3: inviteReminderDefault(3),
+  inviteReminder5: inviteReminderDefault(5),
+  inviteReminder7: inviteReminderDefault(7),
   welcome: WELCOME_DEFAULT,
-  inviteReminder: INVITE_REMINDER_STARTER,
 }
 
-const EMAILS: {
+interface EmailRow {
   key: JoinEmailKey
   title: string
   sub: string
   name: string
+  /** Invite reminders only: the fixed day. These rows have an on/off switch, like course reminders. */
+  day?: InviteReminderDay
   editor: Omit<EmailEditorTarget, 'initial' | 'customised' | 'days'>
-}[] = [
+}
+
+const reminderRow = (day: InviteReminderDay): EmailRow => {
+  const sent = `Sent ${day} days after the invite if the account isn't active yet`
+  return {
+    key: reminderKey(day),
+    title: `${day}-day invite reminder`,
+    sub: sent,
+    name: `${day}-day invite reminder`,
+    day,
+    editor: {
+      type: 'inviteReminder',
+      title: `Edit ${day}-day invite reminder`,
+      name: `${day}-day invite reminder`,
+      when: `${sent}. This day is built in and can't be changed.`,
+      canReset: true,
+      saveLabel: 'Save',
+    },
+  }
+}
+
+/* In the order people get them: invitation, the 3, 5 and 7-day reminders, welcome. */
+const EMAILS: EmailRow[] = [
   {
     key: 'invite',
     title: 'Invitation email',
@@ -47,6 +82,7 @@ const EMAILS: {
       saveLabel: 'Save',
     },
   },
+  ...INVITE_REMINDER_DAYS.map(reminderRow),
   {
     key: 'welcome',
     title: 'Welcome email',
@@ -61,20 +97,6 @@ const EMAILS: {
       saveLabel: 'Save',
     },
   },
-  {
-    key: 'inviteReminder',
-    title: 'Invite reminders',
-    sub: 'Sent until the account is activated. One message for every reminder.',
-    name: 'invite reminders',
-    editor: {
-      type: 'inviteReminder',
-      title: 'Edit invite reminders',
-      name: 'invite reminders',
-      when: 'Sent 3, 5, 7 and 9 days after the invite until the account is activated. Managers also get one on days 14 and 21.',
-      canReset: true,
-      saveLabel: 'Save',
-    },
-  },
 ]
 
 const sentence = (s: string) => s[0].toUpperCase() + s.slice(1)
@@ -84,13 +106,21 @@ interface Props {
   onChange: (key: JoinEmailKey, email: JoinEmail) => void
 }
 
-/* Welcome emails (DES-348 1.1, 2.1, 2.2): the emails people get when they're invited
-   and once they've joined. No on/off switch; turning these emails off is not part of
-   the brief. */
+/* Welcome emails (DES-348 1.1, 2.1; DES-380): the emails people get when they're
+   invited and once they've joined. Each invite reminder has its own text and an on/off
+   switch, like course reminders; the days are fixed. The invitation and welcome emails
+   have no switch. */
 function WelcomeEmailsCard({ emails, onChange }: Props) {
   const [editing, setEditing] = useState<JoinEmailKey | null>(null)
   const { toasts, show: showToast } = useToast()
   const current = EMAILS.find((e) => e.key === editing)
+  const allRemindersOff = INVITE_REMINDER_DAYS.every((d) => emails[reminderKey(d)].on === false)
+
+  const toggleReminder = (key: JoinEmailKey) => {
+    const on = emails[key].on !== false
+    onChange(key, { ...emails[key], on: !on })
+    showToast('success', on ? 'Reminder paused' : 'Reminder resumed')
+  }
 
   return (
     <article className="workflow-card">
@@ -104,30 +134,56 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
       <ul className="workflow-card__rules">
         <li className="course-reminders-group">
           <div className="course-reminders-group__body">
-            {EMAILS.map((e) => (
-              <div key={e.key} className="course-reminders-row">
-                <div className="welcome-row__text">
-                  <span className="course-reminders-row__text">
-                    {e.title}
-                    {emails[e.key].custom && <span className="course-reminders-row__edited"> (edited)</span>}
+            {EMAILS.map((e) => {
+              const paused = !!e.day && emails[e.key].on === false
+              return (
+                <div key={e.key} className={`course-reminders-row${paused ? ' course-reminders-row--paused' : ''}`}>
+                  {e.day ? (
+                    // Invite reminders read like the course reminder rows.
+                    <>
+                      <span className="course-reminders-row__text">Invite reminder</span>
+                      <Badge type="informative" label={`${e.day} days`} className="course-reminders-row__badge" />
+                      <span className="course-reminders-row__text">
+                        after the invite if the account isn't active
+                        {emails[e.key].custom && <span className="course-reminders-row__edited"> (edited)</span>}
+                      </span>
+                    </>
+                  ) : (
+                    <div className="welcome-row__text">
+                      <span className="course-reminders-row__text">
+                        {e.title}
+                        {emails[e.key].custom && <span className="course-reminders-row__edited"> (edited)</span>}
+                      </span>
+                      <span className="welcome-row__sub">{e.sub}</span>
+                    </div>
+                  )}
+                  <span className="course-reminders-row__actions">
+                    <Button
+                      hierarchy="text-2"
+                      icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
+                      onClick={() => setEditing(e.key)}
+                      aria-label={`Edit ${e.name}`}
+                    >
+                      Edit
+                    </Button>
+                    {e.day && (
+                      <Toggle
+                        checked={!paused}
+                        onChange={() => toggleReminder(e.key)}
+                        aria-label={paused ? `Resume ${e.name}` : `Pause ${e.name}`}
+                      />
+                    )}
                   </span>
-                  <span className="welcome-row__sub">{e.sub}</span>
                 </div>
-                <span className="course-reminders-row__actions">
-                  <Button
-                    hierarchy="text-2"
-                    icon={<Edit2 size={20} color="currentColor" variant="Linear" />}
-                    onClick={() => setEditing(e.key)}
-                    aria-label={`Edit ${e.name}`}
-                  >
-                    Edit
-                  </Button>
-                </span>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </li>
       </ul>
+
+      <Collapse open={allRemindersOff}>
+        <p className="welcome-emails__all-off">No invite reminders are sent. Invited people only get the invitation email.</p>
+      </Collapse>
 
       {current && (
         <EmailEditorModal
@@ -140,12 +196,12 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
           }}
           onClose={() => setEditing(null)}
           onSave={(text) => {
-            onChange(current.key, { ...text, custom: true })
+            onChange(current.key, { ...emails[current.key], ...text, custom: true })
             showToast('success', `${sentence(current.name)} updated`)
             setEditing(null)
           }}
           onReset={() => {
-            onChange(current.key, { ...JOIN_DEFAULTS[current.key], custom: false })
+            onChange(current.key, { ...emails[current.key], ...JOIN_DEFAULTS[current.key], custom: false })
             showToast('success', `${sentence(current.name)} reset to default`)
             setEditing(null)
           }}

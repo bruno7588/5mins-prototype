@@ -348,6 +348,14 @@
   color: var(--text-primary);
 }
 
+/* All three invite reminders off. Padding, not margin, so Collapse animates it to 0. */
+.welcome-emails__all-off {
+  margin: 0;
+  padding-top: var(--space-sm);
+  font-size: var(--font-size-md);
+  color: var(--text-tertiary);
+}
+
 /* Email name: Paragraph M medium. */
 .welcome-row__text .course-reminders-row__text {
   font-weight: 500;

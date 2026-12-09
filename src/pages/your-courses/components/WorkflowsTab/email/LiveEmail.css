@@ -104,6 +104,26 @@
   margin: 0 auto var(--space-sm);
 }
 
+/* Colleagues' photos (3-day invite reminder): a row of photos, then the joined line. */
+.lmail-text .email-joined {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin: 0 0 var(--space-sm);
+}
+
+.lmail-text .email-joined__photos {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.lmail-text .email-joined__photos img {
+  width: var(--space-xl);
+  height: var(--space-xl);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
 .lmail-text img[data-email-image='app'] {
   width: 360px;
   max-width: 100%;

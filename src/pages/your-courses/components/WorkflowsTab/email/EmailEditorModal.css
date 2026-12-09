@@ -166,7 +166,6 @@
 
 
 .eed-body-input {
-  min-height: 360px;
   padding: var(--space-m) var(--space-sm);
   font-size: var(--font-size-md);
   font-weight: 400;
@@ -222,7 +221,29 @@
   max-width: 100%;
 }
 
-.eed-body-input img.ProseMirror-selectednode {
+/* Colleagues' photos (3-day invite reminder): a row of photos, then the joined line. */
+.eed-body-input .email-joined {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin: 0 0 var(--space-s);
+  border-radius: var(--radius-s);
+}
+
+.eed-body-input .email-joined__photos {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.eed-body-input .email-joined__photos img {
+  width: var(--space-xl);
+  height: var(--space-xl);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.eed-body-input img.ProseMirror-selectednode,
+.eed-body-input .email-joined.ProseMirror-selectednode {
   outline: 2px solid var(--selected);
   outline-offset: 2px;
 }
