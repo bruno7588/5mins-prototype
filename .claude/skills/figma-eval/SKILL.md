@@ -19,7 +19,7 @@ Figma is the handover for engineering and Product Management. Every screen the p
 
 ## Who runs it
 
-Run it in a **fresh `general-purpose` subagent**, never a fork and never the agent that built the screens. Brief it with the inputs above and this skill's path only, never with the builder's report or self-assessment ([[feedback-verifier-isolation]]). When invoked from the main session, spawn the subagent and relay its table.
+Run it in a **fresh `general-purpose` subagent with `model: sonnet`**, never a fork and never the agent that built the screens. Brief it with the inputs above and this skill's path only, never with the builder's report or self-assessment ([[feedback-verifier-isolation]]). When invoked from the main session, spawn the subagent and relay its table.
 
 ## 1. State inventory from the code (the ground truth)
 

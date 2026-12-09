@@ -53,7 +53,7 @@ Link differences go in the table and the approval question like any other differ
 
 ## 2. Compare (fresh subagent)
 
-Spawn one fresh `general-purpose` subagent, never a fork and never the agent that built the prototype or the Figma screens ([[feedback-verifier-isolation]]). Brief it with only:
+Spawn one fresh `general-purpose` subagent with `model: sonnet`, never a fork and never the agent that built the prototype or the Figma screens ([[feedback-verifier-isolation]]). Brief it with only:
 
 - the ticket summary, description and comments, verbatim;
 - the state inventory (from figma-eval if available), or the route and component files so it can build one the same way (figma-eval section 1);

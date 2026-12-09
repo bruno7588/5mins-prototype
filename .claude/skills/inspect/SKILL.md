@@ -5,7 +5,7 @@ description: Design Inspect bridge for the running prototype. Use when the user 
 
 # Design Inspect
 
-The dev-only overlay in the prototype (pill bottom-right, or Alt+I) lets Bruno click an element, type what should change, and press Send. The Vite dev server appends each request as one JSON line to `.design-inspect/queue.jsonl` (see `tools/design-inspect/vite-plugin.ts`). This skill makes the current session act on those lines as they arrive, so the loop is: click, type, hot reload.
+The dev-only overlay in the prototype (pill bottom-right, or Alt+I) lets Bruno click an element, type what should change, and press Send. The Vite dev server appends each request as one JSON line to `.design-inspect/queue.jsonl` (see `tools/design-inspect/vite-plugin.ts`). This skill makes the current session act on those lines as they arrive, so the loop is: click, type, hot reload. Double-click text in the overlay to edit it in place (Enter saves straight to the source, with Undo; text it cannot place goes to Claude). Copy puts the same context on the clipboard for any session.
 
 ## `/inspect` (start listening)
 
