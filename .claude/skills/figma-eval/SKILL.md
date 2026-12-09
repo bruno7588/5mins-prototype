@@ -58,7 +58,7 @@ For each inventory state, find the frame or frames that show it, by matching:
 
 A state is:
 - **Covered** when a frame shows it in every required theme.
-- **Partial** when it is drawn but something is missing: one theme only, a disabled control without its tooltip or cursor, a cursor over a rest-state element, or stale copy.
+- **Partial** when it is drawn but something is missing: one theme only, a disabled control without its tooltip or cursor, a disabled control whose cursor is not Type=Not Allowed, a cursor over a rest-state element, or stale copy.
 - **Missing** when no frame shows it.
 
 Also list **orphan frames**: screens that match no reachable state, usually leftovers from an older version of the flow.

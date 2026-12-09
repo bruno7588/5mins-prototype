@@ -73,7 +73,7 @@ Last    [ Proposed components ]   (only if any were built)
 
 ### Every state, plus edge cases (Bruno, 2026-12-04)
 Figma is the handover for engineering and Product Management, so it shows every screen the prototype can reach, not just the happy path. Draw these as screens too, as well as any other situation that changes what someone builds or decides:
-- **Disabled controls:** the control in its Disabled variant, with the tooltip the prototype shows on hover and a Cursor on it. A disabled control has no hover state, so it stays Disabled under the cursor.
+- **Disabled controls:** the control in its Disabled variant, with the tooltip the prototype shows on hover and a Cursor on it. A disabled control has no hover state, so it stays Disabled under the cursor. The Cursor on a disabled control is the Library `Cursor` {Type=Not Allowed}, never Pointer.
 - **Toggles and options:** both on and off, when the copy or the outcome differs (for example "Will be skipped" against a reset warning).
 - **Excluded items:** rows or items that will be skipped, excluded or already done.
 - **Nothing to do:** the "everything already done" state, usually with the CTA disabled.
@@ -187,7 +187,7 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
   • Assign Courses → back to Course Progress, toast confirms
   ```
 - **Note** (as needed): a short label placed just above the screen it explains, aligned to the detail it points at, width hugging the text (Bruno's run about 330-520 wide, 72-120 tall). Use it for edge cases, sticky behaviour, or copy such as an email subject line.
-- **Cursor:** on every screen reached by a click, put a Library `Cursor` {Type=Pointer} instance on the element that is clicked to go to the next screen, absolute-positioned inside that element's parent frame, tip on the element.
+- **Cursor:** on every screen reached by a click, put a Library `Cursor` {Type=Pointer} instance on the element that is clicked to go to the next screen, absolute-positioned inside that element's parent frame, tip on the element. On a disabled control (shown with its tooltip), use `Cursor` {Type=Not Allowed} instead (Bruno, 2026-12-09). A button in its Loading state keeps the Pointer: it shows the moment after the click.
 - **Hover states under the cursor (always):** wherever a cursor sits, the screen shows every hover state the prototype shows at that point, never the rest state. That means the element under the tip (button, icon button, link, menu item, chip) in its Library `State=Hover` variant, **and** any container that hovers too (a table row in its row-hover fill, a card in its hover fill, a list row). Read the hover styles from the matching `docs/design-system/*.md` and confirm them in the browser with `browser_hover` before building; bind the hover tokens, never a typed colour. A tooltip that the prototype shows on hover (every icon-only control) is shown as well. A screen with a cursor and no hover state is a defect.
 - **Arrows:** connect the clicked element to the next screen when the next screen is not simply the one to its right (a jump to another row, a branch, an email or external page). Draw an elbow vector on the section, not inside a screen: stroke weight 3, black, round join, corner radius 20, end cap `ARROW_LINES`, no dash. Name it `<source layer> -> <target>`.
 
