@@ -151,7 +151,7 @@ function CreateEvent() {
       courseIds: draft && kind === 'course' ? draft.courseIds : undefined,
       sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: label(i) })),
     })
-    navigate(`/manage/events/${id}`, { replace: true })
+    navigate(`/manage/events/${id}`, { replace: true, state: { toast: 'New event created' } })
   }
 
   return (

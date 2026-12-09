@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Add, Copy, Danger, Edit2, Global, Location, Lock, Routing, Trash, Link21 } from 'iconsax-react'
 import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Breadcrumb from '@/components/Breadcrumb/Breadcrumb'
@@ -43,6 +43,18 @@ function EventDetails() {
   const [sessionDrawer, setSessionDrawer] = useState<{ open: boolean; session: EventSession | null }>({ open: false, session: null })
   const [deleting, setDeleting] = useState<EventSession | null>(null)
   const [cancelOpen, setCancelOpen] = useState(false)
+
+  // Toast handed over by the create page (new or duplicated event).
+  const location = useLocation()
+  const handoverShown = useRef(false)
+  useEffect(() => {
+    const toast = (location.state as { toast?: string } | null)?.toast
+    if (!toast || handoverShown.current) return
+    handoverShown.current = true
+    show('success', toast)
+    navigate(location.pathname + location.search, { replace: true, state: null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (!event) return <Navigate to="/manage/events" replace />
 
