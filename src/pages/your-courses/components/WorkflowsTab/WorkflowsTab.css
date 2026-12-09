@@ -356,7 +356,9 @@
   color: var(--text-tertiary);
 }
 
-/* Email name: Paragraph M medium. */
+/* Email name: Paragraph M regular. */
 .welcome-row__text .course-reminders-row__text {
-  font-weight: 500;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
 }
