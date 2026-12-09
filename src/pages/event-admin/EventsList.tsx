@@ -81,7 +81,8 @@ function EventsList() {
   }, [])
 
   // Two sections, like production: upcoming soonest first, previous most recent first.
-  const events = state.events
+  // A cancelled event is removed from the events page (it stays in the CSV export).
+  const events = useMemo(() => state.events.filter((e) => e.status !== 'cancelled'), [state.events])
   // DES-376: match name, instructor and location (or meeting tool), any session, ignoring case and accents.
   const needle = fold(query.trim())
   const matches = (e: EventItem) => {
