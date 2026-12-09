@@ -131,22 +131,10 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
         </div>
       </header>
 
-      {/* Three groups: the invitation, the invite reminders under a label with their
-          rule (like "Your reminders" in course reminders), then the welcome email. */}
       <ul className="workflow-card__rules">
-        {[
-          EMAILS.filter((e) => e.key === 'invite'),
-          EMAILS.filter((e) => e.day),
-          EMAILS.filter((e) => e.key === 'welcome'),
-        ].map((group) => (
-        <li key={group[0].key} className="course-reminders-group">
-          {group[0].day && (
-            <div className="course-reminders-group__header">
-              <span className="course-reminders-group__title">Sent only if the account is still inactive</span>
-            </div>
-          )}
+        <li className="course-reminders-group">
           <div className="course-reminders-group__body">
-            {group.map((e) => {
+            {EMAILS.map((e) => {
               const paused = !!e.day && emails[e.key].on === false
               return (
                 <div key={e.key} className={`course-reminders-row${paused ? ' course-reminders-row--paused' : ''}`}>
@@ -156,7 +144,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
                       <span className="course-reminders-row__text">Invite reminder</span>
                       <Badge type="informative" label={`${e.day} days`} className="course-reminders-row__badge" />
                       <span className="course-reminders-row__text">
-                        after the invitation email
+                        after the invitation email if the account is still inactive
                         {emails[e.key].custom && <span className="course-reminders-row__edited"> (edited)</span>}
                       </span>
                     </>
@@ -191,7 +179,6 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
             })}
           </div>
         </li>
-        ))}
       </ul>
 
       <Collapse open={allRemindersOff}>
