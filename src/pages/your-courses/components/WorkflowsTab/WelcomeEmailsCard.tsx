@@ -127,14 +127,26 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
       <header className="workflow-card__header">
         <div className="workflow-card__headline">
           <h3 className="workflow-card__title">Welcome emails</h3>
-          <p className="workflow-card__desc">Edit the emails people get when they're invited and once they've joined. Invite reminders stop when the person activates their account.</p>
+          <p className="workflow-card__desc">Edit the emails people get when they're invited and once they've joined.</p>
         </div>
       </header>
 
+      {/* Three groups: the invitation, the invite reminders under a label with their
+          rule (like "Your reminders" in course reminders), then the welcome email. */}
       <ul className="workflow-card__rules">
-        <li className="course-reminders-group">
+        {[
+          EMAILS.filter((e) => e.key === 'invite'),
+          EMAILS.filter((e) => e.day),
+          EMAILS.filter((e) => e.key === 'welcome'),
+        ].map((group) => (
+        <li key={group[0].key} className="course-reminders-group">
+          {group[0].day && (
+            <div className="course-reminders-group__header">
+              <span className="course-reminders-group__title">Sent only if the account is still inactive</span>
+            </div>
+          )}
           <div className="course-reminders-group__body">
-            {EMAILS.map((e) => {
+            {group.map((e) => {
               const paused = !!e.day && emails[e.key].on === false
               return (
                 <div key={e.key} className={`course-reminders-row${paused ? ' course-reminders-row--paused' : ''}`}>
@@ -179,6 +191,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
             })}
           </div>
         </li>
+        ))}
       </ul>
 
       <Collapse open={allRemindersOff}>
