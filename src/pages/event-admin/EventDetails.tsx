@@ -15,6 +15,7 @@ import MoreIcon from '@/components/icons/MoreIcon'
 import {
   cancelEvent,
   deleteSession,
+  hasLiveInvite,
   sessionLearnerCount,
   sortedSessions,
   useEventsState,
@@ -272,6 +273,7 @@ function EventDetails() {
               <p className="confirm-modal-body">
                 Learners might be registered to attend this session
               </p>
+              {hasLiveInvite(deleting) && <p className="confirm-modal-body">The instructor gets a cancellation email.</p>}
             </div>
             <div className="confirm-modal-actions">
               <Button hierarchy="tertiary" onClick={() => setDeleting(null)}>
@@ -300,6 +302,12 @@ function EventDetails() {
           </div>
           <h2 className="confirm-modal-title">Cancel event?</h2>
           <p className="confirm-modal-body">{event.title}</p>
+          {/* Learners already get a cancellation email; instructors only when their invite was sent (DES-377). */}
+          <p className="confirm-modal-body">
+            {event.sessions.some((s) => hasLiveInvite(s))
+              ? 'All invited learners and instructors get a cancellation email.'
+              : 'All invited learners get a cancellation email.'}
+          </p>
         </div>
         <div className="confirm-modal-actions">
           <Button hierarchy="tertiary" onClick={() => setCancelOpen(false)}>

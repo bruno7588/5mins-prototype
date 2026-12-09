@@ -5,13 +5,11 @@ import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
 import Radio from '@/components/Radio/Radio'
 import Dropdown from '@/components/Dropdown/Dropdown'
-import Avatar from '@/components/Avatar/Avatar'
-import AvatarGroup from '@/components/AvatarGroup/AvatarGroup'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
+import { autoGrow, autoGrowRef } from '@/pages/your-courses/components/InteractiveDrawer/autoGrow'
 import PeoplePicker from '@/pages/your-courses/components/PeoplePicker/PeoplePicker'
 import {
   eventInvites,
-  eventPerson,
   inviteEmailTemplate,
   inviteLearners,
   sessionShortLabel,
@@ -74,7 +72,6 @@ function InviteLearnersDrawer({ open, event, onClose, onInvited }: Props) {
     onInvited(added)
   }
 
-  const shown = draftIds.slice(0, 3)
 
   const header = (
     <div className="eva-drawer-head">
@@ -89,7 +86,6 @@ function InviteLearnersDrawer({ open, event, onClose, onInvited }: Props) {
 
   return (
     <SideDrawer
-      size="wide"
       open={open}
       onClose={onClose}
       header={header}
@@ -153,19 +149,16 @@ function InviteLearnersDrawer({ open, event, onClose, onInvited }: Props) {
         ) : (
           <motion.div key="message" className="eva-invite" {...ARRIVE(reduce)} exit={{ opacity: 0 }} transition={arriveTransition(reduce)}>
             <div className="eva-invite__banner" style={{ backgroundImage: `url(${event.themeImage})` }} aria-hidden="true" />
-            <div className="eva-invite__count">
-              <strong>
-                {count} {count === 1 ? 'learner' : 'learners'} invited
-              </strong>
-              <AvatarGroup size={24} remaining={count - shown.length}>
-                {shown.map((id) => (
-                  <Avatar key={id} name={eventPerson(id).name} size={24} />
-                ))}
-              </AvatarGroup>
-            </div>
             <label className="input-field">
               <span className="input-field__label">Email message</span>
-              <textarea className="eva-textarea" rows={7} value={message} onChange={(e) => setMessage(e.target.value)} />
+              <textarea
+                className="eva-textarea eva-textarea--auto"
+                rows={1}
+                ref={autoGrowRef}
+                onInput={(e) => autoGrow(e.currentTarget)}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
             </label>
           </motion.div>
         )}

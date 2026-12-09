@@ -4,7 +4,7 @@ import Button from '@/components/Button/Button'
 import { addSession, overlaps, updateSession, type EventItem, type EventSession } from '@/data/events'
 import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
 import { themeWash } from './EventBits'
-import SessionFields, { addSessionDraft, draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
+import SessionFields, { addSessionDraft, draftFromSession, emptySessionDraft, instructorGap, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 
 interface Props {
   open: boolean
@@ -21,7 +21,7 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft)
 
   // Add Session starts at today and the next half hour in the user's time zone, with
-  // duration, location and instructor empty (Bruno, 2026-12-09).
+  // 30 mins, with location and instructor empty (Bruno, 2026-12-09).
   useEffect(() => {
     if (!open) return
     setDraft(session ? draftFromSession(session) : addSessionDraft())
@@ -33,7 +33,7 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
   }, [draft, event.sessions, session])
 
   const online = event.delivery === 'online'
-  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft, session?.providerId)
+  const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft, session?.providerId) && !instructorGap(draft)
 
   const save = () => {
     if (!ready) return

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deliveredBySummary, duplicateEvent, eventsCsv, type EventItem, type EventSession } from './events'
+import { deliveredBySummary, duplicateEvent, eventsCsv, instructorMailFor, type EventItem, type EventSession } from './events'
 
 const session = (id: string, date: string, start: string, extra: Partial<EventSession> = {}): EventSession => ({
   id, name: id, date, start, duration: 90, unit: 'mins', timezone: 'GMT', ...extra,
@@ -73,5 +73,63 @@ describe('Delivered by display', () => {
     expect(csv[0].endsWith(',Delivered by')).toBe(true)
     expect(csv[1].endsWith(',Internal; St John Ambulance')).toBe(true)
     expect(csv[2].endsWith(',Internal')).toBe(true)
+  })
+})
+
+describe('instructorMailFor (DES-377)', () => {
+  const now = new Date('2026-12-09T08:00:00')
+  const base = session('s1', '2026-12-10', '10:00', { location: 'Room A', instructor: 'Sam Patel', instructorEmail: 'sam@example.com' })
+  const sent = { ...base, inviteSentTo: 'sam@example.com' }
+
+  it('invites when a new session has a name and an email', () => {
+    expect(instructorMailFor(null, base, now)).toEqual({ mail: [{ kind: 'invite', to: 'sam@example.com' }], inviteSentTo: 'sam@example.com' })
+  })
+
+  it('sends nothing for a name without an email', () => {
+    expect(instructorMailFor(null, { ...base, instructorEmail: undefined }, now)).toEqual({ mail: [], inviteSentTo: undefined })
+  })
+
+  it('sends an update when the time or location changes', () => {
+    expect(instructorMailFor(sent, { ...sent, start: '11:00' }, now).mail).toEqual([{ kind: 'update', to: 'sam@example.com' }])
+    expect(instructorMailFor(sent, { ...sent, location: 'Room B' }, now).mail).toEqual([{ kind: 'update', to: 'sam@example.com' }])
+  })
+
+  it('sends nothing when only the name or Delivered by changes', () => {
+    expect(instructorMailFor(sent, { ...sent, instructor: 'Sam P.' }, now).mail).toEqual([])
+    expect(instructorMailFor(sent, { ...sent, providerId: 'p1' }, now).mail).toEqual([])
+  })
+
+  it('cancels the old address and invites the new one on a replace', () => {
+    expect(instructorMailFor(sent, { ...sent, instructor: 'Ana', instructorEmail: 'ana@example.com' }, now)).toEqual({
+      mail: [
+        { kind: 'cancel', to: 'sam@example.com' },
+        { kind: 'invite', to: 'ana@example.com' },
+      ],
+      inviteSentTo: 'ana@example.com',
+    })
+  })
+
+  it('cancels when the email is removed, the session deleted or the event cancelled', () => {
+    expect(instructorMailFor(sent, { ...sent, instructorEmail: undefined }, now)).toEqual({ mail: [{ kind: 'cancel', to: 'sam@example.com' }], inviteSentTo: undefined })
+    expect(instructorMailFor(sent, null, now).mail).toEqual([{ kind: 'cancel', to: 'sam@example.com' }])
+  })
+
+  it('sends nothing for a session that has already ended', () => {
+    const past = { ...sent, date: '2026-12-01' }
+    expect(instructorMailFor(past, { ...past, start: '11:00' }, now)).toEqual({ mail: [], inviteSentTo: 'sam@example.com' })
+    expect(instructorMailFor(past, null, now).mail).toEqual([])
+  })
+
+  it('treats a change of letter case as the same address', () => {
+    expect(instructorMailFor(sent, { ...sent, instructorEmail: 'Sam@Example.com' }, now).mail).toEqual([])
+  })
+})
+
+describe('duplicateEvent and instructors (DES-377)', () => {
+  it('copies the instructor email but not the sent invite', () => {
+    const withInvite = { ...source, sessions: [session('s1', '2026-12-09', '09:00', { instructor: 'Sam', instructorEmail: 'sam@example.com', inviteSentTo: 'sam@example.com' })] }
+    const [copy] = duplicateEvent(withInvite).sessions
+    expect(copy.instructorEmail).toBe('sam@example.com')
+    expect(copy).not.toHaveProperty('inviteSentTo')
   })
 })

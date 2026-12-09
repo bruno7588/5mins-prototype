@@ -21,7 +21,7 @@ import {
   type EventKind,
   type EventSession,
 } from '@/data/events'
-import SessionFields, { draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
+import SessionFields, { draftFromSession, emptySessionDraft, instructorGap, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 import ThemeField from './ThemeField'
 import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
 import { themeWash } from './EventBits'
@@ -105,6 +105,9 @@ function CreateEvent() {
       if (!value.start) return `Select a start time${where}.`
       if (!(value.duration > 0)) return `Add a duration${where}.`
       if (!online && (value.location ?? '').trim() === '') return `Add a location${where}.`
+      const instructor = instructorGap(value)
+      if (instructor === 'name') return `Add the instructor's name${where}.`
+      if (instructor === 'email') return `Correct the instructor email${where}.`
       const provider = providerGap(value)
       if (provider === 'missing') return `Select a provider${where}.`
       if (provider === 'archived') return `Select another provider${where}.`

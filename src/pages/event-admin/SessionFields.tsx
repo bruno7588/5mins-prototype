@@ -23,8 +23,19 @@ const DELIVERED_BY_OPTIONS = [
   },
 ]
 
-/** `external` is form state only: External provider selected, with or without a provider yet. */
-export type SessionDraft = Omit<EventSession, 'id' | 'name'> & { external?: boolean }
+/** `external` is form state only: External provider selected, with or without a provider yet.
+    `inviteSentTo` is set by the store when it sends the invite, never by the form. */
+export type SessionDraft = Omit<EventSession, 'id' | 'name' | 'inviteSentTo'> & { external?: boolean }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Instructor (DES-377): an email needs a name, and must look like an address. Format check only. */
+export function instructorGap(d: SessionDraft): 'name' | 'email' | null {
+  const email = d.instructorEmail?.trim() ?? ''
+  if (!email) return null
+  if (!(d.instructor ?? '').trim()) return 'name'
+  return EMAIL_RE.test(email) ? null : 'email'
+}
 
 /** Delivered by (DES-379): what still stops this session from saving, if anything. */
 export function providerGap(d: SessionDraft, savedProviderId?: string): 'missing' | 'archived' | null {
@@ -40,7 +51,9 @@ export function sessionValues({ external, providerId, ...rest }: SessionDraft, o
   return {
     ...rest,
     location: online ? undefined : rest.location?.trim(),
-    instructor: online ? undefined : rest.instructor?.trim() || undefined,
+    // In person and online sessions both have an instructor (DES-377).
+    instructor: rest.instructor?.trim() || undefined,
+    instructorEmail: rest.instructorEmail?.trim() || undefined,
     providerId: external && providerId ? providerId : undefined,
   }
 }
@@ -53,11 +66,12 @@ export const emptySessionDraft = (): SessionDraft => ({
   timezone: DEFAULT_TIME_ZONE,
   location: '',
   instructor: '',
+  instructorEmail: '',
   external: false,
 })
 
-/** Add Session: today at the next half hour, in the user's time zone. Duration, location
-    and instructor start empty (duration 0 shows as an empty field). */
+/** Add Session: today at the next half hour, in the user's time zone, for 30 mins.
+    Location and instructor start empty. */
 export const addSessionDraft = (): SessionDraft => {
   const now = new Date()
   const mins = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30
@@ -69,15 +83,21 @@ export const addSessionDraft = (): SessionDraft => {
     ...emptySessionDraft(),
     date: isoDay(day),
     start: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`,
-    duration: 0,
+    duration: 30,
     timezone: userTimeZone(),
   }
 }
 
-export const draftFromSession = ({ id: _id, name: _name, ...rest }: Omit<EventSession, 'id' | 'name'> & { id?: string; name?: string }): SessionDraft => ({
+export const draftFromSession = ({
+  id: _id,
+  name: _name,
+  inviteSentTo: _sent,
+  ...rest
+}: Omit<EventSession, 'id' | 'name'> & { id?: string; name?: string }): SessionDraft => ({
   ...rest,
   location: rest.location ?? '',
   instructor: rest.instructor ?? '',
+  instructorEmail: rest.instructorEmail ?? '',
   external: !!rest.providerId,
 })
 
@@ -96,7 +116,7 @@ const UNIT_OPTIONS: { value: DurationUnit; label: string }[] = [
 interface Props {
   value: SessionDraft
   onChange: (next: SessionDraft) => void
-  /** Online sessions have no location or instructor. */
+  /** Online sessions have no location. */
   online?: boolean
   /** Error under Start, e.g. "This overlaps with Session 1". */
   startError?: string
@@ -114,6 +134,9 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
   const [providerModal, setProviderModal] = useState(false)
   // Add Provider starts with the text typed in the provider search.
   const [providerQuery, setProviderQuery] = useState('')
+  // Instructor errors show once the email field loses focus (AC 3, 4).
+  const [emailTouched, setEmailTouched] = useState(false)
+  const instructor = emailTouched ? instructorGap(value) : null
   // Archived providers are not offered for a new choice (DEV-4740). A saved session keeps
   // its archived provider, shown as an option so the field still reads its name.
   const current = value.providerId ? providerById(value.providerId) : undefined
@@ -159,21 +182,38 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
         iconLeft={<Global size={20} color="currentColor" variant="Linear" />}
       />
       {!online && (
-        <>
-          <InputField
-            label="Location"
-            placeholder="Specify the location"
-            value={value.location ?? ''}
-            onChange={(e) => set('location', e.target.value)}
-          />
-          <InputField
-            label={<>Instructor <span className="eva-optional">(optional)</span></>}
-            placeholder="Add the instructor's name"
-            value={value.instructor ?? ''}
-            onChange={(e) => set('instructor', e.target.value)}
-          />
-        </>
+        <InputField
+          className="eva-session-grid__full"
+          label="Location"
+          placeholder="Specify the location"
+          value={value.location ?? ''}
+          onChange={(e) => set('location', e.target.value)}
+        />
       )}
+      {/* DES-377: name and email side by side, in person and online. */}
+      <InputField
+        // The name is necessary once an email is entered, so it stops saying "(optional)".
+        label={(value.instructorEmail ?? '').trim() ? 'Instructor name' : <>Instructor name <span className="eva-optional">(optional)</span></>}
+        placeholder="Add the instructor's name"
+        value={value.instructor ?? ''}
+        onChange={(e) => set('instructor', e.target.value)}
+        validation={instructor === 'name' ? 'error' : 'none'}
+        helperText={instructor === 'name' ? "Add the instructor's name to send the invite." : undefined}
+      />
+      <InputField
+        type="email"
+        label={<>Instructor email <span className="eva-optional">(optional)</span></>}
+        placeholder="Add the instructor's email"
+        value={value.instructorEmail ?? ''}
+        onChange={(e) => set('instructorEmail', e.target.value)}
+        onBlur={() => setEmailTouched(true)}
+        validation={instructor === 'email' ? 'error' : 'none'}
+        helperText={
+          instructor === 'email'
+            ? 'Enter an email address like name@company.com.'
+            : 'The instructor gets an invite and all updates. They do not count as an attendee.'
+        }
+      />
       {/* Same UI and behaviour as Event type: two option cards, and the extra field
           expands below with Collapse when External provider is selected. */}
       <div className="input-field eva-delivered-by">

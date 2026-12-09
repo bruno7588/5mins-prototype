@@ -253,6 +253,14 @@
   color: var(--text-secondary);
 }
 
+/* "Instructor Sam Patel" then the "Invite sent" badge (DES-377). */
+.eva-session-card__instructor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
 .eva-session-card__divider {
   margin: 0;
   border: 0;
@@ -621,15 +629,6 @@
   background-position: center;
 }
 
-.eva-invite__count {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-m);
-  font-size: var(--font-size-h4);
-  color: var(--text-primary);
-}
-
 .eva-att__bulk,
 .eva-att__marks {
   display: inline-flex;
@@ -697,6 +696,11 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-m) var(--space-l);
+}
+
+/* Location takes a full row; the instructor name and email share the next one (DES-377). */
+.eva-session-grid__full {
+  grid-column: 1 / -1;
 }
 
 /* The date field fills its column. */
@@ -964,6 +968,8 @@
 .eva-delivered-by.input-field {
   grid-column: 1 / -1;
   align-items: stretch;
+  /* 8px under the instructor row, not the 16px row gap (Bruno, 2026-12-09). */
+  margin-top: calc(-1 * var(--space-s));
 }
 
 /* Provider expands below Delivered by (Collapse stays mounted, so cancel the grid gap

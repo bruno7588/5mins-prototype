@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Clock, Location, People, Video } from 'iconsax-react'
+import { Clock, Location, People, SmsNotification, Video } from 'iconsax-react'
 import {
   MEETING_TOOL_LABEL,
   sessionTile,
@@ -8,6 +8,7 @@ import {
   type EventSession,
   type MeetingTool,
 } from '@/data/events'
+import Badge from '@/components/Badge/Badge'
 import { rgba, useThumbnailAccents, type Rgb, type ThumbnailAccents } from '@/hooks/thumbnailAccents'
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -64,7 +65,13 @@ export function SessionCard({ event, session, learners, meetingTool, actions, cl
       <header className="eva-session-card__header">
         <div className="eva-session-card__heading">
           <h3 className="eva-session-card__name">{session.name}</h3>
-          {session.instructor && <span className="eva-session-card__instructor">Instructor {session.instructor}</span>}
+          {/* The card shows the name and whether an invite went out, never the email (DES-377). */}
+          {session.instructor && (
+            <span className="eva-session-card__instructor-row">
+              <span className="eva-session-card__instructor">Instructor {session.instructor}</span>
+              {session.inviteSentTo && <Badge type="success" customIcon={<SmsNotification size={16} variant="Linear" color="currentColor" />} label="Invite sent" />}
+            </span>
+          )}
         </div>
         {actions && <div className="eva-session-card__actions">{actions}</div>}
       </header>

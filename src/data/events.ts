@@ -37,6 +37,10 @@ export interface EventSession {
   timezone: string
   location?: string
   instructor?: string
+  /** The instructor's email (DES-377). With a name, saving sends a calendar invite. */
+  instructorEmail?: string
+  /** The address the current instructor invite went to; set = "Invite sent" on the card. */
+  inviteSentTo?: string
   /** Who delivers the session (DES-379): an approved provider's id from External
    *  Training (DEV-4740). Empty = Internal. */
   providerId?: string
@@ -78,6 +82,17 @@ export interface EventsState {
   events: EventItem[]
   invites: EventInvite[]
   meetingTool: MeetingTool | null
+  /** Instructor emails 5Mins would send (DES-377). The prototype sends nothing; this is the record. */
+  instructorMail?: InstructorMail[]
+}
+
+export type InstructorMailKind = 'invite' | 'update' | 'cancel'
+export interface InstructorMail {
+  kind: InstructorMailKind
+  to: string
+  eventId: string
+  sessionId: string
+  at: string
 }
 
 /* ── People ── */
@@ -222,7 +237,17 @@ export const distinctCount = (e: EventItem, key: 'date' | 'location') =>
 
 /* ── Seed ── */
 
-const seedSession = (id: string, name: string, offset: number, start: string, duration: number, location: string, instructor?: string): EventSession => ({
+const seedSession = (
+  id: string,
+  name: string,
+  offset: number,
+  start: string,
+  duration: number,
+  location: string,
+  instructor?: string,
+  /** DES-377: seeded as already invited. */
+  instructorEmail?: string,
+): EventSession => ({
   id,
   name,
   date: dayFromToday(offset),
@@ -232,6 +257,8 @@ const seedSession = (id: string, name: string, offset: number, start: string, du
   timezone: DEFAULT_TIME_ZONE,
   location,
   instructor,
+  instructorEmail,
+  inviteSentTo: instructorEmail,
 })
 
 const SPOOKY_DESC =
@@ -273,9 +300,10 @@ function seed(): EventsState {
       organizer: EVENT_ORGANIZER,
       status: 'active',
       sessions: [
-        seedSession('s-rt-1', 'Session 1', 6, '09:00', 120, 'Main office, room 204', 'Daniel Wu'),
-        seedSession('s-rt-2', 'Session 2', 7, '14:00', 120, 'Main office, room 204', 'Daniel Wu'),
-        seedSession('s-rt-3', 'Session 3', 9, '10:00', 120, 'Lisbon office, Atlantic room', 'Daniel Wu'),
+        // DES-377: a multi-session event with different instructors, each sent an invite.
+        seedSession('s-rt-1', 'Session 1', 6, '09:00', 120, 'Main office, room 204', 'Daniel Wu', 'daniel.wu@example.com'),
+        seedSession('s-rt-2', 'Session 2', 7, '14:00', 120, 'Main office, room 204', 'Sam Patel', 'sam.patel@example.com'),
+        seedSession('s-rt-3', 'Session 3', 9, '10:00', 120, 'Lisbon office, Atlantic room', 'Daniel Wu', 'daniel.wu@example.com'),
       ],
       courseIds: [],
       createdAt: created(8),
@@ -291,7 +319,7 @@ function seed(): EventsState {
       organizer: EVENT_ORGANIZER,
       status: 'active',
       // Delivered by an outside provider (DES-379): St John Ambulance from the External Training approved list.
-      sessions: [{ ...seedSession('s-fa-1', 'Session 1', 3, '10:00', 180, 'Training centre, hall A', 'Grace Bennett'), providerId: 'p1' }],
+      sessions: [{ ...seedSession('s-fa-1', 'Session 1', 3, '10:00', 180, 'Training centre, hall A', 'Grace Bennett', 'grace.bennett@example.com'), providerId: 'p1' }],
       courseIds: [],
       createdAt: created(6),
     },
@@ -351,7 +379,7 @@ function seed(): EventsState {
       organizer: EVENT_ORGANIZER,
       passcode: '996635',
       status: 'active',
-      sessions: [seedSession('s-th-1', 'Session 1', 5, '16:00', 60, 'Google Meet')],
+      sessions: [{ ...seedSession('s-th-1', 'Session 1', 5, '16:00', 60, '', 'Noor Haddad', 'noor.haddad@example.com'), location: undefined }],
       courseIds: [],
       createdAt: created(4),
     },
@@ -406,7 +434,7 @@ function seed(): EventsState {
 
 /* ── Store ── */
 
-const STORAGE_KEY = '5mins-events-v4'
+const STORAGE_KEY = '5mins-events-v5'
 const listeners = new Set<() => void>()
 
 function load(): EventsState {
@@ -457,15 +485,18 @@ export const makeId = (prefix: string) => `${prefix}-${Math.random().toString(36
 
 export function createEvent(input: Omit<EventItem, 'id' | 'status' | 'createdAt' | 'courseIds' | 'organizer'> & { courseIds?: string[] }): string {
   const id = makeId('ev')
+  const mail: InstructorMail[] = []
+  const sessions = input.sessions.map((s) => withInstructorMail(id, null, s, mail)!)
   const event: EventItem = {
     ...input,
+    sessions,
     id,
     courseIds: input.courseIds ?? [],
     organizer: EVENT_ORGANIZER,
     status: 'active',
     createdAt: new Date().toISOString(),
   }
-  commit({ ...state, events: [event, ...state.events] })
+  commit({ ...state, events: [event, ...state.events], instructorMail: [...(state.instructorMail ?? []), ...mail] })
   return id
 }
 
@@ -503,7 +534,7 @@ export function duplicateEvent(source: EventItem): EventDraft {
     passcode: source.passcode,
     availability: source.availability,
     courseIds: [...source.courseIds],
-    sessions: sortedSessions(source).map(({ id: _id, name: _name, ...rest }) => ({ ...rest, date: '', start: '' })),
+    sessions: sortedSessions(source).map(({ id: _id, name: _name, inviteSentTo: _sent, ...rest }) => ({ ...rest, date: '', start: '' })),
   }
 }
 
@@ -512,8 +543,63 @@ export function updateEvent(id: string, patch: Partial<EventItem>) {
 }
 
 export function cancelEvent(id: string) {
-  updateEvent(id, { status: 'cancelled' })
+  const event = state.events.find((e) => e.id === id)!
+  const mail: InstructorMail[] = []
+  // Sessions whose instructor got a cancellation lose "Invite sent"; ended sessions keep it.
+  const sessions = event.sessions.map((s) => {
+    const sent = mail.length
+    withInstructorMail(id, s, null, mail)
+    return mail.length > sent ? { ...s, inviteSentTo: undefined } : s
+  })
+  commit({
+    ...state,
+    events: state.events.map((e) => (e.id === id ? { ...e, status: 'cancelled', sessions } : e)),
+    instructorMail: [...(state.instructorMail ?? []), ...mail],
+  })
 }
+
+/* Instructor emails (DES-377) */
+
+/** The fields that move the instructor's calendar entry. A name or Delivered by change sends nothing. */
+const SCHEDULE_FIELDS = ['date', 'start', 'duration', 'unit', 'timezone', 'location'] as const
+
+const sameAddress = (a?: string, b?: string) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase()
+
+/**
+ * What saving a session sends to its instructor (AC 6, 9-11, 16). `before` is null for a new
+ * session; `after` is null when the session is deleted or the event cancelled. An invite needs a
+ * name and an email. A session that has already ended sends nothing.
+ */
+export function instructorMailFor(
+  before: EventSession | null,
+  after: EventSession | null,
+  now = new Date(),
+): { mail: { kind: InstructorMailKind; to: string }[]; inviteSentTo?: string } {
+  const old = before?.inviteSentTo
+  const target = after?.instructor?.trim() && after.instructorEmail?.trim() ? after.instructorEmail.trim() : undefined
+  const ref = (after ?? before)!
+  if (sessionEnd(ref) <= now) return { mail: [], inviteSentTo: old }
+  const mail: { kind: InstructorMailKind; to: string }[] = []
+  if (!sameAddress(old, target)) {
+    if (old) mail.push({ kind: 'cancel', to: old })
+    if (target) mail.push({ kind: 'invite', to: target })
+  } else if (old && after && before && SCHEDULE_FIELDS.some((k) => (before[k] ?? '') !== (after[k] ?? ''))) {
+    mail.push({ kind: 'update', to: old })
+  }
+  return { mail, inviteSentTo: target }
+}
+
+/** Apply instructorMailFor: returns the saved session (null when removed) and adds the emails to `log`. */
+function withInstructorMail(eventId: string, before: EventSession | null, after: EventSession | null, log: InstructorMail[]): EventSession | null {
+  const { mail, inviteSentTo } = instructorMailFor(before, after)
+  const sessionId = (after ?? before)!.id
+  const at = new Date().toISOString()
+  log.push(...mail.map((m) => ({ ...m, eventId, sessionId, at })))
+  return after ? { ...after, inviteSentTo } : null
+}
+
+/** Has a sent instructor invite on a session that has not ended: the dialogs mention the cancellation (AC 18). */
+export const hasLiveInvite = (s: EventSession, now = new Date()) => !!s.inviteSentTo && sessionEnd(s) > now
 
 /* Sessions */
 
@@ -524,20 +610,34 @@ const renumber = (sessions: EventSession[]) =>
 
 export function addSession(eventId: string, session: Omit<EventSession, 'id' | 'name'>): EventSession {
   const event = state.events.find((e) => e.id === eventId)!
-  const created: EventSession = { ...session, id: makeId('s'), name: `Session ${event.sessions.length + 1}` }
-  updateEvent(eventId, { sessions: [...event.sessions, created] })
+  const mail: InstructorMail[] = []
+  const created = withInstructorMail(eventId, null, { ...session, id: makeId('s'), name: `Session ${event.sessions.length + 1}` }, mail)!
+  commit({
+    ...state,
+    events: state.events.map((e) => (e.id === eventId ? { ...e, sessions: [...event.sessions, created] } : e)),
+    instructorMail: [...(state.instructorMail ?? []), ...mail],
+  })
   return created
 }
 
 export function updateSession(eventId: string, sessionId: string, patch: Partial<EventSession>) {
   const event = state.events.find((e) => e.id === eventId)!
-  updateEvent(eventId, { sessions: event.sessions.map((s) => (s.id === sessionId ? { ...s, ...patch } : s)) })
+  const mail: InstructorMail[] = []
+  const sessions = event.sessions.map((s) => (s.id === sessionId ? withInstructorMail(eventId, s, { ...s, ...patch }, mail)! : s))
+  commit({
+    ...state,
+    events: state.events.map((e) => (e.id === eventId ? { ...e, sessions } : e)),
+    instructorMail: [...(state.instructorMail ?? []), ...mail],
+  })
 }
 
 export function deleteSession(eventId: string, sessionId: string) {
   const event = state.events.find((e) => e.id === eventId)!
+  const mail: InstructorMail[] = []
+  withInstructorMail(eventId, event.sessions.find((s) => s.id === sessionId)!, null, mail)
   commit({
     ...state,
+    instructorMail: [...(state.instructorMail ?? []), ...mail],
     events: state.events.map((e) => (e.id === eventId ? { ...e, sessions: renumber(event.sessions.filter((s) => s.id !== sessionId)) } : e)),
     // Learners on the deleted session go back to "no session".
     invites: state.invites.map((i) => (i.eventId === eventId && i.sessionId === sessionId ? { ...i, sessionId: null } : i)),
