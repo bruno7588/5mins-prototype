@@ -8,7 +8,7 @@ import InputInteger from '@/components/InputInteger/InputInteger'
 import Radio from '@/components/Radio/Radio'
 import { isoDay, type DurationUnit, type EventSession } from '@/data/events'
 import { providerById, useExternalTraining } from '@/data/externalTraining'
-import { DEFAULT_TIME_ZONE, TIME_ZONES } from '@/data/timezones'
+import { DEFAULT_TIME_ZONE, TIME_ZONES, userTimeZone } from '@/data/timezones'
 import ProviderModal from '@/pages/account/components/ExternalTraining/ProviderModal'
 
 const TIME_ZONE_OPTIONS = TIME_ZONES.map((tz) => ({ value: tz, label: tz }))
@@ -56,6 +56,24 @@ export const emptySessionDraft = (): SessionDraft => ({
   external: false,
 })
 
+/** Add Session: today at the next half hour, in the user's time zone. Duration, location
+    and instructor start empty (duration 0 shows as an empty field). */
+export const addSessionDraft = (): SessionDraft => {
+  const now = new Date()
+  const mins = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30
+  // Past 23:30 the next half hour is tomorrow at 00:00.
+  const day = new Date(now)
+  if (mins >= 24 * 60) day.setDate(day.getDate() + 1)
+  const m = mins % (24 * 60)
+  return {
+    ...emptySessionDraft(),
+    date: isoDay(day),
+    start: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`,
+    duration: 0,
+    timezone: userTimeZone(),
+  }
+}
+
 export const draftFromSession = ({ id: _id, name: _name, ...rest }: Omit<EventSession, 'id' | 'name'> & { id?: string; name?: string }): SessionDraft => ({
   ...rest,
   location: rest.location ?? '',
@@ -102,7 +120,7 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
   const keepArchived = !!current?.archived && current.id === savedProviderId
   const providerOptions = providers
     .filter((p) => !p.archived || (keepArchived && p.id === current?.id))
-    .map((p) => ({ value: p.id, label: p.archived ? `${p.name} (archived)` : p.name }))
+    .map((p) => ({ value: p.id, label: p.name, suffix: p.archived ? '(archived)' : undefined }))
   return (
     <div className="eva-session-grid">
       <div className="input-field">
@@ -126,7 +144,7 @@ function SessionFields({ value, onChange, online = false, startError, dateError,
       <div className="input-field">
         <span className="input-field__label">Duration</span>
         <div className="eva-duration">
-          <InputInteger value={value.duration} onChange={(n) => set('duration', n)} min={1} max={999} ariaLabel="Duration" />
+          <InputInteger value={value.duration || null} onChange={(n) => set('duration', n)} min={1} max={999} ariaLabel="Duration" />
           <Dropdown options={UNIT_OPTIONS} value={value.unit} onChange={(v) => set('unit', v as DurationUnit)} className="eva-duration__unit" />
         </div>
       </div>

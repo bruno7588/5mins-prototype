@@ -4,7 +4,8 @@ import './InputInteger.css'
 
 interface InputIntegerProps {
   label?: string
-  value: number
+  /** null shows an empty field (no value yet); plus then starts at min. */
+  value: number | null
   onChange: (value: number) => void
   min?: number
   max?: number
@@ -37,21 +38,21 @@ function InputInteger({
   suffix,
 }: InputIntegerProps) {
   const id = useId()
-  const atMin = min != null && value <= min
-  const atMax = max != null && value >= max
+  const atMin = value === null || (min != null && value <= min)
+  const atMax = value !== null && max != null && value >= max
 
   // Holds the raw text while the field is focused, so typing/clearing isn't fought by the
   // controlled numeric value. Committed (and clamped) on blur.
   const [draft, setDraft] = useState<string | null>(null)
 
   function decrement() {
-    if (disabled || atMin) return
+    if (disabled || atMin || value === null) return
     onChange(value - step)
   }
 
   function increment() {
     if (disabled || atMax) return
-    onChange(value + step)
+    onChange(value === null ? Math.max(min ?? step, step) : value + step)
   }
 
   function handleType(e: React.ChangeEvent<HTMLInputElement>) {
@@ -65,8 +66,10 @@ function InputInteger({
   }
 
   function handleBlur() {
-    let n = draft === null || draft === '' ? value : parseInt(draft, 10)
-    if (Number.isNaN(n)) n = value
+    // An empty field with no value stays empty.
+    if ((draft === null || draft === '') && value === null) return setDraft(null)
+    let n = draft === null || draft === '' ? value ?? 0 : parseInt(draft, 10)
+    if (Number.isNaN(n)) n = value ?? 0
     if (min != null && n < min) n = min
     if (max != null && n > max) n = max
     if (n !== value) onChange(n)
@@ -97,16 +100,16 @@ function InputInteger({
         </button>
         <span className="input-integer__field">
           <input
-            className={`input-integer__value${(draft ?? String(value)) === '0' ? ' input-integer__value--zero' : ''}`}
+            className={`input-integer__value${(draft ?? (value === null ? '' : String(value))) === '0' ? ' input-integer__value--zero' : ''}`}
             id={id}
             type="text"
             inputMode="numeric"
-            value={draft ?? String(value)}
+            value={draft ?? (value === null ? '' : String(value))}
             onChange={handleType}
             onBlur={handleBlur}
             disabled={disabled}
             aria-label={ariaLabel ?? label}
-            style={suffix ? { width: `${String(draft ?? value).length}ch`, minWidth: 0 } : undefined}
+            style={suffix ? { width: `${String(draft ?? value ?? '').length}ch`, minWidth: 0 } : undefined}
           />
           {/* A word unit ("12 months") takes a space; a symbol ("80%") sits tight. */}
           {suffix && <span className={`input-integer__suffix${/^[a-z]/i.test(suffix) ? ' input-integer__suffix--word' : ''}`}>{suffix}</span>}

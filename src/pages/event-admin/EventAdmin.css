@@ -533,18 +533,6 @@
   gap: var(--space-l);
 }
 
-/* Add Session: 16px from the session name to the fields (Figma). */
-.eva-drawer-form:has(> .eva-drawer-sub) {
-  gap: var(--space-m);
-}
-
-.eva-drawer-sub {
-  margin: 0;
-  font-size: var(--font-size-h4);
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
 .eva-drawer-head {
   display: flex;
   align-items: center;
@@ -677,7 +665,8 @@
   gap: var(--space-l);
   max-width: 900px;
   margin: 0 auto;
-  padding: var(--space-xxl) 0;
+  /* 48px top: no 48 token, so two --space-l. */
+  padding: calc(var(--space-l) * 2) 0 var(--space-xxl);
 }
 
 .eva-create__section {

@@ -72,3 +72,18 @@ export const TIME_ZONES = ZONES.map(([city, offset]) => `${city} (GMT ${offset})
 
 /** New sessions start in London time. */
 export const DEFAULT_TIME_ZONE = 'London (GMT +00:00)'
+
+/** The zone in the list that matches the browser's time zone: same city first, then the
+    same standard offset. Falls back to London. */
+export function userTimeZone(): string {
+  const iana = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+  const city = iana.split('/').pop()?.replace(/_/g, ' ') ?? ''
+  const byCity = city && ZONES.find(([name]) => name.includes(city))
+  if (byCity) return `${byCity[0]} (GMT ${byCity[1]})`
+  // Standard time: the larger of the January and July offsets west of UTC.
+  const year = new Date().getFullYear()
+  const mins = -Math.max(new Date(year, 0, 1).getTimezoneOffset(), new Date(year, 6, 1).getTimezoneOffset())
+  const offset = `${mins < 0 ? '-' : '+'}${String(Math.floor(Math.abs(mins) / 60)).padStart(2, '0')}:${String(Math.abs(mins) % 60).padStart(2, '0')}`
+  const byOffset = ZONES.find(([, o]) => o === offset)
+  return byOffset ? `${byOffset[0]} (GMT ${byOffset[1]})` : DEFAULT_TIME_ZONE
+}

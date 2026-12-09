@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
-import { addSession, isoDay, overlaps, sortedSessions, updateSession, type EventItem, type EventSession } from '@/data/events'
+import { addSession, overlaps, updateSession, type EventItem, type EventSession } from '@/data/events'
 import { useThumbnailAccents } from '@/hooks/thumbnailAccents'
 import { themeWash } from './EventBits'
-import SessionFields, { draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
+import SessionFields, { addSessionDraft, draftFromSession, emptySessionDraft, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 
 interface Props {
   open: boolean
@@ -20,22 +20,12 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
   const editing = !!session
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft)
 
-  // A new session starts as a copy of the last one (Figma pre-fills from the previous session).
+  // Add Session starts at today and the next half hour in the user's time zone, with
+  // duration, location and instructor empty (Bruno, 2026-12-09).
   useEffect(() => {
     if (!open) return
-    if (session) setDraft(draftFromSession(session))
-    else {
-      const ordered = sortedSessions(event)
-      const last = ordered[ordered.length - 1]
-      if (!last) setDraft(emptySessionDraft())
-      else {
-        // Same time and place, the day after, so the copy does not open on an overlap.
-        const next = new Date(`${last.date}T00:00:00`)
-        next.setDate(next.getDate() + 1)
-        setDraft({ ...draftFromSession(last), date: isoDay(next) })
-      }
-    }
-  }, [open, session, event])
+    setDraft(session ? draftFromSession(session) : addSessionDraft())
+  }, [open, session])
 
   const clash = useMemo(() => {
     const probe: EventSession = { ...draft, id: session?.id ?? 'probe', name: '' }
@@ -44,7 +34,6 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
 
   const online = event.delivery === 'online'
   const ready = !!draft.date && draft.duration > 0 && (online || (draft.location ?? '').trim() !== '') && !clash && !providerGap(draft, session?.providerId)
-  const nextName = `Session ${event.sessions.length + 1}`
 
   const save = () => {
     if (!ready) return
@@ -78,7 +67,6 @@ function SessionDrawer({ open, event, session, onClose, onSaved }: Props) {
       }
     >
       <div className="eva-drawer-form">
-        {!editing && <h4 className="eva-drawer-sub">{nextName}</h4>}
         <SessionFields
           value={draft}
           onChange={setDraft}

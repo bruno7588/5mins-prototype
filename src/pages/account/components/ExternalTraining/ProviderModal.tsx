@@ -56,14 +56,15 @@ function ProviderModal({ open, provider, onClose, onSaved, initialName = '' }: P
           placeholder="For example, St John Ambulance"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          validation={submitted && error ? 'error' : 'none'}
-          helperText={submitted && error ? error : undefined}
+          // A duplicate name shows at once and disables Save; an empty name shows on Save.
+          validation={(submitted || dupe) && error ? 'error' : 'none'}
+          helperText={(submitted || dupe) && error ? error : undefined}
         />
         <div className="aet-modal__actions">
           <Button hierarchy="tertiary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit">{provider ? 'Save Changes' : 'Save Provider'}</Button>
+          <Button type="submit" disabled={!!dupe}>{provider ? 'Save Changes' : 'Save Provider'}</Button>
         </div>
       </form>
     </ConfirmModal>

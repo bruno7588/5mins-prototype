@@ -483,3 +483,8 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Short note after an option label, e.g. "(archived)" (menu row and trigger). */
+.dropdown-option__suffix {
+  color: var(--text-error);
+}

@@ -13,6 +13,8 @@ export interface DropdownOption {
   label: string
   description?: string
   disabled?: boolean
+  /** Short note after the label in the error colour, in the menu row and the trigger, e.g. "(archived)". */
+  suffix?: string
   /** Leading icon (listbox.md icon-left slot); the trigger shows the picked one. */
   icon?: ReactNode
   /** Leading 72x44 image in the menu row only (course pickers, as the Automations
@@ -357,7 +359,7 @@ function Dropdown({
         {(iconLeft || (!multiple && !triggerText && selected?.icon)) && (
           <span className="dropdown-trigger-leading">{iconLeft ?? selected?.icon}</span>
         )}
-        <span id={valueId} className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}`}>{triggerLabel}</span>
+        <span id={valueId} className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}`}>{triggerLabel}{!multiple && !triggerText && selected?.suffix && <span className="dropdown-option__suffix"> {selected.suffix}</span>}</span>
         {error && (
           <Danger size={size === 'sm' ? 16 : 20} color="var(--text-error)" variant="Bold" className="dropdown-error-icon" aria-hidden="true" />
         )}
@@ -433,7 +435,7 @@ function Dropdown({
               {opt.thumbnail && <img className="dropdown-option__thumb" src={opt.thumbnail} alt="" />}
               {opt.icon && <span className="dropdown-option__icon">{opt.icon}</span>}
               <span className={`dropdown-option__text${opt.description ? ' is-rich' : ''}`}>
-                <span className="dropdown-option__label">{opt.label}</span>
+                <span className="dropdown-option__label">{opt.label}{opt.suffix && <span className="dropdown-option__suffix"> {opt.suffix}</span>}</span>
                 {opt.description && <span className="dropdown-option__desc">{opt.description}</span>}
               </span>
               </>
