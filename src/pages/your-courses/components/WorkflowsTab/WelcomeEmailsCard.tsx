@@ -59,7 +59,7 @@ const reminderRow = (day: InviteReminderDay): EmailRow => {
       type: 'inviteReminder',
       title: `Edit ${day}-day invite reminder`,
       name: `${day}-day invite reminder`,
-      when: `${sent}. This day is built in and can't be changed.`,
+      when: `If the account isn't active ${day} days after the invite, this reminder is sent. You can't change the day.`,
       canReset: true,
       saveLabel: 'Save',
     },
@@ -127,7 +127,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
       <header className="workflow-card__header">
         <div className="workflow-card__headline">
           <h3 className="workflow-card__title">Welcome emails</h3>
-          <p className="workflow-card__desc">Edit the emails people get when they're invited and once they've joined.</p>
+          <p className="workflow-card__desc">Edit the emails people get when they're invited and once they've joined. Invite reminders stop when the person activates their account.</p>
         </div>
       </header>
 
@@ -144,7 +144,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
                       <span className="course-reminders-row__text">Invite reminder</span>
                       <Badge type="informative" label={`${e.day} days`} className="course-reminders-row__badge" />
                       <span className="course-reminders-row__text">
-                        after the invite if the account isn't active
+                        after the invitation email
                         {emails[e.key].custom && <span className="course-reminders-row__edited"> (edited)</span>}
                       </span>
                     </>
@@ -182,7 +182,7 @@ function WelcomeEmailsCard({ emails, onChange }: Props) {
       </ul>
 
       <Collapse open={allRemindersOff}>
-        <p className="welcome-emails__all-off">No invite reminders are sent. Invited people only get the invitation email.</p>
+        <p className="welcome-emails__all-off">No invite reminders are sent. Invited people get only the invitation email.</p>
       </Collapse>
 
       {current && (
