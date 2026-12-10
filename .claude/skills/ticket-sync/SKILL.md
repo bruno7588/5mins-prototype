@@ -98,7 +98,7 @@ The user can edit wording through "Other". A Dropped item is never removed from 
 
 1. Re-fetch the issue immediately before writing. If `updated` changed since step 1, re-read the description and re-apply the approved changes to the new text; if one no longer applies cleanly, ask.
 2. Change only the approved lines in the fetched description. Every other character stays as it was (Bruno's Jira rule: never write a description from scratch).
-3. Append one line at the end: `Synced with design on <YYYY-MM-DD>: <n> changes.`, replacing any earlier sync line rather than stacking them.
+3. Append one line at the end: `Synced with Figma on <YYYY-MM-DD>.`, replacing any earlier sync line rather than stacking them. Give the date only, never a count of changes (Bruno, 2026-12-10).
 4. Write it with `editJiraIssue`, `contentFormat: "html"`, description field only (the HTML fetched in step 1, with the approved lines changed).
 5. Fetch once more and confirm the approved changes are there and nothing else moved.
 
