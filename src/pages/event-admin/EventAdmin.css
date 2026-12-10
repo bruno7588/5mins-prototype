@@ -1025,3 +1025,11 @@
   font-weight: 500;
   line-height: 1.5;
 }
+
+/* Event dialogs Info block (Figma 10235:144536, 10235:144024): title and lines, gap XS. */
+.eva-confirm-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}

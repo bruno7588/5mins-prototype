@@ -105,7 +105,6 @@ function EventDetails() {
                   label={event.availability === 'public' ? 'Public' : 'Invite Only'}
                 />
               )}
-              {cancelled && <Badge type="error" icon={false} label="Cancelled" />}
             </div>
             {!cancelled && (
               <div className="eva-header__ctas">
@@ -268,9 +267,11 @@ function EventDetails() {
               <div className="confirm-modal-icon">
                 <Danger size={56} color="var(--danger-500)" variant="Linear" />
               </div>
-              <h2 className="confirm-modal-title">Delete {deleting.name}</h2>
-              {/* One generic line for learners and instructors alike (Bruno, 2026-12-10). */}
-              <p className="confirm-modal-body">Everyone invited to this session gets a cancellation email.</p>
+              {/* Figma Dialog Info slot (10235:144024): title and line 4px apart. */}
+              <div className="eva-confirm-info">
+                <h2 className="confirm-modal-title">Delete {deleting.name}</h2>
+                <p className="confirm-modal-body">Learners might be registered to attend this session.</p>
+              </div>
             </div>
             <div className="confirm-modal-actions">
               <Button hierarchy="tertiary" onClick={() => setDeleting(null)}>
@@ -297,10 +298,12 @@ function EventDetails() {
           <div className="confirm-modal-icon">
             <Danger size={56} color="var(--danger-500)" variant="Linear" />
           </div>
-          <h2 className="confirm-modal-title">Cancel event?</h2>
-          <p className="confirm-modal-body eva-confirm-event-title">{event.title}</p>
-          {/* One generic line for learners and instructors alike (Bruno, 2026-12-10). */}
-          <p className="confirm-modal-body">Everyone invited gets a cancellation email.</p>
+          {/* Figma Dialog Info slot (10235:144536): title and both lines 4px apart. */}
+          <div className="eva-confirm-info">
+            <h2 className="confirm-modal-title">Cancel event?</h2>
+            <p className="confirm-modal-body eva-confirm-event-title">{event.title}</p>
+            <p className="confirm-modal-body">Everyone invited gets a cancellation email.</p>
+          </div>
         </div>
         <div className="confirm-modal-actions">
           <Button hierarchy="tertiary" onClick={() => setCancelOpen(false)}>
