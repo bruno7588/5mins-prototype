@@ -661,7 +661,8 @@
 .eva-create__column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-l);
+  /* 20px between the section cards (Design Inspect). */
+  gap: var(--space-ml);
   max-width: 900px;
   margin: 0 auto;
   /* 48px top: no 48 token, so two --space-l. */
@@ -908,27 +909,36 @@
 }
 
 /* Add Session: a DS text button in --text-primary, as Add Option and Add Item (.iq-drawer__add-btn). */
-/* Duplicate mode (DES-379): one block for each copied session, "Session N" and a delete icon. */
-/* Duplicate mode: each copied session sits on its own card, so the sessions read
-   as separate blocks. A card has no border; Shadow S lifts it in light mode only. */
-.eva-create__session {
+/* Create Event: every section sits on a card (Session details, Event type, Theme), so all
+   sections have the same weight. Duplicate mode: each copied session gets its own card.
+   A card has no border; Shadow S lifts it in light mode only. */
+.eva-create__session,
+.eva-create__panel,
+.eva-create__column > .eva-theme {
   --control-hover-background: var(--cards-background-hover);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-m);
   padding: var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--cards-background);
 }
 
-:root:not([data-theme='dark']) .eva-create__session {
+.eva-create__session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+:root:not([data-theme='dark']) .eva-create__session,
+:root:not([data-theme='dark']) .eva-create__panel,
+:root:not([data-theme='dark']) .eva-create__column > .eva-theme {
   box-shadow: var(--shadow-s);
 }
 
 /* Fields on a card fill hover with the elevated tint (input.md). */
 .eva-create__session .input-field__wrapper:hover,
 .eva-create__session .dpf-field:hover:not(.dpf-field--active),
-.eva-create__session .dropdown-trigger:hover:not(:disabled):not(.is-active) {
+.eva-create__session .dropdown-trigger:hover:not(:disabled):not(.is-active),
+.eva-create__panel .input-field__wrapper:hover,
+.eva-create__panel .dropdown-trigger:hover:not(:disabled):not(.is-active) {
   background: var(--input-background-elevated);
 }
 

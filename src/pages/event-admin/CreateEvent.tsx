@@ -222,7 +222,11 @@ function CreateEvent() {
               </motion.div>
             ))}
           </AnimatePresence>
-          {online && (
+        </section>
+
+        {/* Online events: the passcode is for the whole event, so it has its own card. */}
+        {online && (
+          <div className="eva-create__panel">
             <InputField
               className="eva-passcode"
               label={<>Passcode <span className="eva-optional">(optional)</span></>}
@@ -230,11 +234,11 @@ function CreateEvent() {
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
             />
-          )}
-        </section>
+          </div>
+        )}
 
         {/* In person and online events both have an event type. */}
-        <section className="eva-create__section" aria-labelledby="eva-type-h">
+        <section className="eva-create__section eva-create__panel" aria-labelledby="eva-type-h">
           <h3 id="eva-type-h" className="eva-section-title">
             Event type
           </h3>
