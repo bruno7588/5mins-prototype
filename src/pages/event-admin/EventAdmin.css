@@ -684,13 +684,9 @@
   color: var(--text-primary);
 }
 
-/* Create Event spans the full 900px column. */
+/* Create Event sits in the centre of the column, as wide as its label (Design Inspect). */
 .eva-create__cta {
-  align-self: stretch;
-}
-.eva-create__cta .tooltip__trigger,
-.eva-create__cta .ds-btn {
-  width: 100%;
+  align-self: center;
 }
 
 .eva-session-grid {
@@ -762,12 +758,8 @@
   background: var(--input-background);
 }
 
-/* The selected card's border is the amber selected colour, on rest and on hover. */
-.eva-type-card:has(input:checked),
-.eva-type-card:has(input:checked):hover {
-  border-color: var(--selected);
-}
-
+/* A selected card keeps the --border-elevated border: the amber radio carries the selection
+   (Divjot via Bruno, 2026-12-10: the amber border drew too much attention, mainly in dark mode). */
 .eva-type-card__text {
   display: flex;
   flex-direction: column;
@@ -1013,11 +1005,13 @@
   color: var(--text-tertiary);
 }
 
-/* Passcode: half the column (442px, as Event availability), label aligned left. */
+/* Passcode: the full width of its card (Design Inspect), label aligned left. */
 .eva-passcode.input-field {
   align-self: flex-start;
   align-items: stretch;
-  width: calc((100% - var(--space-m)) / 2);
+  width: 100%;
+  /* 16px from the card title to the field, as on the other cards (Design Inspect). */
+  gap: var(--space-m);
 }
 
 /* Passcode label: H4, like the other section titles on the create form. */
