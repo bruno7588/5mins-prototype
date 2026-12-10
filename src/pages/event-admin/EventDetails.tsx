@@ -15,7 +15,6 @@ import MoreIcon from '@/components/icons/MoreIcon'
 import {
   cancelEvent,
   deleteSession,
-  hasLiveInvite,
   sessionLearnerCount,
   sortedSessions,
   useEventsState,
@@ -270,10 +269,8 @@ function EventDetails() {
                 <Danger size={56} color="var(--danger-500)" variant="Linear" />
               </div>
               <h2 className="confirm-modal-title">Delete {deleting.name}</h2>
-              <p className="confirm-modal-body">
-                Learners might be registered to attend this session
-              </p>
-              {hasLiveInvite(deleting) && <p className="confirm-modal-body">The instructor gets a cancellation email.</p>}
+              {/* One generic line for learners and instructors alike (Bruno, 2026-12-10). */}
+              <p className="confirm-modal-body">Everyone invited to this session gets a cancellation email.</p>
             </div>
             <div className="confirm-modal-actions">
               <Button hierarchy="tertiary" onClick={() => setDeleting(null)}>
@@ -301,13 +298,9 @@ function EventDetails() {
             <Danger size={56} color="var(--danger-500)" variant="Linear" />
           </div>
           <h2 className="confirm-modal-title">Cancel event?</h2>
-          <p className="confirm-modal-body">{event.title}</p>
-          {/* Learners already get a cancellation email; instructors only when their invite was sent (DES-377). */}
-          <p className="confirm-modal-body">
-            {event.sessions.some((s) => hasLiveInvite(s))
-              ? 'All invited learners and instructors get a cancellation email.'
-              : 'All invited learners get a cancellation email.'}
-          </p>
+          <p className="confirm-modal-body eva-confirm-event-title">{event.title}</p>
+          {/* One generic line for learners and instructors alike (Bruno, 2026-12-10). */}
+          <p className="confirm-modal-body">Everyone invited gets a cancellation email.</p>
         </div>
         <div className="confirm-modal-actions">
           <Button hierarchy="tertiary" onClick={() => setCancelOpen(false)}>

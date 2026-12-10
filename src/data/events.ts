@@ -2,13 +2,7 @@ import { DEFAULT_TIME_ZONE } from './timezones'
 import { useSyncExternalStore } from 'react'
 import { PEOPLE, type PersonRow } from './people'
 import { providerById } from './externalTraining'
-import { PROGRAM_THEMES } from '@/pages/programs/programThemes'
-import course1 from '@/assets/programs/course-1.png'
-import course2 from '@/assets/programs/course-2.png'
-import course4 from '@/assets/programs/course-4.png'
-import course5 from '@/assets/programs/course-5.png'
-import course6 from '@/assets/programs/course-6.png'
-import ws2 from '@/assets/workspace/course-2.png'
+import { DEFAULT_COMPANY_IMAGES } from '@/assets/company-images'
 
 /**
  * Events (Figma "Events" MaSiEPNVKxn8rKVS6LuFya): in-person and online events with one
@@ -124,20 +118,8 @@ export function eventPerson(id: string): EventPerson {
 
 /* ── Themes ── */
 
-export const EVENT_THEME_GALLERY: string[] = [
-  PROGRAM_THEMES[1].light,
-  PROGRAM_THEMES[2].light,
-  PROGRAM_THEMES[3].light,
-  PROGRAM_THEMES[4].light,
-  PROGRAM_THEMES[5].light,
-  PROGRAM_THEMES[6].light,
-  course1,
-  course2,
-  course4,
-  course5,
-  course6,
-  ws2,
-]
+/** Event thumbnails: the default company images (src/assets/company-images). */
+export const EVENT_THEME_GALLERY: string[] = DEFAULT_COMPANY_IMAGES.map((d) => d.src)
 
 export const DEFAULT_EVENT_THEME = EVENT_THEME_GALLERY[3]
 
@@ -434,7 +416,7 @@ function seed(): EventsState {
 
 /* ── Store ── */
 
-const STORAGE_KEY = '5mins-events-v5'
+const STORAGE_KEY = '5mins-events-v6'
 const listeners = new Set<() => void>()
 
 function load(): EventsState {

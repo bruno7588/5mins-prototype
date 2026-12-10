@@ -1017,3 +1017,11 @@
   line-height: 1.5;
   color: var(--text-primary);
 }
+
+/* Cancel Event dialog: the event title in Paragraph L medium (Design Inspect, 2026-12-10).
+   Paired with .confirm-modal-body so it wins over that shared rule's 400 weight. */
+.confirm-modal-body.eva-confirm-event-title {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  line-height: 1.5;
+}

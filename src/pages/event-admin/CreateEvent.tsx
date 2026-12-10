@@ -82,13 +82,14 @@ function CreateEvent() {
   const accents = useThumbnailAccents(theme)
 
   const many = sessions.length > 1
-  const label = (i: number) => `Session ${i + 1}`
+  // One session: "Session details". Two or more: numbered, so each heading is different.
+  const label = (i: number) => (many ? `Session ${i + 1}` : 'Session details')
   const setSession = (i: number, value: SessionDraft) => setSessions((list) => list.map((s, j) => (j === i ? { ...s, value } : s)))
   const removeSession = (i: number) => setSessions((list) => list.filter((_, j) => j !== i))
 
   // Each session that clashes with an earlier one, as in the session drawer.
   const clashes = useMemo(() => {
-    const probe = (v: SessionDraft, i: number) => ({ ...v, id: String(i), name: label(i) }) as EventSession
+    const probe = (v: SessionDraft, i: number) => ({ ...v, id: String(i), name: `Session ${i + 1}` }) as EventSession
     return sessions.map(({ value }, i) =>
       value.date && value.start
         ? sessions.findIndex((o, j) => j < i && o.value.date && o.value.start && overlaps(probe(o.value, j), probe(value, i)))
@@ -152,7 +153,7 @@ function CreateEvent() {
       passcode: online && passcode.trim() ? passcode.trim() : undefined,
       availability: kind === 'standalone' ? availability : undefined,
       courseIds: draft && kind === 'course' ? draft.courseIds : undefined,
-      sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: label(i) })),
+      sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: `Session ${i + 1}` })),
     })
     navigate(`/manage/events/${id}`, { replace: true, state: { toast: 'New event created' } })
   }
