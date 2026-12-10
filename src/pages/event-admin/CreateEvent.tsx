@@ -36,7 +36,8 @@ const TYPE_OPTIONS: { key: EventKind; title: string; description: string }[] = [
   {
     key: 'course',
     title: 'Course event',
-    description: 'Linked to a course. Learners are added automatically through course enrolment.',
+    // Admins expected to pick a course here; the course builder is where the event joins a course (Divjot, 2026-12-10).
+    description: 'Linked to a course. Add the event when you create or edit the course. Learners on the course join the event automatically.',
   },
 ]
 
