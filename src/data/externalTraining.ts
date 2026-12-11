@@ -113,7 +113,8 @@ export const formatDay = (iso: string) =>
 
 /** "Valid for 12 months" / "No expiry" (same wording everywhere). */
 export const retrainingLabel = (months: number | null) =>
-  months == null ? 'No expiry' : `Valid for ${months} month${months === 1 ? '' : 's'}`
+  // The column header says "Valid for", so the cell is only the period.
+  months == null ? 'No expiry' : `${months} month${months === 1 ? '' : 's'}`
 
 export const durationLabel = ({ value, unit }: ExternalCourse['duration']) =>
   `${value} ${value === 1 ? unit.replace(/s$/, '') : unit}`
