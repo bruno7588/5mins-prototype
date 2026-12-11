@@ -14,6 +14,8 @@ import { COURSE_STATUS_CARDS } from '@/data/courseStatusCards'
 import StatTile from '@/components/StatTile/StatTile'
 import SkillsTab from '@/pages/user-profile/components/SkillsTab/SkillsTab'
 import ExternalTrainingScreen from './ExternalTrainingScreen'
+import CpdScreen from './CpdScreen'
+import { useTenantUsesCpd } from '@/data/cpd'
 import './ExternalTrainingScreen.css'
 import './MyLearningScreen.css'
 
@@ -42,6 +44,7 @@ function MyLearningScreen({
   onInfo,
   onOpenCourse,
   onOpenRecord,
+  onToast,
 }: {
   /** A stat tile's info icon was tapped. */
   onInfo: (stat: ProgressStat) => void
@@ -49,7 +52,11 @@ function MyLearningScreen({
   onOpenCourse: (id: string) => void
   /** An external training card was tapped. */
   onOpenRecord: (id: string) => void
+  /** DES-364: a success toast, e.g. "CPD record downloaded". */
+  onToast?: (message: string) => void
 }) {
+  // DES-364: CPD is the last tab, once the tenant uses CPD.
+  const tabs = useTenantUsesCpd() ? [...TABS, { key: 'cpd', label: 'CPD' }] : TABS
   const reduce = useReducedMotion()
   const [tab, setTab] = useState('engagement')
   /* Four tabs are wider than the screen, so the bar scrolls sideways: keep the active
@@ -62,7 +69,7 @@ function MyLearningScreen({
   return (
     <div className="m-ml">
       <div className="m-ml__bar" ref={barRef}>
-        <Tabs className="m-ml__tabs" ariaLabel="My Learning sections" items={TABS} activeKey={tab} onChange={setTab} />
+        <Tabs className="m-ml__tabs" ariaLabel="My Learning sections" items={tabs} activeKey={tab} onChange={setTab} />
       </div>
 
       {tab === 'engagement' && (
@@ -126,6 +133,7 @@ function MyLearningScreen({
       )}
 
       {tab === 'external-training' && <ExternalTrainingScreen onOpenRecord={onOpenRecord} />}
+      {tab === 'cpd' && <CpdScreen onToast={(m) => onToast?.(m)} />}
     </div>
   )
 }

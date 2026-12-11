@@ -14,6 +14,8 @@ import {
   TickCircle,
   UserMinus,
   Link21,
+  Medal,
+  Eye,
 } from 'iconsax-react'
 import Table, { type Column } from '@/components/Table/Table'
 import StatTile from '@/components/StatTile/StatTile'
@@ -62,6 +64,8 @@ import { Logo, learnerSideItems, teamEnrolmentsFor } from '../my-team/MyTeam'
 import '../my-team/MyTeam.css'
 import CourseEventsTab from './components/CourseEvents/CourseEventsTab'
 import { courseEvents, useEventsState } from '@/data/events'
+import { useCourseRules } from '@/data/courseValidity'
+import { cpdHoursLabel } from '@/data/cpd'
 
 type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'events' | 'settings' | 'overview'
 
@@ -428,6 +432,7 @@ function CourseDetails() {
   const [enrolOpen, setEnrolOpen] = useState(false)
   const user = useCurrentUser()
   const canComplete = user.role === 'admin'
+  const cpdHours = useCourseRules()[courseTitle]?.cpdHours ?? null
   // Opened from My Team the list is the manager's team, not every enrolment.
   const total = myTeamLearners ? learnerList.length : TOTAL
   const statShares = myTeamLearners ? teamStatShares(learnerList) : CD_STAT_SHARES
@@ -715,6 +720,13 @@ function CourseDetails() {
                 <Clock size={16} color="var(--text-secondary)" variant="Linear" />
                 20 min
               </span>
+              {/* DES-364: shown while Award CPD is on. */}
+              {cpdHours != null && (
+                <span className="cd-meta-item">
+                  <Medal size={16} color="var(--text-secondary)" variant="Linear" />
+                  {cpdHoursLabel(cpdHours)}
+                </span>
+              )}
             </div>
             <div className="cd-header-ctas">
               <button className="cd-icon-btn ui-disabled" aria-label="Copy course link (coming soon)" disabled>
@@ -739,6 +751,14 @@ function CourseDetails() {
                   if (key === 'delete') setDeleteOpen(true)
                 }}
               />
+              {/* Opens the learner course page in preview mode (Figma 17287:66237). */}
+              <Button
+                hierarchy="secondary"
+                icon={<Eye size={20} color="currentColor" variant="Linear" />}
+                onClick={() => navigate('/courses/admin-preview', { state: { adminPreview: { title: courseTitle } } })}
+              >
+                Preview
+              </Button>
               <Button onClick={() => setEnrolOpen(true)}>Enrol People</Button>
               </>)}
             </div>

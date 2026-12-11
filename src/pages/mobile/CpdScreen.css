@@ -1,0 +1,32 @@
+/* App My Learning > CPD (DES-364). Prefix: m-cpdrec- */
+
+.m-cpdrec__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  padding: var(--space-m) var(--space-m) 0;
+}
+
+.m-cpdrec__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-m) var(--space-m) 0;
+}
+
+.m-cpdrec__text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.m-cpdrec__download {
+  width: 100%;
+  margin-top: var(--space-s);
+}
+
+/* A record line, not a link: no pointer. */
+.m-cpdrec__card {
+  cursor: default;
+}

@@ -226,3 +226,22 @@
   width: fit-content;
   max-width: min(560px, 100%);
 }
+
+/* DES-364 Award CPD: a Checkbox with its label; the label text toggles it too. */
+.aet-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  cursor: pointer;
+}
+
+.aet-check-label {
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.aet-cpd-collapse {
+  width: 100%;
+}

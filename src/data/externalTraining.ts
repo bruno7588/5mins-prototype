@@ -32,6 +32,8 @@ export interface ExternalCourse {
   /** Spellings mapped in a CSV upload (D15); matched on later uploads. */
   otherNames: string[]
   archived: boolean
+  /** DES-364: CPD hours a new Passed record earns; null or absent = Award CPD is off. */
+  cpdHours?: number | null
 }
 
 export interface ExternalRecord {
@@ -48,6 +50,8 @@ export interface ExternalRecord {
   /** File name; null when no certificate was added (D17). */
   certificate: string | null
   source: 'manual' | 'ai' | 'csv'
+  /** DES-364: CPD hours stored when the record was saved; never changes after. */
+  cpdHours?: number | null
 }
 
 /** Who a record can belong to. Ids match the profile routes (/people/:id, /my-team/people/:id). */
@@ -185,9 +189,9 @@ const seedProviders: ExternalProvider[] = [
 ]
 
 const seedCourses: ExternalCourse[] = [
-  { id: 'c1', name: 'First Aid at Work', providerIds: ['p1', 'p2'], duration: { value: 3, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: false },
-  { id: 'c2', name: 'Food Hygiene Level 2', providerIds: ['p4'], duration: { value: 6, unit: 'hours' }, retrainingMonths: 36, otherNames: [], archived: false },
-  { id: 'c3', name: 'Fire Marshal', providerIds: ['p5'], duration: { value: 4, unit: 'hours' }, retrainingMonths: 12, otherNames: [], archived: false },
+  { id: 'c1', name: 'First Aid at Work', providerIds: ['p1', 'p2'], duration: { value: 3, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: false, cpdHours: 18 },
+  { id: 'c2', name: 'Food Hygiene Level 2', providerIds: ['p4'], duration: { value: 6, unit: 'hours' }, retrainingMonths: 36, otherNames: [], archived: false, cpdHours: 6 },
+  { id: 'c3', name: 'Fire Marshal', providerIds: ['p5'], duration: { value: 4, unit: 'hours' }, retrainingMonths: 12, otherNames: [], archived: false, cpdHours: 4 },
   { id: 'c4', name: 'NEBOSH General Certificate', providerIds: ['p3'], duration: { value: 10, unit: 'days' }, retrainingMonths: null, otherNames: [], archived: false },
   { id: 'c5', name: 'Forklift Counterbalance', providerIds: ['p6'], duration: { value: 3, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: false },
   { id: 'c6', name: 'Personal Licence Holder', providerIds: ['p4'], duration: { value: 1, unit: 'days' }, retrainingMonths: 120, otherNames: [], archived: false },
@@ -206,10 +210,11 @@ const rec = (
   result: ExternalResult = 'Passed',
   score: number | null = null,
   certificate: string | null = 'certificate.pdf',
+  cpdHours: number | null = null,
 ): ExternalRecord => {
   const course = seedCourses.find((c) => c.id === courseId)!
   return {
-    id, personId, courseId, providerId, completionDate, result, score, certificate, source: 'manual',
+    id, personId, courseId, providerId, completionDate, result, score, certificate, source: 'manual', cpdHours,
     retrainingDueDate: retrainingDueDate(completionDate, course.retrainingMonths, result),
   }
 }
@@ -218,11 +223,12 @@ const rec = (
    soon (within 30 days), upcoming, superseded (renewed) and Not Passed. */
 const seedRecords: ExternalRecord[] = [
   // Anthonny (profile 1, also the signed-in learner)
+  // DES-364: r2, r3 and r15 were saved after CPD was turned on, so they carry hours; r1 was not.
   rec('r1', '1', 'c1', 'p1', '2023-10-20', 'Passed', null, 'first-aid-at-work-wallace.pdf'), // superseded by r2
-  rec('r2', '1', 'c1', 'p2', '2026-10-14', 'Passed', 92, 'first-aid-renewal-wallace.pdf'),
-  rec('r3', '1', 'c3', 'p5', '2025-12-01', 'Passed', 100), // due soon (1 Dec 2026)
+  rec('r2', '1', 'c1', 'p2', '2026-10-14', 'Passed', 92, 'first-aid-renewal-wallace.pdf', 18),
+  rec('r3', '1', 'c3', 'p5', '2025-12-01', 'Passed', 100, 'certificate.pdf', 4), // due soon (1 Dec 2026)
   rec('r4', '1', 'c4', 'p3', '2024-06-30', 'Passed', 78, null), // no retraining, no certificate
-  rec('r15', '1', 'c2', 'p4', '2023-09-12', 'Passed', 85, 'food-hygiene-wallace.pdf'), // overdue (12 Sep 2026)
+  rec('r15', '1', 'c2', 'p4', '2023-09-12', 'Passed', 85, 'food-hygiene-wallace.pdf', 6), // overdue (12 Sep 2026)
   // Brenda (profile 2)
   rec('r5', '2', 'c2', 'p4', '2023-09-12'), // overdue
   rec('r6', '2', 'c7', 'p7', '2026-01-20', 'Passed', null, null), // upcoming (20 Jan 2027), no certificate
@@ -242,7 +248,7 @@ const seedRecords: ExternalRecord[] = [
   rec('e3', 'm3', 'c4', 'p3', '2026-04-15', 'Passed', 92, 'nebosh-general-johnson.pdf'),
   rec('e4', 'm4', 'c3', 'p5', '2025-09-22', 'Passed', 100, 'fire-marshal-williams.pdf'), // overdue
   rec('e5', 'm5', 'c1', 'p2', '2026-02-16', 'Not Passed', null, null),
-  rec('e6', 'm6', 'c2', 'p4', '2026-04-12', 'Passed', 100, 'food-hygiene-brooks.pdf'),
+  rec('e6', 'm6', 'c2', 'p4', '2026-04-12', 'Passed', 100, 'food-hygiene-brooks.pdf', 6),
   rec('e7', 'm7', 'c5', 'p6', '2026-04-08', 'Not Passed', null, null),
   rec('e8', 'm8', 'c6', 'p4', '2026-04-18', 'Passed', 95, 'personal-licence-rivers.pdf'),
   rec('e9', 'm9', 'c7', 'p7', '2026-03-15', 'Passed', 88, 'allergen-awareness-chen.pdf'),
@@ -342,14 +348,32 @@ export const deleteProvider = (id: string) =>
 export const addCourses = (courses: ExternalCourse[], providers: ExternalProvider[]) =>
   set({ courses: [...state.courses, ...courses], providers: [...state.providers, ...providers] })
 
-export const saveRecord = (record: ExternalRecord) =>
+/**
+ * DES-364: the CPD hours a record keeps when it is saved. A new Passed record, a
+ * Not Passed record changed to Passed, or a record moved to another course takes
+ * the course's current hours. Any other edit keeps the stored hours. Not Passed
+ * never earns hours.
+ */
+export function stampCpdHours(record: ExternalRecord, existing?: ExternalRecord): ExternalRecord {
+  if (record.result !== 'Passed') return { ...record, cpdHours: null }
+  if (existing && existing.result === 'Passed' && existing.courseId === record.courseId) {
+    return { ...record, cpdHours: existing.cpdHours ?? null }
+  }
+  return { ...record, cpdHours: courseById(record.courseId)?.cpdHours ?? null }
+}
+
+export const saveRecord = (record: ExternalRecord) => {
+  const existing = state.records.find((r) => r.id === record.id)
+  const stamped = stampCpdHours(record, existing)
   set({
-    records: state.records.some((r) => r.id === record.id)
-      ? state.records.map((r) => (r.id === record.id ? record : r))
-      : [...state.records, record],
+    records: existing
+      ? state.records.map((r) => (r.id === record.id ? stamped : r))
+      : [...state.records, stamped],
   })
+}
 export const deleteRecord = (id: string) => set({ records: state.records.filter((r) => r.id !== id) })
-export const addRecords = (records: ExternalRecord[]) => set({ records: [...state.records, ...records] })
+export const addRecords = (records: ExternalRecord[]) =>
+  set({ records: [...state.records, ...records.map((r) => stampCpdHours(r))] })
 
 /** Remember a CSV spelling as another name for a course (D15). */
 export const addOtherName = (courseId: string, name: string) =>

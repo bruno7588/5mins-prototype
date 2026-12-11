@@ -149,3 +149,20 @@
 .input-integer--disabled .input-integer__helper {
   color: var(--text-disabled);
 }
+
+/* The control plus an optional unit word outside its border ("[ − 0.5 + ] hours"). */
+.input-integer__row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.input-integer__unit {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.input-integer--disabled .input-integer__unit {
+  color: var(--text-disabled);
+}

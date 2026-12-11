@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle } from 'iconsax-react'
+import { getCourseRule, useCourseRules } from '@/data/courseValidity'
+import { courseCpdLine, courseCpdText } from '@/data/cpd'
+import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle, Medal } from 'iconsax-react'
 import { MobileStatusBar } from '@/components/mobile/TopNav/TopNav'
 import MobileLessonCard from '@/components/mobile/LessonCard/LessonCard'
 import MobileAssessmentCard from '@/components/mobile/AssessmentCard/AssessmentCard'
@@ -43,6 +45,7 @@ interface CourseScreenProps {
 function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOpenSituationalTest }: CourseScreenProps) {
   const reduce = useReducedMotion()
   const course = getCourseDetail(courseId)
+  const cpdLine = courseCpdLine(useCourseRules()[course.title] ?? getCourseRule(course.title), course.title, course.status)
   const signOff = useSignOff(course.id)
   const needsSignOff = !!course.requiresSignOff
   const [tab, setTab] = useState<'course' | 'about' | 'resources'>('course')
@@ -92,6 +95,12 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
               <Clock size={16} color="var(--text-secondary)" variant="Linear" />
               {course.durationLabel}
             </span>
+            {cpdLine && (
+              <span className="m-course__metaitem">
+                <Medal size={16} color="var(--text-secondary)" variant="Linear" />
+                {courseCpdText(cpdLine)}
+              </span>
+            )}
           </div>
           <h1 className="m-course__title">{course.title}</h1>
           <div className="m-course__helper">

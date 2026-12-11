@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { formatSignOffDate, type SignOffRecord } from '@/data/trainerSignOff'
+import { formatCpdHours } from '@/data/cpd'
 import medallion from '@/assets/certificate/medallion.svg'
 import companyLogo from '@/assets/certificate/company-logo-sjp.png'
 import isoLogo from '@/assets/certificate/iso.png'
@@ -25,6 +26,8 @@ interface CourseCertificateProps {
   validUntil?: string | null
   /** DES-335: the licence holder row, shown when the course needs sign-off. */
   signOff?: SignOffRecord
+  /** DES-364: CPD hours the completion earned; null or absent = no CPD field. */
+  cpdHours?: number | null
 }
 
 /** A label over a value, the certificate's field pattern (Figma "date of issue"). */
@@ -42,7 +45,8 @@ function Field({ label, value, muted }: { label: string; value: string; muted?: 
  * inside a 24px warning-100 frame (948 x 645 overall). It is paper, so it reads the
  * same in light and dark mode: raw palette tokens only.
  */
-function CourseCertificate({ companyName, learnerName, courseTitle, issuedOn, validUntil, signOff }: CourseCertificateProps) {
+function CourseCertificate({ companyName, learnerName, courseTitle, issuedOn, validUntil, signOff, cpdHours }: CourseCertificateProps) {
+  const cpd = cpdHours != null ? <Field label="CPD hours" value={formatCpdHours(cpdHours)} /> : null
   return (
     <article className="ccert" aria-label={`Certificate of completion for ${learnerName}`}>
       <img className="ccert__medallion" src={medallion} alt="" width={374.632} height={426.81} />
@@ -70,6 +74,7 @@ function CourseCertificate({ companyName, learnerName, courseTitle, issuedOn, va
             <Field label="Issuing licensing board" value={signOff.issuingBoard} />
             <Field label="Date of completion" value={formatSignOffDate(issuedOn)} />
             {validUntil ? <Field label="Expiry date" value={formatSignOffDate(validUntil)} /> : null}
+            {cpd}
           </dl>
         ) : null}
       </div>
@@ -79,6 +84,7 @@ function CourseCertificate({ companyName, learnerName, courseTitle, issuedOn, va
           {/* With a sign-off the date sits in its row (issued when signed); otherwise here. */}
           {signOff ? null : <Field label="Date of completion" value={formatSignOffDate(issuedOn)} />}
           {signOff || !validUntil ? null : <Field label="Expiry date" value={formatSignOffDate(validUntil)} />}
+          {signOff ? null : cpd}
           <Field label="Certificate ID" value={CERTIFICATE_ID} muted />
         </dl>
         <div className="ccert__logos">

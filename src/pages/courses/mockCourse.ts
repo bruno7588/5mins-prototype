@@ -54,6 +54,8 @@ export interface CourseDetail {
   resources?: CourseResourceItem[]
   /** DES-335: a Personal Licence Holder signs off the training after the last step. */
   requiresSignOff?: boolean
+  /** The learner's status on the course; 'completed' = passed, 'failed' = below the pass score. */
+  status?: string
 }
 
 /** Find a course across every program's outline by id. */
@@ -187,5 +189,6 @@ export function getCourseDetail(id: string | undefined): CourseDetail {
     sections: courseSections,
     resources,
     requiresSignOff: course?.requiresSignOff ?? false,
+    status: course?.status,
   }
 }

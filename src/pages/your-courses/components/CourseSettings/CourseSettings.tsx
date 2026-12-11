@@ -8,6 +8,7 @@ import InputInteger from '../../../../components/InputInteger/InputInteger'
 import Collapse from '../../../../components/Collapse/Collapse'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import { formatValidity, getCourseRule, setCourseRule } from '@/data/courseValidity'
+import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, formatCpdHours, isValidCpdHours } from '@/data/cpd'
 import ToastContainer, { useToast } from '../../../../components/Toast/Toast'
 import { SETTINGS_TAB_COURSE_ID } from '@/pages/account/data/mockAudit'
 import './CourseSettings.css'
@@ -23,6 +24,7 @@ type SettingKey =
   | 'electronicSignature'
   | 'certificate'
   | 'completionValidity'
+  | 'awardCpd'
   | 'autoReset'
   | 'lessonsInOrder'
   | 'fastForward'
@@ -52,6 +54,7 @@ const INITIAL_VALUES: Record<SettingKey, boolean> = {
   electronicSignature: false,
   certificate: false,
   completionValidity: false,
+  awardCpd: false,
   autoReset: false,
   lessonsInOrder: false,
   fastForward: false,
@@ -85,13 +88,23 @@ function validityFields(months: number | null): { amount: number; unit: Validity
   return months % 12 === 0 ? { amount: months / 12, unit: 'years' } : { amount: months, unit: 'months' }
 }
 
-function CourseSettings({ courseTitle }: { courseTitle: string }) {
+/** "45 min" / "1 h 30 min", for the CPD fill-in helper. */
+const durationText = (minutes: number) =>
+  minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+
+function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: string; durationMinutes?: number | null }) {
   const rule = getCourseRule(courseTitle)
   const initialValues: Record<SettingKey, boolean> = {
     ...INITIAL_VALUES,
     certificate: rule.certificate,
     completionValidity: rule.validityMonths != null,
+    awardCpd: rule.cpdHours != null,
   }
+  // DES-364: the hours filled in from the duration (nearest quarter hour). Null when
+  // the course has no duration or it rounds to 0: the admin enters the hours.
+  const filledCpd = durationMinutes ? cpdHoursFromDuration(durationMinutes, 'minutes') : null
+  const [cpdHours, setCpdHours] = useState<number | null>(rule.cpdHours ?? filledCpd)
+  const [savedCpdHours, setSavedCpdHours] = useState<number | null>(rule.cpdHours ?? null)
   const initialValidity = validityFields(rule.validityMonths)
   const [values, setValues] = useState<Record<SettingKey, boolean>>(initialValues)
   const [validityAmount, setValidityAmount] = useState(initialValidity.amount)
@@ -136,6 +149,16 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
   const savedValidityMonths = savedValues.completionValidity
     ? savedValidity.amount * (savedValidity.unit === 'years' ? 12 : 1)
     : null
+
+  const cpdInvalid = values.awardCpd && !isValidCpdHours(cpdHours)
+  const cpdValue = values.awardCpd ? cpdHours : null
+  const cpdHelper = cpdHours == null
+    ? 'Enter the CPD hours for this course.'
+    : cpdInvalid
+    ? 'Enter a number of 0.25 or more, in steps of 0.25.'
+    : durationMinutes && (savedCpdHours != null || cpdHours === filledCpd)
+      ? `Filled in from the course duration (${durationText(durationMinutes)}), rounded to the nearest quarter hour. You can change it.`
+      : null
 
   // Section order and content follow the production app.
   const sections: SettingSection[] = [
@@ -275,6 +298,56 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
           ),
         },
         {
+          key: 'awardCpd',
+          title: 'Award CPD',
+          description:
+            "Automatically award CPD hours to learners who complete this course. Shown on the course page, the certificate and in Learning Records.",
+          expand: (
+            <div className="cs-card-expand">
+              <InputInteger
+                className="cs-cpd-int"
+                label="CPD hours"
+                value={cpdHours}
+                onChange={setCpdHours}
+                onClear={() => setCpdHours(null)}
+                min={CPD_MIN}
+                step={CPD_STEP}
+                unit="hours"
+                validation={cpdInvalid && cpdHours != null ? 'error' : 'none'}
+                helperText={cpdHelper ?? undefined}
+              />
+            </div>
+          ),
+        },
+        {
+          key: 'accessAfterDue',
+          title: 'Allow course access after Due Date',
+          description: 'Users can continue viewing lessons and assessments after the due date has passed.',
+        },
+        {
+          key: 'rewards',
+          title: 'Rewards',
+          description: 'Award jewels when course is completed (max of 500 jewels).',
+        },
+        {
+          key: 'electronicSignature',
+          title: 'Electronic Signature',
+          description: 'An Electronic Signature is required to complete the course.',
+        },
+        {
+          key: 'certificate',
+          title: 'Certificate',
+          description: (
+            <>
+              Add a certificate for completion.{' '}
+              <Button hierarchy="link" className="ui-disabled" aria-disabled="true">
+                Read
+              </Button>{' '}
+              how certification works.
+            </>
+          ),
+        },
+        {
           key: 'completionValidity',
           title: 'Expiry date',
           // The where-it-shows note sits in the description, so it reads before the setting is on.
@@ -306,34 +379,6 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
                 </p>
               )}
             </div>
-          ),
-        },
-        {
-          key: 'accessAfterDue',
-          title: 'Allow course access after Due Date',
-          description: 'Users can continue viewing lessons and assessments after the due date has passed.',
-        },
-        {
-          key: 'rewards',
-          title: 'Rewards',
-          description: 'Award jewels when course is completed (max of 500 jewels).',
-        },
-        {
-          key: 'electronicSignature',
-          title: 'Electronic Signature',
-          description: 'An Electronic Signature is required to complete the course.',
-        },
-        {
-          key: 'certificate',
-          title: 'Certificate',
-          description: (
-            <>
-              Add a certificate for completion.{' '}
-              <Button hierarchy="link" className="ui-disabled" aria-disabled="true">
-                Read
-              </Button>{' '}
-              how certification works.
-            </>
           ),
         },
       ],
@@ -374,7 +419,8 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
         (values.autoReset && (maxAttempts !== savedMaxAttempts || newAttemptDueDays !== savedDueDays)))
     const hasValidity = section.items.some((item) => item.key === 'completionValidity')
     const validityChanged = hasValidity && validityMonths !== savedValidityMonths
-    return boolChanged || nestedChanged || validityChanged
+    const cpdChanged = section.items.some((item) => item.key === 'awardCpd') && cpdValue !== savedCpdHours
+    return boolChanged || nestedChanged || validityChanged || cpdChanged
   }
 
   /** Saves one section; returns true when it showed its own toast. */
@@ -414,6 +460,15 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
       }
     }
 
+    // DES-364: CPD hours apply to completions from today; earned hours never change.
+    let cpdToasted = false
+    if (section.items.some((item) => item.key === 'awardCpd') && cpdValue !== savedCpdHours) {
+      setCourseRule(courseTitle, { cpdHours: cpdValue })
+      setSavedCpdHours(cpdValue)
+      toast.show('success', cpdValue == null ? 'CPD turned off' : `CPD hours set to ${formatCpdHours(cpdValue)}`)
+      cpdToasted = true
+    }
+
     if (autoResetChanged) {
       if (values.autoReset) {
         const attempts = `${maxAttempts} re-attempt${maxAttempts === 1 ? '' : 's'}`
@@ -424,7 +479,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
       }
       return true
     }
-    return validityMonths !== savedValidityMonths && section.items.some((item) => item.key === 'completionValidity')
+    return cpdToasted || (validityMonths !== savedValidityMonths && section.items.some((item) => item.key === 'completionValidity'))
   }
 
   // One Update Settings for the whole page (as production): enabled while anything is unsaved.
@@ -452,7 +507,7 @@ function CourseSettings({ courseTitle }: { courseTitle: string }) {
             >
               Settings History
             </Button>
-            <Button disabled={!dirty || validityInvalid} onClick={saveAll}>
+            <Button disabled={!dirty || validityInvalid || cpdInvalid} onClick={saveAll}>
               Update Settings
             </Button>
           </div>

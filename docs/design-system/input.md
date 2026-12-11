@@ -273,6 +273,7 @@ The `InputInteger` component is the numeric stepper used for small whole-number 
 - Give an `ariaLabel` whenever there is no visible `label`.
 - Use `className="input-integer--inline"` to put the label to the left of the field.
 - Keep the unit inside the control with `suffix` when it is a symbol such as `%`.
+- Put a unit word such as "hours" after the control, outside its border, with `unit`.
 
 **Don't**
 - Don't hand-roll − / + buttons next to a text input; `InputInteger` is the numeric stepper.
@@ -293,7 +294,7 @@ The `InputInteger` component is the numeric stepper used for small whole-number 
 | Error message (text) | "Error message" | `helperText` with `validation="error"` | `ReactNode` | |
 
 - **Figma only:** the `n/a` State value. The value text ("0" / "100") has no property because it differs by state. Figma draws the step icons at `20×20px`, matching code (see Anatomy).
-- **Code only:** `value`, `onChange`, `min` (default 0), `max`, `step` (default 1), `suffix`, `className` (incl. `input-integer--inline`), `ariaLabel`.
+- **Code only:** `value`, `onChange`, `min` (default 0), `max`, `step` (default 1), `suffix`, `unit`, `className` (incl. `input-integer--inline`), `ariaLabel`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -302,13 +303,15 @@ The `InputInteger` component is the numeric stepper used for small whole-number 
 | `onChange` | `(value: number) => void` | none | Fires on step and on typing (required) |
 | `min` | `number` | `0` | Lower bound; `−` disables at min, typed values clamp up on blur |
 | `max` | `number` | none | Upper bound; `+` disables at max, typed values clamp down live |
-| `step` | `number` | `1` | Increment for the − / + controls |
+| `step` | `number` | `1` | Increment for the − / + controls. A fractional step (DES-364 CPD hours: `0.25`) accepts a decimal point, shows a decimal keypad and snaps − / + to the step; whole steps strip "." as before |
+| `onClear` | `() => void` | none | Called when the field is emptied; with it, an empty field stays empty on blur (use with `value={null}`) |
 | `helperText` | `ReactNode` | none | Hint below the field (accepts rich content, e.g. an emphasised word) |
 | `validation` | `'none' \| 'error' \| 'success'` | `'none'` | Drives border + helper colour |
 | `disabled` | `boolean` | `false` | Mutes colours and blocks interaction |
 | `className` | `string` | none | Extra class names (e.g. `input-integer--inline` for label-before-field) |
 | `ariaLabel` | `string` | none | Accessible name when no visible `label` |
 | `suffix` | `string` | none | Static unit shown right after the value, inside the control (e.g. `%`) |
+| `unit` | `string` | none | Unit word after the control, outside its border, 8px away (e.g. `hours`) |
 
 **Production:**
 

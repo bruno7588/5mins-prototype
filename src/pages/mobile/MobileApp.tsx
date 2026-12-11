@@ -303,7 +303,12 @@ function MobileApp() {
         <WorkspaceScreen onOpenProgram={setOpenProgramId} onOpenCourse={setOpenCourseId} />
       ) : null}
       {feedIndex === null && !openProgram && !openCourseId && !menuScreenOpen && tab === 'learning' ? (
-        <MyLearningScreen onInfo={setProgressInfo} onOpenCourse={setCourseSheetId} onOpenRecord={setExternalRecordId} />
+        <MyLearningScreen
+          onInfo={setProgressInfo}
+          onOpenCourse={setCourseSheetId}
+          onOpenRecord={setExternalRecordId}
+          onToast={(m) => showToast('success', m)}
+        />
       ) : null}
       {/* The remaining tab screens land here as they are built. */}
     </PhoneFrame>

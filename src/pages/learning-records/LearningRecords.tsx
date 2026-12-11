@@ -9,7 +9,8 @@ import Button from '@/components/Button/Button'
 import Table, { type Column } from '@/components/Table/Table'
 import { Add, ArrowDown2, Calendar, ImportCurve, Note1 } from 'iconsax-react'
 import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
-import { useCourseRules, validUntil } from '@/data/courseValidity'
+import { earnedCpdHours, useCourseRules, validUntil } from '@/data/courseValidity'
+import { formatCpdHours, useTenantUsesCpd } from '@/data/cpd'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import CsvIcon from '../../components/icons/CsvIcon'
 import Dropdown from '../../components/Dropdown/Dropdown'
@@ -188,6 +189,10 @@ function LearningRecords() {
   const recordValidUntil = (r: CourseRecord) =>
     r.status === 'Completed' ? validUntil(r.completionDate, courseRules[r.course]?.validityMonths ?? null) : null
   /* DEV-5171: completed, met the pass score, on a course with certificates. */
+  /* DES-364: the hours each completion earned, fixed when earned. */
+  const usesCpd = useTenantUsesCpd()
+  const recordCpd = (r: CourseRecord) =>
+    r.status === 'Completed' ? earnedCpdHours(r.course, r.completionDate, r.passed !== false) : null
   const hasCertificate = (r: CourseRecord) =>
     r.status === 'Completed' && r.passed !== false && !!courseRules[r.course]?.certificate
 
@@ -549,6 +554,17 @@ function LearningRecords() {
       render: (row) => (row.daysLate != null ? row.daysLate : <span className="lrp-dash">–</span>),
     },
     { key: 'duration', header: 'Duration', width: '0 0 84px', render: (row) => row.duration },
+    ...(usesCpd
+      ? [{
+          key: 'cpdHours',
+          header: 'CPD hours',
+          width: '0 0 84px',
+          render: (row: CourseRecord) => {
+            const h = recordCpd(row)
+            return h != null ? formatCpdHours(h) : <span className="lrp-dash">-</span>
+          },
+        }]
+      : []),
     { key: 'progress', header: 'Progress', width: '0 0 86px', render: (row) => `${row.progress}%` },
     {
       key: 'status',

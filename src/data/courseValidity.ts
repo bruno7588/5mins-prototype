@@ -11,20 +11,33 @@ export interface CourseCompletionRule {
   validityMonths: number | null
   /** Whether the course awards a certificate. */
   certificate: boolean
+  /** DES-364: CPD hours a completion earns now; null = Award CPD is off. */
+  cpdHours?: number | null
+  /** DES-364: every CPD hours change, oldest first. A completion keeps the hours that
+      were set on its completion date, so a change never moves earned hours. */
+  cpdHistory?: { from: string; hours: number | null }[]
 }
 
-const NO_RULE: CourseCompletionRule = { validityMonths: null, certificate: false }
+const NO_RULE: CourseCompletionRule = { validityMonths: null, certificate: false, cpdHours: null }
+
+/* DES-364 demo: CPD was turned on for these courses on the `from` date. HBR was
+   turned on in mid June 2026, so its October 2025 completion has no CPD hours. */
+const cpd = (from: string, hours: number) => ({ cpdHours: hours, cpdHistory: [{ from, hours }] })
 
 let rules: Record<string, CourseCompletionRule> = {
   // Learning Records
-  'HBR Guide to Communication Success': { validityMonths: 36, certificate: true },
+  'HBR Guide to Communication Success': { validityMonths: 36, certificate: true, ...cpd('2026-06-15', 0.25) },
   'Food Safety Essentials': { validityMonths: 36, certificate: true },
   'Harassment Prevention': { validityMonths: 12, certificate: true },
   'Fire Safety': { validityMonths: 12, certificate: false },
-  'Anti-Money Laundering': { validityMonths: 12, certificate: true },
+  'Anti-Money Laundering': { validityMonths: 12, certificate: true, ...cpd('2025-01-01', 1) },
   // Course Progress
-  'Anti Money Laundering and Terrorist Financing': { validityMonths: 12, certificate: true },
-  'Fraud Prevention and Risk Assessment': { validityMonths: null, certificate: true },
+  'Anti Money Laundering and Terrorist Financing': { validityMonths: 12, certificate: true, ...cpd('2025-01-01', 1.5) },
+  'Fraud Prevention and Risk Assessment': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.75) },
+  // Learner course page (DES-364 demo): completed, in progress and failed (below the pass score).
+  'Foundations of People Leadership': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.25) },
+  'Difficult Coaching Conversations: Giving Feedback that Changes Performance Without Damaging Trust': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.5) },
+  'Using Fire Extinguishers Safely': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.25) },
   'Compliance Strategies for Financial Institutions': { validityMonths: 24, certificate: false },
   'Counteracting Financial Crimes and Corruption': { validityMonths: 12, certificate: true },
 }
@@ -35,9 +48,33 @@ export function getCourseRule(course: string): CourseCompletionRule {
   return rules[course] ?? NO_RULE
 }
 
-export function setCourseRule(course: string, patch: Partial<CourseCompletionRule>) {
-  rules = { ...rules, [course]: { ...getCourseRule(course), ...patch } }
+export function setCourseRule(course: string, patch: Partial<CourseCompletionRule>, today = isoToday()) {
+  const prev = getCourseRule(course)
+  const next = { ...prev, ...patch }
+  // A CPD change is logged from today: completions before it keep their hours.
+  if ('cpdHours' in patch && (patch.cpdHours ?? null) !== (prev.cpdHours ?? null)) {
+    const history = (prev.cpdHistory ?? []).filter((h) => h.from !== today)
+    next.cpdHistory = [...history, { from: today, hours: patch.cpdHours ?? null }]
+  }
+  rules = { ...rules, [course]: next }
   listeners.forEach((l) => l())
+}
+
+const isoToday = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** DES-364: the CPD hours a completion of this course earned on its completion date.
+    Null when Award CPD was off that day, or for no completion. Pass `passed: false`
+    for a completion below the pass score: it earns none. */
+export function earnedCpdHours(course: string, completionDate: string | null, passed = true): number | null {
+  if (!completionDate || !passed) return null
+  let hours: number | null = null
+  for (const h of getCourseRule(course).cpdHistory ?? []) {
+    if (h.from <= completionDate) hours = h.hours
+  }
+  return hours
 }
 
 function subscribe(listener: () => void) {

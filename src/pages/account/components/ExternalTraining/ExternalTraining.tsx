@@ -28,6 +28,7 @@ import { useEventsState } from '@/data/events'
 import CourseDrawer from './CourseDrawer'
 import ProviderModal from './ProviderModal'
 import BulkUploadCoursesDrawer from './BulkUploadCoursesDrawer'
+import { formatCpdHours } from '@/data/cpd'
 import './ExternalTraining.css'
 
 /* Account & Settings > External Training (DES-336 Phase 1, DEV-4740).
@@ -173,6 +174,8 @@ function ExternalTraining() {
       render: (c) => c.providerIds.map(providerName).filter(Boolean).join(', ') || '–',
     },
     { key: 'duration', header: 'Duration', width: '0 0 112px', render: (c) => durationLabel(c.duration) },
+    // DES-364: the hours a new Passed record earns.
+    { key: 'cpd', header: 'CPD hours', width: '0 0 112px', render: (c) => (c.cpdHours != null ? formatCpdHours(c.cpdHours) : 'No CPD') },
     { key: 'retraining', header: 'Valid for', width: '0 0 200px', render: (c) => retrainingLabel(c.retrainingMonths) },
     { key: 'records', header: recordsHeader('course'), width: '0 0 184px', align: 'center', render: (c) => courseRecords(c.id) },
     {

@@ -1,0 +1,42 @@
+/* My Learning > CPD (DES-364). Prefix: cpdrec- (.cpd- is taken by CoursePickerDrawer). */
+
+.cpdrec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-ml);
+}
+
+.cpdrec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.cpdrec-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-m);
+}
+
+.cpdrec-summary > .stat-tile,
+.cpdrec-summary > :first-child {
+  flex: 0 1 320px;
+}
+
+.cpdrec-summary__side {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.cpdrec-text {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

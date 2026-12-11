@@ -12,6 +12,8 @@ import {
   Lock,
   PlayCircle,
   Share,
+  Medal,
+  Eye,
 } from 'iconsax-react'
 import { Logo, learnerSideItems } from '../my-team/MyTeam'
 import ProfileMenu from '../../components/ProfileMenu/ProfileMenu'
@@ -49,7 +51,8 @@ import CertificateReady from './components/CertificateReady/CertificateReady'
 import SignOffCard from './components/SignOffCard/SignOffCard'
 import SignOffModal from './components/SignOffModal/SignOffModal'
 import { CERTIFICATE_COMPANY, FittedCourseCertificate } from './components/CourseCertificate/CourseCertificate'
-import { getCourseRule, validUntil } from '@/data/courseValidity'
+import { earnedCpdHours, getCourseRule, useCourseRules, validUntil } from '@/data/courseValidity'
+import { DEMO_COMPLETION_DATE, courseCpdLine, courseCpdText } from '@/data/cpd'
 import {
   SIGN_OFF_LEARNER,
   courseProgressWithSignOff,
@@ -133,7 +136,12 @@ function ProgramCourseDetails() {
      than saving it — the admin may be previewing a course that doesn't exist
      yet. Everything below renders the same either way. */
   const preview = (location.state as { preview?: CoursePreviewPayload } | null)?.preview ?? null
-  const course = preview?.course ?? getCourseDetail(id)
+  /* The admin course page's Preview: the published course as a learner sees it,
+     not started, with a banner that says progress here does not count. */
+  const adminPreview = (location.state as { adminPreview?: { title: string } } | null)?.adminPreview ?? null
+  const course =
+    preview?.course ??
+    (adminPreview ? { ...getCourseDetail(id), title: adminPreview.title, progress: 0 } : getCourseDetail(id))
   /* The program breadcrumb only when the learner came from that program's page;
      the same course opened from Your Workspace is a standalone course. */
   const fromProgram = !!(location.state as { fromProgram?: boolean } | null)?.fromProgram
@@ -163,6 +171,8 @@ function ProgramCourseDetails() {
      last step, so the course reads under 100% and the certificate stays locked
      until the licence holder signs. */
   const signOff = useSignOff(course.id)
+  const courseRules = useCourseRules()
+  const cpdLine = courseCpdLine(courseRules[course.title] ?? getCourseRule(course.title), course.title, course.status)
   const needsSignOff = !!course.requiresSignOff
   const lessonTotal = course.sections.reduce((n, s) => n + s.lessons.length, 0)
   // Any lesson done: the next-lesson bubble says Continue rather than Start.
@@ -250,6 +260,12 @@ function ProgramCourseDetails() {
           <div className="pcd-content">
             {/* Header */}
             <header className="pcd-header">
+              {adminPreview && (
+                <div className="pcd-preview-banner" role="status">
+                  <Eye size={16} color="currentColor" variant="Bold" />
+                  <span>Preview mode - Your progress here won't affect your enrolment or analytics.</span>
+                </div>
+              )}
               {program && (
                 <Breadcrumb
                   items={[
@@ -298,6 +314,12 @@ function ProgramCourseDetails() {
                     <img className="pcd-helper__icon" src={certificateIllustration} alt="" />
                     <span>Certificate of completion</span>
                   </span>
+                  {cpdLine && (
+                    <span className="pcd-helper__item">
+                      <Medal size={20} color="var(--text-tertiary)" variant="Linear" />
+                      <span>{courseCpdText(cpdLine)}</span>
+                    </span>
+                  )}
                   <span className="pcd-helper__item">
                     <TickCircle size={20} color="var(--text-tertiary)" variant="Linear" />
                     <span>
@@ -523,6 +545,7 @@ function ProgramCourseDetails() {
           courseTitle={course.title}
           issuedOn={signOff?.signedAt ?? new Date().toISOString()}
           validUntil={validUntil((signOff?.signedAt ?? new Date().toISOString()).slice(0, 10), getCourseRule(course.title).validityMonths)}
+          cpdHours={earnedCpdHours(course.title, signOff?.signedAt.slice(0, 10) ?? DEMO_COMPLETION_DATE)}
           signOff={signOff}
         />
         <Button

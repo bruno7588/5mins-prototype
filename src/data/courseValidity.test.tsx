@@ -22,7 +22,7 @@ describe('validUntil', () => {
 
 describe('course rules', () => {
   it('defaults to No expiry and no certificate', () => {
-    expect(getCourseRule('Unknown course')).toEqual({ validityMonths: null, certificate: false })
+    expect(getCourseRule('Unknown course')).toEqual({ validityMonths: null, certificate: false, cpdHours: null })
   })
 
   it('saves a new period for a course', () => {

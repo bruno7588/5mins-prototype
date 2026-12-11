@@ -17,6 +17,10 @@ interface InputIntegerProps {
   ariaLabel?: string
   /** Static unit shown right after the value, inside the control (e.g. "%"). */
   suffix?: string
+  /** Unit word shown after the control, outside its border (e.g. "hours"). */
+  unit?: string
+  /** Called when the admin clears the field. Without it, a cleared field goes back to the value on blur. */
+  onClear?: () => void
 }
 
 /**
@@ -36,8 +40,15 @@ function InputInteger({
   className,
   ariaLabel,
   suffix,
+  unit,
+  onClear,
 }: InputIntegerProps) {
   const id = useId()
+  // A fractional step (DES-364 CPD hours, 0.25) accepts a decimal point and snaps the
+  // − / + result to the step. Whole-number steps behave as before.
+  const decimal = !Number.isInteger(step)
+  const snap = (n: number) => (decimal ? Math.round(n / step) * step : n)
+  const parse = (raw: string) => (decimal ? parseFloat(raw) : parseInt(raw, 10))
   const atMin = value === null || (min != null && value <= min)
   const atMax = value !== null && max != null && value >= max
 
@@ -47,19 +58,24 @@ function InputInteger({
 
   function decrement() {
     if (disabled || atMin || value === null) return
-    onChange(value - step)
+    onChange(Math.max(min ?? -Infinity, snap(value - step)))
   }
 
   function increment() {
     if (disabled || atMax) return
-    onChange(value === null ? Math.max(min ?? step, step) : value + step)
+    const next = value === null ? Math.max(min ?? step, step) : snap(value + step)
+    onChange(max != null ? Math.min(max, next) : next)
   }
 
   function handleType(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/[^0-9]/g, '')
+    const raw = decimal
+      ? e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+      : e.target.value.replace(/[^0-9]/g, '')
     setDraft(raw)
-    if (raw !== '') {
-      let n = parseInt(raw, 10)
+    if (raw === '') {
+      onClear?.()
+    } else if (raw !== '.') {
+      let n = parse(raw)
       if (max != null && n > max) n = max
       onChange(n)
     }
@@ -68,7 +84,9 @@ function InputInteger({
   function handleBlur() {
     // An empty field with no value stays empty.
     if ((draft === null || draft === '') && value === null) return setDraft(null)
-    let n = draft === null || draft === '' ? value ?? 0 : parseInt(draft, 10)
+    // With onClear, an emptied field stays empty.
+    if (draft === '' && onClear) return setDraft(null)
+    let n = draft === null || draft === '' ? value ?? 0 : parse(draft)
     if (Number.isNaN(n)) n = value ?? 0
     if (min != null && n < min) n = min
     if (max != null && n > max) n = max
@@ -87,6 +105,7 @@ function InputInteger({
           {label}
         </label>
       )}
+      <div className="input-integer__row">
       <div className="input-integer__control">
         <button
           type="button"
@@ -103,13 +122,13 @@ function InputInteger({
             className={`input-integer__value${(draft ?? (value === null ? '' : String(value))) === '0' ? ' input-integer__value--zero' : ''}`}
             id={id}
             type="text"
-            inputMode="numeric"
+            inputMode={decimal ? 'decimal' : 'numeric'}
             value={draft ?? (value === null ? '' : String(value))}
             onChange={handleType}
             onBlur={handleBlur}
             disabled={disabled}
             aria-label={ariaLabel ?? label}
-            style={suffix ? { width: `${String(draft ?? value ?? '').length}ch`, minWidth: 0 } : undefined}
+            style={suffix || unit ? { width: `${String(draft ?? value ?? '').length}ch`, minWidth: 0 } : undefined}
           />
           {/* A word unit ("12 months") takes a space; a symbol ("80%") sits tight. */}
           {suffix && <span className={`input-integer__suffix${/^[a-z]/i.test(suffix) ? ' input-integer__suffix--word' : ''}`}>{suffix}</span>}
@@ -124,6 +143,8 @@ function InputInteger({
         >
           <Add size={20} color="currentColor" variant="Linear" />
         </button>
+      </div>
+      {unit && <span className="input-integer__unit">{unit}</span>}
       </div>
       {helperText && (
         <span className={`input-integer__helper${validation === 'error' ? ' input-integer__helper--error' : ''}`}>

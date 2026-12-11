@@ -45,6 +45,9 @@ import './UserProfile.css'
 import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
 import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import ExternalTrainingTab, { type ExternalTrainingViewer } from './components/ExternalTrainingTab/ExternalTrainingTab'
+import CpdTab from './components/CpdTab/CpdTab'
+import { tenantUsesCpd } from '@/data/cpd'
+import { useExternalTraining } from '@/data/externalTraining'
 import EngagementPanel from './components/EngagementPanel/EngagementPanel'
 import SkillsTab from './components/SkillsTab/SkillsTab'
 import Chip from '@/components/Chip/Chip'
@@ -329,7 +332,14 @@ function UserProfile() {
      switched-off panel, falls back to Engagement. */
   const [searchParams, setSearchParams] = useSearchParams()
   const hidden = new Set((searchParams.get('hide') ?? '').split(',').map((h) => h.trim()).filter(Boolean))
-  const tabs = TABS.filter((t) => !t.panel || !hidden.has(t.panel))
+  // DES-364: the CPD tab is the learner's own, and only once the tenant uses CPD.
+  const cpdRules = useCourseRules()
+  const cpdTraining = useExternalTraining()
+  const showCpd = isOwn && tenantUsesCpd(cpdRules, cpdTraining)
+  const tabs = [
+    ...TABS.filter((t) => !t.panel || !hidden.has(t.panel)),
+    ...(showCpd ? [{ key: 'cpd', label: 'CPD' }] : []),
+  ]
   const activeTab = tabs.find((t) => t.key === searchParams.get('tab'))?.key ?? 'engagement'
   const setActiveTab = (key: string) => {
     const params = new URLSearchParams(searchParams)
@@ -798,6 +808,16 @@ function UserProfile() {
             <SkillsTab />
           ) : activeTab === 'external-training' ? (
             <ExternalTrainingTab personId={id} personName={person.name} viewer={externalViewer} showToast={showToast} />
+          ) : activeTab === 'cpd' ? (
+            <CpdTab
+              personId={id}
+              personName={person.name}
+              personEmail={person.email}
+              completions={courses
+                .filter((c) => c.status === 'Completed')
+                .map((c) => ({ course: c.course, completionDate: c.completionDate }))}
+              showToast={showToast}
+            />
           ) : (<>
           <div className="up-view-row">
             <ContentSwitcher

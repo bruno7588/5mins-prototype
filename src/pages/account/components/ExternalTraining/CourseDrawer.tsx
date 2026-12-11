@@ -3,6 +3,9 @@ import { Add } from 'iconsax-react'
 import Alert from '@/components/Alert/Alert'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
+import Checkbox from '@/components/Checkbox/Checkbox'
+import Collapse from '@/components/Collapse/Collapse'
+import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, isValidCpdHours } from '@/data/cpd'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
 import InputInteger from '@/components/InputInteger/InputInteger'
@@ -48,6 +51,17 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   const [retrains, setRetrains] = useState(course ? course.retrainingMonths != null : false)
   const [months, setMonths] = useState(course?.retrainingMonths ?? 12)
   const [otherNames, setOtherNames] = useState<string[]>(course?.otherNames ?? [])
+  // DES-364 Award CPD. Hours fill in from a duration in hours or minutes and follow a
+  // duration change until the admin types in the field. Days: the admin enters them.
+  const savedCpd = course?.cpdHours ?? null
+  const [awardCpd, setAwardCpd] = useState(savedCpd != null)
+  const [cpdHours, setCpdHours] = useState<number | null>(
+    savedCpd ?? (course ? cpdHoursFromDuration(course.duration.value, course.duration.unit) : null),
+  )
+  const [cpdTouched, setCpdTouched] = useState(savedCpd != null)
+  const refillCpd = (value: number, u: DurationUnit) => {
+    if (!cpdTouched) setCpdHours(value > 0 ? cpdHoursFromDuration(value, u) : null)
+  }
   const [submitted, setSubmitted] = useState(false)
 
   const recordCount = course ? records.filter((r) => r.courseId === course.id).length : 0
@@ -67,6 +81,11 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
         : '',
     providers: providerIds.length ? '' : 'Add at least one provider',
     duration: duration > 0 ? '' : 'Add a duration',
+    cpd: !awardCpd || isValidCpdHours(cpdHours)
+      ? ''
+      : cpdHours == null
+        ? 'Enter the CPD hours for this course.'
+        : 'Enter a number of 0.25 or more, in steps of 0.25.',
   }
   const hasErrors = Object.values(errors).some(Boolean)
 
@@ -81,6 +100,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
       retrainingMonths: retrains ? months : null,
       otherNames,
       archived: course?.archived ?? false,
+      cpdHours: awardCpd ? cpdHours : null,
     }
     saveCourse(next)
     onSaved(next.name, !course, next)
@@ -158,7 +178,10 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
               <InputInteger
                 ariaLabel="Duration"
                 value={duration}
-                onChange={setDuration}
+                onChange={(v) => {
+                  setDuration(v)
+                  refillCpd(v, unit)
+                }}
                 min={0}
                 validation={s(errors.duration) ? 'error' : 'none'}
                 helperText={s(errors.duration) || undefined}
@@ -166,10 +189,49 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
               <Dropdown
                 options={UNIT_OPTIONS}
                 value={unit}
-                onChange={(v) => setUnit(v as DurationUnit)}
+                onChange={(v) => {
+                  setUnit(v as DurationUnit)
+                  refillCpd(duration, v as DurationUnit)
+                }}
                 className="aet-unit"
               />
             </div>
+          </div>
+
+          <div className="aet-field">
+            <label className="aet-check">
+              <Checkbox checked={awardCpd} onChange={() => setAwardCpd((on) => !on)} />
+              <span className="aet-check-label">Award CPD</span>
+            </label>
+            <Collapse open={awardCpd} className="aet-cpd-collapse">
+              <InputInteger
+                label="CPD hours"
+                value={cpdHours}
+                onChange={(v) => {
+                  setCpdHours(v)
+                  setCpdTouched(true)
+                }}
+                onClear={() => {
+                  setCpdHours(null)
+                  setCpdTouched(true)
+                }}
+                min={CPD_MIN}
+                step={CPD_STEP}
+                unit="hours"
+                validation={s(errors.cpd) || (cpdHours != null && errors.cpd) ? 'error' : 'none'}
+                helperText={
+                  s(errors.cpd) ||
+                  (cpdHours != null && errors.cpd) ||
+                  (cpdHours == null && unit === 'days'
+                    ? 'The duration is in days. Enter the CPD hours.'
+                    : savedCpd != null
+                      ? 'A change applies to new records only.'
+                      : recordCount > 0
+                        ? 'Only records you add after you save earn CPD hours.'
+                        : undefined)
+                }
+              />
+            </Collapse>
           </div>
 
           <div className="aet-field" role="radiogroup" aria-labelledby="aet-retraining-label">

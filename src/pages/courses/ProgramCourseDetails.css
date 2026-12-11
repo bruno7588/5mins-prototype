@@ -538,3 +538,25 @@
   height: 100%;
   padding: 0;
 }
+
+/* Admin Preview banner (Figma 17287:66277): a cyan strip across the top of the
+   header card. Brand cyan at 12%, like the other cyan tints. */
+.pcd-preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin: calc(-1 * var(--space-l)) calc(-1 * var(--space-l)) calc(var(--space-m) - var(--space-ml));
+  padding: var(--space-sm) var(--space-l);
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: color-mix(in srgb, var(--primary-500) 12%, transparent);
+  color: var(--text-progress);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pcd-preview-banner svg {
+  flex-shrink: 0;
+}

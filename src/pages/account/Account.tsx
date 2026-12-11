@@ -4,6 +4,9 @@ import LeftSidebar from '@/components/LeftSidebar/LeftSidebar'
 import Tabs from '@/components/Tabs/Tabs'
 import AuditLog from './components/AuditLog/AuditLog'
 import LayoutSettings from './components/LayoutSettings/LayoutSettings'
+import CpdSettings from './components/CpdSettings/CpdSettings'
+import { useTenantUsesCpd } from '@/data/cpd'
+import { isFullAdmin } from '@/data/externalTraining'
 import './Account.css'
 
 type TabKey =
@@ -17,6 +20,7 @@ type TabKey =
   | 'authentication'
   | 'hugo-ai'
   | 'content-access'
+  | 'cpd'
 
 // "Audit log" sits second, right after "Layout" (per Figma).
 const TABS: { key: TabKey; label: string }[] = [
@@ -32,14 +36,20 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'content-access', label: 'Content Access' },
 ]
 
+/* DES-364: the CPD tab sits after Audit Log, for full admins, once the tenant uses CPD. */
+const CPD_TAB = { key: 'cpd' as const, label: 'CPD' }
+
 function Account() {
   // Deep link support: /account?tab=audit-log&course=<id> (from the Settings-history
   // button). The course id pre-selects the Target + Course settings filters.
   const [searchParams] = useSearchParams()
   const tabParam = searchParams.get('tab') as TabKey | null
   const courseParam = searchParams.get('course') ?? undefined
+  const showCpd = useTenantUsesCpd() && isFullAdmin()
+  const auditAt = TABS.findIndex((t) => t.key === 'audit-log')
+  const tabs = showCpd ? [...TABS.slice(0, auditAt + 1), CPD_TAB, ...TABS.slice(auditAt + 1)] : TABS
   const [activeTab, setActiveTab] = useState<TabKey>(
-    tabParam && TABS.some((t) => t.key === tabParam) ? tabParam : 'layout',
+    tabParam && tabs.some((t) => t.key === tabParam) ? tabParam : 'layout',
   )
 
   return (
@@ -50,7 +60,7 @@ function Account() {
           <h2 className="acs-title">Account &amp; Settings</h2>
           <div className="acs-divider" aria-hidden="true" />
           <Tabs
-            items={TABS}
+            items={tabs}
             activeKey={activeTab}
             onChange={(key) => setActiveTab(key as TabKey)}
             ariaLabel="Settings sections"
@@ -63,6 +73,8 @@ function Account() {
             <AuditLog initialCourseId={courseParam} />
           ) : activeTab === 'layout' ? (
             <LayoutSettings />
+          ) : activeTab === 'cpd' && showCpd ? (
+            <CpdSettings />
           ) : (
             <div className="acs-placeholder">
               This section isn’t part of this prototype yet.

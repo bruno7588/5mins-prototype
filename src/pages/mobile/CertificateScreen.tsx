@@ -5,7 +5,8 @@ import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { getCourseDetail } from '@/pages/courses/mockCourse'
 import { SIGN_OFF_LEARNER, useSignOff } from '@/data/trainerSignOff'
 import { CERTIFICATE_COMPANY, FittedCourseCertificate } from '@/pages/courses/components/CourseCertificate/CourseCertificate'
-import { getCourseRule, validUntil } from '@/data/courseValidity'
+import { earnedCpdHours, getCourseRule, validUntil } from '@/data/courseValidity'
+import { DEMO_COMPLETION_DATE } from '@/data/cpd'
 import './CertificateScreen.css'
 
 interface CertificateScreenProps {
@@ -46,6 +47,7 @@ function CertificateScreen({ courseId, onClose, onDownload }: CertificateScreenP
             courseTitle={course.title}
             issuedOn={signOff?.signedAt ?? new Date().toISOString()}
             validUntil={validUntil((signOff?.signedAt ?? new Date().toISOString()).slice(0, 10), getCourseRule(course.title).validityMonths)}
+            cpdHours={earnedCpdHours(course.title, signOff?.signedAt.slice(0, 10) ?? DEMO_COMPLETION_DATE)}
             signOff={signOff}
           />
         </div>
