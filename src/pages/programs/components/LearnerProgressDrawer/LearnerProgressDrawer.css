@@ -117,31 +117,6 @@
   padding: var(--space-s) var(--space-sm);
 }
 
-.lpd-bar {
-  flex: 0 0 auto;
-  width: 72px;
-  height: 8px;
-  border-radius: 8px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.lpd-bar__fill {
-  display: block;
-  height: 100%;
-  border-radius: 8px;
-  background: var(--primary-600);
-}
-
-.lpd-bar__fill--done {
-  background: var(--success-500);
-}
-
-.lpd-pct {
-  font-size: var(--font-size-md);
-  color: var(--text-primary);
-}
-
 .lpd-row__score {
   flex: 0 0 auto;
   width: 104px;

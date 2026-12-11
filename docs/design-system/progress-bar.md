@@ -1,6 +1,6 @@
 ---
 name: 5mins-progress-bar
-description: Progress bar, a thin 8-segment track that shows how much of a lesson, course, program or skill is done; Primary or Selected (amber) fill, success green when complete, Page/Card/Media track, 2/4/6/8px heights, optional percentage. Use for content progress on cards, table cells, headers and the mobile app.
+description: Progress bar, a thin 8-segment track that shows how much of a lesson, course, program or skill is done; Selected (amber) fill for both tones, success green when complete, Page/Card/Media track, 2/4/6/8px heights, optional percentage. Use for content progress on cards, table cells, headers and the mobile app.
 ---
 
 # Progress bar
@@ -9,7 +9,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 
 **Code:** `import ProgressBar from '@/components/ProgressBar/ProgressBar'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `7046:25097`, page "Slider / Progress bar" (one component set; light and dark come from the variable modes on the parent frame)
-**Last verified:** 2026-11-27
+**Last verified:** 2026-12-11
 
 ## Usage
 
@@ -24,8 +24,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 - **Do** pass `complete` when completion is a state (lesson completed, course passed), not only a number.
 - **Do** give it a `label` when no visible text names it.
 - **Don't** build segments by hand or restyle the fill; add a prop to the component if a new case appears.
-- **Don't** use the Selected (amber) tone outside course progress.
-- **Canonical spec:** 8 equal segments, no gap, full radius on the whole bar, empty segments `--border`, filled `--primary-600`, all segments `--success-500` when complete.
+- **Canonical spec:** 8 equal segments, no gap, full radius on the whole bar, empty segments `--border`, filled `--selected`, all segments `--success-500` when complete.
 
 ## Figma to code
 
@@ -33,7 +32,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 |---|---|---|---|---|
 | Progress | 0% / 25% / 50% / 75% / 100% | `value` | `0`-`100` | Figma shows quarter steps (0, 2, 4, 6, 8 segments); code takes any percent and fills the nearest of 8 segments. Pick the nearest step in Figma |
 | Progress | 100% | `complete` | `true` | defaults to `value >= 100`; every segment success green, whatever the Tone |
-| Tone | Primary / Selected | `tone` | `'primary'` (default) / `'selected'` | Selected is amber, for course progress on course cards only |
+| Tone | Primary / Selected | `tone` | `'primary'` (default) / `'selected'` | both fill `--selected` (amber); match the Figma Tone |
 | Surface | Page / Card / Media | `surface` | `'page'` (default) / `'card'` / `'media'` | the empty-track colour, by what the bar sits on |
 | Show value | false / true | `showValue` | `false` (default) / `true` | "NN%" beside the bar |
 | Value (text) | "25%" | n/a | | code writes the percent itself |
@@ -41,7 +40,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 | Instance width | any | `width` | px number, or omit to fill | 72 in table cells |
 
 - **Figma only:** none.
-- **Code only:** `doneValue` (two-tone course bar on the mobile Course screen: finished steps drawn `--selected` before the primary in-progress fill; Figma `13760:212226`), `label` (accessible name), `className`.
+- **Code only:** `doneValue` (two-tone course bar on the mobile Course screen: finished steps drawn `--selected` before the in-progress fill, now also `--selected`; Figma `13760:212226`), `label` (accessible name), `className`.
 
 **Production:**
 | Design system | `@web/ui` component | Props mapping | Known drift |
@@ -63,8 +62,10 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 
 | Tone | Fill | Use |
 |---|---|---|
-| Primary (default) | `--primary-600` | lessons, skills, programs, people, tables, headers |
+| Primary (default) | `--selected` | lessons, skills, programs, people, tables, headers |
 | Selected | `--selected` | course progress on course cards (desktop and mobile) |
+
+Both tones fill `--selected` (Secondary-500 dark, Secondary-600 light). The Tone property stays in Figma and code, so the two tones can split again later.
 
 | Surface | Empty segments | Use |
 |---|---|---|
@@ -85,18 +86,18 @@ Width: fills its row by default. Table cells use a fixed 72px (`width={72}`); My
 
 ## States
 
-| State | Segments | Tokens (same in light and dark) |
+| State | Segments | Tokens |
 |---|---|---|
 | Empty (0%) | all empty | `--border` / `--border-elevated` / media track |
-| In progress | first n filled | `--primary-600` or `--selected` |
-| Two-tone (code only) | done, then in progress, then empty | `--selected`, `--primary-600` |
+| In progress | first n filled | `--selected` |
+| Two-tone (code only) | done, then in progress, then empty | `--selected`, `--selected` |
 | Complete (100%) | all filled | `--success-500` |
 
 Static: no hover, focus or disabled state. Where content is locked, hide the bar rather than greying it.
 
 ## Tokens
 
-`var(--border)`, `var(--border-elevated)`, `var(--neutral-25)` (media track), `var(--primary-600)`, `var(--selected)`, `var(--success-500)`, `var(--radius-full)`, `var(--space-s)`, `var(--text-primary)`, `var(--font-size-md)`.
+`var(--border)`, `var(--border-elevated)`, `var(--neutral-25)` (media track), `var(--selected)`, `var(--success-500)`, `var(--radius-full)`, `var(--space-s)`, `var(--text-primary)`, `var(--font-size-md)`.
 
 ## Accessibility
 

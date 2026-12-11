@@ -32,11 +32,8 @@
   background: color-mix(in srgb, var(--neutral-25) 50%, transparent);
 }
 
-/* Tone: the in-progress fill. Raw palette on purpose: Figma binds Primary-600 in both modes. */
-.ds-progress--primary .ds-progress__seg--filled {
-  background: var(--primary-600);
-}
-
+/* Tone: the in-progress fill. Figma binds Selected for both tones (Library 2026-12-11). */
+.ds-progress--primary .ds-progress__seg--filled,
 .ds-progress--selected .ds-progress__seg--filled,
 .ds-progress__seg--done {
   background: var(--selected);

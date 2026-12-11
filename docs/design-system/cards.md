@@ -66,7 +66,6 @@ Only the cards below have a shared component. Lesson list rows, Assessment rows,
 - Keep the progress fill `--selected` (gold), switching to `--success-500` once the course is complete.
 
 **Don't**
-- Don't fill course progress with `--primary-600` (cyan); that colour belongs to lesson progress.
 - Don't drop the `prefers-reduced-motion` guard on the hover image zoom.
 
 **Canonical spec:** width 300px; radius `var(--radius-sm)` (12px); `var(--shadow-s)`; image 140px tall; body padding `var(--space-l)` (24px), gap `var(--space-m)` (16px); title Poppins Bold 16px/1.5 `--text-primary`, 3 lines; meta Regular 14px `--text-secondary`; empty segments `--border`; "New" badge per Badge `Type=New` (6px / 12px padding, SemiBold 12px/1.2 `--neutral-25` on `--danger-400`, `var(--radius-full)`). Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5132:5756`.
@@ -131,7 +130,7 @@ Only the cards below have a shared component. Lesson list rows, Assessment rows,
 **Don't**
 - Don't use it for the removable skill chip in pickers or tag editors; the tile and the chip are different cards.
 
-**Canonical spec:** width 170px; padding and gap `var(--space-m)` (16px); radius `var(--radius-sm)` (12px); `--cards-background`, hover `--cards-background-hover`; 32px skill illustration; name Poppins Bold 14px/1.5, 3 lines reserved; progress filled `--primary-600`, empty `--border`; pending label `--text-warning`. Figma: not recorded.
+**Canonical spec:** width 170px; padding and gap `var(--space-m)` (16px); radius `var(--radius-sm)` (12px); `--cards-background`, hover `--cards-background-hover`; 32px skill illustration; name Poppins Bold 14px/1.5, 3 lines reserved; progress filled `--selected`, empty `--border`; pending label `--text-warning`. Figma: not recorded.
 
 ### Mobile cards (MobileCourseCard, MobileCategoryCard, MobileProgramCourseCard)
 
@@ -156,7 +155,7 @@ Only the cards below have a shared component. Lesson list rows, Assessment rows,
 - Don't widen MobileCourseCard or MobileCategoryCard to the container; they are fixed at 272px for horizontal scrollers.
 - Don't hand-roll a mobile card when a component in `src/components/mobile/` exists.
 
-**Canonical spec:** MobileCourseCard 272px wide, image 120px, body padding `var(--space-m)` (16px), gap `var(--space-sm)` (12px), title Bold 14px/1.5 two lines. MobileCategoryCard 272px wide, thumbnail 180px with 208 x 116 image, gap `var(--space-sm)` (12px). MobileProgramCourseCard fills its container, radius `var(--radius-sm)` (12px), row padding `var(--space-sm)` (12px), 56px thumbnail at `var(--radius-s)` (8px), track filled `--primary-600`, passed `--success-500`, empty `--border-elevated`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, Course dark `5132:5756`, Category dark `10176:1806`; program course card not recorded.
+**Canonical spec:** MobileCourseCard 272px wide, image 120px, body padding `var(--space-m)` (16px), gap `var(--space-sm)` (12px), title Bold 14px/1.5 two lines. MobileCategoryCard 272px wide, thumbnail 180px with 208 x 116 image, gap `var(--space-sm)` (12px). MobileProgramCourseCard fills its container, radius `var(--radius-sm)` (12px), row padding `var(--space-sm)` (12px), 56px thumbnail at `var(--radius-s)` (8px), track filled `--selected`, passed `--success-500`, empty `--border-elevated`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, Course dark `5132:5756`, Category dark `10176:1806`; program course card not recorded.
 
 ## Figma to code
 
@@ -499,7 +498,7 @@ A course or playlist, that is a group of lessons. One desktop card, 300px wide, 
 
 Anatomy, top to bottom:
 
-- **Image area** 300 x 140, top corners rounded 12px. A 2px `ProgressBar` sits flush at the bottom of the image with `tone="selected"`: course progress is gold, not cyan; complete turns it green ([progress-bar.md](progress-bar.md)).
+- **Image area** 300 x 140, top corners rounded 12px. A 2px `ProgressBar` sits flush at the bottom of the image with `tone="selected"`: course progress is gold; complete turns it green ([progress-bar.md](progress-bar.md)).
 - **Body** 24px padding, 16px gap, column, bottom corners rounded 12px. Title Poppins Bold 16px `--text-primary`, clamped to 3 lines (height 72px). Below it a duration row, 8px gap: a 16px play-circle icon plus `17 lessons`, then a 16px clock icon plus `20 min`, both in Poppins Regular 14px `--text-secondary`.
 
 ```html
@@ -821,7 +820,7 @@ Shared values used by every card:
 - **Radius:** cards use 12px. Inner thumbnails use 8px.
 - **Card shadow (Shadow S, light mode only):** `box-shadow: var(--shadow-card);` (see `layout.md` for the shadow scale).
 - **Spacing tokens:** XS 4px, S 8px, SM 12px, M 16px, L 24px, ML 20px, XXL 40px.
-- **Progress:** lesson and skill progress `--primary-600` (cyan); course progress `--selected` (gold); completed `--success-500`.
+- **Progress:** lesson, skill and course progress `--selected` (gold); completed `--success-500`.
 
 ## Accessibility
 

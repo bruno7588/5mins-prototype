@@ -1,6 +1,7 @@
 import { ArrowDown, InfoCircle } from 'iconsax-react'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Avatar from '@/components/Avatar/Avatar'
+import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import type { CourseStep } from '../../programStore'
 import './LearnerProgressDrawer.css'
 
@@ -67,13 +68,13 @@ function LearnerProgressDrawer({ open, learner, courses, onClose }: Props) {
               <span className="lpd-row__title">{c.title}</span>
             </div>
             <div className="lpd-row__progress">
-              <span className="lpd-bar">
-                <span
-                  className={`lpd-bar__fill${progress >= 100 ? ' lpd-bar__fill--done' : ''}`}
-                  style={{ width: `${progress}%` }}
-                />
-              </span>
-              <span className="lpd-pct">{progress}%</span>
+              <ProgressBar
+                value={progress}
+                tone="selected"
+                width={72}
+                showValue
+                label={`${c.title} progress`}
+              />
             </div>
             <div className="lpd-row__score">{score}%</div>
           </div>
