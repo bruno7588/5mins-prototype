@@ -645,7 +645,7 @@ function People() {
       key: 'team', header: 'Team', width: '1 1 170px', render: (person: PersonRow) => person.team,
     }] : []),
     ...(showPersonCols && visibleKeys.includes('reportsTo') ? [{
-      key: 'reportsTo', header: 'Reports to', width: '1 1 150px', render: (person: PersonRow) => person.reportsTo,
+      key: 'reportsTo', header: 'Reports to', width: '1 1 150px', render: (person: PersonRow) => (person.reportsTo && person.reportsTo !== '–' ? person.reportsTo : <span className="tbl-novalue">–</span>),
     }] : []),
     /* Only where every row has one: elsewhere the column would be empty for
        all but a handful of people. */
@@ -662,7 +662,7 @@ function People() {
       ),
     }] : []),
     ...(showPersonCols && visibleKeys.includes('region') ? [{
-      key: 'region', header: 'Region', width: '1 1 130px', render: (person: PersonRow) => person.region,
+      key: 'region', header: 'Region', width: '1 1 130px', render: (person: PersonRow) => (person.region && person.region !== '–' ? person.region : <span className="tbl-novalue">–</span>),
     }] : []),
     ...(visibleKeys.includes('status') ? [{
       key: 'status',
@@ -681,7 +681,7 @@ function People() {
             key,
             header: col.label,
             width: '0 0 160px',
-            render: (person: PersonRow) => person.fieldValues?.[Number(key.replace('custom-', ''))] ?? '–',
+            render: (person: PersonRow) => person.fieldValues?.[Number(key.replace('custom-', ''))] ?? <span className="tbl-novalue">–</span>,
           }] : []
         })
       : []),
@@ -745,8 +745,8 @@ function People() {
         : <Badge type="warning" label="Long Leave" />,
     },
     { key: 'role', header: sortHeader('role', 'Role'), sortable: true, width: '1 1 200px', render: (person) => person.role },
-    { key: 'team', header: 'Team', width: '1 1 200px', render: (person) => person.team || '–' },
-    { key: 'region', header: sortHeader('region', 'Region'), sortable: true, width: '1 1 200px', render: (person) => person.region },
+    { key: 'team', header: 'Team', width: '1 1 200px', render: (person) => person.team || <span className="tbl-novalue">–</span> },
+    { key: 'region', header: sortHeader('region', 'Region'), sortable: true, width: '1 1 200px', render: (person) => (person.region && person.region !== '–' ? person.region : <span className="tbl-novalue">–</span>) },
     {
       key: 'deactivatedOn',
       header: sortHeader('deactivatedOn', 'Deactivated on'),

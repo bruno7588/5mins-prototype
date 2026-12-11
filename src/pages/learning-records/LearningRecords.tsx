@@ -551,6 +551,7 @@ function LearningRecords() {
       key: 'daysLate',
       header: 'Days late',
       width: '0 0 90px',
+      align: 'center',
       render: (row) => (row.daysLate != null ? row.daysLate : <span className="lrp-dash">–</span>),
     },
     { key: 'duration', header: 'Duration', width: '0 0 84px', render: (row) => row.duration },
@@ -559,6 +560,7 @@ function LearningRecords() {
           key: 'cpdHours',
           header: 'CPD hours',
           width: '0 0 84px',
+          align: 'center' as const,
           render: (row: CourseRecord) => {
             const h = recordCpd(row)
             return h != null ? formatCpdHours(h) : <span className="lrp-dash">-</span>

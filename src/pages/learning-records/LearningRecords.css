@@ -299,7 +299,7 @@
 
 .lrp-dash {
   font-size: var(--font-size-md);
-  color: var(--text-tertiary);
+  color: var(--text-disabled);
 }
 
 /* Badges */

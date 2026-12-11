@@ -4,6 +4,7 @@ import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
 import Table, { type Column } from '@/components/Table/Table'
+import { formatCpdHours, useTenantUsesCpd } from '@/data/cpd'
 import {
   formatDay,
   personById,
@@ -61,6 +62,8 @@ interface Props {
 }
 
 function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = true, onEdit, onDelete, learnerHref }: Props) {
+  // DES-364: CPD hours after Score, while the organisation uses CPD (as on Learning Records).
+  const usesCpd = useTenantUsesCpd()
   const columns: Column<ExternalRecord>[] = [
     /* Widths add up to about 1200px (the pinned learner column is 240px at least) with Duration hidden, so the admin list fits a 1536px screen; below
        that the table scrolls, with the learner pinned and a visible scrollbar. Long
@@ -124,6 +127,15 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
       align: 'center',
       render: (r) => (r.score != null ? `${r.score}%` : <span className="lret-dash">–</span>),
     },
+    ...(usesCpd
+      ? [{
+          key: 'cpdHours',
+          header: 'CPD hours',
+          width: '0 0 96px',
+          align: 'center' as const,
+          render: (r: ExternalRecord) => (r.cpdHours != null ? formatCpdHours(r.cpdHours) : <span className="lret-dash">–</span>),
+        }]
+      : []),
     {
       key: 'result',
       header: 'Result',

@@ -284,6 +284,11 @@
   text-overflow: ellipsis;
 }
 
+/* No value: a dash, "No expiry", "No CPD", "No pass score" (Bruno, 2026-12-11). */
+.tbl-novalue {
+  color: var(--text-disabled);
+}
+
 /* Date */
 .tbl-date {
   display: flex;

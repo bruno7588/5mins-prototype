@@ -287,7 +287,7 @@ function BulkUploadRecordsDrawer({ open, onClose, onAdded }: Props) {
           </span>
         ),
     },
-    { key: 'provider', header: 'Provider', width: '1 0 160px', render: (r) => r.provider || '–' },
+    { key: 'provider', header: 'Provider', width: '1 0 160px', render: (r) => r.provider || <span className="tbl-novalue">–</span> },
     { key: 'date', header: 'Completion date', width: '0 0 140px', render: (r) => <DateCell iso={r.date} /> },
     { key: 'result', header: 'Result', width: '0 0 100px', render: (r) => r.result },
     { key: 'score', header: 'Score', width: '0 0 80px', render: (r) => (r.score == null ? '–' : `${r.score}%`) },

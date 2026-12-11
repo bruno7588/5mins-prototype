@@ -185,6 +185,7 @@ Every cell is `flex: 1; display: flex; align-items: center; padding: 8px 12px; m
 | Type | Composition |
 |---|---|
 | Text | single line, `--text-primary` |
+| No value | a dash (`–`) or a "No X" label ("No expiry", "No CPD", "No pass score") in `--text-disabled`, via `.tbl-novalue` |
 | Text + supporting | two lines: **Medium (500)** primary + Regular secondary, `2px` gap |
 | Date | two lines: "Jan 1," (14px) over "2025" (12px `--text-tertiary`) |
 | Text + icon | text + trailing 20px icon, `gap: 12px` |
@@ -202,7 +203,7 @@ Every cell is `flex: 1; display: flex; align-items: center; padding: 8px 12px; m
 
 Checkboxes, radios and toggles in cells follow `selection-controls.md`. The 24px box with the amber checked fill comes from that spec; do not reinvent it here.
 
-Helper classes `Table.css` provides for cell content: `.tbl-media` (media + text, 12px gap), `.tbl-stack` with `.primary` / `.supporting` (two-line stack, 2px gap), `.tbl-date` with `.day` / `.year`, `.tbl-thumb` (72×44), `.tbl-action`, `.tbl-col-action` (`flex: 0 0 56px`), and `is-link` / `is-overflow` via `cellClassName`.
+Helper classes `Table.css` provides for cell content: `.tbl-media` (media + text, 12px gap), `.tbl-stack` with `.primary` / `.supporting` (two-line stack, 2px gap), `.tbl-novalue` (no value, `--text-disabled`), `.tbl-date` with `.day` / `.year`, `.tbl-thumb` (72×44), `.tbl-action`, `.tbl-col-action` (`flex: 0 0 56px`), and `is-link` / `is-overflow` via `cellClassName`.
 
 ## States
 
@@ -224,6 +225,7 @@ Selected rows use `var(--selected-row)` when enabled and `var(--selected-row-hov
 - Enabled: base styling.
 - Hover: interactive text turns `--primary-button-background-hover` (`#005862` light / `#33E2F7` dark); with a two-line stack, the whole cluster turns; action icons gain a circular `--input-background-hover` fill; row checkboxes gain a circular `--cards-background-hover` fill.
 - Selected: checkbox shows the amber tick.
+- No value (rule, 2026-12-11): a cell with no value shows a dash or a "No X" label ("No expiry", "No CPD", "No pass score") in `--text-disabled`. Never `--text-tertiary` and never `--text-primary`. Use `.tbl-novalue`.
 - Read-only / disabled: text goes to `--text-disabled`; avatars and thumbnails get `mix-blend-mode: luminosity`; action icons turn `--text-disabled`.
 - Focus-visible: every interactive cell element needs a visible `:focus-visible` indicator.
 

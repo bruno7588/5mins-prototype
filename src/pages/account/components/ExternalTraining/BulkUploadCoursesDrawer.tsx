@@ -154,7 +154,7 @@ function BulkUploadCoursesDrawer({ open, onClose, onAdded }: Props) {
           '–'
         ),
     },
-    { key: 'duration', header: 'Duration', width: '0 0 88px', render: (r) => (r.duration ? durationLabel({ value: r.duration, unit: r.unit }) : '–') },
+    { key: 'duration', header: 'Duration', width: '0 0 88px', render: (r) => (r.duration ? durationLabel({ value: r.duration, unit: r.unit }) : <span className="tbl-novalue">–</span>) },
     { key: 'retraining', header: 'Valid for', width: '0 0 136px', render: (r) => retrainingLabel(r.retraining) },
   ]
 

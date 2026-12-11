@@ -43,7 +43,7 @@
 
 .lr__date-dash {
   font-size: var(--font-size-md);
-  color: var(--text-tertiary);
+  color: var(--text-disabled);
 }
 
 /* ── Badges (pill style, matching Figma) ── */
