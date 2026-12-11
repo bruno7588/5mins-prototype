@@ -41,6 +41,8 @@ It ends with the Thinking Partner summary (problem, job, decisions, rejected opt
 
 ## 3. Spawn the research agent
 
+**Before you spawn the agent, ask the user for a Figma link** (a page or section) for the research screens. Ask one plain question: "Paste a Figma link for the research screens." Wait for the answer. If the user says to skip it, do not collect screens and go on.
+
 One `general-purpose` agent. Pass it the **full ticket text verbatim** (summary, description, ACs, comments) inside the prompt — the agent has no Jira access of its own and must not have to guess.
 
 The agent does two research passes before it writes anything: internal (this codebase) and external (prior art).
@@ -60,6 +62,8 @@ Tell the agent to load these deferred tools in **one** ToolSearch call:
 ToolSearch: select:WebSearch,WebFetch,mcp__mobbin__search_flows,mcp__mobbin__search_screens,mcp__mobbin__search_sections,mcp__builtformars__bfm_find_content,mcp__builtformars__bfm_analyze_lessons
 ```
 
+If the user gave a Figma link for research screens, add `mcp__playwright__browser_navigate,mcp__playwright__browser_take_screenshot` to the same call.
+
 Four sources, each with a job:
 
 - **Sana Labs** (`sanalabs.com`, via WebSearch/WebFetch) — our closest comparator in enterprise learning. How does their admin surface solve the same job?
@@ -73,9 +77,30 @@ Rules for the agent on external research:
 - Prior art informs the design; it never overrides the 5Mins design system, the token rules, or the copy skill.
 - If an appealing external pattern needs a component we do not have, that is an open question, not an invented component.
 
+### Research screens
+
+If the user gave a Figma link, tell the agent to save an image of every screen it cites, from all sources (Mobbin, Sana Labs, Build For Mars, other websites):
+
+- Save each image to `agents/output/<same-name>.research-screens/` as `<NN>-<source>-<short-slug>.png`.
+- Mobbin: download the screen image that the search result gives. Websites: take a screenshot with Playwright (`browser_navigate`, then `browser_take_screenshot`), or download the page's own product image.
+- Write `manifest.json` in the same folder. Give one entry for each image: file, source, interaction, source URL, one-line note, and the adopt/reject verdict.
+- If a source has no image the agent can get (a login wall, for example), add it to the manifest with `file: null` and the reason.
+
 ### Output location
 
 > Write the PRD to `agents/output/<YYYY-MM-DD>-<TICKET-KEY>-<kebab-slug>.md` (supporting research alongside as `<same-name>.research.md`) and return a short summary, the user journey steps, plus the open questions.
+
+### Put the research screens in Figma
+
+After the agent returns, put the saved screens on the Figma link the user gave. Do this in the main session; the agent does not write to Figma.
+
+1. Load `Skill: figma-conventions` and `Skill: figma:figma-use`. Then call `create_session` with the file key from the link.
+2. Upload the images from the `research-screens` folder and place them in the linked page or section with `use_figma`.
+3. Group the screens by interaction, one row for each, in manifest order. Under each screen, put a short label: source, note, verdict, and the source URL.
+4. Take a screenshot of the result and check that no image is missing or overlaps another.
+5. Add the Figma link to the PRD's Research section and give it to the user.
+6. Make sure that every source URL in `manifest.json` is also in `<same-name>.research.md`. Add any missing URLs to the research file.
+7. If step 4 found no missing images, delete the `<same-name>.research-screens/` folder, including `manifest.json`. If an image did not get to Figma, keep the folder and tell the user which images failed.
 
 ## 4. Draw the user journey in Claude Design
 
@@ -140,6 +165,6 @@ Re-run this whenever the user edits the markdown, so the PDF never drifts from i
 
 ## 8. Report back
 
-In the main session: the file paths (markdown, PDF, journey SVG, UX audit), the Claude Design link, a short summary, the UX audit verdict, and the open questions listed in full. Open questions are the reason the document gets read, so do not bury them.
+In the main session: the file paths (markdown, PDF, journey SVG, UX audit), the Claude Design link, the Figma link for the research screens, a short summary, the UX audit verdict, and the open questions listed in full. Open questions are the reason the document gets read, so do not bury them.
 
 Do **not** post the PRD to Jira or Confluence, and do not change the ticket, unless the user asks. If it seems useful, offer it in one line.
