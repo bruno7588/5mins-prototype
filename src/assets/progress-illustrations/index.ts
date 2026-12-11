@@ -1,6 +1,7 @@
 // 5Mins "My progress" illustrations — Figma "Illustrations/ Progress" (frame 10157:9081,
 // downloaded 2026-07-13). Seven 32×32 stat icons (40×40 viewBox) for the learner progress surfaces:
 // streak, points, jewels, certificates, plus the quiz-outcome trio.
+// certificates.svg: new star medal, Library Type=Certificates 12933:7064 (2026-12-11), 32×32 viewBox.
 
 import streak from './streak.svg'
 import points from './points.svg'

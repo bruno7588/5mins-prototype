@@ -8,7 +8,7 @@ description: Gamification asset libraries for 5Mins.ai - skill-level shield/meda
 Asset libraries for learner progression UI. All are exact Figma exports: never redraw, recolour, or substitute them.
 
 **Code:** no shared React component; typed asset indexes in `src/assets/` (`level-illustrations`, `progress-illustrations`, `assessment-illustrations`, `certificate-illustrations`, `gamification-illustrations`, `skill-icons`), rendered with `<img>`.
-**Figma:** Library `EC26cSVe9KNTCWXvYovakw`, Gamification page. Learning path levels `9120:9437`; Progress `10157:9081`; Assessments `9120:8850`; Certificate `9120:9301`; Gamification heroes `11196:7607`.
+**Figma:** Library `EC26cSVe9KNTCWXvYovakw`, Gamification page. Learning path levels `9120:9437`; Progress `10157:9081` (Certificates `12933:7064`); Assessments `9120:8850`; Certificate `9120:9301`; Gamification heroes `11196:7607`.
 **Last verified:** 2026-08-17
 
 ## Usage
@@ -79,7 +79,7 @@ Small and large are **different artwork**, not scaled copies; always pick by var
 
 ### Progress illustrations
 
-Assets in `src/assets/progress-illustrations/`. Seven **32×32** stat icons (Figma `10157:9081`; the art is drawn on a 40×40 viewBox and the SVGs default to 32px) for "My progress" surfaces (profile stats, progress summaries, quiz results): `streak`, `points`, `jewels`, `certificates`, plus the quiz-outcome trio `passed`, `nearly-there`, `not-passed`. Render at 32px.
+Assets in `src/assets/progress-illustrations/`. Seven **32×32** stat icons (Figma `10157:9081`; the art is drawn on a 40×40 viewBox and the SVGs default to 32px. `certificates` is the star medal from `12933:7064`, on a 32×32 viewBox) for "My progress" surfaces (profile stats, progress summaries, quiz results): `streak`, `points`, `jewels`, `certificates`, plus the quiz-outcome trio `passed`, `nearly-there`, `not-passed`. Render at 32px.
 
 **Export them transparent.** Figma's SVG export carries the artboard out with the artwork: a 40×40 `#F5F5F5` rect, the full-bleed `#20222A` "Dark mode" section rect, and the purple dashed component-set marker. Clipped by the viewBox they read as a solid square behind the illustration. Strip all three after any re-export; the icons must sit on whatever surface hosts them.
 
