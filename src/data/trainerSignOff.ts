@@ -67,9 +67,10 @@ export function useSignOff(courseId: string): SignOffRecord | undefined {
 
 export type SignOffState = 'locked' | 'ready' | 'completed'
 
-/** Locked until every step is done; completed once the licence holder signs. */
-export const signOffState = (contentProgress: number, record?: SignOffRecord): SignOffState =>
-  record ? 'completed' : contentProgress >= 100 ? 'ready' : 'locked'
+/** Locked until every step is done (lessons, plus any event the learner must register for
+    and attend); completed once the licence holder signs. */
+export const signOffState = (contentProgress: number, record?: SignOffRecord, eventsDone = true): SignOffState =>
+  record ? 'completed' : contentProgress >= 100 && eventsDone ? 'ready' : 'locked'
 
 /**
  * The sign-off counts as the course's last step, so the course reads under 100%
