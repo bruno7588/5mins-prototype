@@ -75,7 +75,7 @@ html.pcm-active *:not([data-inspect-ignore], [data-inspect-ignore] *) {
   width: 300px;
   padding: 12px;
   border: 1px solid #27272a;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--neutral-900);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
 }
@@ -349,6 +349,16 @@ html.pcm-active *:not([data-inspect-ignore], [data-inspect-ignore] *) {
   cursor: pointer;
 }
 
+/* Send to Claude Code sits in the composer row: centre it on the 32px Reply button. */
+.pcm-icon-btn--claude {
+  align-self: center;
+}
+
+.pcm-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .pcm-icon-btn:hover {
   background: var(--neutral-700);
 }
@@ -393,7 +403,7 @@ html.pcm-active *:not([data-inspect-ignore], [data-inspect-ignore] *) {
   width: 320px;
   max-height: min(420px, calc(100vh - 176px));
   border: 1px solid #27272a;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--neutral-900);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
 }

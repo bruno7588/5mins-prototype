@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUp, Edit2, TickCircle, Trash } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
@@ -6,7 +6,7 @@ import { anchorFor, locate, placeFor, type Anchor } from './commentAnchor'
 import { currentTrail, isReplaying, recordClicks, replayTrail, resetTrail } from './clickTrail'
 import { sendToClaude, type SendResult } from './sendToClaude'
 import { capturePage } from './capturePage'
-import SparkleIcon from '@/components/icons/SparkleIcon'
+import ClaudeIcon from './ClaudeIcon'
 import type { MentionPerson, NewComment, PrototypeComment } from './useComments'
 import './CommentLayer.css'
 
@@ -359,22 +359,6 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
         >
           <div className="pcm-pop__head pcm-drag" {...threadDrag.handle}>
             <span className="pcm-pop__title">Comment {numberOf(open.id)}</span>
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                className="pcm-icon-btn"
-                aria-label="Send to Claude Code"
-                data-tip="Send to Claude Code"
-                disabled={sent?.id === open.id && sent.state === 'sending'}
-                onClick={async () => {
-                  const id = open.id
-                  setSent({ id, state: 'sending' })
-                  setSent({ id, state: await sendToClaude(open, repliesOf(id)) })
-                }}
-              >
-                <SparkleIcon size={18} color="currentColor" variant="Linear" />
-              </button>
-            )}
             <button
               type="button"
               className="pcm-icon-btn"
@@ -559,6 +543,24 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
           <Composer
             placeholder="Reply"
             submitLabel="Reply"
+            extraAction={
+              import.meta.env.DEV && (
+                <button
+                  type="button"
+                  className="pcm-icon-btn pcm-icon-btn--claude"
+                  aria-label="Send to Claude Code"
+                  data-tip="Send to Claude Code"
+                  disabled={sent?.id === open.id && sent.state === 'sending'}
+                  onClick={async () => {
+                    const id = open.id
+                    setSent({ id, state: 'sending' })
+                    setSent({ id, state: await sendToClaude(open, repliesOf(id)) })
+                  }}
+                >
+                  <ClaudeIcon size={18} />
+                </button>
+              )
+            }
             onSubmit={async (text, author, website) => {
               // The same page picture as a new comment, pinned where this thread sits, so the
               // Slack reply shows what it is about. No pin on screen → no picture.
@@ -638,6 +640,8 @@ interface ComposerProps {
   onCancel?: () => void
   /** Shows the submit as an arrow icon button; submitLabel becomes its accessible name. */
   submitIcon?: boolean
+  /** A control placed before the submit button (Send to Claude Code beside Reply). */
+  extraAction?: ReactNode
   /** New comments only: the people an @mention can send the comment to. */
   people?: MentionPerson[]
 }
@@ -647,7 +651,7 @@ const MENTION = /(?:^|\s)@([a-z0-9][a-z0-9._-]{0,60})/gi
 /* The "@partial" being typed just before the cursor, if any. */
 const PARTIAL = /(?:^|\s)@([a-z0-9._-]*)$/i
 
-function Composer({ placeholder, submitLabel, submitIcon = false, onSubmit, onCancel, people = [] }: ComposerProps) {
+function Composer({ placeholder, submitLabel, submitIcon = false, extraAction, onSubmit, onCancel, people = [] }: ComposerProps) {
   const [author, setAuthor] = useState(readAuthor)
   const [text, setText] = useState('')
   const [website, setWebsite] = useState('')
@@ -815,6 +819,7 @@ function Composer({ placeholder, submitLabel, submitIcon = false, onSubmit, onCa
       )}
       {err && <p className="pcm-composer__error">{err}</p>}
       <div className="pcm-composer__actions">
+        {extraAction}
         {onCancel && (
           <button type="button" className="pcm-btn" onClick={onCancel}>
             Cancel
