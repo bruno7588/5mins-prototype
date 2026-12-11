@@ -320,6 +320,15 @@ html.pcm-active *:not([data-inspect-ignore], [data-inspect-ignore] *) {
   background: #e4e4e7;
 }
 
+/* Icon-only send: a square arrow button (new comment box). */
+.pcm-btn--send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+
 .pcm-btn:disabled {
   cursor: not-allowed;
   opacity: 0.5;

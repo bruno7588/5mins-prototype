@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Edit2, TickCircle, Trash } from 'iconsax-react'
+import { ArrowUp, Edit2, TickCircle, Trash } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
 import { anchorFor, locate, placeFor, type Anchor } from './commentAnchor'
 import { currentTrail, isReplaying, recordClicks, replayTrail, resetTrail } from './clickTrail'
@@ -212,6 +212,12 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
       if (isChrome(e.target) || isReplaying()) return
       e.preventDefault()
       e.stopPropagation()
+      // A click outside an open new-comment box closes it and leaves comment mode.
+      if (draft) {
+        setDraft(null)
+        onExit()
+        return
+      }
       const el = e.target as Element
       setOpenId(null)
       setDraft({ anchor: anchorFor(el, e.clientX, e.clientY), where: placeFor(el), x: e.clientX, y: e.clientY })
@@ -326,18 +332,19 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
           <Composer
             placeholder="Add a comment. Type @ to send it to someone on Slack."
             people={people}
-            submitLabel="Post"
-            onCancel={() => setDraft(null)}
+            submitLabel="Post comment"
+            submitIcon
             onSubmit={async (text, author, website) => {
               // A picture of the page with a pin at the click, for the Slack message.
               const image = await capturePage(draft.x, draft.y)
               const created = await onAdd({ text, author, email: author, website, anchor: draft.anchor, place: draft.where, steps: currentTrail(), image })
               setDraft(null)
               if (created) {
-                setOpenId(created.id)
                 const unresolved = created.unresolved
                 if (unresolved?.length) setMissed((m) => ({ ...m, [created.id]: unresolved }))
               }
+              // Posted: leave comment mode, so no Escape is needed.
+              onExit()
             }}
           />
         </div>
@@ -629,6 +636,8 @@ interface ComposerProps {
   submitLabel: string
   onSubmit: (text: string, author: string, website: string) => Promise<void>
   onCancel?: () => void
+  /** Shows the submit as an arrow icon button; submitLabel becomes its accessible name. */
+  submitIcon?: boolean
   /** New comments only: the people an @mention can send the comment to. */
   people?: MentionPerson[]
 }
@@ -638,7 +647,7 @@ const MENTION = /(?:^|\s)@([a-z0-9][a-z0-9._-]{0,60})/gi
 /* The "@partial" being typed just before the cursor, if any. */
 const PARTIAL = /(?:^|\s)@([a-z0-9._-]*)$/i
 
-function Composer({ placeholder, submitLabel, onSubmit, onCancel, people = [] }: ComposerProps) {
+function Composer({ placeholder, submitLabel, submitIcon = false, onSubmit, onCancel, people = [] }: ComposerProps) {
   const [author, setAuthor] = useState(readAuthor)
   const [text, setText] = useState('')
   const [website, setWebsite] = useState('')
@@ -811,8 +820,14 @@ function Composer({ placeholder, submitLabel, onSubmit, onCancel, people = [] }:
             Cancel
           </button>
         )}
-        <button type="submit" className="pcm-btn pcm-btn--primary" disabled={busy || !text.trim() || !WORK_EMAIL.test(author.trim())}>
-          {busy ? 'Posting…' : submitLabel}
+        <button
+          type="submit"
+          className={`pcm-btn pcm-btn--primary${submitIcon ? ' pcm-btn--send' : ''}`}
+          disabled={busy || !text.trim() || !WORK_EMAIL.test(author.trim())}
+          aria-label={submitIcon ? (busy ? 'Posting' : submitLabel) : undefined}
+          title={submitIcon ? submitLabel : undefined}
+        >
+          {submitIcon ? <ArrowUp size={16} color="currentColor" variant="Linear" /> : busy ? 'Posting…' : submitLabel}
         </button>
       </div>
     </form>
