@@ -10,6 +10,7 @@ import InfoIcon from '@/components/icons/InfoIcon'
 import {
   leaderboardPeriods,
   leaderboards,
+  LEADERBOARD_ME,
   progressStats,
   type LeaderboardScope,
   type ProgressStat,
@@ -144,8 +145,13 @@ export function LeaderboardCard({ native = false }: { native?: boolean }) {
       <ol className="mp-ranks" tabIndex={native ? undefined : 0} aria-label="Leaderboard ranking">
         {(native ? leaderboards[scope].slice(0, NATIVE_LEADERBOARD_ROWS) : leaderboards[scope]).map((entry) => {
           const medal = getRankMedal(entry.rank)
+          const me = entry.name === LEADERBOARD_ME
           return (
-            <li className={`mp-rank${medal ? ` mp-rank--${entry.rank}` : ''}`} key={entry.rank}>
+            <li
+              className={`mp-rank${medal ? ` mp-rank--${entry.rank}` : me ? ' mp-rank--me' : ''}`}
+              aria-current={me ? 'true' : undefined}
+              key={entry.rank}
+            >
               <span className={`mp-rank__position${medal ? ' mp-rank__position--medal' : ''}`}>
                 {medal && <img src={medal} alt="" width={24} height={24} />}
                 <span className="mp-rank__number">{entry.rank}</span>

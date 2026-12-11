@@ -372,13 +372,21 @@
   transition: background-color 0.15s ease;
 }
 
-/* Every row carries a fill at rest. Rank 4 and below: the soft row fill, and its hover
-   step; the top three take their medal's colour, below. */
+/* Rank 4 and below: no fill at rest, the soft fill on hover. Only the top three (their
+   medal's colour, below) and the signed-in learner's own row keep a fill. */
 .mp-rank {
-  background: var(--input-background);
+  background: transparent;
 }
 
 .mp-rank:hover {
+  background: var(--input-background);
+}
+
+.mp-rank--me {
+  background: var(--input-background);
+}
+
+.mp-rank--me:hover {
   background: var(--input-background-hover);
 }
 
@@ -577,9 +585,14 @@
   --control-hover-background: var(--cards-background-hover);
 }
 
+/* No hover in the app: a tapped row keeps its resting look. */
+.mp-page--native .mp-rank:hover {
+  background: transparent;
+}
+
 .mp-page--native .mp-stat:hover .mp-stat__arrow,
 .mp-page--native .mp-card .tbl-row:hover,
-.mp-page--native .mp-rank:hover {
+.mp-page--native .mp-rank--me:hover {
   background: var(--input-background);
 }
 

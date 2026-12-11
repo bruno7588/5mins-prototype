@@ -58,6 +58,9 @@ export interface LeaderboardEntry {
 
 export type LeaderboardScope = 'team' | 'company'
 
+/** The signed-in learner: their row keeps a fill when they rank 4th or below. */
+export const LEADERBOARD_ME = 'Anthonny Wallace'
+
 const entries = (rows: [string, number, 'up' | 'down', string?][]): LeaderboardEntry[] =>
   rows.map(([name, points, trend, avatarSrc], i) => ({ rank: i + 1, name, points, trend, avatarSrc }))
 

@@ -163,7 +163,7 @@ export type CourseCpdLine =
   | { kind: 'earned'; hours: number }
   | { kind: 'pass' }
 
-/** The course page CPD line, only while Award CPD is on. Not complete: "Earn 1.5 CPD
+/** The course page CPD line, only while Award CPD is on. Not complete: "1.5 CPD
     hours". Passed: the stored hours, "1.5 CPD hours earned". Below the pass score:
     "Pass the course to earn CPD hours". A pass before CPD was on shows nothing. */
 export function courseCpdLine(
@@ -182,7 +182,7 @@ export function courseCpdLine(
 
 export const courseCpdText = (line: CourseCpdLine) =>
   line.kind === 'earn'
-    ? `Earn ${cpdHoursLabel(line.hours)}`
+    ? cpdHoursLabel(line.hours)
     : line.kind === 'earned'
       ? `${cpdHoursLabel(line.hours)} earned`
       : 'Pass the course to earn CPD hours'
