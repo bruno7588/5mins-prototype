@@ -223,30 +223,31 @@ const rec = (
    soon (within 30 days), upcoming, superseded (renewed) and Not Passed. */
 const seedRecords: ExternalRecord[] = [
   // Anthonny (profile 1, also the signed-in learner)
-  // DES-364: r2, r3 and r15 were saved after CPD was turned on, so they carry hours; r1 was not.
+  // DES-364: every Passed record on a CPD course carries its hours, except r1: it was
+  // saved before CPD was turned on for First Aid at Work, so it shows a dash.
   rec('r1', '1', 'c1', 'p1', '2023-10-20', 'Passed', null, 'first-aid-at-work-wallace.pdf'), // superseded by r2
   rec('r2', '1', 'c1', 'p2', '2026-10-14', 'Passed', 92, 'first-aid-renewal-wallace.pdf', 18),
   rec('r3', '1', 'c3', 'p5', '2025-12-01', 'Passed', 100, 'certificate.pdf', 4), // due soon (1 Dec 2026)
   rec('r4', '1', 'c4', 'p3', '2024-06-30', 'Passed', 78, null), // no retraining, no certificate
   rec('r15', '1', 'c2', 'p4', '2023-09-12', 'Passed', 85, 'food-hygiene-wallace.pdf', 6), // overdue (12 Sep 2026)
   // Brenda (profile 2)
-  rec('r5', '2', 'c2', 'p4', '2023-09-12'), // overdue
+  rec('r5', '2', 'c2', 'p4', '2023-09-12', 'Passed', null, 'certificate.pdf', 6), // overdue
   rec('r6', '2', 'c7', 'p7', '2026-01-20', 'Passed', null, null), // upcoming (20 Jan 2027), no certificate
   rec('r7', '2', 'c8', 'p2', '2024-02-02'), // archived course, still flags (D20)
   // Carlos (profile 3)
   rec('r8', '3', 'c5', 'p6', '2024-03-18', 'Not Passed', 45), // no due date
   rec('r9', '3', 'c5', 'p6', '2024-04-02', 'Passed', 88),
   // Team (manager view)
-  rec('r10', 'm1', 'c1', 'p1', '2023-08-30'), // overdue
-  rec('r11', 'm3', 'c3', 'p5', '2025-11-28'), // due soon
-  rec('r12', 'm5', 'c2', 'p4', '2025-05-14'),
+  rec('r10', 'm1', 'c1', 'p1', '2023-08-30', 'Passed', null, 'certificate.pdf', 18), // overdue
+  rec('r11', 'm3', 'c3', 'p5', '2025-11-28', 'Passed', null, 'certificate.pdf', 4), // due soon
+  rec('r12', 'm5', 'c2', 'p4', '2025-05-14', 'Passed', null, 'certificate.pdf', 6),
   rec('r13', 'm9', 'c6', 'p4', '2021-07-01'),
   rec('r14', 'm11', 'c7', 'p4', '2025-10-30'), // overdue by a week
   // More of the team: overdue, Not Passed and upcoming, some without a certificate.
-  rec('e1', 'm1', 'c3', 'p5', '2025-05-10', 'Passed', 100, 'fire-marshal-thompson.pdf'), // overdue
+  rec('e1', 'm1', 'c3', 'p5', '2025-05-10', 'Passed', 100, 'fire-marshal-thompson.pdf', 4), // overdue
   rec('e2', 'm2', 'c2', 'p4', '2026-04-02', 'Not Passed', null, null),
   rec('e3', 'm3', 'c4', 'p3', '2026-04-15', 'Passed', 92, 'nebosh-general-johnson.pdf'),
-  rec('e4', 'm4', 'c3', 'p5', '2025-09-22', 'Passed', 100, 'fire-marshal-williams.pdf'), // overdue
+  rec('e4', 'm4', 'c3', 'p5', '2025-09-22', 'Passed', 100, 'fire-marshal-williams.pdf', 4), // overdue
   rec('e5', 'm5', 'c1', 'p2', '2026-02-16', 'Not Passed', null, null),
   rec('e6', 'm6', 'c2', 'p4', '2026-04-12', 'Passed', 100, 'food-hygiene-brooks.pdf', 6),
   rec('e7', 'm7', 'c5', 'p6', '2026-04-08', 'Not Passed', null, null),
