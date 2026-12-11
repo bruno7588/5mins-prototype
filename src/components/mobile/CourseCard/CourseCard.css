@@ -79,8 +79,9 @@
 
 .m-course-card__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-s);
+  gap: var(--space-xs) var(--space-s);
 }
 
 .m-course-card__metaitem {

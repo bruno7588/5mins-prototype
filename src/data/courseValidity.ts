@@ -39,6 +39,8 @@ let rules: Record<string, CourseCompletionRule> = {
   'Difficult Coaching Conversations: Giving Feedback that Changes Performance Without Damaging Trust': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.5) },
   'Using Fire Extinguishers Safely': { validityMonths: null, certificate: true, ...cpd('2025-01-01', 0.25) },
   'Compliance Strategies for Financial Institutions': { validityMonths: 24, certificate: false },
+  // Course card demo (Home): CPD hours on a card.
+  'GDPR Essentials (Global): Handling Personal Data, Consent and Breach Reporting': { validityMonths: null, certificate: false, ...cpd('2025-01-01', 1.5) },
   'Counteracting Financial Crimes and Corruption': { validityMonths: 12, certificate: true },
 }
 

@@ -70,8 +70,8 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
         <ContentSwitcher
           ariaLabel="CPD year"
           items={[
-            { key: 'this', label: 'This CPD year' },
-            { key: 'previous', label: 'Previous CPD year' },
+            { key: 'this', label: 'This CPD Year' },
+            { key: 'previous', label: 'Previous CPD Year' },
           ]}
           activeKey={offset === 0 ? 'this' : 'previous'}
           onChange={(key) => setOffset(key === 'this' ? 0 : -1)}

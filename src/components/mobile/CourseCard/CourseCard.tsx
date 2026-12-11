@@ -1,6 +1,8 @@
 import type { KeyboardEvent } from 'react'
-import { Clock, PlayCircle } from 'iconsax-react'
+import { Clock, PlayCircle, Timer1 } from 'iconsax-react'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
+import { getCourseRule, useCourseRules } from '@/data/courseValidity'
+import { cpdHoursLabel } from '@/data/cpd'
 import './CourseCard.css'
 
 export interface MobileCourseCardProps {
@@ -29,6 +31,8 @@ function MobileCourseCard({
   onClick,
 }: MobileCourseCardProps) {
   const interactive = Boolean(onClick)
+  // DES-364: CPD hours show while the course awards CPD (Library Card/Courses, CPD on).
+  const cpdHours = (useCourseRules()[title] ?? getCourseRule(title)).cpdHours
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -74,6 +78,12 @@ function MobileCourseCard({
             <Clock size={16} color="var(--text-secondary)" variant="Linear" />
             <span>{durationMinutes} min</span>
           </span>
+          {cpdHours != null && (
+            <span className="m-course-card__metaitem">
+              <Timer1 size={16} color="var(--text-secondary)" variant="Linear" />
+              <span>{cpdHoursLabel(cpdHours)}</span>
+            </span>
+          )}
         </div>
       </div>
     </article>

@@ -1,10 +1,14 @@
-import { Clock, PlayCircle } from 'iconsax-react'
+import { Clock, PlayCircle, Timer1 } from 'iconsax-react'
 import type { WorkspaceCourse } from '../../pages/workspace/mockItems'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
+import { getCourseRule, useCourseRules } from '@/data/courseValidity'
+import { cpdHoursLabel } from '@/data/cpd'
 import './WorkspaceCourseCard.css'
 
 function WorkspaceCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOpen?: () => void }) {
   const interactive = !!onOpen
+  // DES-364: CPD hours show while the course awards CPD (Library Card/Courses, CPD on).
+  const cpdHours = (useCourseRules()[course.title] ?? getCourseRule(course.title)).cpdHours
   return (
     <article
       className={`ws-course-card${interactive ? ' ws-course-card--interactive' : ''}`}
@@ -49,6 +53,12 @@ function WorkspaceCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOp
             <Clock size={16} color="var(--text-secondary)" variant="Linear" />
             <span>{course.durationMinutes} min</span>
           </span>
+          {cpdHours != null && (
+            <span className="ws-course-card__metaitem">
+              <Timer1 size={16} color="var(--text-secondary)" variant="Linear" />
+              <span>{cpdHoursLabel(cpdHours)}</span>
+            </span>
+          )}
         </div>
       </div>
     </article>
