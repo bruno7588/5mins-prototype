@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1616 1232" width="1616" height="1232" font-family="Poppins, Helvetica, Arial, sans-serif" role="img" aria-label="DES-364 user journey: CPD hours and the CPD record">
+<defs><marker id="ah" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#656B7C"/></marker></defs>
+<rect width="1616" height="1232" fill="#F9F9FA"/>
+<text x="64" y="92" font-size="28" font-weight="700" fill="#20222A">DES-364 user journey: CPD hours and the CPD record</text>
+<text x="64" y="119" font-size="14" fill="#454C5E">When a solicitor prepares for their yearly practising certificate renewal, they want to see and download the CPD hours they earned in that CPD year, so they can give evidence of their</text>
+<text x="64" y="139" font-size="14" fill="#454C5E">learning without the need to log each course by hand.</text>
+<text x="200" y="179" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">1 TRIGGER</text>
+<text x="504" y="179" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">2 ORIENT</text>
+<text x="808" y="179" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">3 DECIDE</text>
+<text x="1112" y="179" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">4 ACT</text>
+<text x="1416" y="179" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">5 CONFIRM</text>
+<rect x="64" y="200" width="1488" height="440" rx="16" fill="#EFF0F2"/>
+<rect x="64" y="672" width="1488" height="440" rx="16" fill="#EFF0F2"/>
+<text x="80" y="227" font-size="14" font-weight="700" fill="#20222A">Admin web</text>
+<text x="80" y="699" font-size="14" font-weight="700" fill="#20222A">Learner web and mobile app (the CPD tab shows once any course awards CPD)</text>
+<line x1="320" y1="324" x2="379" y2="324" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="624" y1="324" x2="683" y2="324" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="928" y1="324" x2="987" y2="324" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1232" y1="324" x2="1291" y2="324" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="808" y1="400" x2="808" y2="459" stroke="#656B7C" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="1112" y1="400" x2="1112" y2="459" stroke="#656B7C" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="320" y1="796" x2="379" y2="796" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="624" y1="796" x2="683" y2="796" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="928" y1="796" x2="987" y2="796" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1232" y1="796" x2="1291" y2="796" stroke="#656B7C" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="200" y1="936" x2="200" y2="877" stroke="#656B7C" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="808" y1="872" x2="808" y2="931" stroke="#656B7C" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<rect x="80.5" y="248.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="94" y="277" font-size="14" font-weight="700" fill="#20222A">Course page, Settings tab</text>
+<text x="94" y="297" font-size="14" fill="#454C5E">Admin opens a course that</text>
+<text x="94" y="317" font-size="14" fill="#454C5E">should count for CPD.</text>
+<text x="94" y="337" font-size="14" font-style="italic" fill="#656B7C">“Can this course earn CPD?”</text>
+<rect x="384.5" y="248.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="398" y="277" font-size="14" font-weight="700" fill="#20222A">Course completion section</text>
+<text x="398" y="297" font-size="14" fill="#454C5E">Sees the Award CPD card,</text>
+<text x="398" y="317" font-size="14" fill="#454C5E">off by default.</text>
+<text x="398" y="337" font-size="14" font-style="italic" fill="#656B7C">“What does turning it on</text>
+<text x="398" y="357" font-size="14" font-style="italic" fill="#656B7C">do?”</text>
+<rect x="688.5" y="248.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="702" y="277" font-size="14" font-weight="700" fill="#20222A">Award CPD ticked</text>
+<text x="702" y="297" font-size="14" fill="#454C5E">CPD hours are filled in</text>
+<text x="702" y="317" font-size="14" fill="#454C5E">from the course duration.</text>
+<text x="702" y="337" font-size="14" font-style="italic" fill="#656B7C">“Is 1.5 hours right, or do</text>
+<text x="702" y="357" font-size="14" font-style="italic" fill="#656B7C">I change it?”</text>
+<rect x="992.5" y="248.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="277" font-size="14" font-weight="700" fill="#20222A">Update Settings</text>
+<text x="1006" y="297" font-size="14" fill="#454C5E">Saves the hours. Only</text>
+<text x="1006" y="317" font-size="14" fill="#454C5E">completions after the save</text>
+<text x="1006" y="337" font-size="14" fill="#454C5E">earn them.</text>
+<text x="1006" y="357" font-size="14" font-style="italic" fill="#656B7C">“Where can I check it?”</text>
+<rect x="1296.5" y="248.5" width="239" height="151" rx="12" fill="#E8F6EE" stroke="#A3DDBC"/>
+<text x="1310" y="277" font-size="14" font-weight="700" fill="#20222A">Toast, header, records</text>
+<text x="1310" y="297" font-size="14" fill="#454C5E">&quot;CPD hours set to 1.5&quot;. The</text>
+<text x="1310" y="317" font-size="14" fill="#454C5E">course header and Learning</text>
+<text x="1310" y="337" font-size="14" fill="#454C5E">Records show the hours.</text>
+<text x="1310" y="357" font-size="14" font-style="italic" fill="#656B7C">“Is it on the record?”</text>
+<rect x="688.5" y="464.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#9EA4B3" stroke-dasharray="5 4"/>
+<text x="702" y="493" font-size="14" font-weight="700" fill="#20222A">If hours are not set</text>
+<text x="702" y="513" font-size="14" fill="#454C5E">No duration, or under 8</text>
+<text x="702" y="533" font-size="14" fill="#454C5E">minutes: the admin enters</text>
+<text x="702" y="553" font-size="14" fill="#454C5E">them.</text>
+<text x="702" y="573" font-size="14" fill="#454C5E">Missing or invalid: an</text>
+<text x="702" y="593" font-size="14" fill="#454C5E">error shows.</text>
+<rect x="992.5" y="464.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#9EA4B3" stroke-dasharray="5 4"/>
+<text x="1006" y="493" font-size="14" font-weight="700" fill="#20222A">If the admin cancels</text>
+<text x="1006" y="513" font-size="14" fill="#454C5E">Leaving without a save</text>
+<text x="1006" y="533" font-size="14" fill="#454C5E">changes nothing.</text>
+<rect x="80.5" y="464.5" width="543" height="151" rx="12" fill="#CCF8FD" stroke="#99F1FB"/>
+<text x="94" y="493" font-size="14" font-weight="700" fill="#20222A">The same setting elsewhere</text>
+<text x="94" y="513" font-size="14" fill="#454C5E">External Training approved list: Award CPD on each course. A</text>
+<text x="94" y="533" font-size="14" fill="#454C5E">duration in days has no filled-in hours, so the admin enters</text>
+<text x="94" y="553" font-size="14" fill="#454C5E">them.</text>
+<text x="94" y="573" font-size="14" fill="#454C5E">Account &amp; Settings, CPD tab (once CPD is in use): the CPD year</text>
+<text x="94" y="593" font-size="14" fill="#454C5E">starts in January by default.</text>
+<rect x="80.5" y="720.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="94" y="749" font-size="14" font-weight="700" fill="#20222A">My Learning, CPD tab</text>
+<text x="94" y="769" font-size="14" fill="#454C5E">Renewal is near. The</text>
+<text x="94" y="789" font-size="14" fill="#454C5E">learner opens the CPD</text>
+<text x="94" y="809" font-size="14" fill="#454C5E">record.</text>
+<text x="94" y="829" font-size="14" font-style="italic" fill="#656B7C">“How many hours do I have?”</text>
+<rect x="384.5" y="720.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="398" y="749" font-size="14" font-weight="700" fill="#20222A">CPD year summary</text>
+<text x="398" y="769" font-size="14" fill="#454C5E">Year dates, total hours,</text>
+<text x="398" y="789" font-size="14" fill="#454C5E">and each course and</text>
+<text x="398" y="809" font-size="14" fill="#454C5E">external training.</text>
+<text x="398" y="829" font-size="14" font-style="italic" fill="#656B7C">“Is everything there?”</text>
+<rect x="688.5" y="720.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="702" y="749" font-size="14" font-weight="700" fill="#20222A">Year chips</text>
+<text x="702" y="769" font-size="14" fill="#454C5E">This CPD year or Previous</text>
+<text x="702" y="789" font-size="14" fill="#454C5E">CPD year.</text>
+<text x="702" y="809" font-size="14" font-style="italic" fill="#656B7C">“Which year does my renewal</text>
+<text x="702" y="829" font-size="14" font-style="italic" fill="#656B7C">need?”</text>
+<rect x="992.5" y="720.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="749" font-size="14" font-weight="700" fill="#20222A">Download CPD Record</text>
+<text x="1006" y="769" font-size="14" fill="#454C5E">Gets a PDF for the selected</text>
+<text x="1006" y="789" font-size="14" fill="#454C5E">year.</text>
+<text x="1006" y="809" font-size="14" font-style="italic" fill="#656B7C">“Can I give this to my</text>
+<text x="1006" y="829" font-size="14" font-style="italic" fill="#656B7C">firm?”</text>
+<rect x="1296.5" y="720.5" width="239" height="151" rx="12" fill="#E8F6EE" stroke="#A3DDBC"/>
+<text x="1310" y="749" font-size="14" font-weight="700" fill="#20222A">PDF matches the screen</text>
+<text x="1310" y="769" font-size="14" fill="#454C5E">Toast: &quot;CPD record</text>
+<text x="1310" y="789" font-size="14" fill="#454C5E">downloaded&quot;. The hours do</text>
+<text x="1310" y="809" font-size="14" fill="#454C5E">not change later.</text>
+<text x="1310" y="829" font-size="14" font-style="italic" fill="#656B7C">“Done. I can stop.”</text>
+<rect x="80.5" y="936.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#9EA4B3" stroke-dasharray="5 4"/>
+<text x="94" y="965" font-size="14" font-weight="700" fill="#20222A">Before the record</text>
+<text x="94" y="985" font-size="14" fill="#454C5E">The course page and</text>
+<text x="94" y="1005" font-size="14" fill="#454C5E">certificate show the CPD</text>
+<text x="94" y="1025" font-size="14" fill="#454C5E">hours.</text>
+<text x="94" y="1045" font-size="14" fill="#454C5E">Below the pass score: no</text>
+<text x="94" y="1065" font-size="14" fill="#454C5E">CPD hours.</text>
+<rect x="688.5" y="936.5" width="239" height="151" rx="12" fill="#FFFFFF" stroke="#9EA4B3" stroke-dasharray="5 4"/>
+<text x="702" y="965" font-size="14" font-weight="700" fill="#20222A">If nothing counts</text>
+<text x="702" y="985" font-size="14" fill="#454C5E">An empty state shows for</text>
+<text x="702" y="1005" font-size="14" fill="#454C5E">that year. There is no</text>
+<text x="702" y="1025" font-size="14" fill="#454C5E">Download button.</text>
+<text x="64" y="1159" font-size="13" fill="#454C5E">Solid arrow: main path. Dashed arrow: side path. Green card: the user knows it worked and can stop.</text>
+</svg>

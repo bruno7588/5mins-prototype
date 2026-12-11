@@ -32,3 +32,6 @@ src/assets/gradient-lab/flowers/manifest.json
 
 # Impeccable critique reports
 .impeccable/critique/
+
+# Figma code layer link (local only)
+/.figma/entity_refs.json
