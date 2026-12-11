@@ -174,6 +174,8 @@ interface TextEditSession {
 
 export default function DesignInspect() {
   const [active, setActive] = useState(false)
+  /** A mousedown outside the edited text saved it; the click that follows exits the inspector. */
+  const exitOnClick = useRef(false)
   const [hover, setHover] = useState<Element | null>(null)
   const [selected, setSelected] = useState<Element | null>(null)
   const [instruction, setInstruction] = useState('')
@@ -367,6 +369,12 @@ export default function DesignInspect() {
     setStatus({ kind: 'idle' })
   }, [finishEdit])
 
+  /* Save an Edit Text change and leave the inspector, as the comment box does after Post. */
+  const saveAndExit = useCallback(() => {
+    finishEdit(true)
+    exit()
+  }, [finishEdit, exit])
+
   const select = useCallback((el: Element) => {
     setSelected(el)
     setHover(null)
@@ -390,7 +398,8 @@ export default function DesignInspect() {
         if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && !e.isComposing)) {
           e.preventDefault()
           e.stopPropagation()
-          finishEdit(e.key === 'Enter')
+          if (e.key === 'Enter') saveAndExit()
+          else finishEdit(false)
         }
         // Inside a <button>, Space would press the button instead of typing a space.
         if (e.key === ' ' && !e.isComposing) {
@@ -424,7 +433,7 @@ export default function DesignInspect() {
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [active, selected, exit, select, finishEdit])
+  }, [active, selected, exit, select, finishEdit, saveAndExit])
 
   // While active, own the pointer: highlight on hover, swallow clicks so the app never sees them.
   useEffect(() => {
@@ -448,7 +457,17 @@ export default function DesignInspect() {
       }
       e.preventDefault()
       e.stopPropagation()
-      if (editRef.current && e.type === 'mousedown') finishEdit(true)
+      // A click outside the text being edited saves it and leaves the inspector. The exit
+      // waits for the click itself, so no part of the gesture reaches the page.
+      if (editRef.current && e.type === 'mousedown') {
+        finishEdit(true)
+        exitOnClick.current = true
+      } else if (e.type === 'mousedown') exitOnClick.current = false // a drag ended elsewhere
+      if (e.type === 'click' && exitOnClick.current) {
+        exitOnClick.current = false
+        exit()
+        return
+      }
       if (e.type === 'click') {
         const el = pick(e)
         if (el) select(el)
@@ -466,7 +485,7 @@ export default function DesignInspect() {
       document.removeEventListener('mousemove', onMove, true)
       blocked.forEach((ev) => document.removeEventListener(ev, swallow, true))
     }
-  }, [active, select, startEdit, finishEdit])
+  }, [active, select, startEdit, finishEdit, exit])
 
   // Re-measure on scroll/resize so the boxes and panel stay glued to their elements.
   useEffect(() => {
@@ -602,7 +621,7 @@ export default function DesignInspect() {
             </span>
           </label>
           <div className="di-actions">
-            <button type="button" className="di-btn di-btn--primary" onClick={() => finishEdit(true)}>
+            <button type="button" className="di-btn di-btn--primary" onClick={saveAndExit}>
               Save
             </button>
             <button type="button" className="di-btn" onClick={() => finishEdit(false)}>
