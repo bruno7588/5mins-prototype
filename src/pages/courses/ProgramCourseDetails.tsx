@@ -12,7 +12,6 @@ import {
   Lock,
   PlayCircle,
   Share,
-  Medal,
   Eye,
 } from 'iconsax-react'
 import { Logo, learnerSideItems } from '../my-team/MyTeam'
@@ -39,6 +38,7 @@ import type { CoursePreviewPayload } from '../your-courses/previewCourse'
 import '../quiz-lab/quiz-lab.css'
 import jewelsIllustration from '../../assets/programs/jewels.svg'
 import certificateIllustration from '../../assets/programs/certificate.svg'
+import { getProgressIllustration } from '@/assets/progress-illustrations'
 import AdminMenuItem from '@/components/AdminMenuItem/AdminMenuItem'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import Button from '@/components/Button/Button'
@@ -62,7 +62,7 @@ import {
 import { useDownload } from '@/hooks/useDownload'
 import { courseEvents, sortedSessions, sessionDayLabel, sessionTimeRange, moreSuffix, useEventsState } from '@/data/events'
 import { DateTile } from '@/pages/event-admin/EventBits'
-import { LearnerCardAction } from '@/pages/events/learnerEvents'
+import { LearnerCardAction, myInvite } from '@/pages/events/learnerEvents'
 import EventDetailsDrawer from '@/pages/workspace/EventDetailsDrawer'
 
 function LessonCard({ lesson, started, onOpen }: { lesson: CourseLesson; started?: boolean; onOpen?: () => void }) {
@@ -316,7 +316,7 @@ function ProgramCourseDetails() {
                   </span>
                   {cpdLine && (
                     <span className="pcd-helper__item">
-                      <Medal size={20} color="var(--text-tertiary)" variant="Linear" />
+                      <img className="pcd-helper__icon" src={getProgressIllustration('cpd')} alt="" />
                       <span>{courseCpdText(cpdLine)}</span>
                     </span>
                   )}
@@ -473,7 +473,11 @@ function ProgramCourseDetails() {
                   <>
                     <div className="pcd-divider" />
                     <SignOffCard
-                      state={signOffState(course.progress, signOff)}
+                      state={signOffState(
+                        course.progress,
+                        signOff,
+                        courseEvents(eventsState, course.title).every((ev) => myInvite(eventsState, ev.id)?.attendance === 'attended'),
+                      )}
                       record={signOff}
                       onStart={() => setSignOffOpen(true)}
                     />

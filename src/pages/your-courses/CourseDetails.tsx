@@ -6,7 +6,6 @@ import {
   CalendarEdit,
   Clock,
   ImportCurve,
-  MedalStar,
   PlayCircle,
   Repeat,
   RotateRight,
@@ -14,7 +13,6 @@ import {
   TickCircle,
   UserMinus,
   Link21,
-  Medal,
   Eye,
 } from 'iconsax-react'
 import Table, { type Column } from '@/components/Table/Table'
@@ -45,6 +43,7 @@ import { useCurrentUser, type UserRole } from '@/hooks/useCurrentUser'
 import { recordCompletionOperation, SETTINGS_TAB_COURSE_ID } from '@/pages/account/data/mockAudit'
 import { track } from '@/utils/analytics'
 import jewelsIllustration from '../../assets/programs/jewels.svg'
+import { getProgressIllustration } from '@/assets/progress-illustrations'
 import { COURSE_TITLE } from './courseTitle'
 import CourseSettings from './components/CourseSettings/CourseSettings'
 import AssessmentsTab from './components/AssessmentsTab/AssessmentsTab'
@@ -720,13 +719,6 @@ function CourseDetails() {
                 <Clock size={16} color="var(--text-secondary)" variant="Linear" />
                 20 min
               </span>
-              {/* DES-364: shown while Award CPD is on. */}
-              {cpdHours != null && (
-                <span className="cd-meta-item">
-                  <Medal size={16} color="var(--text-secondary)" variant="Linear" />
-                  {cpdHoursLabel(cpdHours)}
-                </span>
-              )}
             </div>
             <div className="cd-header-ctas">
               <button className="cd-icon-btn ui-disabled" aria-label="Copy course link (coming soon)" disabled>
@@ -772,9 +764,16 @@ function CourseDetails() {
                 Earn 100 jewels
               </span>
               <span className="cd-helper-item">
-                <MedalStar size={20} color="var(--warning-500)" variant="Bold" />
+                <img className="cd-helper-icon" src={getProgressIllustration('certificates')} alt="" />
                 Certificate of completion
               </span>
+              {/* DES-364: shown while Award CPD is on. */}
+              {cpdHours != null && (
+                <span className="cd-helper-item">
+                  <img className="cd-helper-icon" src={getProgressIllustration('cpd')} alt="" />
+                  {cpdHoursLabel(cpdHours)}
+                </span>
+              )}
               <span className="cd-helper-item">
                 <InfoMark size={20} />
                 Pass score: 80%

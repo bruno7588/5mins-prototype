@@ -40,7 +40,7 @@ Asset libraries for learner progression UI. All are exact Figma exports: never r
 | Illustrations/ Learning path | Level | 1 / 2 / 3 / 4 / 5 / Advanced / Expert / Master | `getLevelIllustration(level)` | `SkillLevel`: `1 \| 2 \| 3 \| 4 \| 5 \| 'advanced' \| 'expert' \| 'master'` | |
 | | Size | small / large | `options.size` | `'small'` (default) / `'large'` | 56px / 72px |
 | | Disabled | false / true | `options.disabled` | `false` (default) / `true` | grayscale |
-| Illustrations/ Progress | Type | Streak / Points / Jewels / Certificates / Passed / Nearly there / Not passed | `getProgressIllustration(type)` | `'streak'` / `'points'` / `'jewels'` / `'certificates'` / `'passed'` / `'nearly-there'` / `'not-passed'` | 32px |
+| Illustrations/ Progress | Type | Streak / Points / Jewels / Certificates / CPD / Passed / Nearly there / Not passed | `getProgressIllustration(type)` | `'streak'` / `'points'` / `'jewels'` / `'certificates'` / `'cpd'` / `'passed'` / `'nearly-there'` / `'not-passed'` | 32px |
 | Illustrations/ Assessments | Type | see the assessment table below | `getAssessmentIllustration(type, device)` | `AssessmentType` keys | 12 Type values in Figma, code and this doc |
 | | Device | Mobile / Desktop | `device` | `'mobile'` / `'desktop'` | 56px / 80px |
 | Illustrations/Certificate | Size | XL / L / M / S | `getCertificateIllustration(size)` | `'xl'` / `'l'` / `'m'` / `'s'` | 240 / 80 / 56 / 20px |
@@ -79,7 +79,7 @@ Small and large are **different artwork**, not scaled copies; always pick by var
 
 ### Progress illustrations
 
-Assets in `src/assets/progress-illustrations/`. Seven **32×32** stat icons (Figma `10157:9081`; the art is drawn on a 40×40 viewBox and the SVGs default to 32px. `certificates` is the star medal from `12933:7064`, on a 32×32 viewBox) for "My progress" surfaces (profile stats, progress summaries, quiz results): `streak`, `points`, `jewels`, `certificates`, plus the quiz-outcome trio `passed`, `nearly-there`, `not-passed`. Render at 32px.
+Assets in `src/assets/progress-illustrations/`. Eight **32×32** stat icons (Figma `10157:9081`; the art is drawn on a 40×40 viewBox and the SVGs default to 32px. `certificates` is the star medal from `12933:7064` and `cpd` is the cyan timer from `12938:8212` (the Iconsax Timer1 shape, so it matches the icon), both on a 32×32 viewBox) for "My progress" surfaces (profile stats, progress summaries, quiz results): `streak`, `points`, `jewels`, `certificates`, `cpd` (CPD hours on the course page, web and app), plus the quiz-outcome trio `passed`, `nearly-there`, `not-passed`. Render at 32px.
 
 **Export them transparent.** Figma's SVG export carries the artboard out with the artwork: a 40×40 `#F5F5F5` rect, the full-bleed `#20222A` "Dark mode" section rect, and the purple dashed component-set marker. Clipped by the viewBox they read as a solid square behind the illustration. Strip all three after any re-export; the icons must sit on whatever surface hosts them.
 

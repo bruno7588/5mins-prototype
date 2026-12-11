@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
 import { courseCpdLine, courseCpdText } from '@/data/cpd'
-import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle, Medal } from 'iconsax-react'
+import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle } from 'iconsax-react'
 import { MobileStatusBar } from '@/components/mobile/TopNav/TopNav'
 import MobileLessonCard from '@/components/mobile/LessonCard/LessonCard'
 import MobileAssessmentCard from '@/components/mobile/AssessmentCard/AssessmentCard'
@@ -18,6 +18,7 @@ import {
 } from '@/data/trainerSignOff'
 import jewelsIllustration from '@/assets/programs/jewels.svg'
 import certificateIllustration from '@/assets/programs/certificate.svg'
+import { getProgressIllustration } from '@/assets/progress-illustrations'
 import penNib from '@/assets/sign-off/pen-nib.svg'
 import courseMedallion from '@/assets/sign-off/certificate-medallion.svg'
 import Tabs from '@/components/Tabs/Tabs'
@@ -95,12 +96,6 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
               <Clock size={16} color="var(--text-secondary)" variant="Linear" />
               {course.durationLabel}
             </span>
-            {cpdLine && (
-              <span className="m-course__metaitem">
-                <Medal size={16} color="var(--text-secondary)" variant="Linear" />
-                {courseCpdText(cpdLine)}
-              </span>
-            )}
           </div>
           <h1 className="m-course__title">{course.title}</h1>
           <div className="m-course__helper">
@@ -112,6 +107,12 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
               <img src={certificateIllustration} alt="" width={16} height={16} />
               Certificate
             </span>
+            {cpdLine && (
+              <span className="m-course__helperitem">
+                <img src={getProgressIllustration('cpd')} alt="" width={16} height={16} />
+                {courseCpdText(cpdLine)}
+              </span>
+            )}
             <span className="m-course__helperitem">Pass score: {course.passScore}%</span>
           </div>
           <div className="m-course__progress">

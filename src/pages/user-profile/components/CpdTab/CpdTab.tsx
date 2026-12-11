@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ImportCurve, Medal } from 'iconsax-react'
+import { ImportCurve, Timer1 } from 'iconsax-react'
+import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
-import Chip from '@/components/Chip/Chip'
+import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import StatTile from '@/components/StatTile/StatTile'
 import Table, { type Column } from '@/components/Table/Table'
@@ -9,7 +10,6 @@ import certificatesIllustration from '@/assets/empty-state-illustrations/certifi
 import { useCourseRules } from '@/data/courseValidity'
 import { formatDay, todayIso, useExternalTraining } from '@/data/externalTraining'
 import {
-  CPD_WHAT_COUNTS,
   cpdItems,
   cpdRecordFileName,
   cpdRecordPdf,
@@ -53,9 +53,9 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
 
   const columns: Column<CpdItem>[] = [
     { key: 'name', header: 'Name', render: (i) => i.name },
-    { key: 'type', header: 'Type', width: '0 0 160px', render: (i) => i.type },
+    { key: 'type', header: 'Type', width: '0 0 160px', render: (i) => <Badge type={i.type === 'Course' ? 'in-progress' : 'informative'} label={i.type} /> },
     { key: 'date', header: 'Completion date', width: '0 0 140px', render: (i) => <DateCell iso={i.completionDate} /> },
-    { key: 'hours', header: 'CPD hours', width: '0 0 112px', render: (i) => formatCpdHours(i.hours) },
+    { key: 'hours', header: 'CPD hours', width: '0 0 112px', align: 'right', render: (i) => formatCpdHours(i.hours) },
   ]
 
   const save = () =>
@@ -66,31 +66,38 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
 
   return (
     <div className="cpdrec">
-      <div className="cpdrec-chips" role="group" aria-label="CPD year">
-        <Chip label="This CPD year" selected={offset === 0} onClick={() => setOffset(0)} />
-        <Chip label="Previous CPD year" selected={offset === -1} onClick={() => setOffset(-1)} />
+      <div className="cpdrec-toolbar">
+        <ContentSwitcher
+          ariaLabel="CPD year"
+          items={[
+            { key: 'this', label: 'This CPD year' },
+            { key: 'previous', label: 'Previous CPD year' },
+          ]}
+          activeKey={offset === 0 ? 'this' : 'previous'}
+          onChange={(key) => setOffset(key === 'this' ? 0 : -1)}
+        />
+        {items.length > 0 && (
+          <Button
+            hierarchy="secondary"
+            icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
+            loading={download.isBusy('cpd')}
+            onClick={() => download.start('cpd', 'CPD record downloaded', save)}
+          >
+            Download CPD Record
+          </Button>
+        )}
       </div>
 
       {items.length ? (
         <>
           <div className="cpdrec-summary">
             <StatTile
-              icon={<Medal color="var(--primary-500)" variant="Linear" />}
+              className="cpdrec-stat"
+              icon={<Timer1 color="var(--text-progress)" variant="Linear" />}
               label="CPD hours"
               value={formatCpdHours(total)}
               sub={`${formatDay(year.start)} - ${formatDay(year.end)}`}
             />
-            <div className="cpdrec-summary__side">
-              <p className="cpdrec-text">{CPD_WHAT_COUNTS}</p>
-              <Button
-                hierarchy="secondary"
-                icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
-                loading={download.isBusy('cpd')}
-                onClick={() => download.start('cpd', 'CPD record downloaded', save)}
-              >
-                Download CPD Record
-              </Button>
-            </div>
           </div>
           <Table columns={columns} rows={items} getRowKey={(i) => i.id} />
         </>

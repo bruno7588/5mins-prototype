@@ -6,10 +6,12 @@
   gap: var(--space-ml);
 }
 
-.cpdrec-chips {
+.cpdrec-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
 }
 
 .cpdrec-summary {
@@ -19,24 +21,26 @@
   gap: var(--space-m);
 }
 
-.cpdrec-summary > .stat-tile,
 .cpdrec-summary > :first-child {
-  flex: 0 1 320px;
+  flex: 1 1 auto;
 }
 
-.cpdrec-summary__side {
-  display: flex;
-  flex: 1 1 320px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-m);
-}
-
-.cpdrec-text {
-  flex: 1 1 280px;
-  margin: 0;
-  font-size: var(--font-size-md);
-  line-height: 1.5;
+/* The label in text-secondary. */
+.cpdrec-stat .ds-stat__label {
   color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* The CPD year dates next to the value: Paragraph M regular, text-tertiary. */
+.cpdrec-stat .ds-stat__sub {
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* The Name column fills the table: no 300px cap from the profile page rule. */
+.up-page .cpdrec .tbl-cell.is-sticky-last,
+.up-page .cpdrec .tbl-head-cell.is-sticky-last {
+  max-width: none;
 }
