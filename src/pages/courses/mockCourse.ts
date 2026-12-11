@@ -1,4 +1,4 @@
-import { workspacePrograms, type ProgramCourse } from '../workspace/mockItems'
+import { workspaceCourses, workspacePrograms, type ProgramCourse } from '../workspace/mockItems'
 import type { ResourceType } from '@/components/ResourceCard/ResourceCard'
 import thumb3 from '../../assets/programs/course-3.png'
 
@@ -64,6 +64,21 @@ export function findProgramCourse(id: string | undefined): ProgramCourse | undef
   for (const program of workspacePrograms) {
     const course = program.outline.find((c) => c.id === id)
     if (course) return course
+  }
+  // A standalone course from Your Workspace (Home) opens its own page, not the placeholder.
+  const enrolled = workspaceCourses.find((c) => c.id === id)
+  if (enrolled) {
+    return {
+      id: enrolled.id,
+      title: enrolled.title,
+      lessonCount: enrolled.lessonCount,
+      durationMinutes: enrolled.durationMinutes,
+      thumbnail: enrolled.image ?? thumb3,
+      state: 'continue',
+      progress: enrolled.progress,
+      statusLabel: enrolled.dueLabel,
+      requiresSignOff: enrolled.requiresSignOff,
+    }
   }
   return undefined
 }

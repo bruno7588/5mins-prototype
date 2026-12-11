@@ -2,7 +2,7 @@ import { Clock, PlayCircle, Timer1 } from 'iconsax-react'
 import type { WorkspaceCourse } from '../../pages/workspace/mockItems'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
-import { cpdHoursLabel } from '@/data/cpd'
+import { formatCpdHours } from '@/data/cpd'
 import './WorkspaceCourseCard.css'
 
 function WorkspaceCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOpen?: () => void }) {
@@ -56,7 +56,7 @@ function WorkspaceCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOp
           {cpdHours != null && (
             <span className="ws-course-card__metaitem">
               <Timer1 size={16} color="var(--text-secondary)" variant="Linear" />
-              <span>{cpdHoursLabel(cpdHours)}</span>
+              <span>{formatCpdHours(cpdHours)} CPD</span>
             </span>
           )}
         </div>
