@@ -83,9 +83,26 @@
   gap: var(--space-s);
 }
 
+/* Read-only month (CPD off): the helper greys with the field, as a Dropdown helper
+   does (dropdown.md). */
+.accpd-helper--disabled {
+  color: var(--text-disabled);
+}
+
+/* The current year Callout, hidden while CPD is off (Collapse). The wrapper takes
+   the card width. While closed, the card gap still sits above it, so the card pulls
+   it up by the same gap; the Callout carries that space as its own top margin. */
+.accpd-collapse {
+  width: 100%;
+  margin-top: calc(var(--space-m) * -1);
+}
+
+.accpd-collapse .accpd-current {
+  margin-top: var(--space-m);
+}
+
 /* Turn on CPD dialog: the shared radio cards (People) with the DS Radio, which keeps
-   its own invisible input so it stays focusable. The amber radio alone shows the
-   selection; the card border does not change. */
+   its own invisible input so it stays focusable. */
 .confirm-modal-radio-card.accpd-scope-card input.radio__input {
   display: block;
 }

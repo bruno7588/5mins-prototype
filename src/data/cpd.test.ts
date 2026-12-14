@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { earnedCpdHours, getCourseRule, setCourseRule } from './courseValidity'
 import {
   awardCpdOnAllCourses,
+  getCpdEnabled,
+  setCpdEnabled,
   cpdHoursFromDuration,
   cpdHoursLabel,
   cpdItems,
@@ -172,5 +174,23 @@ describe('award CPD on all courses', () => {
     // No back-fill: a completion before today earns nothing.
     expect(earnedCpdHours('Ninety Minute Course', '2026-12-01')).toBeNull()
     expect(earnedCpdHours('Ninety Minute Course', '2026-12-14')).toBe(1.5)
+  })
+})
+
+describe('tenant CPD switch', () => {
+  it('off removes hours from every course and approved course; on gives them back from the duration', () => {
+    expect(getCpdEnabled()).toBe(true) // the demo tenant already awards CPD
+    setCpdEnabled(false, [], '2026-12-14')
+    expect(getCpdEnabled()).toBe(false)
+    expect(getCourseRule('Anti-Money Laundering').cpdHours ?? null).toBeNull()
+    expect(getExternalTraining().courses.every((c) => c.cpdHours == null)).toBe(true)
+    // Earned hours stay: a completion before today keeps its stamped hours.
+    expect(earnedCpdHours('Anti-Money Laundering', '2026-03-01')).toBe(1)
+
+    setCpdEnabled(true, [{ title: 'Anti-Money Laundering', durationMinutes: 20 }], '2026-12-15')
+    expect(getCpdEnabled()).toBe(true)
+    expect(getCourseRule('Anti-Money Laundering').cpdHours).toBe(0.25)
+    expect(courseById('c2')?.cpdHours).toBe(6) // 6 hours
+    expect(courseById('c1')?.cpdHours ?? null).toBeNull() // 3 days: the admin enters the hours
   })
 })

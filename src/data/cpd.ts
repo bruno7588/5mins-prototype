@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { earnedCpdHours, setCourseRule, useCourseRules, type CourseCompletionRule } from '@/data/courseValidity'
+import { earnedCpdHours, getAllCourseRules, setCourseRule, useCourseRules, type CourseCompletionRule } from '@/data/courseValidity'
 import {
   addMonthsClamped,
   getExternalTraining,
+  saveCourse,
   recordTrainingName,
   useExternalTraining,
   type DurationUnit,
@@ -111,7 +112,70 @@ export function useTenantUsesCpd(): boolean {
   return tenantUsesCpd(rules, training)
 }
 
-/* ── Tenant switch: award CPD on all courses ── */
+/* ── Tenant switch: Enable CPD hours (Bruno, 2026-12-14) ──
+   The CPD tab shows for every tenant. A new tenant starts with CPD off; the demo
+   tenant starts on because its courses already award CPD. On asks the admin: "All
+   courses" gives every course CPD hours from its duration; "Choose per course"
+   changes no course. Off removes the hours from every course and approved course.
+   Earned hours never change (each completion keeps its stamped hours). */
+
+let cpdEnabled: boolean | null = null
+const enabledListeners = new Set<() => void>()
+const subscribeEnabled = (l: () => void) => {
+  enabledListeners.add(l)
+  return () => {
+    enabledListeners.delete(l)
+  }
+}
+export function getCpdEnabled(): boolean {
+  if (cpdEnabled == null) {
+    const training = getExternalTraining()
+    cpdEnabled =
+      Object.values(getAllCourseRules()).some((r) => r.cpdHours != null) ||
+      training.courses.some((c) => c.cpdHours != null)
+  }
+  return cpdEnabled
+}
+export const useCpdEnabled = () => useSyncExternalStore(subscribeEnabled, getCpdEnabled)
+
+/** Turns CPD on or off for the tenant and saves at once. `courses` are the 5Mins
+    courses to give hours when it goes on for all courses. Returns how many courses changed. */
+export function setCpdEnabled(
+  on: boolean,
+  courses: CourseDuration[],
+  today?: string,
+  scope: 'all' | 'per-course' = 'all',
+): number {
+  const rules = getAllCourseRules()
+  const training = getExternalTraining()
+  let changed = 0
+  if (on && scope === 'all') {
+    changed += awardCpdOnAllCourses(courses, rules, today).set
+    for (const c of training.courses) {
+      if (c.archived || c.cpdHours != null) continue
+      const hours = cpdHoursFromDuration(c.duration.value, c.duration.unit)
+      if (hours == null) continue
+      saveCourse({ ...c, cpdHours: hours })
+      changed++
+    }
+  } else if (!on) {
+    for (const [title, rule] of Object.entries(rules)) {
+      if (rule.cpdHours == null) continue
+      setCourseRule(title, { cpdHours: null }, today)
+      changed++
+    }
+    for (const c of training.courses) {
+      if (c.cpdHours == null) continue
+      saveCourse({ ...c, cpdHours: null })
+      changed++
+    }
+  }
+  cpdEnabled = on
+  enabledListeners.forEach((l) => l())
+  return changed
+}
+
+/* ── Award CPD on all courses ── */
 
 export interface CourseDuration {
   title: string

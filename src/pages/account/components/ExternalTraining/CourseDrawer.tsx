@@ -5,7 +5,7 @@ import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import Checkbox from '@/components/Checkbox/Checkbox'
 import Collapse from '@/components/Collapse/Collapse'
-import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, isValidCpdHours } from '@/data/cpd'
+import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
 import InputInteger from '@/components/InputInteger/InputInteger'
@@ -53,6 +53,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   const [otherNames, setOtherNames] = useState<string[]>(course?.otherNames ?? [])
   // DES-364 Award CPD. Hours fill in from a duration in hours or minutes and follow a
   // duration change until the admin types in the field. Days: the admin enters them.
+  const cpdEnabled = useCpdEnabled()
   const savedCpd = course?.cpdHours ?? null
   const [awardCpd, setAwardCpd] = useState(savedCpd != null)
   const [cpdHours, setCpdHours] = useState<number | null>(
@@ -198,6 +199,8 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             </div>
           </div>
 
+          {/* Award CPD shows only while the tenant has CPD hours on. */}
+          {cpdEnabled && (
           <div className="aet-field">
             <label className="aet-check">
               <Checkbox checked={awardCpd} onChange={() => setAwardCpd((on) => !on)} />
@@ -233,6 +236,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
               />
             </Collapse>
           </div>
+          )}
 
           <div className="aet-field" role="radiogroup" aria-labelledby="aet-retraining-label">
             <span id="aet-retraining-label" className="aet-label">Valid for</span>

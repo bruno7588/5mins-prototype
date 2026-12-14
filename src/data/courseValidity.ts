@@ -84,6 +84,9 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
+/** Every rule, as it is now. */
+export const getAllCourseRules = (): Record<string, CourseCompletionRule> => rules
+
 /** Every rule, re-rendering when Course settings saves one. */
 export function useCourseRules(): Record<string, CourseCompletionRule> {
   return useSyncExternalStore(subscribe, () => rules)

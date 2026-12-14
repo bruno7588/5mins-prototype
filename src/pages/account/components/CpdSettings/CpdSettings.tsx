@@ -1,67 +1,71 @@
 import { useState } from 'react'
 import Alert from '@/components/Alert/Alert'
 import Button from '@/components/Button/Button'
+import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
+import Radio from '@/components/Radio/Radio'
+import Collapse from '@/components/Collapse/Collapse'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import Toggle from '@/components/Toggle/Toggle'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { formatDay, todayIso } from '@/data/externalTraining'
-import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
-import Radio from '@/components/Radio/Radio'
-import { useCourseRules } from '@/data/courseValidity'
+import { getAllCourseRules } from '@/data/courseValidity'
 import {
-  awardCpdOnAllCourses,
   CPD_MONTHS,
-  cpdHoursFromDuration,
   cpdYear,
   monthName,
+  setCpdEnabled,
   setCpdStartMonth,
+  useCpdEnabled,
   useCpdStartMonth,
   type CourseDuration,
 } from '@/data/cpd'
 import { loadCourses, SEED_COURSES } from '@/pages/your-courses/courseStore'
-
-/* The mock courses have no duration; Course settings uses 20 minutes the same way. */
-const PROTOTYPE_DURATION_MINUTES = 20
 import spiralCalendar from '@/assets/emoji/spiral-calendar.svg'
 import './CpdSettings.css'
 
-/* DES-364: Account & Settings > CPD. The month the tenant's CPD year starts. Shown
-   to full admins only once the tenant uses CPD. Prefix: accpd- */
+/* The mock courses have no duration; Course settings uses 20 minutes the same way. */
+const PROTOTYPE_DURATION_MINUTES = 20
+
+/** Every 5Mins course of the tenant: Your Courses plus the courses learners take. */
+const tenantCourses = (): CourseDuration[] => {
+  const titles = new Set([...loadCourses(), ...SEED_COURSES].map((c) => c.title))
+  Object.keys(getAllCourseRules()).forEach((t) => titles.add(t))
+  return [...titles].map((title) => ({ title, durationMinutes: PROTOTYPE_DURATION_MINUTES }))
+}
+
+/* DES-364: Account & Settings > CPD, for every tenant (full admins). The switch and
+   the month save at once; there is no Save button (Bruno, 2026-12-14). On gives
+   every course CPD hours from its duration; off removes them. Earned hours stay.
+   Prefix: accpd- */
 function CpdSettings() {
-  const saved = useCpdStartMonth()
-  const [month, setMonth] = useState(saved)
-  // Off keeps earned hours and the hours set on each course (PRD: evidence never disappears).
-  const [enabled, setEnabled] = useState(true)
+  const enabled = useCpdEnabled()
+  const month = useCpdStartMonth()
   const { toasts, show } = useToast()
-  // The saved setting, not the month picked: it changes only after Save Changes.
-  const current = cpdYear(todayIso(), saved)
+  const current = cpdYear(todayIso(), month)
 
-  const save = () => {
-    setCpdStartMonth(month)
-    show('success', `CPD year now starts in ${monthName(month)}`)
-  }
-
-  /* Turning CPD on asks once which courses award CPD (Bruno, 2026-12-14): never on
-     every course in silence, because hours are fixed when earned. */
+  /* On asks which courses award CPD (radio cards, then Cancel or Save); nothing
+     changes until Save. Off saves at once (Bruno, 2026-12-14). */
   const [asking, setAsking] = useState(false)
-  const rules = useCourseRules()
-  const tenantCourses = (): CourseDuration[] =>
-    [...loadCourses(), ...SEED_COURSES].map((c) => ({ title: c.title, durationMinutes: PROTOTYPE_DURATION_MINUTES }))
-  const needHours = tenantCourses().filter(
-    (c) => rules[c.title]?.cpdHours == null && (!c.durationMinutes || cpdHoursFromDuration(c.durationMinutes, 'minutes') == null),
-  ).length
-
-  // Radio choice, as the People Remove dialog: the admin picks, then Save or Cancel.
   const [scope, setScope] = useState<'per-course' | 'all'>('per-course')
-  const openAsk = () => {
-    setScope('per-course')
-    setAsking(true)
+  const toggle = (on: boolean) => {
+    if (on) {
+      setScope('per-course')
+      setAsking(true)
+      return
+    }
+    setCpdEnabled(false, tenantCourses())
+    show('success', 'CPD hours turned off for all courses')
   }
   const saveScope = () => {
-    const set = scope === 'all' ? awardCpdOnAllCourses(tenantCourses(), rules).set : 0
+    setCpdEnabled(true, tenantCourses(), undefined, scope)
     setAsking(false)
-    setEnabled(true)
-    show('success', set ? `CPD hours set on ${set} course${set === 1 ? '' : 's'}` : 'CPD hours turned on')
+    show('success', scope === 'all' ? 'CPD hours turned on for all courses' : 'CPD hours turned on')
+  }
+
+  const pickMonth = (m: number) => {
+    if (m === month) return
+    setCpdStartMonth(m)
+    show('success', `CPD year now starts in ${monthName(m)}`)
   }
 
   return (
@@ -74,59 +78,48 @@ function CpdSettings() {
               Assign CPD hours to courses and award them to learners automatically when they complete a course.
             </p>
           </div>
-          <Toggle
-            checked={enabled}
-            onChange={(e) => {
-              // On asks which courses award CPD; nothing changes until the admin picks.
-              if (e.target.checked) {
-                openAsk()
-                return
-              }
-              setEnabled(false)
-              show('success', 'CPD hours turned off')
-            }}
-            aria-label="Enable CPD hours"
-          />
+          <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Enable CPD hours" />
         </div>
+        {/* While CPD is off, the month is read-only (dropdown.md) and the current year
+            Callout is hidden (Bruno, 2026-12-14). */}
         <div className="accpd-field">
           <Dropdown
             label="CPD year starts in"
             options={CPD_MONTHS.map((m) => ({ value: String(m.value), label: m.label }))}
             value={String(month)}
-            onChange={(v) => setMonth(Number(v))}
+            onChange={(v) => pickMonth(Number(v))}
+            readOnly={!enabled}
             className="accpd-month"
           />
           {/* Below the field, not its helper: the text runs the card width, not the 200px field. */}
-          <p className="accpd-helper">
-            Learners see the CPD hours they earned in this period on My Progress. It repeats every 12 months.
+          <p className={`accpd-helper${enabled ? '' : ' accpd-helper--disabled'}`}>
+            Learners see the CPD hours they earned in this period on My Learning page. It repeats every 12 months.
           </p>
         </div>
-        <Alert
-          type="Callout"
-          customIcon={
-            <img src={spiralCalendar} width={20} height={21} alt="" className="alert__icon" />
-          }
-          title="Current CPD year"
-          message={`${formatDay(current.start)} to ${formatDay(current.end)}`}
-          className="accpd-current"
-        />
-        <Button disabled={month === saved} onClick={save}>
-          Save Changes
-        </Button>
+        <Collapse open={enabled} className="accpd-collapse">
+          <Alert
+            type="Callout"
+            customIcon={<img src={spiralCalendar} width={20} height={21} alt="" className="alert__icon" />}
+            title="Current CPD year"
+            message={`${formatDay(current.start)} to ${formatDay(current.end)}`}
+            className="accpd-current"
+          />
+        </Collapse>
       </section>
       <ConfirmModal open={asking} onClose={() => setAsking(false)} ariaLabel="Turn on CPD hours">
         <div className="confirm-modal-header">
           <h2 className="confirm-modal-title">Turn on CPD hours</h2>
+          <p className="confirm-modal-body">
+            Choose the courses that award CPD hours. Learners earn the hours when they complete a course from today.
+          </p>
         </div>
         <div className="confirm-modal-radio-cards">
           {([
-            ['per-course', 'Choose per course', 'Turn on Award CPD in the settings of each course.'],
+            ['per-course', 'Selected courses', 'No course changes now. Turn on Award CPD in the settings of each course.'],
             [
               'all',
               'All courses',
-              `Each course gets CPD hours from its duration. You can change the hours in the settings of each course.${
-                needHours > 0 ? ` ${needHours} course${needHours === 1 ? ' has' : 's have'} no duration and ${needHours === 1 ? 'needs' : 'need'} hours.` : ''
-              }`,
+              'All courses award CPD hours from their duration. You can change the hours in the course settings.',
             ],
           ] as const).map(([value, title, desc]) => (
             <label key={value} className={`confirm-modal-radio-card accpd-scope-card${scope === value ? ' accpd-scope-card--selected' : ''}`}>
@@ -142,7 +135,7 @@ function CpdSettings() {
           <Button hierarchy="tertiary" onClick={() => setAsking(false)}>
             Cancel
           </Button>
-          <Button onClick={saveScope}>Save</Button>
+          <Button onClick={saveScope}>Turn On CPD Hours</Button>
         </div>
       </ConfirmModal>
       <ToastContainer toasts={toasts} />

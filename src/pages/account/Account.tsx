@@ -5,7 +5,7 @@ import Tabs from '@/components/Tabs/Tabs'
 import AuditLog from './components/AuditLog/AuditLog'
 import LayoutSettings from './components/LayoutSettings/LayoutSettings'
 import CpdSettings from './components/CpdSettings/CpdSettings'
-import { useTenantUsesCpd } from '@/data/cpd'
+
 import { isFullAdmin } from '@/data/externalTraining'
 import './Account.css'
 
@@ -36,7 +36,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'content-access', label: 'Content Access' },
 ]
 
-/* DES-364: the CPD tab sits after Audit Log, for full admins, once the tenant uses CPD. */
+/* DES-364: the CPD tab sits after Audit Log, for full admins of every tenant (Bruno, 2026-12-14). */
 const CPD_TAB = { key: 'cpd' as const, label: 'CPD' }
 
 function Account() {
@@ -45,7 +45,7 @@ function Account() {
   const [searchParams] = useSearchParams()
   const tabParam = searchParams.get('tab') as TabKey | null
   const courseParam = searchParams.get('course') ?? undefined
-  const showCpd = useTenantUsesCpd() && isFullAdmin()
+  const showCpd = isFullAdmin()
   const auditAt = TABS.findIndex((t) => t.key === 'audit-log')
   const tabs = showCpd ? [...TABS.slice(0, auditAt + 1), CPD_TAB, ...TABS.slice(auditAt + 1)] : TABS
   const [activeTab, setActiveTab] = useState<TabKey>(

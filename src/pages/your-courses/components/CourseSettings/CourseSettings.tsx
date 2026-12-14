@@ -8,7 +8,7 @@ import InputInteger from '../../../../components/InputInteger/InputInteger'
 import Collapse from '../../../../components/Collapse/Collapse'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import { formatValidity, getCourseRule, setCourseRule } from '@/data/courseValidity'
-import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, formatCpdHours, isValidCpdHours } from '@/data/cpd'
+import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, formatCpdHours, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import ToastContainer, { useToast } from '../../../../components/Toast/Toast'
 import { SETTINGS_TAB_COURSE_ID } from '@/pages/account/data/mockAudit'
 import './CourseSettings.css'
@@ -94,6 +94,7 @@ const durationText = (minutes: number) =>
 
 function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: string; durationMinutes?: number | null }) {
   const rule = getCourseRule(courseTitle)
+  const cpdEnabled = useCpdEnabled()
   const initialValues: Record<SettingKey, boolean> = {
     ...INITIAL_VALUES,
     certificate: rule.certificate,
@@ -161,7 +162,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
       : null
 
   // Section order and content follow the production app.
-  const sections: SettingSection[] = [
+  const allSections: SettingSection[] = [
     {
       heading: 'Data privacy',
       items: [
@@ -404,6 +405,11 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
       ],
     },
   ]
+  // Award CPD shows only while the tenant has CPD hours on (Account & Settings > CPD).
+  const sections: SettingSection[] = allSections.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => cpdEnabled || i.key !== 'awardCpd'),
+  }))
 
   function sectionDirty(section: SettingSection) {
     const boolChanged = section.items.some((item) => values[item.key] !== savedValues[item.key])
