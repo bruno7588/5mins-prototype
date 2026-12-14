@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { ArrowLeft } from 'iconsax-react'
 import { PinnedMode } from '@/hooks/useTheme'
 import Tooltip from '@/components/Tooltip/Tooltip'
+import { useDragScroll } from './useDragScroll'
 import './PhoneFrame.css'
 
 export interface PhoneFrameProps {
@@ -31,6 +32,10 @@ export interface PhoneFrameProps {
  * The stage outside the bezel is desktop chrome and follows the desktop theme.
  */
 function PhoneFrame({ header, footer, children, overlayHeader = false, overlay, onExit }: PhoneFrameProps) {
+  const screenRef = useRef<HTMLDivElement>(null)
+  // Desktop demos: drag with the mouse to scroll, as a finger would.
+  useDragScroll(screenRef)
+
   return (
     <div className="m-phone-stage">
       {onExit ? (
@@ -44,7 +49,7 @@ function PhoneFrame({ header, footer, children, overlayHeader = false, overlay, 
       ) : null}
       <PinnedMode.Provider value="dark">
       <div className="m-phone" data-theme="dark">
-        <div className="m-phone__screen">
+        <div className="m-phone__screen" ref={screenRef}>
           {header ? (
             <div className={`m-phone__header${overlayHeader ? ' m-phone__header--overlay' : ''}`}>{header}</div>
           ) : null}

@@ -6,13 +6,39 @@
   width: 100%;
   /* A fixed height, not a minimum: a size container measures its own height, and a
      min-height alone leaves that at 0. */
-  height: 100vh;
+  /* dvh, not vh: on a phone, vh is the height with the URL bar hidden, so the
+     screen would overflow by the bar's height on load. */
+  height: 100dvh;
   container-type: size;
   display: grid;
   place-items: safe center;
   padding: var(--space-xl);
   background: var(--page-background);
   overflow: auto;
+  /* Native feel on a real phone (emil-mobile-native): no grey tap flash (the
+     controls have their own press states), no 300ms double-tap wait, no
+     pull-to-refresh behind the app's own scrolling. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+.m-phone-stage :is(button, a, input, [role='button']) {
+  touch-action: manipulation;
+}
+
+/* A long press on a control must not select its label. Content text stays selectable. */
+.m-phone-stage :is(button, [role='button'], [role='tab']) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS zooms the page into any input under 16px and does not zoom back out. */
+@media (pointer: coarse) {
+  .m-phone-stage :is(input, textarea, select) {
+    font-size: var(--font-size-lg);
+  }
 }
 
 /* Prototype scaffolding — sits on the stage, outside the phone bezel */
@@ -36,8 +62,10 @@
   transition: background 150ms ease;
 }
 
-.m-phone-stage__exit:hover {
-  background: var(--input-background-hover);
+@media (hover: hover) and (pointer: fine) {
+  .m-phone-stage__exit:hover {
+    background: var(--input-background-hover);
+  }
 }
 
 .m-phone-stage__exit:focus-visible {
@@ -68,6 +96,14 @@
   background: var(--page-background);
 }
 
+/* While the mouse drags the screen (useDragScroll): no text selection, grab cursor. */
+.m-phone__screen--dragging,
+.m-phone__screen--dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .m-phone__header {
   flex-shrink: 0;
 }
@@ -84,6 +120,7 @@
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain; /* its own bounce, without moving anything behind it */
   display: flex;
   flex-direction: column;
 }
@@ -108,4 +145,50 @@
   width: auto;
   white-space: normal;
   text-align: center;
+}
+
+/* On a phone-sized screen there is no room for a bezel: the app fills the screen,
+   edge to edge, like the installed app. The real status bar replaces the fake one,
+   and the header and tab bar pad themselves clear of the notch and home indicator
+   (needs viewport-fit=cover in index.html, or the insets are 0). */
+@media (max-width: 500px) {
+  .m-phone-stage {
+    padding: 0;
+    place-items: stretch;
+    /* minmax(0, 1fr): without it, the grid column grows to fit the widest carousel. */
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .m-phone-stage__exit-wrap {
+    display: none;
+  }
+
+  .m-phone {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .m-phone__screen {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .m-phone__screen .m-topnav__statusbar {
+    display: none;
+  }
+
+  .m-phone__header,
+  .m-phone__header--overlay {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .m-phone__footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--page-background);
+  }
 }
