@@ -562,8 +562,8 @@ function LearningRecords() {
           width: '0 0 84px',
           align: 'center' as const,
           render: (row: CourseRecord) => {
-            const h = recordCpd(row)
-            return h != null ? formatCpdHours(h) : <span className="lrp-dash">-</span>
+            // No hours earned reads 0, not a dash, as on External Training (Bruno, 2026-12-14).
+            return formatCpdHours(recordCpd(row) ?? 0)
           },
         }]
       : []),

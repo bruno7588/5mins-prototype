@@ -133,7 +133,8 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
           header: 'CPD hours',
           width: '0 0 96px',
           align: 'center' as const,
-          render: (r: ExternalRecord) => (r.cpdHours != null ? formatCpdHours(r.cpdHours) : <span className="lret-dash">–</span>),
+          // No hours earned (Not Passed, or the course awards no CPD) reads 0, not a dash (Bruno, 2026-12-14).
+          render: (r: ExternalRecord) => formatCpdHours(r.cpdHours ?? 0),
         }]
       : []),
     {
