@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { gsap } from 'gsap'
-import { Clock, PlayCircle, Routing } from 'iconsax-react'
+import { Clock, PlayCircle, Routing, Timer1 } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
 import CourseIcon from '@/components/icons/CourseIcon'
+import { getCourseRule, useCourseRules } from '@/data/courseValidity'
+import { formatCpdHours } from '@/data/cpd'
 import { rgba, useThumbnailAccents } from '@/hooks/thumbnailAccents'
 import { featuredPrograms, minutesLeft } from '@/pages/programs/featuredPrograms'
 import type { WorkspaceCourse, WorkspaceProgram } from '@/pages/workspace/mockItems'
@@ -204,6 +206,8 @@ function Shell({
 function CourseSlide({ course }: { course: WorkspaceCourse }) {
   /* Whole minutes of runtime still ahead of them. */
   const left = Math.max(1, Math.round(course.durationMinutes * (1 - course.progress / 100)))
+  // DES-364: CPD hours show while the course awards CPD, as on the course card.
+  const cpdHours = (useCourseRules()[course.title] ?? getCourseRule(course.title)).cpdHours
 
   return (
     <Shell
@@ -226,6 +230,12 @@ function CourseSlide({ course }: { course: WorkspaceCourse }) {
             <Clock size={16} color={META_ICON} variant="Linear" />
             <span>{course.progress > 0 ? `${left} min left` : `${course.durationMinutes} min`}</span>
           </span>
+          {cpdHours != null && (
+            <span className="m-wsb__metaitem">
+              <Timer1 size={16} color={META_ICON} variant="Linear" />
+              <span>{formatCpdHours(cpdHours)} CPD</span>
+            </span>
+          )}
         </div>
 
         <div className="m-wsb__titleblock">

@@ -41,6 +41,8 @@ let rules: Record<string, CourseCompletionRule> = {
   'Compliance Strategies for Financial Institutions': { validityMonths: 24, certificate: false },
   // Course card demo (Home): CPD hours on a card.
   'GDPR Essentials (Global): Handling Personal Data, Consent and Breach Reporting': { validityMonths: null, certificate: false, ...cpd('2025-01-01', 1.5) },
+  // Workspace banner demo (native): CPD hours on the "Continue learning" course.
+  'My First Playlist as a Manager: Coaching Conversations, Feedback and the Difficult Calls': { validityMonths: null, certificate: false, ...cpd('2025-01-01', 0.25) },
   'Counteracting Financial Crimes and Corruption': { validityMonths: 12, certificate: true },
 }
 

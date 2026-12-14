@@ -96,6 +96,9 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
               <Clock size={16} color="var(--text-secondary)" variant="Linear" />
               {course.durationLabel}
             </span>
+            <span className="m-course__metaitem">
+              Pass score: <strong className="m-course__metavalue">{course.passScore}%</strong>
+            </span>
           </div>
           <h1 className="m-course__title">{course.title}</h1>
           <div className="m-course__helper">
@@ -113,7 +116,6 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
                 {courseCpdText(cpdLine)}
               </span>
             )}
-            <span className="m-course__helperitem">Pass score: {course.passScore}%</span>
           </div>
           <div className="m-course__progress">
             <ProgressBar

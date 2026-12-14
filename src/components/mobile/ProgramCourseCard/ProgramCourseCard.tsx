@@ -1,7 +1,9 @@
-import { Clock, Lock, PlayCircle } from 'iconsax-react'
+import { Clock, Lock, PlayCircle, Timer1 } from 'iconsax-react'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
+import { getCourseRule, useCourseRules } from '@/data/courseValidity'
+import { formatCpdHours } from '@/data/cpd'
 import type { CourseStatus, ProgramCourse } from '@/pages/workspace/mockItems'
 import './ProgramCourseCard.css'
 
@@ -47,6 +49,8 @@ function MobileProgramCourseCard({ course, startMarker = false, onClick }: Mobil
   const badge = course.status && course.status !== 'completed' ? STATUS_BADGE[course.status] : undefined
   const retake = course.state === 'retake'
   const tappable = !!onClick && !locked
+  // DES-364: CPD hours show while the course awards CPD, as on the course card.
+  const cpdHours = (useCourseRules()[course.title] ?? getCourseRule(course.title)).cpdHours
 
   return (
     /* The marker sits outside the card so the card can clip its own progress
@@ -93,6 +97,12 @@ function MobileProgramCourseCard({ course, startMarker = false, onClick }: Mobil
                   <Clock size={14} color={metaColor} variant="Linear" />
                   <span>{course.durationMinutes} min</span>
                 </span>
+                {cpdHours != null && (
+                  <span className="m-pcourse__metaitem">
+                    <Timer1 size={14} color={metaColor} variant="Linear" />
+                    <span>{formatCpdHours(cpdHours)} CPD</span>
+                  </span>
+                )}
               </div>
             </div>
 

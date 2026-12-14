@@ -80,6 +80,11 @@
   white-space: nowrap;
 }
 
+/* The pass score value in the eyebrow row: bold, so the number reads first. */
+.m-course__metavalue {
+  font-weight: 700;
+}
+
 .m-course__title {
   margin: 0;
   font-size: var(--font-size-h4);
