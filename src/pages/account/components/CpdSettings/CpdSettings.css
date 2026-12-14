@@ -82,3 +82,18 @@
 .alert--with-icon.accpd-current {
   gap: var(--space-s);
 }
+
+/* Turn on CPD dialog: the shared radio cards (People) with the DS Radio, which keeps
+   its own invisible input so it stays focusable. The amber radio alone shows the
+   selection; the card border does not change. */
+.confirm-modal-radio-card.accpd-scope-card input.radio__input {
+  display: block;
+}
+
+/* Selected card: Selected border on the Selected-row fill, as the Course details
+   certificate cards (Bruno, 2026-12-14). */
+.accpd-scope-card--selected,
+.accpd-scope-card--selected:hover {
+  border-color: var(--selected);
+  background: var(--selected-row);
+}

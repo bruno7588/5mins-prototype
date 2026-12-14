@@ -9,38 +9,17 @@ import Dropdown from '../../components/Dropdown/Dropdown'
 import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
 import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import CourseCreatedModal from './components/CourseCreatedModal/CourseCreatedModal'
-import { formatCourseDate, loadCourses } from './courseStore'
+import { formatCourseDate, loadCourses, SEED_COURSES, type SeedCourse } from './courseStore'
 import { COURSE_MENU_ITEMS, DeleteCourseDialog, duplicateCourse, editCourseState } from './components/CourseActions/CourseActions'
 import AssignCoursesWizard from './components/AssignCoursesWizard/AssignCoursesWizard'
 import './YourCoursesList.css'
 
 const thumbImage = 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=180&h=88&fit=crop'
 
-type CourseStatus = 'published' | 'draft'
-
-interface CourseRow {
-  id: number
-  title: string
-  status: CourseStatus
-  lessons: number
-  createdBy: string
-  updatedAt: string
+type CourseRow = SeedCourse & {
   /** Builder-authored courses carry their own artwork; seeds share a stock shot. */
   thumbnail?: string
 }
-
-const courseRows: CourseRow[] = [
-  { id: 1, title: 'Marketing Tools and Resources that Everyone Should know Tools and Resources for Everyone', status: 'published', lessons: 20, createdBy: 'Name of the Admin', updatedAt: 'Jul 19, 2025' },
-  { id: 2, title: 'Mastering Customer Discovery: Interviews, Surveys and Insights', status: 'published', lessons: 14, createdBy: 'Sophia Carter', updatedAt: 'Jul 18, 2025' },
-  { id: 3, title: 'Foundations of Data Privacy and Compliance for Teams', status: 'draft', lessons: 8, createdBy: 'Oliver Bennett', updatedAt: 'Jul 17, 2025' },
-  { id: 4, title: 'Leadership Essentials: Coaching, Feedback and Difficult Conversations', status: 'published', lessons: 22, createdBy: 'Emma Thompson', updatedAt: 'Jul 15, 2025' },
-  { id: 5, title: 'Designing Effective Onboarding Journeys for New Hires', status: 'published', lessons: 11, createdBy: 'Liam Johnson', updatedAt: 'Jul 14, 2025' },
-  { id: 6, title: 'Introduction to Financial Modelling for Non-Finance Managers', status: 'draft', lessons: 16, createdBy: 'Name of the Admin', updatedAt: 'Jul 12, 2025' },
-  { id: 7, title: 'Cybersecurity Awareness: Spotting Phishing and Social Engineering', status: 'published', lessons: 9, createdBy: 'Noah Davis', updatedAt: 'Jul 11, 2025' },
-  { id: 8, title: 'Agile Delivery in Practice: Sprints, Standups and Retrospectives', status: 'published', lessons: 18, createdBy: 'Sophia Carter', updatedAt: 'Jul 09, 2025' },
-  { id: 9, title: 'Writing for the Web: Clarity, Tone and Accessibility', status: 'published', lessons: 7, createdBy: 'Emma Thompson', updatedAt: 'Jul 08, 2025' },
-  { id: 10, title: 'Managing Remote Teams Across Time Zones and Cultures', status: 'published', lessons: 13, createdBy: 'Oliver Bennett', updatedAt: 'Jul 05, 2025' },
-]
 
 const statusOptions = [
   { value: 'all', label: 'All' },
@@ -96,7 +75,7 @@ function YourCoursesList() {
           updatedAt: formatCourseDate(c.createdAt),
           thumbnail: c.thumbnail,
         })),
-      ...courseRows,
+      ...SEED_COURSES,
     ],
     [stored],
   )

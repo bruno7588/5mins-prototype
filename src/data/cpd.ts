@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { earnedCpdHours, useCourseRules, type CourseCompletionRule } from '@/data/courseValidity'
+import { earnedCpdHours, setCourseRule, useCourseRules, type CourseCompletionRule } from '@/data/courseValidity'
 import {
   addMonthsClamped,
   getExternalTraining,
@@ -109,6 +109,38 @@ export function useTenantUsesCpd(): boolean {
   const rules = useCourseRules()
   const training = useExternalTraining()
   return tenantUsesCpd(rules, training)
+}
+
+/* ── Tenant switch: award CPD on all courses ── */
+
+export interface CourseDuration {
+  title: string
+  /** Null when the course has no duration. */
+  durationMinutes: number | null
+}
+
+/** Used when the admin turns on Enable CPD hours and selects "Award on All Courses".
+    A course that already awards CPD keeps its hours. A course with a duration gets
+    hours from it. A course with no duration (or one that rounds to 0) stays off and
+    is counted in `needHours`. Hours apply to completions from today (no back-fill). */
+export function awardCpdOnAllCourses(
+  courses: CourseDuration[],
+  rules: Record<string, CourseCompletionRule>,
+  today?: string,
+): { set: number; needHours: number } {
+  let set = 0
+  let needHours = 0
+  for (const c of courses) {
+    if (rules[c.title]?.cpdHours != null) continue
+    const hours = c.durationMinutes ? cpdHoursFromDuration(c.durationMinutes, 'minutes') : null
+    if (hours == null) {
+      needHours++
+      continue
+    }
+    setCourseRule(c.title, { cpdHours: hours }, today)
+    set++
+  }
+  return { set, needHours }
 }
 
 /* ── The learner CPD record ── */

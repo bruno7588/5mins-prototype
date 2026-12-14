@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { earnedCpdHours, getCourseRule, setCourseRule } from './courseValidity'
 import {
+  awardCpdOnAllCourses,
   cpdHoursFromDuration,
   cpdHoursLabel,
   cpdItems,
@@ -147,5 +148,29 @@ describe('learner CPD record', () => {
   it('knows when the tenant uses CPD', () => {
     expect(tenantUsesCpd({}, { providers: [], courses: [], records: [] })).toBe(false)
     expect(tenantUsesCpd({ a: { validityMonths: null, certificate: false, cpdHours: 1 } }, { providers: [], courses: [], records: [] })).toBe(true)
+  })
+})
+
+describe('award CPD on all courses', () => {
+  it('fills in hours from the duration, keeps set hours and counts courses with no duration', () => {
+    const rules = { 'Set Course': { validityMonths: null, certificate: false, cpdHours: 2 } }
+    setCourseRule('Set Course', { cpdHours: 2 }, '2026-01-01')
+    const result = awardCpdOnAllCourses(
+      [
+        { title: 'Set Course', durationMinutes: 20 },
+        { title: 'Ninety Minute Course', durationMinutes: 90 },
+        { title: 'No Duration Course', durationMinutes: null },
+        { title: 'Five Minute Course', durationMinutes: 5 },
+      ],
+      rules,
+      '2026-12-14',
+    )
+    expect(result).toEqual({ set: 1, needHours: 2 })
+    expect(getCourseRule('Set Course').cpdHours).toBe(2)
+    expect(getCourseRule('Ninety Minute Course').cpdHours).toBe(1.5)
+    expect(getCourseRule('No Duration Course').cpdHours ?? null).toBeNull()
+    // No back-fill: a completion before today earns nothing.
+    expect(earnedCpdHours('Ninety Minute Course', '2026-12-01')).toBeNull()
+    expect(earnedCpdHours('Ninety Minute Course', '2026-12-14')).toBe(1.5)
   })
 })
