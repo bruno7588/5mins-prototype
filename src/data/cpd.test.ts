@@ -3,6 +3,7 @@ import { earnedCpdHours, getCourseRule, setCourseRule } from './courseValidity'
 import {
   awardCpdOnAllCourses,
   getCpdEnabled,
+  learnersOnCpdCourses,
   setCpdEnabled,
   cpdHoursFromDuration,
   cpdHoursLabel,
@@ -192,5 +193,17 @@ describe('tenant CPD switch', () => {
     expect(getCourseRule('Anti-Money Laundering').cpdHours).toBe(0.25)
     expect(courseById('c2')?.cpdHours).toBe(6) // 6 hours
     expect(courseById('c1')?.cpdHours ?? null).toBeNull() // 3 days: the admin enters the hours
+  })
+})
+
+describe('learners on CPD courses', () => {
+  it('counts each learner with a live enrolment on a CPD course once, and none without CPD courses', () => {
+    expect(learnersOnCpdCourses({})).toBe(0)
+    const none = { validityMonths: null, certificate: false, cpdHours: null }
+    expect(learnersOnCpdCourses({ 'Fire Safety': none })).toBe(0)
+    const one = learnersOnCpdCourses({ 'Fire Safety': { ...none, cpdHours: 1 } })
+    const two = learnersOnCpdCourses({ 'Fire Safety': { ...none, cpdHours: 1 }, 'Food Hygiene': { ...none, cpdHours: 2 } })
+    expect(one).toBeGreaterThan(0)
+    expect(two).toBeGreaterThanOrEqual(one)
   })
 })

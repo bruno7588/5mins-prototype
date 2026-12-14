@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react'
+import { isActivelyEnrolled } from '@/data/enrolments'
+import { PEOPLE } from '@/data/people'
 import { earnedCpdHours, getAllCourseRules, setCourseRule, useCourseRules, type CourseCompletionRule } from '@/data/courseValidity'
 import {
   addMonthsClamped,
@@ -355,4 +357,15 @@ export function saveBlob(blob: Blob, fileName: string) {
   a.download = fileName
   a.click()
   URL.revokeObjectURL(url)
+}
+
+/** Learners with a live enrolment (not started, in progress or overdue) on a course
+    that awards CPD hours. If CPD is turned off, they do not earn hours when they
+    complete, so the CPD settings card warns with this count before the switch. */
+export function learnersOnCpdCourses(rules: Record<string, CourseCompletionRule> = getAllCourseRules()): number {
+  const courses = Object.entries(rules)
+    .filter(([, r]) => r.cpdHours != null)
+    .map(([title]) => title)
+  if (courses.length === 0) return 0
+  return PEOPLE.filter((p) => courses.some((c) => isActivelyEnrolled(p, c))).length
 }

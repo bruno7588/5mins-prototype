@@ -1,14 +1,14 @@
 /* Alert / Callout - Figma Library Alert 3658:32304, docs/design-system/alerts-toast.md
 
    Callout: neutral text (Text-secondary title and message), Text button.
-   Alert: every line in Text-warning on the warning tint, Filled Warning button. */
+   Alert: every line in Text-warning on the warning tint, Primary Warning button. */
 
 .alert {
   display: flex;
   align-items: center;
   border-radius: var(--radius-sm);
   padding: var(--space-sm) var(--space-m); /* 12px 16px */
-  gap: var(--space-s); /* 8px after an illustration, or with no icon */
+  gap: var(--space-s); /* 8px after a Callout illustration, or with no icon */
   width: 100%;
   box-sizing: border-box;
   position: relative;
@@ -19,8 +19,9 @@
   color: var(--text-primary);
 }
 
-/* 12px only when an icon is set (Library). */
-.alert--with-icon {
+/* 12px when an icon is set, or the Alert bell illustration (Library). */
+.alert--with-icon,
+.alert--with-illustration {
   gap: var(--space-sm);
 }
 
@@ -59,22 +60,23 @@
 }
 
 .alert--with-body > svg,
-.alert--with-body > .alert__bell {
+.alert--with-body > .alert__illustration {
   margin-top: 0.5px; /* centres the 20px icon on the 21px first line */
 }
 
-/* ── Icon ── */
-.alert__icon {
+/* ── Icon and illustration ── */
+.alert__icon,
+.alert__illustration {
   flex-shrink: 0;
 }
 
-.alert__bell {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.alert__illustration {
+  display: block;
+}
+
+/* The Callout pin with supporting text sits 2px down (Library illustration frame). */
+.alert--callout.alert--with-body > .alert__illustration {
+  margin-top: 2px;
 }
 
 /* ── Simple message ── */
@@ -95,12 +97,19 @@
   gap: var(--space-xs);
 }
 
+/* One-line Alert title: Paragraph M semibold. */
 .alert__title {
   margin: 0;
   font-size: var(--font-size-md);
-  font-weight: 600; /* Paragraph M semibold */
+  font-weight: 600;
   line-height: 1.5;
   color: inherit;
+}
+
+/* A title over supporting text is H5 (14 / 700); the supporting text is
+   Paragraph M regular on both types (Library). */
+.alert__body .alert__title {
+  font-weight: 700;
 }
 
 .alert--callout .alert__body .alert__message,
@@ -108,9 +117,8 @@
   color: var(--text-secondary);
 }
 
-/* Alert supporting text: Paragraph M medium (Library). */
 .alert--alert .alert__body .alert__message {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .alert__bullets {
@@ -127,17 +135,86 @@
   margin-top: var(--space-xs);
 }
 
-/* ── Action: the shared Text button ── */
+/* ── Collapsible Callout (Icon + Supporting text): the title row opens and closes
+   the text; the Library ArrowUp2 (16px) sits 12px after the title. ── */
+.alert__body--collapsible {
+  gap: 0;
+}
+
+.alert__headline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+
+.alert__headline .alert__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.alert__headline:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.alert__chevron {
+  flex-shrink: 0;
+  transition: transform 200ms ease-out;
+}
+
+.alert__headline[aria-expanded='false'] .alert__chevron {
+  transform: rotate(180deg);
+}
+
+/* Text 4px under the title; the action 8px under the text (Library). */
+.alert__collapse-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding-top: var(--space-xs);
+}
+
+.alert__collapse-body .alert__action {
+  margin-left: 0;
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert__chevron {
+    transition: none;
+  }
+}
+
+/* ── Action: the shared Button ── */
 .alert__action {
   flex-shrink: 0;
   white-space: nowrap;
+  align-self: center;
+  /* 24px from the text: the 8px row gap + 16px, or the 12px gap + 12px. */
+  margin-left: var(--space-m);
 }
 
-/* On the right: 12px row gap + 12px = 24px from the text. With supporting text it
-   centres on the alert while the icon stays on the first line. */
-.alert__action {
+.alert--with-icon > .alert__action,
+.alert--with-illustration > .alert__action {
   margin-left: var(--space-sm);
-  align-self: center;
+}
+
+/* A Callout with supporting text keeps the action on the title line (Library);
+   on the Alert it centres on the alert, the icon stays on the first line. */
+.alert--callout.alert--with-body > .alert__action {
+  align-self: flex-start;
 }
 
 /* Close (X) - used when onClose is provided */

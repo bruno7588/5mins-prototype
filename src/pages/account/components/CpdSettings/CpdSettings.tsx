@@ -8,10 +8,11 @@ import Dropdown from '@/components/Dropdown/Dropdown'
 import Toggle from '@/components/Toggle/Toggle'
 import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { formatDay, todayIso } from '@/data/externalTraining'
-import { getAllCourseRules } from '@/data/courseValidity'
+import { getAllCourseRules, useCourseRules } from '@/data/courseValidity'
 import {
   CPD_MONTHS,
   cpdYear,
+  learnersOnCpdCourses,
   monthName,
   setCpdEnabled,
   setCpdStartMonth,
@@ -42,6 +43,11 @@ function CpdSettings() {
   const month = useCpdStartMonth()
   const { toasts, show } = useToast()
   const current = cpdYear(todayIso(), month)
+  const rules = useCourseRules()
+  const learners = enabled ? learnersOnCpdCourses(rules) : 0
+  /* The banner keeps its last count while it closes, so it never reads "0 learners". */
+  const [shown, setShown] = useState(learners)
+  if (learners > 0 && learners !== shown) setShown(learners)
 
   /* On asks which courses award CPD (radio cards, then Cancel or Save); nothing
      changes until Save. Off saves at once (Bruno, 2026-12-14). */
@@ -80,6 +86,17 @@ function CpdSettings() {
           </div>
           <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Enable CPD hours" />
         </div>
+        {/* While on, warn before the off step: off saves at once, with no dialog
+            (Bruno, 2026-12-14). Hidden when no learner would lose hours. */}
+        <Collapse open={learners > 0} className="accpd-collapse">
+          <Alert
+            type="Alert"
+            illustration
+            title={`${shown} ${shown === 1 ? 'learner is' : 'learners are'} in progress on courses with CPD hours`}
+            message="If you turn off, they will not earn CPD hours when they complete. Hours already earned do not change."
+            className="accpd-warning"
+          />
+        </Collapse>
         {/* While CPD is off, the month is read-only (dropdown.md) and the current year
             Callout is hidden (Bruno, 2026-12-14). */}
         <div className="accpd-field">

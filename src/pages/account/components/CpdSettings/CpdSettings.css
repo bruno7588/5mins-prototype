@@ -89,7 +89,7 @@
   color: var(--text-disabled);
 }
 
-/* The current year Callout, hidden while CPD is off (Collapse). The wrapper takes
+/* The current year Callout and the off warning, hidden while CPD is off (Collapse). The wrapper takes
    the card width. While closed, the card gap still sits above it, so the card pulls
    it up by the same gap; the Callout carries that space as its own top margin. */
 .accpd-collapse {
@@ -97,7 +97,8 @@
   margin-top: calc(var(--space-m) * -1);
 }
 
-.accpd-collapse .accpd-current {
+.accpd-collapse .accpd-current,
+.accpd-collapse .accpd-warning {
   margin-top: var(--space-m);
 }
 

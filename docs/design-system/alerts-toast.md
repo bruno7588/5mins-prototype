@@ -25,7 +25,7 @@ Pick by persistence and placement:
 | Purpose | guidance / tips | warnings needing attention | action feedback | nonessential context |
 | Dismissal | persistent | persistent | auto (~5s) | on leave/blur |
 | Fill | translucent neutral | Warning-500 @ 12% tint | solid semantic colour | `--tooltip-background` |
-| Type scale | Regular 14 (title SemiBold 14) | SemiBold 14 one line; title SemiBold 14 + Regular 14 | **Bold 16** | Regular 14 |
+| Type scale | Regular 14 (title H5 Bold 14) | SemiBold 14 one line; title H5 Bold 14 + Regular 14 | **Bold 16** | Regular 14 |
 
 - Use **Callout** for tips, guidance, onboarding hints, feature announcements.
 - Use **Alert** for system warnings, expiring content, required actions.
@@ -38,7 +38,21 @@ Inline banners: one React component, `type="Callout"` or `type="Alert"`.
 
 **Code:** `import Alert from '@/components/Alert/Alert'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `3658:32304`. Both modes share identical structure.
-**Last verified:** 2026-09-29
+**Last verified:** 2026-12-14 (all 18 Library variants rebuilt and checked in code)
+
+### Quick pick (for agents)
+
+Pick the row, copy the props. Every row is one Library variant.
+
+| Need | Props |
+|---|---|
+| Neutral tip, one line | `message` (+ `icon` for the info glyph, or `illustration` for the pin) |
+| Neutral tip with a headline | `title` + `message` (or `bullets`) + `illustration` or nothing |
+| Long guidance the admin can fold away | `icon` + `title` + `message`: opens and closes from its title row, action under the text |
+| Tip with a feature illustration | `customIcon={<img ... className="alert__icon" />}` + `title` + `message` (never collapsible) |
+| Warning, one line | `type="Alert"` + `message` (+ `icon` for the warning glyph, or `illustration` for the bell) |
+| Warning with a headline | `type="Alert"` + `title` + `message` + `icon` or `illustration` |
+| Warning with a fix | `type="Alert"` + `icon` + `title` + `message` + `button` + `buttonLabel` + `onButtonClick` |
 
 ### Usage
 
@@ -58,16 +72,18 @@ Inline banners: one React component, `type="Callout"` or `type="Alert"`.
 - The admin must make a blocking decision → ConfirmModal ([doc](confirm-modal.md))
 
 **Do**
-- Use `<Alert type="Callout">`; for behaviour it lacks (e.g. a collapse chevron), compose from Alert's own `.alert` classes rather than copying its styling
+- Use `<Alert type="Callout">`
 - Use `title` + `bullets` for a list of consequences, only when the message genuinely needs a title + list structure
-- Use `icon` for the platform `InfoIcon`, or `customIcon` for an illustration; one or the other, never both
+- Use `icon` for the platform `InfoIcon`, `illustration` for the Library pin, or `customIcon` for a feature illustration; pick one
+- With `icon` + `title` + supporting text, the Callout is collapsible: the title row is a button (`aria-expanded`) with the Library `ArrowUp2` (16px), it starts open, and the action sits under the text. Use this for long guidance the admin reads once
 - Keep the button label short (1-2 words) and in Title Case
 
 **Don't**
 - Don't hand-roll a grey guidance box with its own colours; use the Callout
 - Don't use `supportingText`; it is not a prop in code
-- Don't use both `illustration` and `icon` together in Callout; pick one
-- Don't swap the action style: a Callout uses the Text button, an Alert the Filled Warning button
+- Don't use both `illustration` and `icon` together; `icon` wins
+- Don't add your own chevron or collapse; use `icon` + `title` + supporting text
+- Don't swap the action style: a Callout uses the Text button, an Alert the Primary Warning button
 
 **Canonical spec:** see [Shared spec](#shared-spec); background `var(--input-background)`, icon `--text-secondary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, Alert `3658:32304`.
 
@@ -87,11 +103,12 @@ Inline banners: one React component, `type="Callout"` or `type="Alert"`.
 
 **Do**
 - Use `<Alert type="Alert">`
-- Pass the warning triangle as `customIcon` (Iconsax `Danger`, `variant="Bold"`, `color="currentColor"`); the `icon` prop gives the InfoIcon instead
+- Use `icon` for the warning triangle (Iconsax `Danger` Bold, the Library default), or `illustration` for the Library bell
+- Show the count of people the change affects in the title, e.g. "266 learners are in progress on courses with CPD hours", and hide the Alert when the count is 0
 - Use `title` + `message` when the warning needs a headline and an explanation
 - `message` takes a node when part of it needs weight, e.g. a SemiBold course name in running text
 - Show one Alert at a time in a drawer or modal; when two apply, show the one the admin must fix first
-- Use `button` for the fix; it renders a Filled Warning button, label in Title Case
+- Use `button` for the fix; it renders a Primary Warning button, label in Title Case
 
 **Don't**
 - Don't pass `bullets`; the Alert type ignores them; use `title` + `message`
@@ -104,17 +121,18 @@ Inline banners: one React component, `type="Callout"` or `type="Alert"`.
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
 | Type | Callout / Alert | `type` | `'Callout'` (default) / `'Alert'` | same casing |
-| Illustration | false / true | `illustration` | `false` (default) / `true` | in code, Alert only: a bell before the text. For a Callout illustration, pass it as `customIcon` |
-| Icon | false / true | `icon` | `false` (default) / `true` | the platform `InfoIcon` (20px on Callout, 24px on Alert). For the Alert warning triangle, pass Iconsax `Danger` Bold as `customIcon`. Use icon *or* illustration, not both |
+| Illustration | false / true | `illustration` | `false` (default) / `true` | the Library bell on an Alert (12px to the text), the Library pin on a Callout (8px to the text). Assets: `src/assets/emoji/bell.svg`, `pin.svg`, `pin-tall.svg` (pin with supporting text, 2px down). A Callout can swap the pin for its own illustration through `customIcon` |
+| Icon | false / true | `icon` | `false` (default) / `true` | Callout: the platform `InfoIcon`. Alert: Iconsax `Danger` Bold (the Library warning glyph). 20px, 12px to the text. `customIcon` swaps the glyph. Icon wins over Illustration |
 | Button | false / true | `button` | `false` (default) / `true` | label from `buttonLabel`, handler `onButtonClick` |
 | Supporting text | false / true | n/a | `title` + `message` (both types) or `title` + `bullets` (Callout) | no 1:1 prop; these render the body. Alert gained Supporting text on 2026-11-11 |
 | Title | text | `title` | string | the title line of a Supporting text variant, and the Alert line |
 | Message | text | `message` | string | the single line of a Callout without Supporting text |
 | Body | text | `bullets` (Callout) or `message` | string[] / string | the body under the title in Supporting text variants |
 | Icon glyph | instance swap (default info) | `customIcon` | ReactNode | Callout icon slot; the default info glyph is `icon` |
-| Warning glyph | instance swap (default `Danger` Bold) | `customIcon` | ReactNode | Alert icon slot; Iconsax `Danger` Bold, `color="currentColor"` |
+| Warning glyph | instance swap (default `Danger` Bold) | `customIcon` | ReactNode | Alert icon slot; only needed for a glyph other than the default `Danger` Bold |
 
 - **Figma only:** `Supporting text` as a boolean (code has no `supportingText` prop).
+- **Behaviour in code only:** the Icon + Supporting text Callout opens and closes from its title row (Figma shows it open, with `ArrowUp2`; closed, the arrow turns down).
 - **Code only:** `buttonLabel` (set on the nested Buttons instance in Figma), `onButtonClick`, `onClose` (renders a 24px close × at row end), `className`.
 
 **Production:**
@@ -137,16 +155,17 @@ Supporting text: [ icon ] [ Title                          ]
 | Part | Spec |
 |---|---|
 | Container | radius `var(--radius-sm)` (12px); padding `var(--space-sm) var(--space-m)` (12px 16px) in every variant; no border |
-| Icon | 20px; centred on a one-line row, on the first line with supporting text; 12px (`--space-sm`) to the text. With an illustration or no icon the row gap is 8px (`--space-s`) |
-| Title | Paragraph M SemiBold (14 / 600); Callout `--text-secondary`, Alert `--text-warning` |
-| Supporting text | 14px, 4px (`--space-xs`) under the title; Callout Paragraph M Regular `--text-secondary`, Alert Paragraph M Medium `--text-warning`; bullets 21px indent, 4px apart |
+| Icon | 20px; centred on a one-line row, on the first line with supporting text; 12px (`--space-sm`) to the text, also after the Alert bell. With the Callout pin or no icon the row gap is 8px (`--space-s`) |
+| Collapse (Callout, Icon + Supporting text) | the title row is a button: title, then `ArrowUp2` 16px at the row end, 12px gap; the supporting text 4px under it; the action 8px under the text, left-aligned. Closed: only the title row shows, the arrow turns 180 degrees (200ms ease-out). Opens and closes with the shared `Collapse` |
+| Title | Over supporting text: H5 (14 / 700). The one-line Alert title: Paragraph M SemiBold (14 / 600). Callout `--text-secondary`, Alert `--text-warning` |
+| Supporting text | 14px, 4px (`--space-xs`) under the title; Paragraph M Regular; Callout `--text-secondary`, Alert `--text-warning`; bullets 21px indent, 4px apart |
 | One-line message | Callout: Paragraph M Regular, `--text-secondary`. Alert: Paragraph M SemiBold, `--text-warning` |
-| Action | Callout: shared `Button hierarchy="text"`; Alert: `Button hierarchy="primary" intent="warning"` (Medium). On the far right, 24px from the text; with supporting text it is centred on the alert (the icon stays on the first line) |
+| Action | Callout: shared `Button hierarchy="text"`; Alert: `Button hierarchy="primary" intent="warning"`. Always 24px from the text. One line: on the far right, centred. Callout with supporting text: on the right, on the title line. Alert with supporting text: on the right, centred on the alert. Collapsible Callout: under the text |
 | Close × (`onClose`) | 24px round button at the row end, `--text-secondary`, `--text-primary` on hover |
 
 ### States
 
-Alert and Callout are static; only the action and the close × are interactive. The action has the Text button states ([buttons.md](buttons.md)); the close × fills `--page-background-hover` on hover; both show the 2px `--focus-ring` ring on focus-visible.
+Alert and Callout are static, except the collapsible Callout: its title row opens and closes the text (`aria-expanded`, `aria-controls`). The action has the Button states ([buttons.md](buttons.md)); the close × fills `--page-background-hover` on hover; the title row, the action and the close × show the 2px `--focus-ring` ring on focus-visible only.
 
 ### Tokens
 
@@ -163,18 +182,17 @@ Alert and Callout are static; only the action and the close × are interactive. 
 
 - Callout text is `--text-secondary`. Alert text is `--text-warning` on its tint, which measures about 2.4:1 in light mode, under the 4.5:1 AA minimum; keep Alert copy short and paired with the warning glyph.
 - The warning glyph and the word in the title carry the meaning together; colour is never the only signal.
-- The close × is a button named "Dismiss". The bell emoji is decorative (`aria-hidden`).
+- The close × is a button named "Dismiss". The bell and pin illustrations are decorative (`alt=""`). The collapse arrow is decorative; the title row button carries the state through `aria-expanded`.
 
 ### Examples
 
 ```tsx
-import { Danger } from 'iconsax-react'
 import Alert from '@/components/Alert/Alert'
 
 // Callout: one line with the info icon
 <Alert icon message="Learners see this change the next time they open the course." />
 
-// Callout with a body and a text button under it
+// Collapsible Callout: icon + title + body, the text button under the text
 <Alert
   icon
   title="What happens:"
@@ -184,10 +202,21 @@ import Alert from '@/components/Alert/Alert'
   onButtonClick={openCourse}
 />
 
-// Alert: warning triangle, headline + explanation, text fix button
+// Callout with the Library pin, one line
+<Alert illustration message="Learners see this change the next time they open the course." />
+
+// Alert with the Library bell: a count of the people it affects
 <Alert
   type="Alert"
-  customIcon={<Danger size={24} variant="Bold" color="currentColor" />}
+  illustration
+  title="266 learners are in progress on courses with CPD hours"
+  message="If you turn off, they will not earn CPD hours when they complete. Hours already earned do not change."
+/>
+
+// Alert: warning triangle (icon), headline + explanation, Primary Warning fix button
+<Alert
+  type="Alert"
+  icon
   title="3 roles have no courses"
   message="Learners in these roles won't be assigned anything."
   button
