@@ -193,9 +193,9 @@ const seedCourses: ExternalCourse[] = [
   { id: 'c1', name: 'First Aid at Work', providerIds: ['p1', 'p2'], duration: { value: 3, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: false, cpdHours: 18 },
   { id: 'c2', name: 'Food Hygiene Level 2', providerIds: ['p4'], duration: { value: 6, unit: 'hours' }, retrainingMonths: 36, otherNames: [], archived: false, cpdHours: 6 },
   { id: 'c3', name: 'Fire Marshal', providerIds: ['p5'], duration: { value: 4, unit: 'hours' }, retrainingMonths: 12, otherNames: [], archived: false, cpdHours: 4 },
-  { id: 'c4', name: 'NEBOSH General Certificate', providerIds: ['p3'], duration: { value: 10, unit: 'days' }, retrainingMonths: null, otherNames: [], archived: false },
+  { id: 'c4', name: 'NEBOSH General Certificate', providerIds: ['p3'], duration: { value: 10, unit: 'days' }, retrainingMonths: null, otherNames: [], archived: false, cpdHours: 60 },
   { id: 'c5', name: 'Forklift Counterbalance', providerIds: ['p6'], duration: { value: 3, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: false },
-  { id: 'c6', name: 'Personal Licence Holder', providerIds: ['p4'], duration: { value: 1, unit: 'days' }, retrainingMonths: 120, otherNames: [], archived: false },
+  { id: 'c6', name: 'Personal Licence Holder', providerIds: ['p4'], duration: { value: 1, unit: 'days' }, retrainingMonths: 120, otherNames: [], archived: false, cpdHours: 6 },
   { id: 'c7', name: 'Allergen Awareness', providerIds: ['p7', 'p4'], duration: { value: 90, unit: 'minutes' }, retrainingMonths: 12, otherNames: [], archived: false },
   { id: 'c8', name: 'Emergency First Aid', providerIds: ['p2'], duration: { value: 1, unit: 'days' }, retrainingMonths: 36, otherNames: [], archived: true },
   // No training records: Delete shows the real delete dialog.
@@ -229,7 +229,7 @@ const seedRecords: ExternalRecord[] = [
   rec('r1', '1', 'c1', 'p1', '2023-10-20', 'Passed', null, 'first-aid-at-work-wallace.pdf'), // superseded by r2
   rec('r2', '1', 'c1', 'p2', '2026-10-14', 'Passed', 92, 'first-aid-renewal-wallace.pdf', 18),
   rec('r3', '1', 'c3', 'p5', '2025-12-01', 'Passed', 100, 'certificate.pdf', 4), // due soon (1 Dec 2026)
-  rec('r4', '1', 'c4', 'p3', '2024-06-30', 'Passed', 78, null), // no retraining, no certificate
+  rec('r4', '1', 'c4', 'p3', '2024-06-30', 'Passed', 78, null, 60), // no retraining, no certificate
   rec('r15', '1', 'c2', 'p4', '2023-09-12', 'Passed', 85, 'food-hygiene-wallace.pdf', 6), // overdue (12 Sep 2026)
   // Brenda (profile 2)
   rec('r5', '2', 'c2', 'p4', '2023-09-12', 'Passed', null, 'certificate.pdf', 6), // overdue
@@ -242,17 +242,17 @@ const seedRecords: ExternalRecord[] = [
   rec('r10', 'm1', 'c1', 'p1', '2023-08-30', 'Passed', null, 'certificate.pdf', 18), // overdue
   rec('r11', 'm3', 'c3', 'p5', '2025-11-28', 'Passed', null, 'certificate.pdf', 4), // due soon
   rec('r12', 'm5', 'c2', 'p4', '2025-05-14', 'Passed', null, 'certificate.pdf', 6),
-  rec('r13', 'm9', 'c6', 'p4', '2021-07-01'),
+  rec('r13', 'm9', 'c6', 'p4', '2021-07-01', 'Passed', null, 'certificate.pdf', 6),
   rec('r14', 'm11', 'c7', 'p4', '2025-10-30'), // overdue by a week
   // More of the team: overdue, Not Passed and upcoming, some without a certificate.
   rec('e1', 'm1', 'c3', 'p5', '2025-05-10', 'Passed', 100, 'fire-marshal-thompson.pdf', 4), // overdue
   rec('e2', 'm2', 'c2', 'p4', '2026-04-02', 'Not Passed', null, null),
-  rec('e3', 'm3', 'c4', 'p3', '2026-04-15', 'Passed', 92, 'nebosh-general-johnson.pdf'),
+  rec('e3', 'm3', 'c4', 'p3', '2026-04-15', 'Passed', 92, 'nebosh-general-johnson.pdf', 60),
   rec('e4', 'm4', 'c3', 'p5', '2025-09-22', 'Passed', 100, 'fire-marshal-williams.pdf', 4), // overdue
   rec('e5', 'm5', 'c1', 'p2', '2026-02-16', 'Not Passed', null, null),
   rec('e6', 'm6', 'c2', 'p4', '2026-04-12', 'Passed', 100, 'food-hygiene-brooks.pdf', 6),
   rec('e7', 'm7', 'c5', 'p6', '2026-04-08', 'Not Passed', null, null),
-  rec('e8', 'm8', 'c6', 'p4', '2026-04-18', 'Passed', 95, 'personal-licence-rivers.pdf'),
+  rec('e8', 'm8', 'c6', 'p4', '2026-04-18', 'Passed', 95, 'personal-licence-rivers.pdf', 6),
   rec('e9', 'm9', 'c7', 'p7', '2026-03-15', 'Passed', 88, 'allergen-awareness-chen.pdf'),
   rec('e10', 'm10', 'c7', 'p4', '2025-09-05', 'Passed', 100, 'allergen-awareness-reid.pdf'), // overdue
 ]

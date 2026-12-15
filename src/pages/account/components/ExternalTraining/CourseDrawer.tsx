@@ -4,7 +4,6 @@ import Alert from '@/components/Alert/Alert'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import Checkbox from '@/components/Checkbox/Checkbox'
-import Collapse from '@/components/Collapse/Collapse'
 import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
@@ -14,6 +13,7 @@ import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import {
   duplicateCourse,
   newId,
+  durationLabel,
   saveCourse,
   useExternalTraining,
   type DurationUnit,
@@ -51,17 +51,21 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   const [retrains, setRetrains] = useState(course ? course.retrainingMonths != null : false)
   const [months, setMonths] = useState(course?.retrainingMonths ?? 12)
   const [otherNames, setOtherNames] = useState<string[]>(course?.otherNames ?? [])
-  // DES-364 Award CPD. Hours fill in from a duration in hours or minutes and follow a
-  // duration change until the admin types in the field. Days: the admin enters them.
+  // DES-364 CPD hours, opt-in (Bruno, 2026-12-15). The "CPD hours" checkbox enables the
+  // field. Hours fill in from a duration in hours and follow a duration change until the
+  // admin types in the field. Minutes and days: the admin enters them (Bruno, 2026-12-15).
+  // Only a duration in hours fills in the CPD hours.
+  const fillCpd = (value: number, u: DurationUnit) => (u === 'hours' ? cpdHoursFromDuration(value, u) ?? 0 : 0)
   const cpdEnabled = useCpdEnabled()
   const savedCpd = course?.cpdHours ?? null
   const [awardCpd, setAwardCpd] = useState(savedCpd != null)
-  const [cpdHours, setCpdHours] = useState<number | null>(
-    savedCpd ?? (course ? cpdHoursFromDuration(course.duration.value, course.duration.unit) : null),
+  // Like Duration, the field never sits empty: no hours yet reads 0, with − disabled (Bruno, 2026-12-15).
+  const [cpdHours, setCpdHours] = useState<number>(
+    savedCpd ?? (course ? fillCpd(course.duration.value, course.duration.unit) : 0),
   )
   const [cpdTouched, setCpdTouched] = useState(savedCpd != null)
   const refillCpd = (value: number, u: DurationUnit) => {
-    if (!cpdTouched) setCpdHours(value > 0 ? cpdHoursFromDuration(value, u) : null)
+    if (!cpdTouched) setCpdHours(fillCpd(value, u))
   }
   const [submitted, setSubmitted] = useState(false)
 
@@ -82,11 +86,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
         : '',
     providers: providerIds.length ? '' : 'Add at least one provider',
     duration: duration > 0 ? '' : 'Add a duration',
-    cpd: !awardCpd || isValidCpdHours(cpdHours)
-      ? ''
-      : cpdHours == null
-        ? 'Enter the CPD hours for this course.'
-        : 'Enter a number that is more than 0.',
+    cpd: !awardCpd || isValidCpdHours(cpdHours) ? '' : 'Enter a number that is more than 0.',
   }
   const hasErrors = Object.values(errors).some(Boolean)
 
@@ -109,6 +109,17 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
 
   const s = <T,>(v: T) => (submitted ? v : undefined)
 
+  // Same duration helper as Course settings > Award CPD, on add and edit; only an error replaces it.
+  // The edit subtitle already says changes apply to new records only (Bruno, 2026-12-15).
+  const cpdHelper =
+    s(errors.cpd) ||
+    (unit !== 'hours'
+      ? cpdHours === 0 ? `The duration is in ${unit}. Enter the CPD hours.` : undefined
+      : duration > 0
+        ? `These hours come from the course duration (${durationLabel({ value: duration, unit })}). You can change them.`
+        : undefined) ||
+    undefined
+
   return (
     <>
       <SideDrawer
@@ -120,7 +131,12 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             ? `Changes apply to new records only. The ${recordCount} existing record${recordCount === 1 ? '' : 's'} keep their expiry dates.`
             : "Courses on the approved list can be recorded on people's profiles and in uploads."
         }
-        footer={<Button onClick={save}>{course ? 'Save Changes' : 'Save Course'}</Button>}
+        footer={
+          // Disabled until the required fields have a value: name, provider, duration (Bruno, 2026-12-15).
+          <Button disabled={!name.trim() || !providerIds.length || duration <= 0} onClick={save}>
+            {course ? 'Save Changes' : 'Save Course'}
+          </Button>
+        }
       >
         <div className="aet-form">
           <InputField
@@ -175,7 +191,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
 
           <div className="aet-field">
             <span className="aet-label">Duration</span>
-            <div className="aet-row">
+            <div className="aet-row aet-duration-row">
               <InputInteger
                 ariaLabel="Duration"
                 value={duration}
@@ -199,42 +215,33 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             </div>
           </div>
 
-          {/* Award CPD shows only while the tenant has CPD hours on. */}
+          {/* CPD hours show only while the tenant has CPD hours on. Unticked: the field is disabled at 0. */}
           {cpdEnabled && (
           <div className="aet-field">
             <label className="aet-check">
-              <Checkbox checked={awardCpd} onChange={() => setAwardCpd((on) => !on)} />
-              <span className="aet-check-label">Award CPD</span>
-            </label>
-            <Collapse open={awardCpd} className="aet-cpd-collapse">
-              <InputInteger
-                label="CPD hours"
-                value={cpdHours}
-                onChange={(v) => {
-                  setCpdHours(v)
-                  setCpdTouched(true)
+              <Checkbox
+                checked={awardCpd}
+                onChange={() => {
+                  if (!awardCpd && !cpdTouched) refillCpd(duration, unit)
+                  setAwardCpd(!awardCpd)
                 }}
-                onClear={() => {
-                  setCpdHours(null)
-                  setCpdTouched(true)
-                }}
-                min={CPD_MIN}
-                step={CPD_STEP}
-                unit="hours"
-                validation={s(errors.cpd) || (cpdHours != null && errors.cpd) ? 'error' : 'none'}
-                helperText={
-                  s(errors.cpd) ||
-                  (cpdHours != null && errors.cpd) ||
-                  (cpdHours == null && unit === 'days'
-                    ? 'The duration is in days. Enter the CPD hours.'
-                    : savedCpd != null
-                      ? 'A change applies to new records only.'
-                      : recordCount > 0
-                        ? 'Only records you add after you save earn CPD hours.'
-                        : undefined)
-                }
               />
-            </Collapse>
+              <span className="aet-check-label">CPD hours</span>
+            </label>
+            <InputInteger
+              ariaLabel="CPD hours"
+              value={awardCpd ? cpdHours : 0}
+              disabled={!awardCpd}
+              onChange={(v) => {
+                setCpdHours(v)
+                setCpdTouched(true)
+              }}
+              min={CPD_MIN}
+              step={CPD_STEP}
+              unit="hours"
+              validation={awardCpd && s(errors.cpd) ? 'error' : 'none'}
+              helperText={awardCpd ? cpdHelper : undefined}
+            />
           </div>
           )}
 
@@ -252,7 +259,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
                 }}
                 min={1}
                 max={240}
-                suffix="months"
+                unit="months"
                 disabled={!retrains}
               />
             </div>

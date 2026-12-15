@@ -175,7 +175,7 @@ function ExternalTraining() {
     },
     { key: 'duration', header: 'Duration', width: '0 0 112px', render: (c) => durationLabel(c.duration) },
     // DES-364: the hours a new Passed record earns.
-    { key: 'cpd', header: 'CPD hours', width: '0 0 112px', align: 'center', render: (c) => (c.cpdHours != null ? formatCpdHours(c.cpdHours) : <span className="tbl-novalue">No CPD</span>) },
+    { key: 'cpd', header: 'CPD hours', width: '0 0 112px', align: 'center', render: (c) => formatCpdHours(c.cpdHours ?? 0) }, // A course without CPD reads 0, not "No CPD" (Bruno, 2026-12-15).
     { key: 'retraining', header: 'Valid for', width: '0 0 200px', render: (c) => (c.retrainingMonths == null ? <span className="tbl-novalue">{retrainingLabel(null)}</span> : retrainingLabel(c.retrainingMonths)) },
     { key: 'records', header: recordsHeader('course'), width: '0 0 184px', align: 'center', render: (c) => courseRecords(c.id) },
     {

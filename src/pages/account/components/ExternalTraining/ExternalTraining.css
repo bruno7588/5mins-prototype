@@ -85,8 +85,14 @@
   align-items: center;
 }
 
+/* Approved course drawer: the duration field and its unit sit closer (Bruno, 2026-12-15). */
+.aet-duration-row {
+  gap: var(--space-sm);
+}
+
+/* Fits the longest option, "Minutes", with the padding and chevron (Bruno, 2026-12-15). */
 .aet-unit {
-  width: 160px;
+  width: 110px;
 }
 
 .aet-badges {
