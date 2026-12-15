@@ -83,9 +83,9 @@ Top to bottom, all centred:
 
 ### Illustrations
 
-The illustration slot swaps in one of 33 flat slate/blue-grey vector illustrations from the `Illustrations Empty state` set (node `9120:8372`; all 72×72 except Share at 120×72; the default `null` placeholder is a solid `#5e6780` square). Pick by context:
+The illustration slot swaps in one of 34 flat slate/blue-grey vector illustrations from the `Illustrations Empty state` set (node `9120:8372`; all 72×72 except Share at 120×72; the default `null` placeholder is a solid `#5e6780` square). Pick by context:
 
-Certificates `9120:8373` · Pie chart `9120:8385` · Empty box `9120:8397` · Search `9120:8404` · Share `9120:8413` · No bookmarks `9120:8416` · No automations `11635:3750` · Connect brain `9120:8425` · No likes `9120:8452` · Not following `9120:8468` · Cloud `9120:8483` · UFO `9120:8493` · Party `9120:8506` · Flashcards `9120:8528` · Custom Fields `11511:9958` · Computer screen `9120:8540` · Calendar `9120:8556` · Rocket `9120:8643` · Message `9120:8664` · Buble `9120:8671` · No results `9120:8715` · No activity `11637:3786` · No internet `9120:8719` · Skill level `9120:8733` · Add users `9120:8805` · No playlists `9120:8837` · Add `9565:9506` · Category `9878:20389` · Quiz `10254:8479` · Resources `11058:291` · Deactivated `11497:12646` · HRIS mapping `11765:570` · Programs `11887:19`
+Certificates `9120:8373` · Pie chart `9120:8385` · Empty box `9120:8397` · Search `9120:8404` · Share `9120:8413` · No bookmarks `9120:8416` · No automations `11635:3750` · Connect brain `9120:8425` · No likes `9120:8452` · Not following `9120:8468` · Cloud `9120:8483` · UFO `9120:8493` · Party `9120:8506` · Flashcards `9120:8528` · Custom Fields `11511:9958` · Computer screen `9120:8540` · Calendar `9120:8556` · Rocket `9120:8643` · Message `9120:8664` · Buble `9120:8671` · No results `9120:8715` · No activity `11637:3786` · No CPD `12955:4890` · No internet `9120:8719` · Skill level `9120:8733` · Add users `9120:8805` · No playlists `9120:8837` · Add `9565:9506` · Category `9878:20389` · Quiz `10254:8479` · Resources `11058:291` · Deactivated `11497:12646` · HRIS mapping `11765:570` · Programs `11887:19`
 
 Download the SVG from Figma per context when a page needs one; don't redraw them.
 

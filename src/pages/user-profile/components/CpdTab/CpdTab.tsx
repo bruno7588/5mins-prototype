@@ -6,7 +6,7 @@ import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import StatTile from '@/components/StatTile/StatTile'
 import Table, { type Column } from '@/components/Table/Table'
-import certificatesIllustration from '@/assets/empty-state-illustrations/certificates.svg'
+import noCpdIllustration from '@/assets/empty-state-illustrations/no-cpd.svg'
 import { useCourseRules } from '@/data/courseValidity'
 import { formatDay, todayIso, useExternalTraining } from '@/data/externalTraining'
 import {
@@ -103,7 +103,7 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
         </>
       ) : (
         <EmptyState
-          illustration={<img src={certificatesIllustration} alt="" width={72} height={72} />}
+          illustration={<img src={noCpdIllustration} alt="" width={72} height={72} />}
           title="No CPD hours earned"
           description="Courses and external training that award CPD hours show here after you pass them."
         />
