@@ -3,7 +3,7 @@ import { tokenOf, tokens } from './inspect'
 import { VARIANTS, type VariantTarget } from './variants'
 
 /* Style controls in the Edit panel (dev only): the component's variant props, then spacing,
-   gap, radius, fill and border, each a dropdown of design tokens. A pick previews on the
+   gap, radius, fill, colour and border, each a dropdown of design tokens. A pick previews on the
    page at once; nothing changes in the code until Send hands the exact
    values to Claude. Only what differs from the element as it is now counts as a pick. */
 
@@ -32,6 +32,9 @@ function families() {
     radius: bySize(names.filter((n) => /^--radius-/.test(n))),
     fill: names.filter((n) => /(background|fill)(-elevated)?$/.test(n) && !/^--(button|primary-button|badge)-/.test(n)),
     border: names.filter((n) => /^--border(-[a-z]+)?$/.test(n) && !/width|radius/.test(n)),
+    /* Text and icon colour: the text tokens, the decorative accents and the 500 step of
+       each palette (status icons use raw palette tokens, colors.md). */
+    color: names.filter((n) => /^--text-/.test(n) || /^--accent-/.test(n) || /^--(primary|secondary|success|warning|danger)-500$/.test(n)),
   }
 }
 
@@ -53,6 +56,7 @@ function fieldsFor(el: HTMLElement): Field[] {
   const isSpace = (n: string) => /^--space-/.test(n)
   const isRadius = (n: string) => /^--radius-/.test(n)
   const isFill = (n: string) => /(background|fill)(-elevated)?$/.test(n)
+  const isColor = (n: string) => /^--text-/.test(n) || /^--accent-/.test(n) || /^--(primary|secondary|success|warning|danger)-500$/.test(n)
   const isBorder = (n: string) => /^--border/.test(n) || /border$/.test(n)
   const pair = (a: string, b: string) => (a === b ? a : `${a} ${b}`)
   const same = (a: string, b: string) => (a === b ? tokenOf(el, a, isSpace) : null)
@@ -67,6 +71,8 @@ function fieldsFor(el: HTMLElement): Field[] {
   out.push(
     { prop: 'border-radius', label: 'Radius', options: f.radius, now: tokenOf(el, cs.borderTopLeftRadius, isRadius), raw: cs.borderTopLeftRadius, value: (t) => `var(${t})` },
     { prop: 'background-color', label: 'Fill', options: f.fill, now: tokenOf(el, cs.backgroundColor, isFill), raw: cs.backgroundColor, value: (t) => `var(${t})` },
+    // Text colour, and the colour of an icon drawn with currentColor.
+    { prop: 'color', label: 'Colour', options: f.color, now: tokenOf(el, cs.color, isColor), raw: cs.color, value: (t) => `var(${t})` },
     {
       // Without a border, a colour alone shows nothing, so the pick adds a 1px solid one.
       prop: hasBorder ? 'border-color' : 'border',
