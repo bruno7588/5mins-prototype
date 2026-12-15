@@ -63,7 +63,7 @@ Only the cards below have a shared component. Lesson list rows, Assessment rows,
 - Pass `onOpen` when the card opens something; only then does it get `role="button"`, Enter/Space, the hover fill and the cyan `--focus-ring` focus ring.
 - Leave `onOpen` off for a static preview with nothing to open yet.
 - Use New for recently added courses and Due date for a compliance deadline; both can show at once.
-- Keep the progress fill `--selected` (gold), switching to `--success-500` once the course is complete.
+- Keep the progress fill `--primary-button-background`, switching to `--success-500` once the course is complete.
 
 **Don't**
 - Don't drop the `prefers-reduced-motion` guard on the hover image zoom.
@@ -130,7 +130,7 @@ Only the cards below have a shared component. Lesson list rows, Assessment rows,
 **Don't**
 - Don't use it for the removable skill chip in pickers or tag editors; the tile and the chip are different cards.
 
-**Canonical spec:** width 170px; padding and gap `var(--space-m)` (16px); radius `var(--radius-sm)` (12px); `--cards-background`, hover `--cards-background-hover`; 32px skill illustration; name Poppins Bold 14px/1.5, 3 lines reserved; progress filled `--selected`, empty `--border`; pending label `--text-warning`. Figma: not recorded.
+**Canonical spec:** width 170px; padding and gap `var(--space-m)` (16px); radius `var(--radius-sm)` (12px); `--cards-background`, hover `--cards-background-hover`; 32px skill illustration; name Poppins Bold 14px/1.5, 3 lines reserved; progress filled `--primary-button-background`, empty `--border`; pending label `--text-warning`. Figma: not recorded.
 
 ### Mobile cards (MobileCourseCard, MobileCategoryCard, MobileProgramCourseCard)
 
@@ -498,7 +498,7 @@ A course or playlist, that is a group of lessons. One desktop card, 300px wide, 
 
 Anatomy, top to bottom:
 
-- **Image area** 300 x 140, top corners rounded 12px. A 2px `ProgressBar` sits flush at the bottom of the image with `tone="selected"`: course progress is gold; complete turns it green ([progress-bar.md](progress-bar.md)).
+- **Image area** 300 x 140, top corners rounded 12px. A 2px `ProgressBar` sits flush at the bottom of the image with `tone="selected"`: course progress fills `--primary-button-background`; complete turns it green ([progress-bar.md](progress-bar.md)).
 - **Body** 24px padding, 16px gap, column, bottom corners rounded 12px. Title Poppins Bold 16px `--text-primary`, clamped to 3 lines (height 72px). Below it a duration row, 8px gap: a 16px play-circle icon plus `17 lessons`, then a 16px clock icon plus `20 min`, both in Poppins Regular 14px `--text-secondary`.
 
 ```html
@@ -574,7 +574,7 @@ Use in the mobile app prototype. Source: the Mobile variants of `Card/Courses` i
 
 Same anatomy as desktop, scaled down. Container: **272px** wide (fixed; mobile course cards sit in horizontal scrollers), column, `--cards-background`, radius 12px.
 
-- **Image area** 272 x **120** (desktop 300 x 140), top corners rounded 12px, with the 2px 8-segment progress bar flush at the bottom (fill `--selected` gold, empty `--border`). `New` badge top-left at 10px inset (`--danger-400` fill, 4px/8px padding, radius 20px, Medium 12px/1.2 white `--neutral-0`; desktop now follows Badge `Type=New`). Due-date pill top-right at 10px inset: `--cards-background` fill, 6px/12px padding, radius 40px; text drops to Poppins **Regular 12px/1.2** `--text-warning` (desktop uses Medium 14px).
+- **Image area** 272 x **120** (desktop 300 x 140), top corners rounded 12px, with the 2px 8-segment progress bar flush at the bottom (fill `--primary-button-background`, empty `--border`). `New` badge top-left at 10px inset (`--danger-400` fill, 4px/8px padding, radius 20px, Medium 12px/1.2 white `--neutral-0`; desktop now follows Badge `Type=New`). Due-date pill top-right at 10px inset: `--cards-background` fill, 6px/12px padding, radius 40px; text drops to Poppins **Regular 12px/1.2** `--text-warning` (desktop uses Medium 14px).
 - **Body** **16px padding, 12px gap** (desktop 24px/16px). Title Poppins Bold **14px**/1.5 `--text-primary`, clamped to 2 lines (height 42px). Duration row 8px gap, items 4px icon gap: **14px** play-circle icon + `17 lessons`, 14px clock icon + `20 min`, Poppins Regular **12px/1.2** `--text-secondary`.
 
 ### Skill card
@@ -820,7 +820,7 @@ Shared values used by every card:
 - **Radius:** cards use 12px. Inner thumbnails use 8px.
 - **Card shadow (Shadow S, light mode only):** `box-shadow: var(--shadow-card);` (see `layout.md` for the shadow scale).
 - **Spacing tokens:** XS 4px, S 8px, SM 12px, M 16px, L 24px, ML 20px, XXL 40px.
-- **Progress:** lesson, skill and course progress `--selected` (gold); completed `--success-500`.
+- **Progress:** lesson, skill and course progress `--primary-button-background`; completed `--success-500`.
 
 ## Accessibility
 

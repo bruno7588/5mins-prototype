@@ -32,11 +32,12 @@
   background: color-mix(in srgb, var(--neutral-25) 50%, transparent);
 }
 
-/* Tone: the in-progress fill. Figma binds Selected for both tones (Library 2026-12-11). */
+/* Tone: the in-progress fill. Figma binds Primary-Button-background for both tones
+   (Library 2026-12-15): Primary-700 light, Primary-500 dark. */
 .ds-progress--primary .ds-progress__seg--filled,
 .ds-progress--selected .ds-progress__seg--filled,
 .ds-progress__seg--done {
-  background: var(--selected);
+  background: var(--primary-button-background);
 }
 
 /* Complete: every segment success green, whatever the tone. */

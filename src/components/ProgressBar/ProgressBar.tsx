@@ -8,8 +8,9 @@ export interface ProgressBarProps {
   /** Percent complete, 0 to 100. Clamped; the fill snaps to the nearest eighth.
       Figma: Progress=0% ... 100% (nearest step). */
   value: number
-  /** Fill colour while in progress. Both tones fill --selected (amber) since the
-      2026-12-11 Library update; the prop stays so call sites match Figma.
+  /** Fill colour while in progress. Both tones fill --primary-button-background
+      (Primary-700 light, Primary-500 dark) since the 2026-12-15 Library update; the
+      prop stays so call sites match Figma.
       Figma: Tone=Primary / Selected. */
   tone?: 'primary' | 'selected'
   /** What the bar sits on, which sets the empty-track colour (same rule as borders).
@@ -28,8 +29,8 @@ export interface ProgressBarProps {
       `value >= 100`; pass it when completion is a state (lesson completed, course
       passed) rather than a number. Figma: Progress=100%. */
   complete?: boolean
-  /** Course bar (mobile Course screen): percent of finished steps, drawn
-      --selected before the in-progress fill (also --selected now). Must be <= value. */
+  /** Course bar (mobile Course screen): percent of finished steps, drawn before the
+      in-progress fill in the same --primary-button-background. Must be <= value. */
   doneValue?: number
   /** Shows "NN%" beside the bar (Regular 14, --text-primary). Figma: Show value. */
   showValue?: boolean

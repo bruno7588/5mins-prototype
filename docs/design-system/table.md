@@ -248,7 +248,7 @@ Use the semantic token names, not raw hex. Cross-reference `colors.md`, `layout.
 | `--input-background-hover` | `#DFE1E6` | `#383D4C` | action-icon hover disc |
 | `--cards-background-hover` | `#EFF0F2` | `#383D4C` | row checkbox hover disc |
 | `--text-success` | `#11763D` | `#18A957` | success badge text |
-| `--selected` | `#EDA30D` | `#FFBB38` | progress bar fill |
+| `--primary-button-background` | `#008393` | `#00CEE6` | progress bar fill |
 | `--success-500` | `#18A957` | `#18A957` | progress bar fill at 100% |
 | `--focus-ring` | per colors.md | per colors.md | clickable row focus ring |
 | `--selected-row` / `--selected-row-hover` | Secondary-500 at 16% / 24% | same | selected row background and border |
