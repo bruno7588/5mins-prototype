@@ -53,7 +53,7 @@ type Status =
   | { kind: 'undone' }
   | { kind: 'error'; message: string }
 
-const PANEL_W = 380
+const PANEL_W = 420
 const PANEL_H = 200
 /** The prompt panel with the style controls open. */
 const STYLE_PANEL_H = 480
