@@ -5,9 +5,11 @@ import {
   getCpdEnabled,
   learnersOnCpdCourses,
   setCpdEnabled,
+  setCpdTarget,
   cpdHoursFromDuration,
   cpdHoursLabel,
   cpdItems,
+  cpdTargetFor,
   cpdTotal,
   cpdYear,
   formatCpdHours,
@@ -206,5 +208,23 @@ describe('learners on CPD courses', () => {
     const two = learnersOnCpdCourses({ 'Fire Safety': { ...none, cpdHours: 1 }, 'Food Hygiene': { ...none, cpdHours: 2 } })
     expect(one).toBeGreaterThan(0)
     expect(two).toBeGreaterThanOrEqual(one)
+  })
+})
+
+describe('CPD hours target', () => {
+  it('applies from the current CPD year; earlier years keep their target', () => {
+    const y2025 = cpdYear('2025-06-01', 1)
+    const y2026 = cpdYear('2026-06-01', 1)
+    const y2027 = cpdYear('2027-06-01', 1)
+    setCpdTarget(10, y2025)
+    setCpdTarget(20, y2026)
+    expect(cpdTargetFor(y2025)).toBe(10)
+    expect(cpdTargetFor(y2026)).toBe(20)
+    expect(cpdTargetFor(y2027)).toBe(20)
+    setCpdTarget(null, y2026)
+    expect(cpdTargetFor(y2025)).toBe(10)
+    expect(cpdTargetFor(y2026)).toBeNull()
+    setCpdTarget(0, y2026)
+    expect(cpdTargetFor(y2026)).toBeNull()
   })
 })

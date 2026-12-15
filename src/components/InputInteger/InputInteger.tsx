@@ -3,7 +3,8 @@ import { Add, Minus } from 'iconsax-react'
 import './InputInteger.css'
 
 interface InputIntegerProps {
-  label?: string
+  /** Text, or a node for a label with an inline aside such as "(optional)". */
+  label?: ReactNode
   /** null shows an empty field (no value yet); plus then starts at min. */
   value: number | null
   onChange: (value: number) => void
@@ -21,6 +22,8 @@ interface InputIntegerProps {
   unit?: string
   /** Called when the admin clears the field. Without it, a cleared field goes back to the value on blur. */
   onClear?: () => void
+  /** Shown while the field is empty (value null), in --text-disabled like the resting 0. */
+  placeholder?: string
 }
 
 /**
@@ -42,6 +45,7 @@ function InputInteger({
   suffix,
   unit,
   onClear,
+  placeholder,
 }: InputIntegerProps) {
   const id = useId()
   // A fractional step (DES-364 CPD hours, 0.25) accepts a decimal point and snaps the
@@ -127,8 +131,9 @@ function InputInteger({
             onChange={handleType}
             onBlur={handleBlur}
             disabled={disabled}
-            aria-label={ariaLabel ?? label}
-            style={suffix || unit ? { width: `${String(draft ?? value ?? '').length}ch`, minWidth: 0 } : undefined}
+            placeholder={placeholder}
+            aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
+            style={suffix || unit ? { width: `${String(draft ?? value ?? '').length || (placeholder ?? '').length}ch`, minWidth: 0 } : undefined}
           />
           {/* A word unit ("12 months") takes a space; a symbol ("80%") sits tight. */}
           {suffix && <span className={`input-integer__suffix${/^[a-z]/i.test(suffix) ? ' input-integer__suffix--word' : ''}`}>{suffix}</span>}

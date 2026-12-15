@@ -99,6 +99,20 @@
 
 /* Empty (unselected) trigger reads as a placeholder, so it takes the same
    --text-disabled token as an empty input. Filled switches to --text-primary. */
+/* fitOptions: every option label sits hidden in the same grid cell, so the trigger
+   takes the width of the longest one and keeps it whatever is selected. */
+.dropdown-trigger-text--fit {
+  display: grid;
+}
+
+.dropdown-trigger-text--fit > * {
+  grid-area: 1 / 1;
+}
+
+.dropdown-trigger-sizer {
+  visibility: hidden;
+}
+
 .dropdown-trigger-text--placeholder {
   color: var(--text-disabled);
 }

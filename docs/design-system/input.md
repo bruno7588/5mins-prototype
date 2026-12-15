@@ -298,13 +298,14 @@ The `InputInteger` component is the numeric stepper used for small whole-number 
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `label` | `string` | none | Label displayed above the field |
+| `label` | `ReactNode` | none | Label displayed above the field |
 | `value` | `number` | none | Controlled value (required) |
 | `onChange` | `(value: number) => void` | none | Fires on step and on typing (required) |
 | `min` | `number` | `0` | Lower bound; `−` disables at min, typed values clamp up on blur |
 | `max` | `number` | none | Upper bound; `+` disables at max, typed values clamp down live |
 | `step` | `number` | `1` | Increment for the − / + controls. A fractional step (DES-364 CPD hours: `0.25`) accepts a decimal point, shows a decimal keypad and snaps − / + to the step; whole steps strip "." as before |
 | `onClear` | `() => void` | none | Called when the field is emptied; with it, an empty field stays empty on blur (use with `value={null}`) |
+| `placeholder` | `string` | none | Shown while the field is empty (`value={null}`), in `--text-disabled` like the resting 0; e.g. `"0"` for an optional target |
 | `helperText` | `ReactNode` | none | Hint below the field (accepts rich content, e.g. an emphasised word) |
 | `validation` | `'none' \| 'error' \| 'success'` | `'none'` | Drives border + helper colour |
 | `disabled` | `boolean` | `false` | Mutes colours and blocks interaction |

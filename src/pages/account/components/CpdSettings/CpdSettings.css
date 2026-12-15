@@ -53,8 +53,16 @@
 }
 
 .accpd-month {
-  width: 100%;
-  max-width: 200px;
+  width: auto; /* the trigger fits the longest month (fitOptions) */
+  align-self: flex-start;
+}
+
+/* "(optional)" in the target label: Paragraph S regular, tertiary (Bruno, 2026-12-15). */
+.accpd-optional {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-tertiary);
 }
 
 .accpd-field {
@@ -81,6 +89,62 @@
 /* An illustration, not an icon: the Callout row gap is 8px (alerts-toast.md). */
 .alert--with-icon.accpd-current {
   gap: var(--space-s);
+}
+
+/* Current CPD year with a target (Figma 9109:22696): two columns on the Callout
+   surface, then a tertiary note 6px below. */
+.accpd-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xss);
+}
+
+.accpd-banner {
+  display: flex;
+  gap: var(--space-s);
+  padding: var(--space-sm) var(--space-m);
+  border-radius: var(--radius-sm);
+  background: var(--input-background);
+}
+
+.accpd-banner__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+
+.accpd-banner__icon {
+  flex-shrink: 0;
+}
+
+.accpd-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.accpd-banner__title,
+.accpd-banner__body,
+.accpd-banner-helper {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+.accpd-banner__title {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.accpd-banner__body {
+  color: var(--text-secondary);
+}
+
+.accpd-banner-helper {
+  color: var(--text-tertiary);
 }
 
 /* Read-only month (CPD off): the helper greys with the field, as a Dropdown helper

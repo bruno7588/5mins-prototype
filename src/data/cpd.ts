@@ -96,6 +96,47 @@ export function setCpdStartMonth(month: number) {
 }
 export const useCpdStartMonth = () => useSyncExternalStore(subscribe, getCpdStartMonth)
 
+/* ── Tenant setting: CPD hours target per learner (Bruno, 2026-12-15) ──
+   Optional. Each save starts from the current CPD year; earlier years keep the
+   target they had. A year takes the last entry that starts on or before it. */
+
+export interface CpdTargetEntry {
+  /** ISO day: the start of the CPD year the target applies from. */
+  from: string
+  /** Hours each learner should earn in a CPD year; null = no target. */
+  hours: number | null
+}
+
+let targets: CpdTargetEntry[] = []
+const targetListeners = new Set<() => void>()
+const subscribeTargets = (l: () => void) => {
+  targetListeners.add(l)
+  return () => {
+    targetListeners.delete(l)
+  }
+}
+const getTargets = () => targets
+
+/** The target for a CPD year, or null when the year has none. */
+export function cpdTargetFor(year: CpdYear, list: CpdTargetEntry[] = targets): number | null {
+  let hours: number | null = null
+  for (const t of list) if (t.from <= year.start) hours = t.hours
+  return hours
+}
+
+/** Saves the target for the current CPD year (and later years). Null or 0 = no target. */
+export function setCpdTarget(hours: number | null, year: CpdYear) {
+  const value = hours != null && hours > 0 ? hours : null
+  targets = [...targets.filter((t) => t.from < year.start), { from: year.start, hours: value }]
+  targetListeners.forEach((l) => l())
+}
+
+/** The target for a CPD year, re-rendering when it changes. */
+export function useCpdTarget(year: CpdYear): number | null {
+  const list = useSyncExternalStore(subscribeTargets, getTargets)
+  return cpdTargetFor(year, list)
+}
+
 /* ── Does the tenant use CPD? ── */
 
 /** True when any course or approved course awards CPD, or any hours are stored. */

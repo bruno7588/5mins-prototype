@@ -92,8 +92,10 @@
 
 /* The resting 0 reads like a placeholder (Figma 10145:10895): Text-disabled until
    a value is set. */
-.input-integer__value--zero {
+.input-integer__value--zero,
+.input-integer__value::placeholder {
   color: var(--text-disabled);
+  opacity: 1;
 }
 
 .input-integer__value:focus {

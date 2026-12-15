@@ -38,6 +38,9 @@ export interface DropdownProps {
   error?: string
   iconLeft?: ReactNode
   readOnly?: boolean
+  /** The trigger is as wide as its longest option, so it does not resize when the
+      value changes (e.g. a month picker sized to "September"). Set the field width to auto. */
+  fitOptions?: boolean
   size?: Size
   onChange?: (value: string) => void
   /** Options carry a checkbox and the menu stays open across picks. */
@@ -83,6 +86,7 @@ function Dropdown({
   error,
   iconLeft,
   readOnly = false,
+  fitOptions = false,
   size = 'md',
   onChange,
   multiple = false,
@@ -359,7 +363,7 @@ function Dropdown({
         {(iconLeft || (!multiple && !triggerText && selected?.icon)) && (
           <span className="dropdown-trigger-leading">{iconLeft ?? selected?.icon}</span>
         )}
-        <span id={valueId} className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}`}>{triggerLabel}{!multiple && !triggerText && selected?.suffix && <span className="dropdown-option__suffix"> {selected.suffix}</span>}</span>
+        <span id={valueId} className={`dropdown-trigger-text${showsPlaceholder ? ' dropdown-trigger-text--placeholder' : ''}${fitOptions ? ' dropdown-trigger-text--fit' : ''}`}>{fitOptions ? <span>{triggerLabel}</span> : triggerLabel}{!multiple && !triggerText && selected?.suffix && <span className="dropdown-option__suffix"> {selected.suffix}</span>}{fitOptions && options.map((o) => <span key={o.value} className="dropdown-trigger-sizer" aria-hidden="true">{o.label}</span>)}</span>
         {error && (
           <Danger size={size === 'sm' ? 16 : 20} color="var(--text-error)" variant="Bold" className="dropdown-error-icon" aria-hidden="true" />
         )}

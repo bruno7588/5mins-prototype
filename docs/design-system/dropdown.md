@@ -65,7 +65,7 @@ A closed field that opens a listbox so the user picks one value, or several, fro
 | Error message (text) | error copy | `error` | `string` | State=Error only |
 
 - **Figma only:** the separate `Disabled` axis (code uses `readOnly` alone). The set has **no size axis**: Small and Large are not in it and still need their own link.
-- **Code only:** `size` (`'sm'` / `'md'` default / `'lg'`), `options` (`value`, `label`, optional `description`, `disabled`, `icon`), `value`, `onChange`, `placeholder` (default "Select"), `multiple` with `values`, `onChangeValues`, `allLabel`, `summaryLabel`; `searchable` and `searchPlaceholder` (pins the listbox search item at the top of the menu, filters by label); `radio` (single-select rows carry the listbox radio item instead of the amber fill); `triggerText` (fixed trigger text that replaces the selection read-back); `className`, `menuClassName`, `menuAlign` `'start' | 'end'` (default `'start'`).
+- **Code only:** `size` (`'sm'` / `'md'` default / `'lg'`), `options` (`value`, `label`, optional `description`, `disabled`, `icon`), `value`, `onChange`, `placeholder` (default "Select"), `multiple` with `values`, `onChangeValues`, `allLabel`, `summaryLabel`; `searchable` and `searchPlaceholder` (pins the listbox search item at the top of the menu, filters by label); `radio` (single-select rows carry the listbox radio item instead of the amber fill); `triggerText` (fixed trigger text that replaces the selection read-back); `fitOptions` (the trigger is as wide as the longest option and keeps that width whatever is selected; give the field `width: auto`, e.g. the CPD year month picker); `className`, `menuClassName`, `menuAlign` `'start' | 'end'` (default `'start'`).
 
 **Production:**
 
