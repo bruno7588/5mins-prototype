@@ -27,7 +27,7 @@ Each type has its own block below. These rules apply to all of them:
 - **Field borders use `--border-elevated`.** `--border` is the quiet weight for the page ground and inside drawers and modals, and `--border-elevated` is one step stronger, used on cards and menus and for field chrome. Enabled, filled and success borders are `--border-elevated`.
 - **Disabled border follows the Figma set.** The Outlined field keeps `--border-elevated` when disabled (Figma `8974:24610`); the Radio, Integer, Chip and Dropdown sets drop back to the quieter `--border`.
 - **Two field fills, one rule.** `--input-background` is the default - any field, search, dropdown, or chip sitting on the page surface. Reach for `--input-background-elevated` only when the field sits on a card fill (`--cards-background`): in dark mode the default 16% tint lands within a point of the card and the field visually disappears, so the elevated token steps the tint up to 32%. Light mode already separates page and card, but the elevated token still steps up to 32% there (`tokens.css`), so the two are not interchangeable in either mode.
-- **Helper text is not one colour.** Outlined helper text is `--text-tertiary`; **Integer** helper text is `--text-secondary`. Error helper text is `--text-error` in both.
+- **Helper text is always `--text-tertiary`**, on Outlined and Integer fields (Bruno, 2026-12-15). Error helper text is `--text-error` in both.
 - Hexes in the token tables are dark-mode values; tokens resolve per mode (see `colors.md`).
 
 ---
@@ -160,8 +160,8 @@ When `validation="error"` or `"success"` is combined with `iconRight`, the valid
 | `var(--input-background-elevated)` | `rgba(69,76,94,0.32)` | same fill for a field on a card surface (light: #BFC2CC @32%) |
 | `var(--page-background-hover)` | `#2d313d` | circular hover fill behind an Integer − / + control |
 | `var(--text-primary)` | `#f9f9fa` | filled input value |
-| `var(--text-secondary)` | `#bfc2cc` | label; Integer helper text |
-| `var(--text-tertiary)` | `#9ea4b3` | Outlined helper text |
+| `var(--text-secondary)` | `#bfc2cc` | label |
+| `var(--text-tertiary)` | `#9ea4b3` | helper text (Outlined and Integer) |
 | `var(--text-disabled)` | `#656b7c` | placeholder; all text when disabled |
 | `var(--text-success)` | `#18a957` | success tick icon |
 

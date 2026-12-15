@@ -131,7 +131,7 @@
 
 .input-integer__helper {
   font-size: var(--font-size-md);
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   line-height: 1.5;
 }
 
