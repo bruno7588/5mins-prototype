@@ -44,6 +44,8 @@ let rules: Record<string, CourseCompletionRule> = {
   // Workspace banner demo (native): CPD hours on the "Continue learning" course.
   'My First Playlist as a Manager: Coaching Conversations, Feedback and the Difficult Calls': { validityMonths: null, certificate: false, ...cpd('2025-01-01', 0.25) },
   'Counteracting Financial Crimes and Corruption': { validityMonths: 12, certificate: true },
+  // Certificate demo (web and native): the sign-off course awards CPD, so its certificate shows CPD hours.
+  'Licensing (Scotland) Staff Training': { validityMonths: null, certificate: false, ...cpd('2025-01-01', 1) },
 }
 
 const listeners = new Set<() => void>()
