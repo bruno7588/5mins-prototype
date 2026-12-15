@@ -12,6 +12,8 @@ interface InputIntegerProps {
   max?: number
   step?: number
   helperText?: ReactNode
+  /** Sits after the field and its unit on the same row, e.g. a Save button. */
+  trailing?: ReactNode
   validation?: 'none' | 'error' | 'success'
   disabled?: boolean
   className?: string
@@ -38,6 +40,7 @@ function InputInteger({
   max,
   step = 1,
   helperText,
+  trailing,
   validation = 'none',
   disabled = false,
   className,
@@ -150,6 +153,7 @@ function InputInteger({
         </button>
       </div>
       {unit && <span className="input-integer__unit">{unit}</span>}
+      {trailing}
       </div>
       {helperText && (
         <span className={`input-integer__helper${validation === 'error' ? ' input-integer__helper--error' : ''}`}>

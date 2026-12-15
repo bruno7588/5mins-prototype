@@ -294,7 +294,7 @@ The `InputInteger` component is the numeric stepper used for small whole-number 
 | Error message (text) | "Error message" | `helperText` with `validation="error"` | `ReactNode` | |
 
 - **Figma only:** the `n/a` State value. The value text ("0" / "100") has no property because it differs by state. Figma draws the step icons at `20×20px`, matching code (see Anatomy).
-- **Code only:** `value`, `onChange`, `min` (default 0), `max`, `step` (default 1), `suffix`, `unit`, `className` (incl. `input-integer--inline`), `ariaLabel`.
+- **Code only:** `value`, `onChange`, `min` (default 0), `max`, `step` (default 1), `suffix`, `unit`, `trailing` (a node after the unit on the same row, e.g. a Save button), `className` (incl. `input-integer--inline`), `ariaLabel`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

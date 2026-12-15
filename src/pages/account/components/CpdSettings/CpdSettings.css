@@ -53,7 +53,7 @@
 }
 
 .accpd-month {
-  width: auto; /* the trigger fits the longest month (fitOptions) */
+  width: 160px; /* the same width as the target field (Bruno, 2026-12-15) */
   align-self: flex-start;
 }
 
@@ -91,6 +91,22 @@
   gap: var(--space-s);
 }
 
+/* The target field keeps one width (160px, Bruno 2026-12-15) whatever the number;
+   the value fills the space between − and +. */
+.accpd-target .input-integer__control {
+  width: 160px;
+}
+
+.accpd-target .input-integer__field,
+.accpd-target .input-integer__value {
+  flex: 1;
+}
+
+/* Save sits after "hours", a little further out than the unit. */
+.accpd-target .accpd-save {
+  margin-left: var(--space-s);
+}
+
 /* Current CPD year with a target (Figma 9109:22696): two columns on the Callout
    surface, then a tertiary note 6px below. */
 .accpd-banner-info {
@@ -105,6 +121,18 @@
   padding: var(--space-sm) var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--input-background);
+}
+
+/* Narrow card: the year and the target stack in two rows (Bruno, 2026-12-15). */
+.accpd-banner-info {
+  container-type: inline-size;
+}
+
+@container (max-width: 480px) {
+  .accpd-banner {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
 }
 
 .accpd-banner__item {
@@ -147,22 +175,24 @@
   color: var(--text-tertiary);
 }
 
-/* Read-only month (CPD off): the helper greys with the field, as a Dropdown helper
-   does (dropdown.md). */
-.accpd-helper--disabled {
-  color: var(--text-disabled);
-}
 
-/* The current year Callout and the off warning, hidden while CPD is off (Collapse). The wrapper takes
+/* The CPD settings and the off warning, each in a Collapse. The wrapper takes
    the card width. While closed, the card gap still sits above it, so the card pulls
-   it up by the same gap; the Callout carries that space as its own top margin. */
+   it up by the same gap; the content carries that space as its own top margin. */
 .accpd-collapse {
   width: 100%;
   margin-top: calc(var(--space-m) * -1);
 }
 
-.accpd-collapse .accpd-current,
 .accpd-collapse .accpd-warning {
+  margin-top: var(--space-m);
+}
+
+/* The month, the target and the current year, shown only while CPD is on. */
+.accpd-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
   margin-top: var(--space-m);
 }
 

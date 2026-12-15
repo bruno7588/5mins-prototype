@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Alert from '@/components/Alert/Alert'
 import Button from '@/components/Button/Button'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
@@ -52,8 +52,16 @@ function CpdSettings() {
   const current = cpdYear(todayIso(), month)
   const rules = useCourseRules()
   const target = useCpdTarget(current)
-  /* The target when the field took focus; undefined while it has no focus. */
-  const focusTarget = useRef<number | null | undefined>(undefined)
+  /* The typed target, saved only by Save (Bruno, 2026-12-15). 0 or empty = no target. */
+  const [draftTarget, setDraftTarget] = useState<number | null>(target)
+  useEffect(() => setDraftTarget(target), [target])
+  const draftValue = draftTarget != null && draftTarget > 0 ? draftTarget : null
+  const targetChanged = draftValue !== target
+  const saveTarget = () => {
+    if (!targetChanged) return
+    setCpdTarget(draftValue, current)
+    show('success', draftValue == null ? 'CPD hours target removed' : 'CPD hours target saved')
+  }
   const learners = enabled ? learnersOnCpdCourses(rules) : 0
   /* The banner keeps its last count while it closes, so it never reads "0 learners". */
   const [shown, setShown] = useState(learners)
@@ -107,92 +115,89 @@ function CpdSettings() {
             className="accpd-warning"
           />
         </Collapse>
-        {/* While CPD is off, the month is read-only (dropdown.md) and the current year
-            Callout is hidden (Bruno, 2026-12-14). */}
-        <div className="accpd-field">
-          <Dropdown
-            label="CPD year starts in"
-            options={CPD_MONTHS.map((m) => ({ value: String(m.value), label: m.label }))}
-            value={String(month)}
-            onChange={(v) => pickMonth(Number(v))}
-            readOnly={!enabled}
-            fitOptions
-            className="accpd-month"
-          />
-          {/* Below the field, not its helper: the text runs the card width, not the 200px field. */}
-          <p className={`accpd-helper${enabled ? '' : ' accpd-helper--disabled'}`}>
-            Each CPD year lasts 12 months. Learners see their CPD hours for each year in the CPD tab of My Learning.
-          </p>
-        </div>
-        {/* Optional target per learner. Saves at once, like the month; the toast shows
-            when the field loses focus, not at each step (Bruno, 2026-12-15). */}
-        <div
-          className="accpd-field"
-          onFocus={() => {
-            if (focusTarget.current === undefined) focusTarget.current = target
-          }}
-          onBlur={(e) => {
-            if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
-            const before = focusTarget.current
-            focusTarget.current = undefined
-            if (before === undefined || before === target) return
-            show('success', target == null ? 'CPD hours target removed' : 'CPD hours target saved')
-          }}
-        >
-          <InputInteger
-            label={
-              <>
-                CPD hours target <span className="accpd-optional">(optional)</span>
-              </>
-            }
-            value={target}
-            onChange={(v) => setCpdTarget(v, current)}
-            onClear={() => setCpdTarget(null, current)}
-            min={CPD_MIN}
-            step={CPD_STEP}
-            unit="hours"
-            placeholder="0"
-            helperText="Enter the CPD hours each learner should earn in a CPD year."
-            disabled={!enabled}
-            className="accpd-target"
-          />
-        </div>
+        {/* While CPD is off, the settings are hidden; turning it on expands them
+            (Bruno, 2026-12-15). The values stay saved while hidden. */}
         <Collapse open={enabled} className="accpd-collapse">
-          {/* With a target: the year and the target side by side, and a note on how a
-              change applies (Figma 9109:22696, Bruno 2026-12-15). Without one: the Callout. */}
-          {target != null ? (
-            <div className="accpd-current accpd-banner-info">
-              <div className="accpd-banner">
-                <div className="accpd-banner__item">
-                  <img src={spiralCalendar} width={20} height={20} alt="" className="accpd-banner__icon" />
-                  <div className="accpd-banner__text">
-                    <p className="accpd-banner__title">Current CPD year</p>
-                    <p className="accpd-banner__body">
-                      {formatDay(current.start)} to {formatDay(current.end)}
-                    </p>
-                  </div>
-                </div>
-                <div className="accpd-banner__item">
-                  <img src={getProgressIllustration('cpd')} width={20} height={20} alt="" className="accpd-banner__icon" />
-                  <div className="accpd-banner__text">
-                    <p className="accpd-banner__title">Target for each learner</p>
-                    <p className="accpd-banner__body">{cpdHoursLabel(target)}/year</p>
-                  </div>
-                </div>
-              </div>
-              <p className="accpd-banner-helper">
-                A change applies to the current CPD year. Earlier CPD years keep the target they had.
+          <div className="accpd-settings">
+            <div className="accpd-field">
+              <Dropdown
+                label="CPD year starts in"
+                options={CPD_MONTHS.map((m) => ({ value: String(m.value), label: m.label }))}
+                value={String(month)}
+                onChange={(v) => pickMonth(Number(v))}
+                className="accpd-month"
+              />
+              {/* Below the field, not its helper: the text runs the card width, not the 200px field. */}
+              <p className="accpd-helper">
+                Each CPD year lasts 12 months. Learners see their CPD hours for each year in the CPD tab of My Learning.
               </p>
             </div>
-          ) : (
-            <Alert
-              type="Callout"
-              customIcon={<img src={spiralCalendar} width={20} height={21} alt="" className="alert__icon" />}
-              title="Current CPD year"
-              message={`${formatDay(current.start)} to ${formatDay(current.end)}`}
-              className="accpd-current"
-            />
-          )}
+            {/* Optional target per learner. A typed number is not a finished choice, so
+                it saves only with Save, unlike the month (Bruno, 2026-12-15). */}
+            <div
+              className="accpd-field"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveTarget()
+              }}
+            >
+              <InputInteger
+                label={
+                  <>
+                    CPD hours target <span className="accpd-optional">(optional)</span>
+                  </>
+                }
+                value={draftTarget}
+                onChange={setDraftTarget}
+                onClear={() => setDraftTarget(null)}
+                min={CPD_MIN}
+                step={CPD_STEP}
+                unit="hours"
+                placeholder="0"
+                helperText="Enter the CPD hours each learner should earn in a CPD year."
+                trailing={
+                  <Button hierarchy="primary" disabled={!targetChanged} onClick={saveTarget} className="accpd-save">
+                    Save
+                  </Button>
+                }
+                className="accpd-target"
+              />
+            </div>
+            {/* With a target: the year and the target side by side, and a note on how a
+                change applies (Figma 9109:22696, Bruno 2026-12-15). Without one: the Callout. */}
+            {target != null ? (
+              <div className="accpd-current accpd-banner-info">
+                <div className="accpd-banner">
+                  <div className="accpd-banner__item">
+                    <img src={spiralCalendar} width={20} height={20} alt="" className="accpd-banner__icon" />
+                    <div className="accpd-banner__text">
+                      <p className="accpd-banner__title">Current CPD year</p>
+                      <p className="accpd-banner__body">
+                        {formatDay(current.start)} to {formatDay(current.end)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="accpd-banner__item">
+                    <img src={getProgressIllustration('cpd')} width={20} height={20} alt="" className="accpd-banner__icon" />
+                    <div className="accpd-banner__text">
+                      <p className="accpd-banner__title">Target for each learner</p>
+                      <p className="accpd-banner__body">{cpdHoursLabel(target)}/year</p>
+                    </div>
+                  </div>
+                </div>
+                <p className="accpd-banner-helper">
+                  A change applies to the current CPD year. Earlier CPD years keep the target they had.
+                </p>
+              </div>
+            ) : (
+              <Alert
+                type="Callout"
+                customIcon={<img src={spiralCalendar} width={20} height={21} alt="" className="alert__icon" />}
+                title="Current CPD year"
+                message={`${formatDay(current.start)} to ${formatDay(current.end)}`}
+                className="accpd-current"
+              />
+            )}
+          </div>
         </Collapse>
       </section>
       <ConfirmModal open={asking} onClose={() => setAsking(false)} ariaLabel="Turn on CPD hours">
