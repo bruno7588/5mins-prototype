@@ -22,11 +22,12 @@ import {
 /* ── Hours ── */
 
 export const CPD_STEP = 0.25
-export const CPD_MIN = 0.25
+export const CPD_MIN = 0
 
-/** A valid CPD hours value: 0.25 or more, in steps of 0.25. */
+/** A valid CPD hours value: any number more than 0 (0.31 is fine). The − / + buttons
+    still move in quarter hours (CPD_STEP); typed values are not snapped (Bruno, 2026-12-15). */
 export const isValidCpdHours = (n: number | null | undefined): n is number =>
-  n != null && Number.isFinite(n) && n >= CPD_MIN && Number.isInteger(n / CPD_STEP)
+  n != null && Number.isFinite(n) && n > CPD_MIN
 
 /** The filled-in CPD hours for a duration: the nearest quarter hour. Null when the
     duration is in days (the admin enters the hours) or rounds to 0. */

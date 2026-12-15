@@ -54,11 +54,12 @@ describe('hours format and validity', () => {
     expect(cpdHoursLabel(1.5)).toBe('1.5 CPD hours')
   })
 
-  it('accepts 0.25 or more, in steps of 0.25', () => {
+  it('accepts any number more than 0', () => {
     expect(isValidCpdHours(0.25)).toBe(true)
     expect(isValidCpdHours(1.5)).toBe(true)
+    expect(isValidCpdHours(0.31)).toBe(true)
     expect(isValidCpdHours(0)).toBe(false)
-    expect(isValidCpdHours(0.3)).toBe(false)
+    expect(isValidCpdHours(-1)).toBe(false)
     expect(isValidCpdHours(null)).toBe(false)
   })
 })

@@ -86,7 +86,7 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
       ? ''
       : cpdHours == null
         ? 'Enter the CPD hours for this course.'
-        : 'Enter a number of 0.25 or more, in steps of 0.25.',
+        : 'Enter a number that is more than 0.',
   }
   const hasErrors = Object.values(errors).some(Boolean)
 

@@ -156,8 +156,9 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
   const cpdHelper = cpdHours == null
     ? 'Enter the CPD hours for this course.'
     : cpdInvalid
-    ? 'Enter a number of 0.25 or more, in steps of 0.25.'
-    : durationMinutes && (savedCpdHours != null || cpdHours === filledCpd)
+    ? 'Enter a number that is more than 0.'
+    // The duration helper stays while the admin edits the hours; only an error replaces it (Bruno, 2026-12-15).
+    : durationMinutes
       ? `These hours come from the course duration (${durationText(durationMinutes)}), to the nearest quarter hour. You can change them.`
       : null
 
