@@ -18,20 +18,42 @@ const MAX = 40;
 const out = {
   noAutoLayout: [], spacers: [], defaultNames: [], unboundGap: [], unboundPadding: [], unboundRadius: [],
   rawFills: [], rawStrokes: [], unstyledText: [], nonPoppins: [], localNonProposed: [], handDrawnControls: [],
-  badScreenNames: [], badScreenWidth: [], duplicateScreens: [], counts: { frames: 0, autoLayout: 0, instances: 0, texts: 0 },
+  badScreenNames: [], badScreenWidth: [], duplicateScreens: [], controlLabelSize: [], chipInForm: [], counts: { frames: 0, autoLayout: 0, instances: 0, texts: 0 },
 };
 const push = (list, v) => { if (list.length < MAX) list.push(v); };
 const label = n => `${n.name} (${n.id})`;
 
-async function walk(n) {
+// The Library component a node instantiates (set name, or component name).
+async function compName(n) {
+  const mc = await n.getMainComponentAsync();
+  return mc ? (mc.parent && mc.parent.type === 'COMPONENT_SET' ? mc.parent.name : mc.name) : '';
+}
+// Slots inside an instance (drawer Form, modal Content) hold layers you built: audit them.
+// Only the slots whose nearest instance ancestor is this instance, so nested ones are not walked twice.
+function ownSlots(inst) {
+  return inst.findAll(x => {
+    if (x.type !== 'SLOT') return false;
+    let q = x.parent; while (q && q.type !== 'INSTANCE') q = q.parent;
+    return q && q.id === inst.id;
+  });
+}
+
+async function walk(n, inForm = false) {
   if (n.type === 'INSTANCE') {
     out.counts.instances++;
     const mc = await n.getMainComponentAsync();
-    if (mc && !mc.remote) {
-      const name = mc.parent && mc.parent.type === 'COMPONENT_SET' ? mc.parent.name : mc.name;
-      if (!/\(proposed\)/.test(name)) push(out.localNonProposed, `${label(n)} -> ${name}`);
+    const name = await compName(n);
+    if (mc && !mc.remote && !/\(proposed\)/.test(name)) push(out.localNonProposed, `${label(n)} -> ${name}`);
+    // Picks a person removes from a set are Badges (Icon right), never Chips (badges.md, "Badge ✕ or Chip ✕?").
+    if (inForm && /^chips?$/i.test(name.trim())) push(out.chipInForm, `${label(n)} -> use Library Badge, Icon right=true`);
+    for (const sl of ownSlots(n)) for (const c of sl.children) await walk(c, inForm || /form|content|body/i.test(sl.name));
+    return; // never audit instance internals other than slots
+  }
+  // A text beside a Radio or Checkbox instance is its label: Paragraph M regular (14), as the code renders it.
+  if (n.type === 'TEXT' && n.parent && 'children' in n.parent && n.fontSize !== 14) {
+    for (const sib of n.parent.children) {
+      if (sib.type === 'INSTANCE' && /radio|checkbox/i.test(await compName(sib) + ' ' + sib.name)) { push(out.controlLabelSize, `${label(n)} "${n.characters.slice(0, 30)}" ${String(n.fontSize)}px`); break; }
     }
-    return; // never audit instance internals
   }
   if (n.type !== 'TEXT' && n.type !== 'SECTION' && CONTROL_NAME.test(n.name)) push(out.handDrawnControls, `${label(n)} ${n.type}`);
   const bv = n.boundVariables || {};
@@ -61,7 +83,7 @@ async function walk(n) {
     if (!n.textStyleId || n.textStyleId === figma.mixed) push(out.unstyledText, `${label(n)} "${n.characters.slice(0, 30)}"`);
     if (n.fontName !== figma.mixed && n.fontName.family !== 'Poppins') push(out.nonPoppins, `${label(n)} ${n.fontName.family}`);
   }
-  if ('children' in n) for (const c of n.children) await walk(c);
+  if ('children' in n) for (const c of n.children) await walk(c, inForm);
 }
 
 // Screens: 1536-ish frames directly in the section (or a nested section).

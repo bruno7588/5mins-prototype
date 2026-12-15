@@ -197,7 +197,8 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
 2. Inspect the target section first (read-only): existing rows, callouts, screens, proposed components. Reuse what is there; never modify a pre-existing frame you were not asked to change, duplicate it instead.
 3. List every state the prototype can reach for this flow, including the edge cases in section 2, "Every state, plus edge cases". Plan one screen per state, then map every component to the Library (section 4) before writing.
 4. Build top-down in retry-safe calls (one screen, or one row of small changes, per call). Clone an existing screen with `frame.clone()` and retext it rather than rebuilding, when a similar screen exists; it keeps every instance linked.
-5. Run the audit (section 9) on the section. Fix every finding in frames you built.
+   - **A clone copies its mistakes (Bruno, 2026-12-15).** An existing frame is not proof of the design system: an older session can have built it wrong. Before you clone a frame or a group (for example the Valid for radio group), check it against the code that renders it. Each control must be the Library component of the React component (`<Badge onDismiss>` is a Badge with `Icon right=true`, never a Chip). Each text must use the style of the code's font size (`--font-size-md` is `Paragraph M regular (14)`). Fix the source in the clone. Do not copy the error to new screens.
+5. Run the audit (section 9) on the section. Fix every finding, in the frames you built **and** in every frame you cloned from. Do not report before the audit is clean. A screenshot does not replace the audit: a 16px label and a Chip look correct at screenshot scale.
 6. Screenshot each new screen once and compare with the prototype.
 7. Report: section link, one line per screen with node id, proposed components, audit result, edge cases covered, states named as gaps, anything left unverified.
 
@@ -212,6 +213,9 @@ Run `audit.js` from this folder with `use_figma`, replacing `SECTION_ID`. It wal
 - local component instances that are not `(proposed)`
 - hand-drawn controls: any non-instance layer named like a DS control (Radio, Checkbox, Toggle, Button, Input, Badge, Tooltip, Tabs, ...); replace each with the Library instance
 - screens whose name does not match `<Flow> · NN · <state>`, or not 1536 wide
+- slot content inside instances (a drawer `Form`, a modal `Content`): the audit walks it, because those layers are built by hand
+- `controlLabelSize`: a Radio or Checkbox label that is not 14px (`Paragraph M regular (14)`)
+- `chipInForm`: a Library Chip inside a form slot. A value that a person removes from a set is a Badge with `Icon right=true` (badges.md)
 - screens identical to the one before in the same row (same visible layers and same text), the "row of identical base pages" failure
 
 A clean audit has every list empty except intentional raw colours (section 5). Report anything left and why.
