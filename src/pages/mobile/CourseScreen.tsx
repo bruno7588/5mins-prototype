@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
-import { courseCpdLine, courseCpdText } from '@/data/cpd'
+import { courseCpdLine, cpdCardLabel } from '@/data/cpd'
 import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle } from 'iconsax-react'
 import { MobileStatusBar } from '@/components/mobile/TopNav/TopNav'
 import MobileLessonCard from '@/components/mobile/LessonCard/LessonCard'
@@ -113,7 +113,7 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
             {cpdLine && (
               <span className="m-course__helperitem">
                 <img src={getProgressIllustration('cpd')} alt="" width={16} height={16} />
-                {courseCpdText(cpdLine)}
+                {cpdCardLabel(cpdLine.hours)}
               </span>
             )}
           </div>

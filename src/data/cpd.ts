@@ -44,6 +44,9 @@ export const formatCpdHours = (n: number) => String(Number(n.toFixed(2)))
 /** "1 CPD hour" / "1.5 CPD hours". */
 export const cpdHoursLabel = (n: number) => `${formatCpdHours(n)} CPD hour${n === 1 ? '' : 's'}`
 
+/** "0.25 CPD": the short label on course cards, without "hours" (Bruno, 2026-12-15). */
+export const cpdCardLabel = (n: number) => `${formatCpdHours(n)} CPD`
+
 /* ── CPD year ── */
 
 const MONTHS = [
@@ -260,11 +263,10 @@ export const DEMO_COMPLETION_DATE = '2026-03-02'
 export type CourseCpdLine =
   | { kind: 'earn'; hours: number }
   | { kind: 'earned'; hours: number }
-  | { kind: 'pass' }
 
 /** The course page CPD line, only while Award CPD is on. Not complete: "1.5 CPD
-    hours". Passed: the stored hours, "1.5 CPD hours earned". Below the pass score:
-    "Pass the course to earn CPD hours". A pass before CPD was on shows nothing. */
+    hours". Passed: the stored hours, also "1.5 CPD hours". Below the pass score: the
+    hours the course awards now. A pass before CPD was on shows nothing. */
 export function courseCpdLine(
   rule: CourseCompletionRule,
   course: string,
@@ -276,15 +278,11 @@ export function courseCpdLine(
     return hours != null ? { kind: 'earned', hours } : null
   }
   if (rule.cpdHours == null) return null
-  return status === 'failed' ? { kind: 'pass' } : { kind: 'earn', hours: rule.cpdHours }
+  return { kind: 'earn', hours: rule.cpdHours }
 }
 
-export const courseCpdText = (line: CourseCpdLine) =>
-  line.kind === 'earn'
-    ? cpdHoursLabel(line.hours)
-    : line.kind === 'earned'
-      ? `${cpdHoursLabel(line.hours)} earned`
-      : 'Pass the course to earn CPD hours'
+// One CPD line, no "earned" or "pass to earn" states (Bruno, 2026-12-15, "keep things simple").
+export const courseCpdText = (line: CourseCpdLine) => cpdHoursLabel(line.hours)
 
 /* ── CPD record PDF (DES-364 phase 8) ──
    The final layout waits on Figma (PRD blocker 3). This stand-in is a real one-page

@@ -133,7 +133,7 @@ function MyLearningScreen({
       )}
 
       {tab === 'external-training' && <ExternalTrainingScreen onOpenRecord={onOpenRecord} />}
-      {tab === 'cpd' && <CpdScreen onToast={(m) => onToast?.(m)} />}
+      {tab === 'cpd' && <CpdScreen onToast={(m) => onToast?.(m)} onInfo={onInfo} />}
     </div>
   )
 }

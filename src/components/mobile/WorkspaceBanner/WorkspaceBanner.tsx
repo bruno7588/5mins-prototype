@@ -6,7 +6,7 @@ import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
 import CourseIcon from '@/components/icons/CourseIcon'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
-import { cpdHoursLabel } from '@/data/cpd'
+import { cpdCardLabel } from '@/data/cpd'
 import { rgba, useThumbnailAccents } from '@/hooks/thumbnailAccents'
 import { featuredPrograms, minutesLeft } from '@/pages/programs/featuredPrograms'
 import type { WorkspaceCourse, WorkspaceProgram } from '@/pages/workspace/mockItems'
@@ -233,7 +233,7 @@ function CourseSlide({ course }: { course: WorkspaceCourse }) {
           {cpdHours != null && (
             <span className="m-wsb__metaitem">
               <Timer1 size={16} color={META_ICON} variant="Linear" />
-              <span>{cpdHoursLabel(cpdHours)}</span>
+              <span>{cpdCardLabel(cpdHours)}</span>
             </span>
           )}
         </div>

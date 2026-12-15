@@ -21,12 +21,49 @@
   color: var(--text-secondary);
 }
 
+.m-cpdrec__text--dates {
+  color: var(--text-tertiary);
+}
+
+/* The screen fills the scroll area, so the footer sits at the bottom even when the
+   list is short. */
+.m-cpdrec {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.m-cpdrec__footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: var(--space-m);
+  background: var(--page-background);
+}
+
 .m-cpdrec__download {
   width: 100%;
-  margin-top: var(--space-s);
 }
 
 /* A record line, not a link: no pointer. */
 .m-cpdrec__card {
   cursor: default;
+}
+
+/* Type and completion date stay on one line; CPD hours wraps to the next row when
+   it does not fit (Bruno, 2026-12-15). */
+.m-cpdrec__card .m-xt-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* The info icon lines up with the value (the tile's last line), not the tile's top. */
+.m-cpdrec__summary .ds-stat {
+  width: 100%;
+}
+
+.m-cpdrec__info {
+  align-self: flex-end;
+  margin-left: auto;
+  margin-bottom: 3px; /* half of the 30px value line minus the 24px icon */
 }

@@ -3,7 +3,7 @@ import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
-import { cpdHoursLabel } from '@/data/cpd'
+import { cpdCardLabel } from '@/data/cpd'
 import type { CourseStatus, ProgramCourse } from '@/pages/workspace/mockItems'
 import './ProgramCourseCard.css'
 
@@ -100,7 +100,7 @@ function MobileProgramCourseCard({ course, startMarker = false, onClick }: Mobil
                 {cpdHours != null && (
                   <span className="m-pcourse__metaitem">
                     <Timer1 size={14} color={metaColor} variant="Linear" />
-                    <span>{cpdHoursLabel(cpdHours)}</span>
+                    <span>{cpdCardLabel(cpdHours)}</span>
                   </span>
                 )}
               </div>

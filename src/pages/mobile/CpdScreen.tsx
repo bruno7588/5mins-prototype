@@ -4,6 +4,8 @@ import { ImportCurve, Medal } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import Chip from '@/components/Chip/Chip'
 import EmptyState from '@/components/EmptyState/EmptyState'
+import InfoIcon from '@/components/icons/InfoIcon'
+import type { ProgressStat } from '@/pages/my-progress/myProgressData'
 import StatTile from '@/components/StatTile/StatTile'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import noCpdIllustration from '@/assets/empty-state-illustrations/no-cpd.svg'
@@ -23,7 +25,9 @@ const completions = COURSES.filter((c) => c.status === 'Completed').map((c) => (
   completionDate: c.completionDate,
 }))
 
-function CpdScreen({ onToast }: { onToast: (message: string) => void }) {
+/* The "what counts" line sits behind the tile's info icon, in the same bottom sheet as
+   the Engagement tiles (Bruno, 2026-12-15). */
+function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; onInfo?: (stat: ProgressStat) => void }) {
   const reduce = useReducedMotion()
   const [offset, setOffset] = useState<0 | -1>(0)
   const { year, items, total } = useCpdRecord(SIGNED_IN_LEARNER_ID, completions, offset)
@@ -58,20 +62,23 @@ function CpdScreen({ onToast }: { onToast: (message: string) => void }) {
               icon={<Medal color="var(--primary-500)" variant="Linear" />}
               label="CPD hours"
               value={formatCpdHours(total)}
+              /* The info icon sits at the far right, centred on the value line (Bruno, 2026-12-15). */
+              trailing={
+                <button
+                  type="button"
+                  className="mp-stat__info m-cpdrec__info"
+                  aria-label="About CPD hours"
+                  onClick={() =>
+                    onInfo?.({ key: 'cpd', label: 'CPD hours', value: formatCpdHours(total), info: { lines: [CPD_WHAT_COUNTS] } })
+                  }
+                >
+                  <InfoIcon size={24} color="var(--text-secondary)" />
+                </button>
+              }
             />
-            <p className="m-cpdrec__text">
+            <p className="m-cpdrec__text m-cpdrec__text--dates">
               {formatDay(year.start)} to {formatDay(year.end)}
             </p>
-            <p className="m-cpdrec__text">{CPD_WHAT_COUNTS}</p>
-            <Button
-              hierarchy="secondary"
-              className="m-cpdrec__download"
-              icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
-              loading={download.isBusy('cpd')}
-              onClick={() => download.start('cpd', 'CPD record downloaded', save)}
-            >
-              Download CPD Record
-            </Button>
           </div>
           <ul className="m-xt-list">
             {items.map((i) => (
@@ -98,6 +105,18 @@ function CpdScreen({ onToast }: { onToast: (message: string) => void }) {
               </li>
             ))}
           </ul>
+          {/* Pinned to the bottom of the screen, above the menu (Bruno, 2026-12-15). */}
+          <div className="m-cpdrec__footer">
+            <Button
+              hierarchy="secondary"
+              className="m-cpdrec__download"
+              icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
+              loading={download.isBusy('cpd')}
+              onClick={() => download.start('cpd', 'CPD record downloaded', save)}
+            >
+              Download CPD Record
+            </Button>
+          </div>
         </>
       ) : (
         <EmptyState
