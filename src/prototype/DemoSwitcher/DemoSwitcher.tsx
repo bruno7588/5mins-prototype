@@ -76,6 +76,33 @@ function DemoSwitcher() {
     }
   }, [menuOpen])
 
+  const toggleComments = useCallback(() => {
+    setOpenMenu(null)
+    if (!commenting && inspecting) window.dispatchEvent(new Event(TOGGLE_INSPECT))
+    setCommenting((c) => !c)
+  }, [commenting, inspecting])
+
+  /* Shortcuts: C toggles Comment, E toggles Edit (local only, like its button). Never while
+     typing, and never with a modifier, so browser and app shortcuts keep working. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      const t = e.target as HTMLElement | null
+      if (t?.isContentEditable || t?.closest?.('input, textarea, select')) return
+      const key = e.key.toLowerCase()
+      if (key === 'c') {
+        e.preventDefault()
+        toggleComments()
+      } else if (key === 'e' && import.meta.env.DEV) {
+        e.preventDefault()
+        setOpenMenu(null)
+        window.dispatchEvent(new Event(TOGGLE_INSPECT))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggleComments])
+
   // Mirror Inspect's state, however it was toggled (this button, Alt+I or Esc).
   useEffect(() => {
     if (!import.meta.env.DEV) return
@@ -146,13 +173,10 @@ function DemoSwitcher() {
           type="button"
           className={`demosw-seg${commenting ? ' demosw-seg--active' : ''}`}
           aria-label={openCount ? `Comment (${openCount} open)` : 'Comment'}
-          data-tip={commenting ? 'Commenting · Esc to exit' : 'Add a comment'}
+          data-tip={commenting ? 'Commenting · Esc to exit' : 'Add a comment (C)'}
+          aria-keyshortcuts="C"
           aria-pressed={commenting}
-          onClick={() => {
-            setOpenMenu(null)
-            if (!commenting && inspecting) window.dispatchEvent(new Event(TOGGLE_INSPECT))
-            setCommenting((c) => !c)
-          }}
+          onClick={toggleComments}
         >
           <MessageAdd1 size={20} color="currentColor" variant="Linear" />
           {openCount > 0 && <span className="demosw-badge" aria-hidden="true">{openCount}</span>}
@@ -190,8 +214,9 @@ function DemoSwitcher() {
           <button
             type="button"
             className={`demosw-seg${inspecting ? ' demosw-seg--active' : ''}`}
-            aria-label="Edit (Alt+I)"
-            data-tip={inspecting ? 'Editing · Esc to exit' : 'Edit (Alt+I)'}
+            aria-label="Edit (E)"
+            aria-keyshortcuts="E"
+            data-tip={inspecting ? 'Editing · Esc to exit' : 'Edit (E)'}
             aria-pressed={inspecting}
             onClick={() => {
               setOpenMenu(null)

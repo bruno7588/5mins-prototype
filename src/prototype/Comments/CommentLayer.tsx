@@ -2,12 +2,13 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { createPortal } from 'react-dom'
 import { ArrowUp, Edit2, TickCircle, Trash } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
-import { anchorFor, locate, placeFor, type Anchor } from './commentAnchor'
+import { anchorFor, locate, placeFor, previewText, textLeaf, type Anchor } from './commentAnchor'
 import { currentTrail, isReplaying, recordClicks, replayTrail, resetTrail } from './clickTrail'
-import { sendToClaude, type SendResult } from './sendToClaude'
+import { applySuggestion, canSendToClaude, sendToClaude } from './sendToClaude'
+import { latestForComment, useQueue, type QueueItem } from '@/dev/DesignInspect/claudeQueue'
 import { capturePage } from './capturePage'
 import ClaudeIcon from './ClaudeIcon'
-import type { MentionPerson, NewComment, PrototypeComment } from './useComments'
+import { loadImage, type MentionPerson, type NewComment, type PrototypeComment, type Suggestion } from './useComments'
 import './CommentLayer.css'
 
 /* Prototype comment mode (Demos switcher → Comment). Click anything to pin a comment,
@@ -127,7 +128,23 @@ interface Props {
 function CommentLayer({ active, showList, onCloseList, comments, people, error, onAdd, onResolve, onDelete, onEdit, onExit, currentRoute, onGoTo, focusId }: Props) {
   const [, setTick] = useState(0)
   const [hover, setHover] = useState<DOMRect | null>(null)
-  const [draft, setDraft] = useState<{ anchor: Anchor; where: string; x: number; y: number } | null>(null)
+  const [draft, setDraft] = useState<{ anchor: Anchor; where: string; x: number; y: number; leaf: HTMLElement | null } | null>(null)
+  /* Suggest Text on a new comment: the text typed in place of the element's own, shown on
+     the page as a preview until the comment is posted or closed. */
+  const [suggest, setSuggest] = useState<Suggestion | null>(null)
+  const restoreText = useRef<(() => void) | null>(null)
+  const endPreview = () => {
+    restoreText.current?.()
+    restoreText.current = null
+  }
+  useEffect(() => {
+    setSuggest(null)
+    return endPreview
+  }, [draft])
+  /* The thread's stored page picture: loading, shown, or full screen. */
+  const [picture, setPicture] = useState<{ id: string; src?: string; failed?: boolean; full?: boolean } | null>(null)
+  /** Apply could not find the "before" text on the page, by comment id. */
+  const [applyFailed, setApplyFailed] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [showResolved, setShowResolved] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -152,9 +169,11 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
     setEditing(null)
     setDeletingReply(null)
     setMenuFor(null)
+    setPicture(null)
+    setApplyFailed(null)
   }, [openId])
-  // Send to Claude Code (dev only): what happened to the open thread's last send.
-  const [sent, setSent] = useState<{ id: string; state: 'sending' | SendResult } | null>(null)
+  // Send to Claude Code (dev only): each thread's latest request in the Claude queue.
+  const queue = useQueue()
   const threadDrag = useDrag(openId)
   const [pinOffsets, setPinOffsets] = useState<Offsets>(readOffsets)
   const pinDrag = useRef<{ id: string; x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null)
@@ -220,7 +239,7 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
       }
       const el = e.target as Element
       setOpenId(null)
-      setDraft({ anchor: anchorFor(el, e.clientX, e.clientY), where: placeFor(el), x: e.clientX, y: e.clientY })
+      setDraft({ anchor: anchorFor(el, e.clientX, e.clientY), where: placeFor(el), x: e.clientX, y: e.clientY, leaf: textLeaf(el) })
     }
     const onMove = (e: MouseEvent) => {
       setHover(isChrome(e.target) ? null : (e.target as Element).getBoundingClientRect())
@@ -230,7 +249,8 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
       // An open @mention menu takes Escape first (the comment box closes it itself).
       if ((e.target as Element | null)?.getAttribute?.('aria-expanded') === 'true') return
       e.preventDefault()
-      if (draft || openId) {
+      if (picture?.full) setPicture({ ...picture, full: false })
+      else if (draft || openId) {
         setDraft(null)
         setOpenId(null)
       } else onExit()
@@ -251,14 +271,14 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
       document.removeEventListener('mousemove', onMove, opts)
       document.removeEventListener('keydown', onKey, opts)
     }
-  }, [active, draft, openId, onExit])
+  }, [active, draft, openId, onExit, picture])
 
   const openThread = async (c: PrototypeComment) => {
     setDraft(null)
     if (c.route !== currentRoute) return onGoTo(c)
     // Inside a drawer, modal or step that is closed now: click the way back there first.
     await replayTrail(c.steps, c.anchor)
-    const at = locate(c.anchor)
+    const at = locate(c.anchor, c.suggestion?.after)
     at?.el.scrollIntoView({ block: 'center', behavior: 'smooth' })
     setOpenId(c.id)
   }
@@ -277,7 +297,7 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
 
   if (!active && pins.length === 0 && !open) return null
 
-  const openAnchor = open ? locate(open.anchor) : null
+  const openAnchor = open ? locate(open.anchor, open.suggestion?.after) : null
   const openAt = open && openAnchor ? { x: openAnchor.x + offsetOf(open.id).x, y: openAnchor.y + offsetOf(open.id).y } : null
 
   return createPortal(
@@ -290,15 +310,16 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
       )}
 
       {pins.map((c) => {
-        const at = locate(c.anchor)
+        const at = locate(c.anchor, c.suggestion?.after)
         if (!at) return null
+        const agent = agentState(latestForComment(queue, c.id))
         return (
           <button
             key={c.id}
             type="button"
-            className={`pcm-pin${c.resolved ? ' pcm-pin--resolved' : ''}${openId === c.id ? ' pcm-pin--open' : ''}`}
+            className={`pcm-pin${c.resolved ? ' pcm-pin--resolved' : ''}${openId === c.id ? ' pcm-pin--open' : ''}${at.outdated ? ' pcm-pin--outdated' : ''}`}
             style={{ left: at.x + offsetOf(c.id).x, top: at.y + offsetOf(c.id).y }}
-            aria-label={`Comment ${numberOf(c.id)} by ${c.author}`}
+            aria-label={`Comment ${numberOf(c.id)} by ${c.author}${at.outdated ? ', outdated' : ''}${agent ? `, Claude: ${agent.text}` : ''}`}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId)
               const o = offsetOf(c.id)
@@ -323,21 +344,71 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
             }}
           >
             {numberOf(c.id)}
+            {agent && <span className={`pcm-pin__agent pcm-pin__agent--${agent.tone}`} aria-hidden="true" />}
           </button>
         )
       })}
 
       {draft && (
         <div className="pcm-pop" style={place(draft.x, draft.y)} role="dialog" aria-label="New comment">
+          {draft.leaf && !suggest && (
+            <button
+              type="button"
+              className="pcm-btn pcm-suggest__open"
+              onClick={() => {
+                const before = draft.leaf!.textContent!.replace(/\s+/g, ' ').trim()
+                setSuggest({ before, after: before })
+              }}
+            >
+              <Edit2 size={16} color="currentColor" variant="Linear" />
+              Suggest Text
+            </button>
+          )}
+          {draft.leaf && suggest && (
+            <div className="pcm-suggest">
+              <label className="pcm-suggest__label" htmlFor="pcm-suggest-text">
+                New text (shows on the page)
+              </label>
+              <textarea
+                id="pcm-suggest-text"
+                className="pcm-input pcm-textarea"
+                rows={2}
+                maxLength={500}
+                autoFocus
+                value={suggest.after}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const after = e.target.value
+                  setSuggest({ ...suggest, after })
+                  endPreview()
+                  if (after.trim() && after.trim() !== suggest.before) restoreText.current = previewText(draft.leaf!, after)
+                }}
+              />
+              <button
+                type="button"
+                className="pcm-btn pcm-suggest__remove"
+                onClick={() => {
+                  endPreview()
+                  setSuggest(null)
+                }}
+              >
+                Remove Suggestion
+              </button>
+            </div>
+          )}
           <Composer
-            placeholder="Add a comment. Type @ to send it to someone on Slack."
+            placeholder={suggest ? 'Add a note (optional)' : 'Add a comment. Type @ to send it to someone on Slack.'}
             people={people}
             submitLabel="Post comment"
             submitIcon
+            allowEmpty={!!suggest && !!suggest.after.trim() && suggest.after.trim() !== suggest.before}
             onSubmit={async (text, author, website) => {
-              // A picture of the page with a pin at the click, for the Slack message.
+              // A picture of the page with a pin at the click (and any suggested text), for
+              // Slack and the thread.
               const image = await capturePage(draft.x, draft.y)
-              const created = await onAdd({ text, author, email: author, website, anchor: draft.anchor, place: draft.where, steps: currentTrail(), image })
+              const after = suggest?.after.trim()
+              const suggestion = suggest && after && after !== suggest.before ? { before: suggest.before, after } : undefined
+              const created = await onAdd({ text, author, email: author, website, anchor: draft.anchor, place: draft.where, steps: currentTrail(), image, suggestion })
               setDraft(null)
               if (created) {
                 const unresolved = created.unresolved
@@ -406,6 +477,11 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
               </div>
             </div>
           )}
+          {openAnchor?.outdated && (
+            <p className="pcm-outdated" role="status">
+              This element changed after the comment. The pin can be in the wrong place.
+            </p>
+          )}
           <div className="pcm-thread">
             {[open, ...repliesOf(open.id)].map((c) => (
               <div key={c.id} className="pcm-msg">
@@ -415,13 +491,13 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
                     {timeAgo(c.createdAt)}
                     {c.editedAt && ' · edited'}
                   </span>
-                  {/* Replies can be edited or deleted; the thread's first comment uses the header's Delete. */}
-                  {c.id !== open.id && editing?.id !== c.id && (
+                  {/* Every message can be edited; replies are deleted here, the first comment by the header's Delete. */}
+                  {editing?.id !== c.id && (
                     <span className="pcm-msg__actions">
                       <button
                         type="button"
                         className="pcm-icon-btn"
-                        aria-label="Reply actions"
+                        aria-label={c.id === open.id ? 'Comment actions' : 'Reply actions'}
                         aria-haspopup="menu"
                         aria-expanded={menuFor === c.id}
                         onClick={() => setMenuFor((m) => (m === c.id ? null : c.id))}
@@ -444,19 +520,21 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
                             <Edit2 size={16} color="currentColor" variant="Linear" />
                             Edit
                           </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="pcm-menu__item pcm-menu__item--danger"
-                            onClick={() => {
-                              setMenuFor(null)
-                              setEditing(null)
-                              setDeletingReply(c.id)
-                            }}
-                          >
-                            <Trash size={16} color="currentColor" variant="Linear" />
-                            Delete
-                          </button>
+                          {c.id !== open.id && (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="pcm-menu__item pcm-menu__item--danger"
+                              onClick={() => {
+                                setMenuFor(null)
+                                setEditing(null)
+                                setDeletingReply(c.id)
+                              }}
+                            >
+                              <Trash size={16} color="currentColor" variant="Linear" />
+                              Delete
+                            </button>
+                          )}
                         </span>
                       )}
                     </span>
@@ -475,7 +553,7 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
                   >
                     <textarea
                       className="pcm-input pcm-textarea"
-                      aria-label="Edit reply"
+                      aria-label={c.id === open.id ? 'Edit comment' : 'Edit reply'}
                       rows={3}
                       autoFocus
                       value={editing.text}
@@ -497,7 +575,65 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
                     </div>
                   </form>
                 ) : (
-                  <p className="pcm-msg__text">{c.text}</p>
+                  c.text && <p className="pcm-msg__text">{c.text}</p>
+                )}
+                {c.id === open.id && open.suggestion && (
+                  <div className="pcm-suggestion">
+                    <span className="pcm-suggest__label">Suggested text</span>
+                    <del className="pcm-suggestion__before">{open.suggestion.before}</del>
+                    <ins className="pcm-suggestion__after">{open.suggestion.after}</ins>
+                    {canSendToClaude && (
+                      <button
+                        type="button"
+                        className="pcm-btn pcm-btn--primary pcm-suggestion__apply"
+                        // Off while a change is on its way, and once one is applied (Undo in the tray turns it on again).
+                        disabled={['sending', 'sent', 'working', 'undoing', 'done'].includes(latestForComment(queue, open.id)?.state ?? '')}
+                        onClick={async () => {
+                          const ok = await applySuggestion(open, numberOf(open.id))
+                          setApplyFailed(ok ? null : open.id)
+                        }}
+                      >
+                        Apply
+                      </button>
+                    )}
+                    {applyFailed === open.id && (
+                      <p className="pcm-composer__error" role="status">
+                        The text on the page is not the same now. Send the comment to Claude.
+                      </p>
+                    )}
+                  </div>
+                )}
+                {c.id === open.id && open.hasImage && (
+                  <div className="pcm-picture">
+                    {picture?.id === open.id && picture.src ? (
+                      <button
+                        type="button"
+                        className="pcm-picture__thumb"
+                        aria-label="Show the picture full size"
+                        onClick={() => setPicture({ ...picture, full: true })}
+                      >
+                        <img src={picture.src} alt={`The page when comment ${numberOf(open.id)} was posted`} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pcm-btn"
+                        disabled={picture?.id === open.id && !picture.failed}
+                        onClick={async () => {
+                          setPicture({ id: open.id })
+                          const src = await loadImage(open.id)
+                          setPicture((p) => (p?.id === open.id ? { id: open.id, src, failed: !src } : p))
+                        }}
+                      >
+                        {picture?.id === open.id && !picture.failed ? 'Loading…' : 'Show Picture'}
+                      </button>
+                    )}
+                    {picture?.id === open.id && picture.failed && (
+                      <p className="pcm-composer__error" role="status">
+                        The picture did not load.
+                      </p>
+                    )}
+                  </div>
                 )}
                 {deletingReply === c.id && (
                   <div className="pcm-confirm" role="alertdialog" aria-label="Delete this reply?">
@@ -529,36 +665,33 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
               </div>
             ))}
           </div>
-          {sent?.id === open.id && (
-            <p className="pcm-msg__time pcm-sent" role="status">
-              {sent.state === 'sending'
-                ? 'Sending to Claude Code…'
-                : sent.state === 'sent'
-                  ? 'Sent to Claude Code'
-                  : sent.state === 'queued'
-                    ? 'Queued. Run /inspect in Claude Code to apply it.'
-                    : "Couldn't reach Claude Code. Start the dev server without --host."}
-            </p>
-          )}
+          {(() => {
+            const item = latestForComment(queue, open.id)
+            const agent = agentState(item)
+            return agent ? (
+              <p className={`pcm-msg__time pcm-sent pcm-sent--${agent.tone}`} role="status">
+                Claude: {agent.text}
+                {item?.note && ` · ${item.note}`}
+              </p>
+            ) : null
+          })()}
           <Composer
             placeholder="Reply"
             submitLabel="Reply"
             extraAction={
-              import.meta.env.DEV && (
-                <button
-                  type="button"
-                  className="pcm-icon-btn pcm-icon-btn--claude"
-                  aria-label="Send to Claude Code"
-                  data-tip="Send to Claude Code"
-                  disabled={sent?.id === open.id && sent.state === 'sending'}
-                  onClick={async () => {
-                    const id = open.id
-                    setSent({ id, state: 'sending' })
-                    setSent({ id, state: await sendToClaude(open, repliesOf(id)) })
-                  }}
-                >
-                  <ClaudeIcon size={18} />
-                </button>
+              canSendToClaude && (
+                <>
+                  <button
+                    type="button"
+                    className="pcm-icon-btn pcm-icon-btn--claude"
+                    aria-label="Send to Claude Code"
+                    data-tip="Send to Claude Code"
+                    disabled={latestForComment(queue, open.id)?.state === 'sending'}
+                    onClick={() => void sendToClaude(open, repliesOf(open.id), numberOf(open.id))}
+                  >
+                    <ClaudeIcon size={18} />
+                  </button>
+                </>
               )
             }
             onSubmit={async (text, author, website) => {
@@ -611,10 +744,15 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
                               {c.author} · {timeAgo(c.createdAt)}
                               {replies > 0 && ` · ${replies} ${replies === 1 ? 'reply' : 'replies'}`}
                             </span>
-                            <span className="pcm-list__text">{c.text}</span>
-                            {onThisPage && !locate(c.anchor) && (
-                              <span className="pcm-list__tag">{c.place ? `Not on screen · in ${c.place}` : 'Not on screen'}</span>
-                            )}
+                            <span className="pcm-list__text">{c.text || `Suggested text: "${c.suggestion?.after}"`}</span>
+                            {onThisPage &&
+                              (() => {
+                                const at = locate(c.anchor, c.suggestion?.after)
+                                if (at?.outdated) return <span className="pcm-list__tag">Outdated</span>
+                                return at ? null : (
+                                  <span className="pcm-list__tag">{c.place ? `Not on screen · in ${c.place}` : 'Not on screen'}</span>
+                                )
+                              })()}
                           </span>
                         </button>
                       </li>
@@ -628,9 +766,38 @@ function CommentLayer({ active, showList, onCloseList, comments, people, error, 
         <p className="pcm-panel__hint">Click anything to comment · Esc to exit</p>
       </section>
       )}
+
+      {picture?.full && picture.src && (
+        <button type="button" className="pcm-lightbox" aria-label="Close the picture" onClick={() => setPicture({ ...picture, full: false })}>
+          <img src={picture.src} alt="The page when the comment was posted" />
+        </button>
+      )}
     </div>,
     document.body,
   )
+}
+
+/* Claude's progress on a thread, for its pin dot and popover line. A finished "no change"
+   or an undone change shows nothing on the pin. */
+function agentState(item: QueueItem | undefined): { text: string; tone: 'waiting' | 'working' | 'attention' | 'done' | 'error' } | null {
+  switch (item?.state) {
+    case 'sending':
+    case 'sent':
+      return { text: 'Sent', tone: 'waiting' }
+    case 'unheard':
+      return { text: 'Queued. Run /inspect in Claude Code', tone: 'attention' }
+    case 'working':
+    case 'undoing':
+      return { text: item.state === 'working' ? 'Working' : 'Undoing', tone: 'working' }
+    case 'question':
+      return { text: 'Needs you in chat', tone: 'attention' }
+    case 'done':
+      return { text: 'Done. Check it', tone: 'done' }
+    case 'failed':
+      return { text: 'Not sent', tone: 'error' }
+    default:
+      return null
+  }
 }
 
 interface ComposerProps {
@@ -644,6 +811,8 @@ interface ComposerProps {
   extraAction?: ReactNode
   /** New comments only: the people an @mention can send the comment to. */
   people?: MentionPerson[]
+  /** The text may be empty (a comment that is only a suggestion). */
+  allowEmpty?: boolean
 }
 
 /* The same rule the API uses to read @mentions (api/comments.ts, mentionsIn). */
@@ -651,7 +820,7 @@ const MENTION = /(?:^|\s)@([a-z0-9][a-z0-9._-]{0,60})/gi
 /* The "@partial" being typed just before the cursor, if any. */
 const PARTIAL = /(?:^|\s)@([a-z0-9._-]*)$/i
 
-function Composer({ placeholder, submitLabel, submitIcon = false, extraAction, onSubmit, onCancel, people = [] }: ComposerProps) {
+function Composer({ placeholder, submitLabel, submitIcon = false, extraAction, onSubmit, onCancel, people = [], allowEmpty = false }: ComposerProps) {
   const [author, setAuthor] = useState(readAuthor)
   const [text, setText] = useState('')
   const [website, setWebsite] = useState('')
@@ -725,12 +894,13 @@ function Composer({ placeholder, submitLabel, submitIcon = false, extraAction, o
   }
 
   useEffect(() => {
-    if (!needsName) textRef.current?.focus()
+    // The Suggest Text field takes the focus when it is open.
+    if (!needsName && !document.activeElement?.closest('.pcm-suggest')) textRef.current?.focus()
   }, [needsName])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!text.trim() || !WORK_EMAIL.test(author.trim()) || busy) return
+    if ((!text.trim() && !allowEmpty) || !WORK_EMAIL.test(author.trim()) || busy) return
     setBusy(true)
     setErr(null)
     try {
@@ -828,7 +998,7 @@ function Composer({ placeholder, submitLabel, submitIcon = false, extraAction, o
         <button
           type="submit"
           className={`pcm-btn pcm-btn--primary${submitIcon ? ' pcm-btn--send' : ''}`}
-          disabled={busy || !text.trim() || !WORK_EMAIL.test(author.trim())}
+          disabled={busy || (!text.trim() && !allowEmpty) || !WORK_EMAIL.test(author.trim())}
           aria-label={submitIcon ? (busy ? 'Posting' : submitLabel) : undefined}
           title={submitIcon ? submitLabel : undefined}
         >

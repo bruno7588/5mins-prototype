@@ -611,3 +611,171 @@ html.pcm-active *:not([data-inspect-ignore], [data-inspect-ignore] *) {
 .pcm-sent {
   margin: 8px 0 0;
 }
+
+/* Claude's progress on a thread (dev only), a dot on the pin's top-right edge. */
+.pcm-pin__agent {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fafafa;
+  border-radius: 999px;
+  background: #71717a;
+}
+
+.pcm-pin__agent--working {
+  background: #f5b53d;
+  animation: pcm-agent-pulse 1.2s ease-in-out infinite;
+}
+
+.pcm-pin__agent--attention {
+  background: #f5b53d;
+}
+
+.pcm-pin__agent--done {
+  background: #34d399;
+}
+
+.pcm-pin__agent--error {
+  background: #f87171;
+}
+
+@keyframes pcm-agent-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcm-pin__agent--working {
+    animation: none;
+  }
+}
+
+.pcm-sent--done {
+  color: #6ee7b7;
+}
+
+.pcm-sent--attention {
+  color: #fbbf24;
+}
+
+.pcm-sent--error {
+  color: #fca5a5;
+}
+
+/* A pin whose element changed after the comment: dashed ring, so it reads as uncertain. */
+.pcm-pin--outdated {
+  border-style: dashed;
+  border-color: #fbbf24;
+}
+
+.pcm-outdated {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border: 1px dashed #fbbf24;
+  border-radius: 6px;
+  color: #fde68a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Suggest Text: the new-comment field and the suggestion in a thread. */
+.pcm-suggest__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pcm-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pcm-suggest__label {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.pcm-suggest__remove {
+  align-self: flex-start;
+}
+
+.pcm-suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+}
+
+.pcm-suggestion__before {
+  color: #a1a1aa;
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+}
+
+.pcm-suggestion__after {
+  color: #fafafa;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pcm-suggestion__apply {
+  margin-top: 4px;
+}
+
+/* The page picture a comment was posted with. */
+.pcm-picture {
+  margin-top: 6px;
+}
+
+.pcm-picture__thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.pcm-picture__thumb img {
+  display: block;
+  width: 100%;
+}
+
+.pcm-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.8);
+  cursor: zoom-out;
+}
+
+.pcm-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.pcm-suggest__open:focus-visible,
+.pcm-picture__thumb:focus-visible,
+.pcm-lightbox:focus-visible {
+  outline: 2px solid #fafafa;
+  outline-offset: 2px;
+}

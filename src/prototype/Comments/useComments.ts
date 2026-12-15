@@ -22,6 +22,15 @@ export interface PrototypeComment {
   to?: string[]
   /** Only on the comment `add` returns: @names Slack could not place, so nobody was told. */
   unresolved?: string[]
+  /** The page picture it was posted with is stored; `loadImage` fetches it. */
+  hasImage?: boolean
+  /** Text the reviewer typed in place of the element's text. */
+  suggestion?: Suggestion
+}
+
+export interface Suggestion {
+  before: string
+  after: string
 }
 
 /** Someone a comment can be @mentioned to: their name and handle (work email prefix). */
@@ -39,14 +48,29 @@ export interface NewComment {
   parentId?: string | null
   steps?: string[]
   place?: string
-  /** JPEG data URL of the page when the comment was placed; sent to Slack, never stored. */
+  /** JPEG data URL of the page when the comment was placed; sent to Slack and kept with a new comment. */
   image?: string
+  suggestion?: Suggestion
   /** Honeypot; always empty from real people. */
   website?: string
 }
 
 // Locally there is no Vercel function, so the dev build reads and writes the live comments.
-const API = import.meta.env.DEV ? 'https://5mins-prototype.vercel.app/api/comments' : '/api/comments'
+// VITE_COMMENTS_API points a dev build at another copy (a local test server).
+const API =
+  (import.meta.env.VITE_COMMENTS_API as string | undefined) ??
+  (import.meta.env.DEV ? 'https://5mins-prototype.vercel.app/api/comments' : '/api/comments')
+
+/** A comment's stored page picture as a data URL, or undefined. */
+export async function loadImage(id: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(`${API}?image=${encodeURIComponent(id)}`)
+    if (!res.ok) return undefined
+    return ((await res.json()) as { image?: string }).image
+  } catch {
+    return undefined
+  }
+}
 
 async function request<T>(init: RequestInit & { query?: string }): Promise<T> {
   const res = await fetch(`${API}${init.query ?? ''}`, {
@@ -149,7 +173,7 @@ export function useComments(route: string, enabled: boolean) {
     [comments],
   )
 
-  // Edit a comment's text (used for replies). Shows at once; rolls back if the save fails.
+  // Edit a comment's text. Shows at once; rolls back if the save fails.
   const edit = useCallback(
     async (id: string, text: string) => {
       const target = comments.find((c) => c.id === id)

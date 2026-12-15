@@ -4,6 +4,7 @@ import {
   ROOT_ID,
   ancestorsOf,
   buildRequest,
+  friendlyName,
   inspectable,
   isInspectorNode,
   measure,
@@ -13,15 +14,25 @@ import {
   type InspectRequest,
   type Measure,
 } from './inspect'
+import { captureElement } from '@/prototype/Comments/capturePage'
+import { isFinished, sendNow, track, useQueue } from './claudeQueue'
+import StylePanel, { NO_PICKS, hasPicks, type StylePicks } from './StylePanel'
+import { canPreviewVariants, previewProp, restoreProps, variantTarget, type VariantTarget } from './variants'
 import './DesignInspect.css'
 
 /**
  * Design Inspect overlay (dev only, mounted from main.tsx).
  *
- * The Inspect button in the Demos switcher (TOGGLE_EVENT) or Alt+I enters inspect mode: hover highlights, click selects and
+ * The Edit button in the Demos switcher (TOGGLE_EVENT), E, or Alt+I enters inspect mode: hover highlights, click selects and
  * opens an inline prompt on the element (the box label carries the source line). Send posts the request to the dev server over
  * the HMR socket (the /inspect skill picks it up); Copy puts the same context on the
  * clipboard. Esc steps out, ArrowUp climbs to the parent.
+ *
+ * Each request goes to Claude on its own, with a cropped picture of its element. The
+ * pin of a sent comment shows its progress.
+ *
+ * Edit Style opens token dropdowns (spacing, gap, radius, fill, border) and, for a shared
+ * component, its variant props. Picks preview live and go to Claude as exact values.
  *
  * Double-click text (or "Edit text" in the panel) to type over it in place. Enter
  * saves: the dev server writes the exact wording into the source when it can find
@@ -44,6 +55,8 @@ type Status =
 
 const PANEL_W = 380
 const PANEL_H = 200
+/** The prompt panel with the style controls open. */
+const STYLE_PANEL_H = 480
 const TYPE_W = 340
 const TYPE_H = 220
 const GAP = 8
@@ -190,6 +203,14 @@ export default function DesignInspect() {
   const pickRef = useRef(pick)
   const [now, setNow] = useState<{ style: TextStyle | null; colour: string | null }>({ style: null, colour: null })
   const nowRef = useRef(now)
+  /* Edit Style: whether the controls are open (kept across elements), the picks for the
+     selected element, and what it looked like before them, so a preview can be undone. */
+  const [styleOpen, setStyleOpen] = useState(false)
+  const [picks, setPicks] = useState<StylePicks>(NO_PICKS)
+  const draft = useRef<{ el: HTMLElement; styleAttr: string | null; variant: VariantTarget | null } | null>(null)
+  /** Previews handed to Claude, by request id: they stay until the request is finished. */
+  const kept = useRef(new Map<string, NonNullable<typeof draft.current>>())
+  const queue = useQueue()
   // A saved style preview stays on the element until Claude's edit hot-reloads, then goes.
   const previewRef = useRef<{ el: HTMLElement; styleAttr: string | null } | null>(null)
 
@@ -324,15 +345,18 @@ export default function DesignInspect() {
         : `Give this text ${parts.join(' and ')}. Picked from the Edit Text style list: apply these exact tokens to the rule that styles this element (or the matching typography class), and change nothing else.`,
     )
     if (!partText) previewRef.current = { el, styleAttr }
-    const hot = import.meta.hot
-    if (!hot) {
+    if (!import.meta.hot) {
       void navigator.clipboard.writeText(toMarkdown(req))
       setStatus({ kind: 'copied' })
       return
     }
     pendingId.current = req.id
     setStatus({ kind: 'sending' })
-    hot.send('design-inspect:send', req)
+    void sendNow(
+      { id: req.id, kind: 'style', label: labelFor(el), instruction: `Text style: ${[picked.style?.name, picked.colour].filter(Boolean).join(', ')}` },
+      req,
+      captureElement(el),
+    )
   }
 
   const saveText = (el: HTMLElement, wrap: boolean, texts: Text[], original: string, before: string, after: string, typed: string) => {
@@ -350,6 +374,7 @@ export default function DesignInspect() {
     }
     pendingId.current = req.id
     setStatus({ kind: 'sending' })
+    track({ id: req.id, kind: 'text', label: labelFor(el), instruction: `"${before}" → "${after}"` })
     hot.send('design-inspect:text', {
       id: req.id,
       source: req.target.source,
@@ -359,6 +384,21 @@ export default function DesignInspect() {
       after,
       request: req,
     })
+  }
+
+  /* Puts an element back as it was before its Edit Style preview. Props too, unless Claude
+     has already made the change for real (`keepProps`). */
+  const revert = (d: NonNullable<typeof draft.current>, keepProps = false) => {
+    if (d.styleAttr === null) d.el.removeAttribute('style')
+    else d.el.setAttribute('style', d.styleAttr)
+    if (d.variant && !keepProps) restoreProps(d.variant)
+  }
+
+  /* Hands the current preview to a request, so it stays on the page until Claude is done. */
+  const keepPreview = (id: string) => {
+    if (draft.current) kept.current.set(id, draft.current)
+    draft.current = null
+    setPicks(NO_PICKS)
   }
 
   const exit = useCallback(() => {
@@ -382,6 +422,68 @@ export default function DesignInspect() {
     setStatus({ kind: 'idle' })
     pendingId.current = null
   }, [])
+
+  // A preview that was never sent goes when its element is no longer selected.
+  useEffect(() => {
+    const d = draft.current
+    if (d && d.el !== selected) {
+      revert(d)
+      draft.current = null
+      setPicks(NO_PICKS)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected])
+
+  // A sent preview goes once Claude is finished: the real CSS has landed (done), or nothing
+  // will (no change, undone, not sent, or removed from the list).
+  useEffect(() => {
+    for (const [id, d] of kept.current) {
+      const item = queue.find((i) => i.id === id)
+      if (item && !isFinished(item)) continue
+      revert(d, item?.state === 'done')
+      kept.current.delete(id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue])
+
+  const pickStyle = (next: StylePicks) => {
+    if (!(selected instanceof HTMLElement)) return
+    let d = draft.current
+    if (!d) d = draft.current = { el: selected, styleAttr: selected.getAttribute('style'), variant: variantTarget(selected) }
+    if (d.styleAttr === null) d.el.removeAttribute('style')
+    else d.el.setAttribute('style', d.styleAttr)
+    for (const [prop, value] of Object.entries(next.css)) d.el.style.setProperty(prop, value)
+    if (d.variant) {
+      for (const prop of new Set([...Object.keys(picks.props), ...Object.keys(next.props)])) {
+        if (picks.props[prop] !== next.props[prop]) previewProp(d.variant, prop, next.props[prop] ?? d.variant.passed[prop])
+      }
+    }
+    setPicks(next)
+  }
+
+  /** The request text: what was typed, then the picks as exact values. */
+  const instructionFor = (el: Element) => {
+    const lines = instruction.trim() ? [instruction.trim()] : []
+    const css = Object.entries(picks.css)
+    if (css.length) {
+      lines.push(
+        `Apply these exact design tokens to this element, picked in the Edit panel's style controls and previewed live: ${css.map(([p, v]) => `${p}: ${v}`).join('; ')}. Put them on the rule that styles this element (see cssRules) and change nothing else.`,
+      )
+    }
+    const variant = draft.current?.el === el ? draft.current.variant : null
+    const props = Object.entries(picks.props)
+    if (variant && props.length) {
+      lines.push(
+        `Change this <${variant.component}> to ${props.map(([p, v]) => `${p}="${v}"`).join(' ')} (now ${props.map(([p]) => `${p}="${variant.current[p]}"`).join(' ')}). Edit the props where this <${variant.component}> is rendered (see ancestry and components), not ${variant.file}.`,
+      )
+    }
+    return lines.join('\n')
+  }
+
+  /** The short line the Claude queue shows for a request. */
+  const summaryFor = () =>
+    instruction.trim() ||
+    `Style: ${[...Object.entries(picks.props).map(([p, v]) => `${p} ${v}`), ...Object.entries(picks.css).map(([p, v]) => `${p} ${v.replace(/var\((--[\w-]+)\)/g, '$1')}`)].join(', ')}`
 
   // The Demos switcher's Inspect button (src/prototype/DemoSwitcher) toggles through a window event.
   useEffect(() => {
@@ -422,7 +524,7 @@ export default function DesignInspect() {
         else exit()
         return
       }
-      const inField = (e.target as HTMLElement | null)?.closest?.('textarea, input')
+      const inField = (e.target as HTMLElement | null)?.closest?.('textarea, input, select')
       if (e.key === 'ArrowUp' && selected && !inField) {
         const parent = ancestorsOf(selected, 1)[0]
         if (parent) {
@@ -545,20 +647,22 @@ export default function DesignInspect() {
     }
   }
 
+  const ready = !!instruction.trim() || hasPicks(picks)
+
   const send = () => {
-    if (!selected || !instruction.trim()) return
-    const req = buildRequest(selected, instruction.trim())
+    if (!selected || !ready) return
+    const req = buildRequest(selected, instructionFor(selected))
     const md = toMarkdown(req)
     window.__designInspect = { lastRequest: req, lastMarkdown: md }
-    const hot = import.meta.hot
-    if (!hot) {
+    if (!import.meta.hot) {
       void copy(md)
       return
     }
     pendingId.current = req.id
-    hot.send('design-inspect:send', req)
-    /* Close the inspector once the request is on its way — the request lands in
-       Claude's chat, so the on-canvas panel has done its job. */
+    // The picture is drawn without the overlay, so the inspector can close at once.
+    void sendNow({ id: req.id, kind: 'edit', label: labelFor(selected), instruction: summaryFor() }, req, captureElement(selected))
+    keepPreview(req.id)
+    /* Close the inspector once the request is on its way. The Claude queue shows its progress. */
     exit()
   }
 
@@ -634,19 +738,34 @@ export default function DesignInspect() {
         </div>
       )}
       {active && hover && hoverRect && (
-        <Box rect={hoverRect} label={`${shortLabel(hover)} · ${shortSource(hover)}`} info={measure(hover)} />
+        <Box rect={hoverRect} label={friendlyName(hover)} info={withSource(hover)} />
       )}
       {active && selected && selRect && (
-        <Box rect={selRect} label={`${shortLabel(selected)} · ${shortSource(selected)}`} selected />
+        <Box rect={selRect} label={friendlyName(selected)} selected />
       )}
 
       {active && selected && selRect && !editing && (
-        <div className="di-panel" style={placePanel(selRect)} role="dialog" aria-label="Design Inspect">
+        <div
+          className="di-panel"
+          style={placePanel(selRect, PANEL_W, styleOpen ? STYLE_PANEL_H : PANEL_H)}
+          role="dialog"
+          aria-label="Design Inspect"
+        >
+          {styleOpen && selected instanceof HTMLElement && (
+            <StylePanel
+              key={shortSource(selected) + shortLabel(selected)}
+              el={selected}
+              variant={draft.current?.el === selected ? draft.current.variant : variantTarget(selected)}
+              canPreviewVariant={canPreviewVariants()}
+              picks={picks}
+              onPick={pickStyle}
+            />
+          )}
           <textarea
             ref={textareaRef}
             className="di-textarea"
             rows={2}
-            placeholder="What should change? e.g. make this green"
+            placeholder={styleOpen ? 'Anything else? (optional)' : 'What should change? e.g. make this green'}
             value={instruction}
             onChange={(e) => setInstruction(e.target.value)}
             onKeyDown={(e) => {
@@ -661,7 +780,7 @@ export default function DesignInspect() {
               type="button"
               className="di-btn di-btn--primary"
               onClick={send}
-              disabled={!instruction.trim() || status.kind === 'sending'}
+              disabled={!ready || status.kind === 'sending'}
             >
               Send to Claude
             </button>
@@ -671,6 +790,14 @@ export default function DesignInspect() {
               onClick={() => void copy(toMarkdown(buildRequest(selected, instruction.trim())))}
             >
               Copy
+            </button>
+            <button
+              type="button"
+              className={`di-btn${styleOpen ? ' di-btn--on' : ''}`}
+              aria-pressed={styleOpen}
+              onClick={() => setStyleOpen((o) => !o)}
+            >
+              Edit Style
             </button>
             {editableText(selected) && (
               <button type="button" className="di-btn" onClick={() => startEdit(selected)}>
@@ -686,18 +813,29 @@ export default function DesignInspect() {
                 Undo
               </button>
             )}
-            <span className={`di-status${statusClass(status)}`} role="status">
-              {statusText(status)}
-            </span>
             <button type="button" className="di-close" onClick={() => setSelected(null)} aria-label="Close">
               ×
             </button>
           </div>
+          {status.kind !== 'idle' && (
+            <span className={`di-status${statusClass(status)}`} role="status">
+              {statusText(status)}
+            </span>
+          )}
         </div>
       )}
     </>,
     root,
   )
+}
+
+/** "Button · Save Changes", the element label the queue shows. */
+const labelFor = (el: Element) => friendlyName(el)
+
+/** The hover readout, ending with the source line (it left the label for a readable name). */
+const withSource = (el: Element): Measure => {
+  const m = measure(el)
+  return { ...m, rows: [...m.rows, { label: 'Source', value: shortSource(el) }] }
 }
 
 function Box({ rect, label, selected, info }: { rect: DOMRect; label: string; selected?: boolean; info?: Measure }) {
@@ -759,7 +897,7 @@ function placePanel(r: DOMRect, w = PANEL_W, h = PANEL_H): CSSProperties {
 function statusText(s: Status): string {
   switch (s.kind) {
     case 'idle':
-      return 'Enter to send · double-click text to edit'
+      return ''
     case 'sending':
       return 'Sending…'
     case 'queued':

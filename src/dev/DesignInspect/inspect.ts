@@ -196,13 +196,13 @@ function walkRules(el: Element, rules: CSSRuleList, file: string, context: strin
   }
 }
 
-interface Token {
+export interface Token {
   name: string
   semantic: boolean
 }
 
 /** Every custom property declared in tokens.css; semantic = its declared value is a var() alias. */
-function tokens(): Token[] {
+export function tokens(): Token[] {
   const byName = new Map<string, boolean>()
   for (const sheet of Array.from(document.styleSheets)) {
     const file = fileOfSheet(sheet)
@@ -340,12 +340,62 @@ export function measure(el: Element): Measure {
   return { rows, padding: [px(cs.paddingTop), px(cs.paddingRight), px(cs.paddingBottom), px(cs.paddingLeft)] }
 }
 
+/** The token a computed value resolves to at this element (semantic first), or null.
+    `allowed` keeps the match to one family: 12px is both a space and a radius token. */
+export function tokenOf(el: Element, value: string, allowed?: (name: string) => boolean): string | null {
+  const names = valueMap(el).get(normalise(value)) ?? []
+  return names.find((n) => !allowed || allowed(n)) ?? null
+}
+
+/* Readable names for the inspector label and the Claude queue: "Button · Start Course",
+   "Heading · Courses you're enrolled in", "Box in CourseCard". */
+const TAG_NAMES: Record<string, string> = {
+  a: 'Link', button: 'Button', h1: 'Heading', h2: 'Heading', h3: 'Heading', h4: 'Heading', h5: 'Heading',
+  h6: 'Heading', p: 'Text', span: 'Text', strong: 'Text', em: 'Text', small: 'Text', img: 'Image', svg: 'Icon',
+  input: 'Field', textarea: 'Field', select: 'Dropdown', ul: 'List', ol: 'List', li: 'List item', label: 'Label',
+  table: 'Table', thead: 'Table header', tbody: 'Table body', tr: 'Table row', td: 'Table cell', th: 'Column header',
+  nav: 'Navigation', header: 'Header', footer: 'Footer', main: 'Page', section: 'Section', article: 'Card',
+  aside: 'Sidebar', form: 'Form', dialog: 'Dialog', hr: 'Divider',
+}
+const ROLE_NAMES: Record<string, string> = {
+  button: 'Button', link: 'Link', dialog: 'Dialog', tab: 'Tab', tablist: 'Tabs', menu: 'Menu', menuitem: 'Menu item',
+  checkbox: 'Checkbox', radio: 'Radio', switch: 'Toggle', listbox: 'List', option: 'Option', heading: 'Heading',
+  status: 'Status', alert: 'Alert', progressbar: 'Progress bar', region: 'Section', navigation: 'Navigation',
+}
+
+const nameOfType = (type: unknown): string | undefined => {
+  if (typeof type === 'function') return (type as { displayName?: string; name: string }).displayName || type.name
+  // memo / forwardRef wrappers
+  const t = type as { displayName?: string; render?: { name?: string }; type?: { name?: string } } | null
+  return t && typeof t === 'object' ? t.displayName || t.render?.name || t.type?.name : undefined
+}
+
+/** The component whose root this element is (`<Button>` renders the <button>), if any. */
+function rootComponent(el: Element): string | undefined {
+  const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'))
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const parent = key ? (el as any)[key]?.return : null
+  const name = parent ? nameOfType(parent.type) : undefined
+  return name && !INTERNAL_COMPONENTS.has(name) ? name : undefined
+}
+
+export function friendlyName(el: Element): string {
+  const own = rootComponent(el)
+  const role = el.getAttribute('role')
+  const kind = own ?? (role && ROLE_NAMES[role]) ?? TAG_NAMES[el.tagName.toLowerCase()] ?? 'Box'
+  const raw = el.getAttribute('aria-label') ?? el.textContent ?? ''
+  const text = raw.replace(/\s+/g, ' ').trim()
+  if (text) return `${kind} · ${text.length > 40 ? `${text.slice(0, 40)}…` : text}`
+  const within = own ? undefined : componentChain(el)[0]
+  return within && within !== kind ? `${kind} in ${within}` : kind
+}
+
 export function buildRequest(el: Element, instruction: string): InspectRequest {
   const r = el.getBoundingClientRect()
   const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim()
   const theme = el.closest('[data-theme]')?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
   return {
-    id: `di-${Date.now().toString(36)}`,
+    id: `di-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     url: location.pathname + location.search,
     theme,
     instruction,

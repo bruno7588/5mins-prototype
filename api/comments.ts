@@ -5,7 +5,10 @@
 
    A new comment can be addressed to people with an @mention ("@divjot can you check
    this?"): each name is matched to a 5Mins Slack member, who gets the comment as a DM
-   and then every reply in that thread. */
+   and then every reply in that thread.
+
+   The page picture a new comment is posted with is kept under its own key,
+   `pcm-img:<id>`, so the list stays small; GET ?image=<id> returns it. */
 
 declare const process: { env: Record<string, string | undefined> }
 
@@ -19,6 +22,9 @@ const MAX_ROUTE = 200
 const MAX_SELECTOR = 1000
 const MAX_STEPS = 60
 const MAX_PLACE = 140
+const MAX_ANCHOR_TEXT = 120
+const MAX_SUGGESTION = 500
+const ID_RE = /^[\w-]{1,64}$/
 const POSTS_PER_MINUTE = 10
 const MAX_MENTIONS = 5
 const MAX_IMAGE = 4_000_000 // base64 characters, about 3MB; Vercel caps the request body at 4.5MB
@@ -35,10 +41,20 @@ const EMAIL_ALIASES: Record<string, string> = {
   nicholas: 'nicolas@5mins.ai',
 }
 
+/** Where a pin sits: a CSS path, the click point in % of the element, and the element's
+    text and tag when posted, so a pin can follow its element or show that it changed. */
+interface StoredAnchor {
+  selector: string
+  xPct: number
+  yPct: number
+  text?: string
+  tag?: string
+}
+
 export interface StoredComment {
   id: string
   route: string
-  anchor: { selector: string; xPct: number; yPct: number } | null
+  anchor: StoredAnchor | null
   viewport: { w: number; h: number }
   theme: 'light' | 'dark'
   text: string
@@ -59,6 +75,10 @@ export interface StoredComment {
   slackUserId?: string
   /** People a top-level comment was addressed to with an @mention. Viewers get the names only. */
   to?: Recipient[]
+  /** A top-level comment's page picture is stored (key `pcm-img:<id>`). */
+  hasImage?: boolean
+  /** Text the reviewer typed in place of the element's text, to apply with one click. */
+  suggestion?: { before: string; after: string }
 }
 
 interface Recipient {
@@ -103,6 +123,7 @@ async function redisPipeline(commands: (string | number)[][]): Promise<unknown[]
 }
 
 const keyFor = (route: string) => `pcm:${route}`
+const imageKey = (id: string) => `pcm-img:${id}`
 
 // What viewers get: the server-only fields (email, Slack ids) never leave the API.
 const publicView = ({ authorEmail: _e, slackUserId: _u, slackTs: _t, to, ...rest }: StoredComment) => ({
@@ -199,6 +220,24 @@ async function allComments(): Promise<StoredComment[]> {
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, 0), 100) : 0)
 
+function cleanAnchor(raw: unknown): StoredAnchor | null {
+  const a = raw as Record<string, unknown> | null | undefined
+  if (!a || typeof a.selector !== 'string') return null
+  const selector = str(a.selector, MAX_SELECTOR)
+  if (!selector) return null
+  const text = str(a.text, MAX_ANCHOR_TEXT)
+  const tag = str(a.tag, 20).toLowerCase()
+  return { selector, xPct: num(a.xPct), yPct: num(a.yPct), ...(text && { text }), ...(tag && { tag }) }
+}
+
+function cleanSuggestion(raw: unknown): StoredComment['suggestion'] | undefined {
+  const s = raw as Record<string, unknown> | null | undefined
+  if (!s) return undefined
+  const before = str(s.before, MAX_SUGGESTION)
+  const after = str(s.after, MAX_SUGGESTION)
+  return before && after && before !== after ? { before, after } : undefined
+}
+
 async function rateLimited(request: Request): Promise<boolean> {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const key = `pcm-rl:${ip}:${Math.floor(Date.now() / 60000)}`
@@ -216,6 +255,13 @@ export function OPTIONS() {
 export async function GET(request: Request) {
   if (!REDIS_URL || !REDIS_TOKEN) return notConfigured()
   const params = new URL(request.url).searchParams
+  // One comment's stored page picture.
+  const imageId = params.get('image')
+  if (imageId !== null) {
+    if (!ID_RE.test(imageId)) return json({ error: 'Invalid id' }, 400)
+    const image = (await redis('GET', imageKey(imageId))) as string | null
+    return image ? json({ image: IMAGE_PREFIX + image }) : json({ error: 'Not found' }, 404)
+  }
   const route = str(params.get('route'), MAX_ROUTE)
   if (!route && params.get('all') === null) return json({ error: 'route or all is required' }, 400)
   const comments = route
@@ -242,20 +288,19 @@ export async function POST(request: Request) {
   if (email && !EMAIL_RE.test(email)) return json({ error: 'Use your @5mins.ai work email.' }, 400)
   const who = email ? await slackUser(email) : null
   const author = email ? (who?.name ?? nameFromEmail(email)).slice(0, MAX_AUTHOR) : str(body.author, MAX_AUTHOR)
-  if (!route || !text || !author) return json({ error: 'route, text and email are required' }, 400)
-
   const parentId = str(body.parentId, 64) || null
+  // A new comment can carry a text suggestion; then the note is optional.
+  const suggestion = parentId ? undefined : cleanSuggestion(body.suggestion)
+  if (!route || !(text || suggestion) || !author) return json({ error: 'route, text and email are required' }, 400)
+
   // Only a new comment can be addressed to people; a reply already reaches its thread.
   const mentions = parentId ? { to: [], unresolved: [] } : await resolveMentions(mentionsIn(text))
 
-  const rawAnchor = body.anchor as Record<string, unknown> | null | undefined
   const rawViewport = (body.viewport ?? {}) as Record<string, unknown>
   const comment: StoredComment = {
     id: crypto.randomUUID(),
     route,
-    anchor: rawAnchor
-      ? { selector: str(rawAnchor.selector, MAX_SELECTOR), xPct: num(rawAnchor.xPct), yPct: num(rawAnchor.yPct) }
-      : null,
+    anchor: cleanAnchor(body.anchor),
     viewport: {
       w: typeof rawViewport.w === 'number' ? Math.round(rawViewport.w) : 0,
       h: typeof rawViewport.h === 'number' ? Math.round(rawViewport.h) : 0,
@@ -273,11 +318,21 @@ export async function POST(request: Request) {
     ...(email && { authorEmail: email }),
     ...(who && { slackUserId: who.id }),
     ...(mentions.to.length && { to: mentions.to }),
+    ...(suggestion && { suggestion }),
+  }
+  const rawImage = typeof body.image === 'string' ? body.image : ''
+  const image = rawImage.startsWith(IMAGE_PREFIX) && rawImage.length <= MAX_IMAGE ? rawImage.slice(IMAGE_PREFIX.length) : null
+  // A new comment keeps its picture, so the thread can show what the reviewer saw.
+  if (image && !parentId) {
+    try {
+      await redis('SET', imageKey(comment.id), image)
+      comment.hasImage = true
+    } catch {
+      // Storage refused the picture (size or quota); the comment is saved without it.
+    }
   }
   await redis('HSET', keyFor(route), comment.id, JSON.stringify(comment))
   // `slack` reports how the Slack post went ("ok", "off" or Slack's error code), for setup checks.
-  const rawImage = typeof body.image === 'string' ? body.image : ''
-  const image = rawImage.startsWith(IMAGE_PREFIX) && rawImage.length <= MAX_IMAGE ? rawImage.slice(IMAGE_PREFIX.length) : null
   const slack = await notifySlack(comment, request, image)
   // `unresolved` lists the @names Slack could not place, so the page can say nobody was told.
   return json({ comment: publicView(comment), slack, unresolved: mentions.unresolved }, 201)
@@ -299,7 +354,8 @@ async function notifySlack(c: StoredComment, request: Request, image: string | n
   const action = c.parentId ? 'replied on' : 'commented on'
   // Slack treats <...> as links and mentions (<!channel>), so viewer text is escaped.
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const quote = esc(c.text).split('\n').map((line) => `> ${line}`).join('\n')
+  const said = [c.text, c.suggestion && `Suggested text: "${c.suggestion.before}" → "${c.suggestion.after}"`].filter(Boolean).join('\n')
+  const quote = esc(said).split('\n').map((line) => `> ${line}`).join('\n')
   const text = `*${esc(c.author)}* ${action} \`${esc(c.route)}\`\n${quote}\n<${link}|Open in prototype>`
   try {
     if (!(token && channel)) {
@@ -450,11 +506,7 @@ export async function PATCH(request: Request) {
   // Resolve / reopen a thread, edit a comment's text, or move its pin when the element it
   // was placed on is redesigned away (no accounts: anyone can, like deleting).
   const text = typeof body?.text === 'string' ? str(body.text, MAX_TEXT) : null
-  const rawAnchor = body?.anchor as Record<string, unknown> | undefined
-  const anchor =
-    rawAnchor && typeof rawAnchor.selector === 'string'
-      ? { selector: str(rawAnchor.selector, MAX_SELECTOR), xPct: num(rawAnchor.xPct), yPct: num(rawAnchor.yPct) }
-      : null
+  const anchor = cleanAnchor(body?.anchor)
   if (!route || !id || (typeof body?.resolved !== 'boolean' && !text && !anchor?.selector)) {
     return json({ error: 'route, id and resolved, text or anchor are required' }, 400)
   }
@@ -483,5 +535,6 @@ export async function DELETE(request: Request) {
   if (!all.some((c) => c.id === id)) return json({ error: 'Not found' }, 404)
   const ids = [id, ...all.filter((c) => c.parentId === id).map((c) => c.id)]
   await redis('HDEL', keyFor(route), ...ids)
+  await redis('DEL', ...ids.map(imageKey))
   return json({ deleted: ids })
 }

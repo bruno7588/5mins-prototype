@@ -269,3 +269,52 @@ html.di-active [contenteditable] {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
+
+/* Edit Style (StylePanel): variant props, then token dropdowns. */
+.di-style {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.di-style__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.di-style__group legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.di-style__row {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.di-style__label {
+  color: #a0a3b1;
+}
+
+.di-style .di-select {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+/* A toggle button that is on (Edit Style open). */
+.di-btn--on {
+  border-color: #7c5cff;
+  background: rgba(124, 92, 255, 0.16);
+}
+
+.di-panel > .di-status {
+  flex: none;
+}

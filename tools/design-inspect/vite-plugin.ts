@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import type * as Babel from '@babel/core'
@@ -17,12 +18,23 @@ import type { Plugin, ViteDevServer } from 'vite'
  *    the `/inspect` skill tails from Claude Code. Text typed directly on the page is
  *    written straight into the source when it maps to exactly one place (see
  *    `applyText`); anything else goes to the queue for Claude, wording verbatim.
+ *
+ *  A request can carry a picture of its element (a JPEG data URL). The picture is saved to
+ *  `.design-inspect/shots/<id>.jpg`, and the queued line carries that path. Claude reports
+ *  progress with `tools/design-inspect/status.mjs`, which appends to
+ *  `.design-inspect/status.jsonl`; new lines go to the browser as `design-inspect:status`.
+ *  Undo reverses the git checkpoint that script recorded for the request.
  */
 
 export const ATTR = 'data-inspect'
 export const QUEUE_FILE = '.design-inspect/queue.jsonl'
 /** Heartbeat touched every second by tools/design-inspect/wait.sh while Claude waits for requests. */
 export const LISTENING_FILE = '.design-inspect/listening'
+const SHOTS_DIR = '.design-inspect/shots'
+const STATUS_FILE = '.design-inspect/status.jsonl'
+const CHECKPOINTS_DIR = '.design-inspect/checkpoints'
+const JPEG = 'data:image/jpeg;base64,'
+const SAFE_ID = /^[\w-]+$/
 /* The waiter exits while Claude applies a batch and is relaunched afterwards, so the
    heartbeat can pause for a few minutes without anyone having stopped listening. */
 const LISTENING_GRACE_MS = 5 * 60 * 1000
@@ -159,10 +171,30 @@ function applyText(root: string, edit: TextEdit): AppliedEdit | null {
   return { file, index: i, before: edit.before, after: edit.after }
 }
 
+/* Runs before React loads. React hands its dev-only DevTools functions (overrideProps,
+   used by the Edit panel's variant switcher) to `__REACT_DEVTOOLS_GLOBAL_HOOK__`; this
+   keeps a copy in `__designInspectRenderers`. It creates a minimal hook when neither
+   React DevTools nor React Refresh has made one yet, and wraps `inject` either way. */
+const RENDERER_HOOK = `(() => {
+  const found = (window.__designInspectRenderers = [])
+  let hook = window.__REACT_DEVTOOLS_GLOBAL_HOOK__
+  if (!hook) {
+    let id = 0
+    hook = window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+      renderers: new Map(), supportsFiber: true,
+      inject(r) { this.renderers.set(++id, r); return id },
+      onCommitFiberRoot() {}, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {},
+    }
+  }
+  const inject = hook.inject
+  hook.inject = function (r) { found.push(r); return inject.apply(this, arguments) }
+})()`
+
 export function designInspect(root: string): Plugin {
   return {
     name: 'design-inspect',
     apply: 'serve',
+    transformIndexHtml: () => [{ tag: 'script', children: RENDERER_HOOK, injectTo: 'head-prepend' }],
     configureServer(server: ViteDevServer) {
       // Anyone on the network could inject instructions into a LAN-exposed dev server,
       // so Send is refused (Copy still works) whenever --host opens it up.
@@ -174,15 +206,75 @@ export function designInspect(root: string): Plugin {
         )
       }
       const file = path.join(root, QUEUE_FILE)
-      server.ws.on('design-inspect:send', (payload: { id?: string }, client) => {
+      /* One JSON line per request. A picture goes to its own file, so the queue stays
+         readable and Claude opens the image only when it needs it. */
+      const toLine = (payload: { id?: string; screenshot?: unknown }) => {
+        const { screenshot, ...rest } = payload
+        let shot: string | undefined
+        if (typeof screenshot === 'string' && screenshot.startsWith(JPEG) && SAFE_ID.test(payload.id ?? '')) {
+          shot = `${SHOTS_DIR}/${payload.id}.jpg`
+          fs.mkdirSync(path.join(root, SHOTS_DIR), { recursive: true })
+          fs.writeFileSync(path.join(root, shot), Buffer.from(screenshot.slice(JPEG.length), 'base64'))
+        }
+        return JSON.stringify({ ...rest, ...(shot && { screenshot: shot }), ts: new Date().toISOString() }) + '\n'
+      }
+      const enqueue = (payloads: { id?: string }[], client: { send: (event: string, data: unknown) => void }) => {
         if (exposed) {
-          client.send('design-inspect:refused', { id: payload?.id, reason: 'network-exposed' })
+          for (const p of payloads) client.send('design-inspect:refused', { id: p?.id, reason: 'network-exposed' })
           return
         }
         fs.mkdirSync(path.dirname(file), { recursive: true })
-        fs.appendFileSync(file, JSON.stringify({ ...payload, ts: new Date().toISOString() }) + '\n')
+        // One append, so the waiter takes the whole batch in one go.
+        fs.appendFileSync(file, payloads.map(toLine).join(''))
         const listening = isListening(root)
-        client.send('design-inspect:queued', { id: payload?.id, listening })
+        for (const p of payloads) client.send('design-inspect:queued', { id: p?.id, listening })
+      }
+      server.ws.on('design-inspect:send', (payload: { id?: string }, client) => enqueue([payload], client))
+
+      // Claude's progress (status.mjs): relay each new line to every open tab.
+      const statusFile = path.join(root, STATUS_FILE)
+      let statusRead = fs.existsSync(statusFile) ? fs.statSync(statusFile).size : 0
+      fs.watchFile(statusFile, { interval: 300 }, (cur) => {
+        if (cur.size < statusRead) statusRead = 0 // the file was cleared
+        if (cur.size === statusRead) return
+        const fd = fs.openSync(statusFile, 'r')
+        const buf = Buffer.alloc(cur.size - statusRead)
+        fs.readSync(fd, buf, 0, buf.length, statusRead)
+        fs.closeSync(fd)
+        // Keep a half-written last line for the next read.
+        const complete = buf.subarray(0, buf.lastIndexOf(0x0a) + 1)
+        statusRead += complete.length
+        for (const l of complete.toString('utf8').split('\n').filter(Boolean)) {
+          try {
+            server.ws.send('design-inspect:status', JSON.parse(l))
+          } catch {
+            // A malformed line is skipped.
+          }
+        }
+      })
+      server.httpServer?.on('close', () => fs.unwatchFile(statusFile))
+
+      // Undo a request Claude completed: reverse exactly the diff between its two checkpoints.
+      server.ws.on('design-inspect:undo', ({ id }: { id?: string }, client) => {
+        const fail = (note: string) => client.send('design-inspect:status', { id, state: 'undo-failed', note })
+        if (exposed || !id || !SAFE_ID.test(id)) return fail('Undo is not available.')
+        let cp: { before?: string; after?: string } = {}
+        try {
+          cp = JSON.parse(fs.readFileSync(path.join(root, CHECKPOINTS_DIR, `${id}.json`), 'utf8'))
+        } catch {
+          // No checkpoint file: handled below.
+        }
+        if (!cp.before || !cp.after) return fail('No checkpoint for this change. Ask Claude in chat.')
+        try {
+          const patch = execFileSync('git', ['diff', '--binary', cp.before, cp.after], { cwd: root })
+          if (!patch.length) return fail('Nothing to undo.')
+          const quiet = { cwd: root, input: patch, stdio: ['pipe', 'ignore', 'ignore'] as ('pipe' | 'ignore')[] }
+          execFileSync('git', ['apply', '-R', '--check'], quiet)
+          execFileSync('git', ['apply', '-R'], quiet)
+          client.send('design-inspect:status', { id, state: 'undone' })
+        } catch {
+          fail('Those lines changed since. Ask Claude in chat.')
+        }
       })
 
       // Direct text edits, kept per id so the overlay's Undo can put the old wording back.
