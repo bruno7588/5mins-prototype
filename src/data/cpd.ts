@@ -107,7 +107,12 @@ export interface CpdTargetEntry {
   hours: number | null
 }
 
-let targets: CpdTargetEntry[] = []
+/* Demo seed: the previous CPD year had a 6-hour target, so its tab shows a result; the
+   current year starts with no target (Bruno, 2026-12-15). */
+let targets: CpdTargetEntry[] = [
+  { from: '2025-01-01', hours: 4 },
+  { from: '2026-01-01', hours: null },
+]
 const targetListeners = new Set<() => void>()
 const subscribeTargets = (l: () => void) => {
   targetListeners.add(l)
@@ -122,6 +127,12 @@ export function cpdTargetFor(year: CpdYear, list: CpdTargetEntry[] = targets): n
   let hours: number | null = null
   for (const t of list) if (t.from <= year.start) hours = t.hours
   return hours
+}
+
+/** Progress towards a target: met, hours left (0 when met) and percent (max 100). */
+export function cpdTargetStatus(total: number, target: number) {
+  const met = total >= target
+  return { met, left: met ? 0 : Number((target - total).toFixed(2)), percent: Math.min(100, (total / target) * 100) }
 }
 
 /** Saves the target for the current CPD year (and later years). Null or 0 = no target. */
@@ -344,8 +355,12 @@ export function cpdRecordPdf(opts: {
   items: CpdItem[]
   formatDay: (iso: string) => string
   generatedOn: string
+  /** The target that applies to this CPD year; null = no target. */
+  target?: number | null
+  /** The CPD year is not over yet, so an unmet target shows the hours left. */
+  current?: boolean
 }): Blob {
-  const { learnerName, learnerEmail, year, items, formatDay, generatedOn } = opts
+  const { learnerName, learnerEmail, year, items, formatDay, generatedOn, target = null, current = false } = opts
   const lines: { x: number; y: number; size: number; text: string; bold?: boolean }[] = []
   let y = 790
   const add = (text: string, size = 10, bold = false, x = 56) => {
@@ -355,7 +370,13 @@ export function cpdRecordPdf(opts: {
   add(learnerName, 11, true); y -= 15
   add(learnerEmail); y -= 22
   add(`CPD year: ${formatDay(year.start)} to ${formatDay(year.end)}`); y -= 15
-  add(`Total: ${cpdHoursLabel(cpdTotal(items))}`, 11, true); y -= 28
+  add(`Total: ${cpdHoursLabel(cpdTotal(items))}`, 11, true); y -= 15
+  if (target != null) {
+    const s = cpdTargetStatus(cpdTotal(items), target)
+    const result = s.met ? 'Target achieved' : current ? `${cpdHoursLabel(s.left)} left` : 'Target not achieved'
+    add(`Target: ${cpdHoursLabel(target)}. ${result}.`); y -= 15
+  }
+  y -= 13
   add('Name', 10, true); add('Type', 10, true, 300); add('Completion date', 10, true, 410); add('CPD hours', 10, true, 500); y -= 16
   for (const i of items) {
     add(i.name.length > 48 ? `${i.name.slice(0, 47)}...` : i.name)

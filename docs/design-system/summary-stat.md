@@ -33,7 +33,7 @@ A bordered tile that shows one headline number, for KPI rows at the top of a pag
 | Info icon | shown | `tooltip` | `ReactNode` | the icon shows only when `tooltip` is set; its text opens in a DS Tooltip |
 
 - **Figma only:** none.
-- **Code only:** `labelMeta` (quieter text after the label, e.g. "(Nov)"), `sub` + `subTone` (small text after the value; `success` colours it as a positive change), `className`.
+- **Code only:** `labelMeta` (quieter text after the label, e.g. "(Nov)"), `sub` + `subTone` (small text after the value; `success` colours it as a positive change), `footer` (full-width content under the value in the Stacked and Mobile tiles, e.g. a Progress bar towards a target; first used on the CPD tab, 2026-12-15), `className`.
 
 ## Anatomy
 

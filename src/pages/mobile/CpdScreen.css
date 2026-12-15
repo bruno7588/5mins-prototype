@@ -21,10 +21,6 @@
   color: var(--text-secondary);
 }
 
-.m-cpdrec__text--dates {
-  color: var(--text-tertiary);
-}
-
 /* The screen fills the scroll area, so the footer sits at the bottom even when the
    list is short. */
 .m-cpdrec {
@@ -67,3 +63,4 @@
   margin-left: auto;
   margin-bottom: 3px; /* half of the 30px value line minus the 24px icon */
 }
+

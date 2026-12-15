@@ -1,19 +1,18 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ImportCurve, Medal } from 'iconsax-react'
+import { ImportCurve } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import Chip from '@/components/Chip/Chip'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import InfoIcon from '@/components/icons/InfoIcon'
 import type { ProgressStat } from '@/pages/my-progress/myProgressData'
-import StatTile from '@/components/StatTile/StatTile'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import noCpdIllustration from '@/assets/empty-state-illustrations/no-cpd.svg'
 import { formatDay, personById, SIGNED_IN_LEARNER_ID, todayIso } from '@/data/externalTraining'
 import { CPD_WHAT_COUNTS, cpdRecordFileName, cpdRecordPdf, formatCpdHours, saveBlob } from '@/data/cpd'
 import { useDownload } from '@/hooks/useDownload'
 import { COURSES } from '@/pages/user-profile/UserProfile'
-import { useCpdRecord } from '@/pages/user-profile/components/CpdTab/CpdTab'
+import { CpdSummaryTile, useCpdRecord } from '@/pages/user-profile/components/CpdTab/CpdTab'
 import './CpdScreen.css'
 
 /* DES-364: My Learning > CPD in the app. Same record as the web tab: chips, the total
@@ -30,7 +29,7 @@ const completions = COURSES.filter((c) => c.status === 'Completed').map((c) => (
 function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; onInfo?: (stat: ProgressStat) => void }) {
   const reduce = useReducedMotion()
   const [offset, setOffset] = useState<0 | -1>(0)
-  const { year, items, total } = useCpdRecord(SIGNED_IN_LEARNER_ID, completions, offset)
+  const { year, items, total, target, current } = useCpdRecord(SIGNED_IN_LEARNER_ID, completions, offset)
   const download = useDownload(onToast)
   const person = personById(SIGNED_IN_LEARNER_ID)
 
@@ -43,6 +42,8 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
         items,
         formatDay,
         generatedOn: todayIso(),
+        target,
+        current,
       }),
       cpdRecordFileName(year),
     )
@@ -57,12 +58,16 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
       {items.length ? (
         <>
           <div className="m-cpdrec__summary">
-            <StatTile
+            {/* One CPD hours tile, as the web tab: the dates after the label; with a target,
+                the Breakdown ring and its legend (Bruno, 2026-12-15).
+                The info icon sits at the far right of the hours tile (Bruno, 2026-12-15). */}
+            <CpdSummaryTile
               device="mobile"
-              icon={<Medal color="var(--primary-500)" variant="Linear" />}
-              label="CPD hours"
-              value={formatCpdHours(total)}
-              /* The info icon sits at the far right, centred on the value line (Bruno, 2026-12-15). */
+              year={year}
+              items={items}
+              total={total}
+              target={target}
+              current={current}
               trailing={
                 <button
                   type="button"
@@ -76,9 +81,6 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
                 </button>
               }
             />
-            <p className="m-cpdrec__text m-cpdrec__text--dates">
-              {formatDay(year.start)} to {formatDay(year.end)}
-            </p>
           </div>
           <ul className="m-xt-list">
             {items.map((i) => (

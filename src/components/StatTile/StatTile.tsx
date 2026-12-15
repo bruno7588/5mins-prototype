@@ -24,6 +24,8 @@ interface StatTileProps {
   tooltipPosition?: 'Top' | 'Bottom'
   /** Sits at the far end of the tile, e.g. the arrow on a clickable tile. */
   trailing?: ReactNode
+  /** Sits under the value, full width of the tile body, e.g. a Progress bar (stacked and mobile only). */
+  footer?: ReactNode
   className?: string
 }
 
@@ -43,6 +45,7 @@ function StatTile({
   tooltip,
   tooltipPosition = 'Top',
   trailing,
+  footer,
   className,
 }: StatTileProps) {
   // The mobile tile exists in the stacked layout only.
@@ -79,6 +82,7 @@ function StatTile({
             <span className="ds-stat__value">{value}</span>
             {subEl}
           </span>
+          {footer && <div className="ds-stat__footer">{footer}</div>}
         </div>
       )}
       {trailing}

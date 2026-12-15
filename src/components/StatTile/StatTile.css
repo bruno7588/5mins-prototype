@@ -46,6 +46,10 @@
   text-align: center;
 }
 
+/* Under the value, e.g. a Progress bar: the body takes the tile width. */
+.ds-stat__body:has(.ds-stat__footer) { flex: 1 1 auto; }
+.ds-stat__footer { margin-top: var(--space-s); }
+
 .ds-stat__valuerow {
   display: flex;
   align-items: baseline;
