@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Danger } from 'iconsax-react'
 import Alert from '@/components/Alert/Alert'
 import Button from '@/components/Button/Button'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
@@ -41,8 +42,8 @@ const tenantCourses = (): CourseDuration[] => {
   return [...titles].map((title) => ({ title, durationMinutes: PROTOTYPE_DURATION_MINUTES }))
 }
 
-/* DES-364: Account & Settings > CPD, for every tenant (full admins). The switch and
-   the month save at once; there is no Save button (Bruno, 2026-12-14). On gives
+/* DES-364: Account & Settings > CPD, for every tenant (full admins). On and off
+   each ask in a dialog; the month saves at once; the target saves with Save. On gives
    every course CPD hours from its duration; off removes them. Earned hours stay.
    Prefix: accpd- */
 function CpdSettings() {
@@ -57,19 +58,21 @@ function CpdSettings() {
   useEffect(() => setDraftTarget(target), [target])
   const draftValue = draftTarget != null && draftTarget > 0 ? draftTarget : null
   const targetChanged = draftValue !== target
+  /* Save becomes disabled after a save; focus goes back to the field, not the page. */
+  const targetFieldRef = useRef<HTMLDivElement>(null)
   const saveTarget = () => {
     if (!targetChanged) return
     setCpdTarget(draftValue, current)
+    targetFieldRef.current?.querySelector('input')?.focus()
     show('success', draftValue == null ? 'CPD hours target removed' : 'CPD hours target saved')
   }
   const learners = enabled ? learnersOnCpdCourses(rules) : 0
-  /* The banner keeps its last count while it closes, so it never reads "0 learners". */
-  const [shown, setShown] = useState(learners)
-  if (learners > 0 && learners !== shown) setShown(learners)
 
   /* On asks which courses award CPD (radio cards, then Cancel or Save); nothing
-     changes until Save. Off saves at once (Bruno, 2026-12-14). */
+     changes until Save. Off removes the CPD hours from every course, so it asks first,
+     with the learner count (Bruno, 2026-12-15, critique P0). */
   const [asking, setAsking] = useState(false)
+  const [askingOff, setAskingOff] = useState(false)
   const [scope, setScope] = useState<'per-course' | 'all'>('per-course')
   const toggle = (on: boolean) => {
     if (on) {
@@ -77,7 +80,14 @@ function CpdSettings() {
       setAsking(true)
       return
     }
+    setAskingOff(true)
+  }
+  /* Off also removes the target of the current CPD year, so on starts again at 0
+     (Bruno, 2026-12-15). Earlier CPD years keep their target. */
+  const turnOff = () => {
     setCpdEnabled(false, tenantCourses())
+    setCpdTarget(null, current)
+    setAskingOff(false)
     show('success', 'CPD hours turned off for all courses')
   }
   const saveScope = () => {
@@ -104,17 +114,6 @@ function CpdSettings() {
           </div>
           <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Turn on CPD hours" />
         </div>
-        {/* While on, warn before the off step: off saves at once, with no dialog
-            (Bruno, 2026-12-14). Hidden when no learner would lose hours. */}
-        <Collapse open={learners > 0} className="accpd-collapse">
-          <Alert
-            type="Alert"
-            illustration
-            title={`${shown} ${shown === 1 ? 'learner' : 'learners'} can still earn CPD hours`}
-            message="If you turn off CPD hours, these learners do not earn hours for these courses. Hours that learners earned before do not change."
-            className="accpd-warning"
-          />
-        </Collapse>
         {/* While CPD is off, the settings are hidden; turning it on expands them
             (Bruno, 2026-12-15). The values stay saved while hidden. */}
         <Collapse open={enabled} className="accpd-collapse">
@@ -135,6 +134,7 @@ function CpdSettings() {
             {/* Optional target per learner. A typed number is not a finished choice, so
                 it saves only with Save, unlike the month (Bruno, 2026-12-15). */}
             <div
+              ref={targetFieldRef}
               className="accpd-field"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') saveTarget()
@@ -230,6 +230,31 @@ function CpdSettings() {
             Cancel
           </Button>
           <Button onClick={saveScope}>Turn On CPD Hours</Button>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal open={askingOff} onClose={() => setAskingOff(false)} ariaLabel="Turn off CPD hours">
+        {/* DS Warning dialog: centred, 56px Danger triangle in warning colours, warning commit (Bruno, 2026-12-15). */}
+        <div className="confirm-modal-header confirm-modal-header--center">
+          <div className="confirm-modal-icon">
+            <Danger size={56} color="var(--warning-500)" variant="Linear" />
+          </div>
+          <h2 className="confirm-modal-title">Turn off CPD hours?</h2>
+          <p className="confirm-modal-body">
+            {learners > 0 && (
+              <>
+                {learners} {learners === 1 ? 'learner' : 'learners'} can still earn CPD hours.{' '}
+              </>
+            )}
+            This removes the CPD hours from all courses and the CPD hours target. Hours that learners earned before do not change.
+          </p>
+        </div>
+        <div className="confirm-modal-actions">
+          <Button hierarchy="tertiary" onClick={() => setAskingOff(false)}>
+            Cancel
+          </Button>
+          <Button intent="warning" onClick={turnOff}>
+            Turn Off CPD Hours
+          </Button>
         </div>
       </ConfirmModal>
       <ToastContainer toasts={toasts} />

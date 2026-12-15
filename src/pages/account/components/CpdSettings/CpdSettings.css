@@ -176,16 +176,12 @@
 }
 
 
-/* The CPD settings and the off warning, each in a Collapse. The wrapper takes
+/* The CPD settings, in a Collapse. The wrapper takes
    the card width. While closed, the card gap still sits above it, so the card pulls
    it up by the same gap; the content carries that space as its own top margin. */
 .accpd-collapse {
   width: 100%;
   margin-top: calc(var(--space-m) * -1);
-}
-
-.accpd-collapse .accpd-warning {
-  margin-top: var(--space-m);
 }
 
 /* The month, the target and the current year, shown only while CPD is on. */
