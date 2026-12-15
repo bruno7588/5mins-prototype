@@ -218,7 +218,7 @@ A clean audit has every list empty except intentional raw colours (section 5). R
 
 ## 10. Plugin API gotchas seen in these files
 
-- `resize()` on a child inside an instance is silently ignored. The DS `Table row` ships fixed 292px cells, so build table rows as your own auto-layout frame (radius `SM`, 1px `Border` stroke, min height 56) holding `Table data` instances, and size those.
+- Tables are always an instance of the Library `Table` component (`7896:2624`, key `f556add0a33a76d1bef2fc5906fa1e4c512d6d57`): a header slot, ten row slots and Pagination. Never hand-build header or row frames. Clear each slot and append fresh `Table header` / `Table data` instances (moving an existing cell into a slot fails with a stale id), then size them with the prototype's column widths and centre the `align: 'center'` columns. Hide unused row slots, and hide Pagination when all rows fit.
 - `setProperties()` on an instance invalidates references to its children; re-read `children` after it.
 - `Supporting text=true` on `Table data` collapses to one text node; carry the second line as `"lead\nsub"` and style ranges.
 - Load each text node's own fonts (`getStyledTextSegments(['fontName'])`) before editing characters. The style is `SemiBold`, not `Semi Bold`, for Poppins in these files.

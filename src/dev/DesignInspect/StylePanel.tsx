@@ -139,6 +139,8 @@ export default function StylePanel({ el, variant, canPreviewVariant, picks, onPi
               {/* The token in use may sit outside the family list (e.g. a Button's own token). */}
               {(f.now && !f.options.includes(f.now) ? [f.now, ...f.options] : f.options).map((t) => (
                 <option key={t} value={t}>
+                  {/* Size tokens lead with their px value: "12px · --space-sm". */}
+                  {/^--(space|radius)-/.test(t) && Number.isFinite(px(t)) ? `${px(t)}px · ` : ''}
                   {t}
                   {t === f.now ? ' (now)' : ''}
                 </option>
