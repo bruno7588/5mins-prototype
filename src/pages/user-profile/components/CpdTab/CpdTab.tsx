@@ -96,7 +96,7 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
               icon={<Timer1 color="var(--text-progress)" variant="Linear" />}
               label="CPD hours"
               value={formatCpdHours(total)}
-              sub={`${formatDay(year.start)} - ${formatDay(year.end)}`}
+              sub={`${formatDay(year.start)} to ${formatDay(year.end)}`}
             />
           </div>
           <Table columns={columns} rows={items} getRowKey={(i) => i.id} />
@@ -104,8 +104,8 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
       ) : (
         <EmptyState
           illustration={<img src={certificatesIllustration} alt="" width={72} height={72} />}
-          title="No CPD hours in this CPD year"
-          description="Courses and external training that award CPD show here after you pass them."
+          title="No CPD hours earned"
+          description="Courses and external training that award CPD hours show here after you pass them."
         />
       )}
     </div>

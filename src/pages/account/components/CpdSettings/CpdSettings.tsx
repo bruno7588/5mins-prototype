@@ -79,12 +79,12 @@ function CpdSettings() {
       <section className="accpd-card">
         <div className="accpd-top">
           <div className="accpd-head">
-            <h3 className="accpd-title">Enable CPD hours</h3>
+            <h3 className="accpd-title">Turn on CPD hours</h3>
             <p className="accpd-text">
-              Assign CPD hours to courses and award them to learners automatically when they complete a course.
+              Let courses award CPD hours. Learners earn the hours when they pass a course.
             </p>
           </div>
-          <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Enable CPD hours" />
+          <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Turn on CPD hours" />
         </div>
         {/* While on, warn before the off step: off saves at once, with no dialog
             (Bruno, 2026-12-14). Hidden when no learner would lose hours. */}
@@ -92,8 +92,8 @@ function CpdSettings() {
           <Alert
             type="Alert"
             illustration
-            title={`${shown} ${shown === 1 ? 'learner is' : 'learners are'} in progress on courses with CPD hours`}
-            message="If you turn off, they will not earn CPD hours when they complete. Hours already earned do not change."
+            title={`${shown} ${shown === 1 ? 'learner' : 'learners'} can still earn CPD hours`}
+            message="If you turn off CPD hours, these learners do not earn hours for these courses. Hours that learners earned before do not change."
             className="accpd-warning"
           />
         </Collapse>
@@ -110,7 +110,7 @@ function CpdSettings() {
           />
           {/* Below the field, not its helper: the text runs the card width, not the 200px field. */}
           <p className={`accpd-helper${enabled ? '' : ' accpd-helper--disabled'}`}>
-            Learners see the CPD hours they earned in this period on My Learning page. It repeats every 12 months.
+            Each CPD year lasts 12 months. Learners see their CPD hours for each year in the CPD tab of My Learning.
           </p>
         </div>
         <Collapse open={enabled} className="accpd-collapse">
@@ -127,16 +127,16 @@ function CpdSettings() {
         <div className="confirm-modal-header">
           <h2 className="confirm-modal-title">Turn on CPD hours</h2>
           <p className="confirm-modal-body">
-            Choose the courses that award CPD hours. Learners earn the hours when they complete a course.
+            Choose the courses that award CPD hours. Learners earn the hours when they pass a course.
           </p>
         </div>
         <div className="confirm-modal-radio-cards">
           {([
-            ['per-course', 'Selected courses', 'No course changes now. Turn on Award CPD in the settings of each course.'],
+            ['per-course', 'Choose per course', 'Courses do not change now. Turn on Award CPD in the settings of each course.'],
             [
               'all',
               'All courses',
-              'All courses award CPD hours from their duration. You can change the hours in the course settings.',
+              'Each course with a duration gets CPD hours. You can change the hours for each course later.',
             ],
           ] as const).map(([value, title, desc]) => (
             <label key={value} className={`confirm-modal-radio-card accpd-scope-card${scope === value ? ' accpd-scope-card--selected' : ''}`}>

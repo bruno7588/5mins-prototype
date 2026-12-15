@@ -158,7 +158,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
     : cpdInvalid
     ? 'Enter a number of 0.25 or more, in steps of 0.25.'
     : durationMinutes && (savedCpdHours != null || cpdHours === filledCpd)
-      ? `Filled in from the course duration (${durationText(durationMinutes)}), rounded to the nearest quarter hour. You can change it.`
+      ? `These hours come from the course duration (${durationText(durationMinutes)}), to the nearest quarter hour. You can change them.`
       : null
 
   // Section order and content follow the production app.
@@ -302,7 +302,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
           key: 'awardCpd',
           title: 'Award CPD',
           description:
-            "Automatically award CPD hours to learners who complete this course. Shown on the course page, the certificate and in Learning Records.",
+            "Learners who pass this course earn CPD hours. The hours show on the course page, the certificate and in Learning Records.",
           expand: (
             <div className="cs-card-expand">
               <InputInteger
@@ -471,7 +471,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
     if (section.items.some((item) => item.key === 'awardCpd') && cpdValue !== savedCpdHours) {
       setCourseRule(courseTitle, { cpdHours: cpdValue })
       setSavedCpdHours(cpdValue)
-      toast.show('success', cpdValue == null ? 'CPD turned off' : `CPD hours set to ${formatCpdHours(cpdValue)}`)
+      toast.show('success', cpdValue == null ? 'CPD hours removed from this course' : `CPD hours set to ${formatCpdHours(cpdValue)}`)
       cpdToasted = true
     }
 

@@ -104,7 +104,7 @@ Pick the row, copy the props. Every row is one Library variant.
 **Do**
 - Use `<Alert type="Alert">`
 - Use `icon` for the warning triangle (Iconsax `Danger` Bold, the Library default), or `illustration` for the Library bell
-- Show the count of people the change affects in the title, e.g. "266 learners are in progress on courses with CPD hours", and hide the Alert when the count is 0
+- Show the count of people the change affects in the title, e.g. "266 learners can still earn CPD hours", and hide the Alert when the count is 0
 - Use `title` + `message` when the warning needs a headline and an explanation
 - `message` takes a node when part of it needs weight, e.g. a SemiBold course name in running text
 - Show one Alert at a time in a drawer or modal; when two apply, show the one the admin must fix first
@@ -209,8 +209,8 @@ import Alert from '@/components/Alert/Alert'
 <Alert
   type="Alert"
   illustration
-  title="266 learners are in progress on courses with CPD hours"
-  message="If you turn off, they will not earn CPD hours when they complete. Hours already earned do not change."
+  title="266 learners can still earn CPD hours"
+  message="If you turn off CPD hours, these learners do not earn hours for these courses. Hours that learners earned before do not change."
 />
 
 // Alert: warning triangle (icon), headline + explanation, Primary Warning fix button

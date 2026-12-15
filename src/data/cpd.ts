@@ -291,7 +291,7 @@ export const courseCpdText = (line: CourseCpdLine) =>
    and the "what counts" line. */
 
 export const CPD_WHAT_COUNTS =
-  'A course counts after you complete it with the pass score. Your organisation sets the CPD hours for each course.'
+  'You earn CPD hours when you pass a course or external training. Your organisation sets the hours.'
 
 export const cpdRecordFileName = (year: CpdYear) => `CPD_record_${year.start}_to_${year.end}.pdf`
 
@@ -314,7 +314,7 @@ export function cpdRecordPdf(opts: {
   add('CPD record', 18, true); y -= 28
   add(learnerName, 11, true); y -= 15
   add(learnerEmail); y -= 22
-  add(`CPD year: ${formatDay(year.start)} - ${formatDay(year.end)}`); y -= 15
+  add(`CPD year: ${formatDay(year.start)} to ${formatDay(year.end)}`); y -= 15
   add(`Total: ${cpdHoursLabel(cpdTotal(items))}`, 11, true); y -= 28
   add('Name', 10, true); add('Type', 10, true, 300); add('Completion date', 10, true, 410); add('CPD hours', 10, true, 500); y -= 16
   for (const i of items) {

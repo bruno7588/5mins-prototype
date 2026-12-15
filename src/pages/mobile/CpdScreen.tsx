@@ -60,7 +60,7 @@ function CpdScreen({ onToast }: { onToast: (message: string) => void }) {
               value={formatCpdHours(total)}
             />
             <p className="m-cpdrec__text">
-              {formatDay(year.start)} - {formatDay(year.end)}
+              {formatDay(year.start)} to {formatDay(year.end)}
             </p>
             <p className="m-cpdrec__text">{CPD_WHAT_COUNTS}</p>
             <Button
@@ -103,8 +103,8 @@ function CpdScreen({ onToast }: { onToast: (message: string) => void }) {
         <EmptyState
           device="mobile"
           illustration={<img src={certificatesIllustration} alt="" width={72} height={72} />}
-          title="No CPD hours in this CPD year"
-          description="Courses and external training that award CPD show here after you pass them."
+          title="No CPD hours earned"
+          description="Courses and external training that award CPD hours show here after you pass them."
         />
       )}
     </motion.div>
