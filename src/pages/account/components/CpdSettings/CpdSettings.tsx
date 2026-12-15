@@ -127,7 +127,7 @@ function CpdSettings() {
         <div className="confirm-modal-header">
           <h2 className="confirm-modal-title">Turn on CPD hours</h2>
           <p className="confirm-modal-body">
-            Choose the courses that award CPD hours. Learners earn the hours when they complete a course from today.
+            Choose the courses that award CPD hours. Learners earn the hours when they complete a course.
           </p>
         </div>
         <div className="confirm-modal-radio-cards">
