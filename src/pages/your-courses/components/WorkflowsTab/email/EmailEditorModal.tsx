@@ -494,8 +494,11 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
     { tab: 'phone', label: 'phone notifications', icon: <Mobile size={16} color="currentColor" variant="Linear" /> },
   ]
 
-  const showSubjectError = submitted && errors.subject
-  const showBodyError = submitted && errors.body
+  // Save stays disabled while any error applies, so an error never sits next to an enabled
+  // Save (Bruno, 2026-12-15). Over-length errors show at once to say why; blank ones stay quiet.
+  const blocked = !!(errors.subject || errors.body || daysTaken)
+  const showSubjectError = errors.subject && (submitted || !subjectBlank)
+  const showBodyError = errors.body && (submitted || hasTextAbove(body))
 
   const header = (
     <SectionHeader
@@ -790,7 +793,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
           >
             Preview
           </Button>
-          <Button size="lg" onClick={save}>{target.saveLabel}</Button>
+          <Button size="lg" onClick={save} disabled={blocked}>{target.saveLabel}</Button>
         </div>
       </footer>
 

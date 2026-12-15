@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Add } from 'iconsax-react'
-import Alert from '@/components/Alert/Alert'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
-import Checkbox from '@/components/Checkbox/Checkbox'
 import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import InputField from '@/components/InputField/InputField'
@@ -70,7 +68,6 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   const [submitted, setSubmitted] = useState(false)
 
   const recordCount = course ? records.filter((r) => r.courseId === course.id).length : 0
-  const renamed = !!course && name.trim() !== '' && name.trim() !== course.name
 
   const providerOptions = providers
     .filter((p) => !p.archived || providerIds.includes(p.id))
@@ -112,7 +109,6 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   // Same duration helper as Course settings > Award CPD, on add and edit; only an error replaces it.
   // The edit subtitle already says changes apply to new records only (Bruno, 2026-12-15).
   const cpdHelper =
-    s(errors.cpd) ||
     (unit !== 'hours'
       ? cpdHours === 0 ? `The duration is in ${unit}. Enter the CPD hours.` : undefined
       : duration > 0
@@ -132,8 +128,9 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             : "Courses on the approved list can be recorded on people's profiles and in uploads."
         }
         footer={
-          // Disabled until the required fields have a value: name, provider, duration (Bruno, 2026-12-15).
-          <Button disabled={!name.trim() || !providerIds.length || duration <= 0} onClick={save}>
+          // Disabled until the required fields have a value (name, provider, duration) and while the
+          // name is a duplicate, like the provider modal. Award CPD needs hours above 0 (Bruno, 2026-12-15).
+          <Button disabled={!name.trim() || !providerIds.length || duration <= 0 || !!dupe || !!errors.cpd} onClick={save}>
             {course ? 'Save Changes' : 'Save Course'}
           </Button>
         }
@@ -144,15 +141,9 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             placeholder="For example, First Aid at Work"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            validation={s(errors.name) ? 'error' : 'none'}
-            helperText={s(errors.name) || undefined}
+            validation={s(errors.name) || dupe ? 'error' : 'none'}
+            helperText={s(errors.name) || (dupe ? errors.name : undefined)}
           />
-          {renamed && recordCount > 0 && (
-            <Alert
-              type="Callout"
-              message={`The new name shows on its ${recordCount} record${recordCount === 1 ? '' : 's'} too. Certificate files keep their original wording.`}
-            />
-          )}
 
           <div className="aet-field">
             <Dropdown
@@ -215,34 +206,37 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
             </div>
           </div>
 
-          {/* CPD hours show only while the tenant has CPD hours on. Unticked: the field is disabled at 0. */}
+          {/* CPD hours show only while the tenant has CPD hours on. Mirror layout (Bruno, 2026-12-15):
+              the same radio pair as Valid for, with the hours inline on Award. */}
           {cpdEnabled && (
-          <div className="aet-field">
-            <label className="aet-check">
-              <Checkbox
-                checked={awardCpd}
-                onChange={() => {
-                  if (!awardCpd && !cpdTouched) refillCpd(duration, unit)
-                  setAwardCpd(!awardCpd)
-                }}
-              />
-              <span className="aet-check-label">CPD hours</span>
-            </label>
-            <InputInteger
-              ariaLabel="CPD hours"
-              value={awardCpd ? cpdHours : 0}
-              disabled={!awardCpd}
-              onChange={(v) => {
-                setCpdHours(v)
-                setCpdTouched(true)
-              }}
-              min={CPD_MIN}
-              step={CPD_STEP}
-              unit="hours"
-              validation={awardCpd && s(errors.cpd) ? 'error' : 'none'}
-              helperText={awardCpd ? cpdHelper : undefined}
-            />
-          </div>
+            <div className="aet-field" role="radiogroup" aria-labelledby="aet-cpd-label">
+              <span id="aet-cpd-label" className="aet-label">CPD hours</span>
+              <Radio name="aet-cpd" label="No CPD hours" checked={!awardCpd} onChange={() => setAwardCpd(false)} />
+              <div className="aet-row aet-row--center">
+                <Radio
+                  name="aet-cpd"
+                  label="Award"
+                  checked={awardCpd}
+                  onChange={() => {
+                    if (!cpdTouched) refillCpd(duration, unit)
+                    setAwardCpd(true)
+                  }}
+                />
+                <InputInteger
+                  ariaLabel="CPD hours"
+                  value={awardCpd ? cpdHours : 0}
+                  disabled={!awardCpd}
+                  onChange={(v) => {
+                    setCpdHours(v)
+                    setCpdTouched(true)
+                  }}
+                  min={CPD_MIN}
+                  step={CPD_STEP}
+                  unit="hours"
+                />
+              </div>
+              {awardCpd && cpdHelper && <p className="aet-cpd-helper">{cpdHelper}</p>}
+            </div>
           )}
 
           <div className="aet-field" role="radiogroup" aria-labelledby="aet-retraining-label">

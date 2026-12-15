@@ -56,7 +56,8 @@ function ProviderModal({ open, provider, onClose, onSaved, initialName = '' }: P
           placeholder="For example, St John Ambulance"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          // A duplicate name shows at once and disables Save; an empty name shows on Save.
+          // A duplicate name shows at once. Save stays disabled while the name is empty or a
+          // duplicate, so an error never sits next to an enabled Save (Bruno, 2026-12-15).
           validation={(submitted || dupe) && error ? 'error' : 'none'}
           helperText={(submitted || dupe) && error ? error : undefined}
         />
@@ -64,7 +65,7 @@ function ProviderModal({ open, provider, onClose, onSaved, initialName = '' }: P
           <Button hierarchy="tertiary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!!dupe}>{provider ? 'Save Changes' : 'Save Provider'}</Button>
+          <Button type="submit" disabled={!name.trim() || !!dupe}>{provider ? 'Save Changes' : 'Save Provider'}</Button>
         </div>
       </form>
     </ConfirmModal>

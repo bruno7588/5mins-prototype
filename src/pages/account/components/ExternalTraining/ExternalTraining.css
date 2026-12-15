@@ -251,3 +251,11 @@
 .aet-cpd-collapse {
   width: 100%;
 }
+
+/* CPD hours helper under the Award row (Mirror layout); Integer helper colour. */
+.aet-cpd-helper {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
