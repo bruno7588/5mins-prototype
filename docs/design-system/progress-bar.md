@@ -1,6 +1,6 @@
 ---
 name: 5mins-progress-bar
-description: Progress bar, a thin 8-segment track that shows how much of a lesson, course, program or skill is done; primary button fill (Primary-700 light, Primary-500 dark) for both tones, success green when complete, Page/Card/Media track, 2/4/6/8px heights, optional percentage. Use for content progress on cards, table cells, headers and the mobile app.
+description: Progress bar, a thin 8-segment track that shows how much of a lesson, course, program or skill is done; Primary-600 fill for both tones, success green when complete, Page/Card/Media track, 2/4/6/8px heights, optional percentage. Use for content progress on cards, table cells, headers and the mobile app.
 ---
 
 # Progress bar
@@ -24,7 +24,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 - **Do** pass `complete` when completion is a state (lesson completed, course passed), not only a number.
 - **Do** give it a `label` when no visible text names it.
 - **Don't** build segments by hand or restyle the fill; add a prop to the component if a new case appears.
-- **Canonical spec:** 8 equal segments, no gap, full radius on the whole bar, empty segments `--border`, filled `--primary-button-background`, all segments `--success-500` when complete.
+- **Canonical spec:** 8 equal segments, no gap, full radius on the whole bar, empty segments `--border`, filled `--primary-600`, all segments `--success-500` when complete.
 
 ## Figma to code
 
@@ -32,7 +32,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 |---|---|---|---|---|
 | Progress | 0% / 25% / 50% / 75% / 100% | `value` | `0`-`100` | Figma shows quarter steps (0, 2, 4, 6, 8 segments); code takes any percent and fills the nearest of 8 segments. Pick the nearest step in Figma |
 | Progress | 100% | `complete` | `true` | defaults to `value >= 100`; every segment success green, whatever the Tone |
-| Tone | Primary / Selected | `tone` | `'primary'` (default) / `'selected'` | both fill `--primary-button-background`; match the Figma Tone |
+| Tone | Primary / Selected | `tone` | `'primary'` (default) / `'selected'` | both fill `--primary-600`; match the Figma Tone |
 | Surface | Page / Card / Media | `surface` | `'page'` (default) / `'card'` / `'media'` | the empty-track colour, by what the bar sits on |
 | Show value | false / true | `showValue` | `false` (default) / `true` | "NN%" beside the bar |
 | Value (text) | "25%" | n/a | | code writes the percent itself |
@@ -40,7 +40,7 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 | Instance width | any | `width` | px number, or omit to fill | 72 in table cells |
 
 - **Figma only:** none.
-- **Code only:** `doneValue` (two-tone course bar on the mobile Course screen: finished steps drawn before the in-progress fill, both `--primary-button-background`; Figma `13760:212226`), `label` (accessible name), `className`.
+- **Code only:** `doneValue` (two-tone course bar on the mobile Course screen: finished steps drawn before the in-progress fill, both `--primary-600`; Figma `13760:212226`), `label` (accessible name), `className`.
 
 **Production:**
 | Design system | `@web/ui` component | Props mapping | Known drift |
@@ -62,10 +62,10 @@ A thin 8-segment track showing how much of a lesson, course, program or skill is
 
 | Tone | Fill | Use |
 |---|---|---|
-| Primary (default) | `--primary-button-background` | lessons, skills, programs, people, tables, headers |
-| Selected | `--primary-button-background` | course progress on course cards (desktop and mobile) |
+| Primary (default) | `--primary-600` | lessons, skills, programs, people, tables, headers |
+| Selected | `--primary-600` | course progress on course cards (desktop and mobile) |
 
-Both tones fill `--primary-button-background` (Primary-700 light, Primary-500 dark; Library variable `Primary-Button-background`, 2026-12-15). Before 2026-12-15 both filled `--selected` (amber). The Tone property stays in Figma and code, so the two tones can split again later.
+Both tones fill `--primary-600` in light and dark mode (Library variable `Brand colours/Primary-600`, checked 2026-12-15). Earlier on 2026-12-15 the fill was `--primary-button-background`; before that, `--selected` (amber). The Tone property stays in Figma and code, so the two tones can split again later.
 
 | Surface | Empty segments | Use |
 |---|---|---|
@@ -89,15 +89,15 @@ Width: fills its row by default. Table cells use a fixed 72px (`width={72}`); My
 | State | Segments | Tokens |
 |---|---|---|
 | Empty (0%) | all empty | `--border` / `--border-elevated` / media track |
-| In progress | first n filled | `--primary-button-background` |
-| Two-tone (code only) | done, then in progress, then empty | `--primary-button-background`, `--primary-button-background` |
+| In progress | first n filled | `--primary-600` |
+| Two-tone (code only) | done, then in progress, then empty | `--primary-600`, `--primary-600` |
 | Complete (100%) | all filled | `--success-500` |
 
 Static: no hover, focus or disabled state. Where content is locked, hide the bar rather than greying it.
 
 ## Tokens
 
-`var(--border)`, `var(--border-elevated)`, `var(--neutral-25)` (media track), `var(--primary-button-background)`, `var(--success-500)`, `var(--radius-full)`, `var(--space-s)`, `var(--text-primary)`, `var(--font-size-md)`.
+`var(--border)`, `var(--border-elevated)`, `var(--neutral-25)` (media track), `var(--primary-600)`, `var(--success-500)`, `var(--radius-full)`, `var(--space-s)`, `var(--text-primary)`, `var(--font-size-md)`.
 
 ## Accessibility
 
