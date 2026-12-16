@@ -97,7 +97,7 @@
 }
 
 /* The target: at the far right of the legend row, in the type of the legend
-   (Text-tertiary label, Paragraph M medium number; Bruno, 2026-12-16). */
+   (Text-tertiary label, Paragraph M semibold number; Bruno, 2026-12-16). */
 .cpdrec-hours__target {
   display: flex;
   align-items: baseline;
@@ -112,13 +112,23 @@
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* App: the target number sits in the same right-aligned column as the legend hours. */
+.cpdrec-hours--mobile .cpdrec-hours__target-num {
+  margin-left: auto;
+}
+
+/* The bar and its legend: one group, 8px apart (Bruno, 2026-12-16). */
+.cpdrec-hours__chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
 }
 
 /* The legend, then the target at the far right. */
 .cpdrec-hours__foot {
-  /* 8px below the bar: the card gap is 16px, so the row moves up by the difference
-     (Bruno, 2026-12-16). */
-  margin-top: calc(var(--space-s) - var(--space-m));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -191,7 +201,7 @@
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
 
-/* Legend: one item for each part of the bar, then the hours left. Web: one row. */
+/* Legend: one item for each type in the bar. Web: one row. */
 .cpdrec-legend {
   display: flex;
   flex-flow: row wrap;
@@ -211,7 +221,7 @@
 }
 
 .cpdrec-legend__hours {
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.5;

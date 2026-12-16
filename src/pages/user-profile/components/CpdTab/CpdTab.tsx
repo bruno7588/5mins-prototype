@@ -101,39 +101,42 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
         {/* "of 50" follows the hours when the year has a target (Bruno, 2026-12-16). */}
         {target != null && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
       </div>
-      {/* The text and the legend carry each value, so a screen reader skips the bar. */}
-      <div className="cpdrec-bar" aria-hidden="true">
-        <div className={`cpdrec-bar__fill${drawn ? ' is-drawn' : ''}`} style={{ width: `${scale > 0 ? (total / scale) * 100 : 0}%` }}>
-          {courses > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--courses" style={{ flexGrow: courses }} />}
-          {external > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--external" style={{ flexGrow: external }} />}
+      {/* The bar and its legend are one group, 8px apart. */}
+      <div className="cpdrec-hours__chart">
+        {/* The text and the legend carry each value, so a screen reader skips the bar. */}
+        <div className="cpdrec-bar" aria-hidden="true">
+          <div className={`cpdrec-bar__fill${drawn ? ' is-drawn' : ''}`} style={{ width: `${scale > 0 ? (total / scale) * 100 : 0}%` }}>
+            {courses > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--courses" style={{ flexGrow: courses }} />}
+            {external > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--external" style={{ flexGrow: external }} />}
+          </div>
         </div>
-      </div>
-      <div className="cpdrec-hours__foot">
-        <ul className="cpdrec-legend">
-          {rows.map((r) => (
-            <li key={r.key} className="cpdrec-legend__row">
-              <span className={`cpdrec-legend__dot cpdrec-legend__dot--${r.key}`} aria-hidden="true" />
-              <span>{r.label}</span>
-              <span className="cpdrec-legend__hours">{formatCpdHours(r.hours)}</span>
-            </li>
-          ))}
-        </ul>
-        {/* At the far right of the legend row: the target. Met: a Bold tick in Success-500
-            before it, no badge (Bruno, 2026-12-16). App: below the legend. */}
-        {target != null && (
-          <span className={`cpdrec-hours__target${met ? " is-met" : ""}`}>
-            {missed ? (
-              'Target not achieved'
-            ) : (
-              <>
-                {met && <TickCircle className="cpdrec-hours__tick" size={20} color="var(--success-500)" variant="Bold" role="img" aria-label="Target achieved" />}
-                {/* The wording Bruno typed on the page for each state (2026-12-16). The tick says
-                    "Target achieved" to a screen reader. */}
-                Target: <span className="cpdrec-hours__target-num">{cpdHoursLabel(target)}</span>
-              </>
-            )}
-          </span>
-        )}
+        <div className="cpdrec-hours__foot">
+          <ul className="cpdrec-legend">
+            {rows.map((r) => (
+              <li key={r.key} className="cpdrec-legend__row">
+                <span className={`cpdrec-legend__dot cpdrec-legend__dot--${r.key}`} aria-hidden="true" />
+                <span>{r.label}</span>
+                <span className="cpdrec-legend__hours">{formatCpdHours(r.hours)}</span>
+              </li>
+            ))}
+          </ul>
+          {/* At the far right of the legend row: the target. Met: a Bold tick in Success-500
+              before it, no badge (Bruno, 2026-12-16). App: below the legend. */}
+          {target != null && (
+            <span className={`cpdrec-hours__target${met ? " is-met" : ""}`}>
+              {missed ? (
+                'Target not achieved'
+              ) : (
+                <>
+                  {met && <TickCircle className="cpdrec-hours__tick" size={20} color="var(--success-500)" variant="Bold" role="img" aria-label="Target achieved" />}
+                  {/* The wording Bruno typed on the page for each state (2026-12-16). The tick says
+                      "Target achieved" to a screen reader. */}
+                  Target <span className="cpdrec-hours__target-num">{cpdHoursLabel(target)}</span>
+                </>
+              )}
+            </span>
+          )}
+        </div>
       </div>
     </section>
   )
