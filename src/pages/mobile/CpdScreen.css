@@ -52,15 +52,3 @@
   display: flex;
   flex-wrap: wrap;
 }
-
-/* The info icon lines up with the value (the tile's last line), not the tile's top. */
-.m-cpdrec__summary .ds-stat {
-  width: 100%;
-}
-
-.m-cpdrec__info {
-  align-self: flex-end;
-  margin-left: auto;
-  margin-bottom: 3px; /* half of the 30px value line minus the 24px icon */
-}
-

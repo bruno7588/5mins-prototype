@@ -14,170 +14,188 @@
   gap: var(--space-m);
 }
 
-/* The label in text-secondary. */
-.cpdrec-stat .ds-stat__label {
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-/* The CPD year dates next to the value: Paragraph M regular, text-tertiary. */
-.cpdrec-stat .ds-stat__sub {
-  font-size: var(--font-size-md);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--text-tertiary);
-}
-
 /* The Name column fills the table: no 300px cap from the profile page rule. */
 .up-page .cpdrec .tbl-cell.is-sticky-last,
 .up-page .cpdrec .tbl-head-cell.is-sticky-last {
   max-width: none;
 }
 
-/* With a target: the Breakdown ring (picked from the ring prototype, Bruno 2026-12-15).
-   Web: ring at the left, then the label + dates badge and the legend. App: the header
-   on top, then the ring and the legend. */
-.cpdrec-target {
+/* The CPD hours card (Bar, picked from the chart prototype, Bruno 2026-12-16): the
+   label and the dates badge, the hours, one bar split by type, then the legend. The
+   card is the same with a target and without a target. */
+.cpdrec-hours {
+  /* Courses: Primary-600 in light mode, as the Progress bar fill; the primary
+     button colour is too dark there (Bruno, 2026-12-16). */
+  /* stylelint-disable-next-line -- no semantic token is Primary-600 in light mode */
+  --cpdrec-courses: var(--primary-600);
+  /* External training: amber, as its Selected badge (Bruno, 2026-12-16). */
+  --cpdrec-external: var(--text-selected);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
   padding: var(--space-m);
-  border: 1px solid var(--border);
+  /* A card surface: no border, the card fill and Shadow S in light mode (Bruno, 2026-12-16). */
+  --control-hover-background: var(--cards-background-hover);
+  background: var(--cards-background);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-sm);
 }
 
-.cpdrec-target__head {
+[data-theme='dark'] .cpdrec-hours {
+  --cpdrec-courses: var(--primary-button-background);
+}
+
+.cpdrec-hours__head {
   display: flex;
   align-items: center;
   gap: var(--space-s);
 }
 
-.cpdrec-target__label {
-  font-size: var(--font-size-md);
-  font-weight: 600;
+.cpdrec-hours__label {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
   line-height: 1.5;
   color: var(--text-primary);
   white-space: nowrap;
 }
 
-.cpdrec-target--mobile .cpdrec-target__label {
-  font-size: var(--font-size-h5);
-}
-
 /* The app's info button sits at the far right of the header. */
-.cpdrec-target__head > button {
-  margin-left: auto;
+.cpdrec-hours__head > button {
+  align-self: center;
+  margin: 0 0 0 auto;
 }
 
-.cpdrec-target__main {
+.cpdrec-hours__value {
   display: flex;
-  align-items: center;
-  gap: var(--space-l);
-}
-
-.cpdrec-target--mobile .cpdrec-target__main {
-  gap: var(--space-m);
-}
-
-.cpdrec-target__body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-/* Web: the label and legend start at the top of the ring, so they keep the same
-   position when a year has fewer legend rows (Bruno, 2026-12-16). */
-.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-target__body {
-  align-self: flex-start;
-}
-
-.cpdrec-target__result {
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-/* Ring */
-.cpdrec-ring {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-}
-
-.cpdrec-ring svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-
-.cpdrec-ring__track {
-  fill: none;
-  stroke: var(--border);
-}
-
-.cpdrec-ring__arc {
-  fill: none;
-  transition: stroke-dasharray 640ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.cpdrec-ring__arc--courses {
-  /* Courses: Primary-600 in light mode, as the Progress bar fill; the primary
-     button colour is too dark there (Bruno, 2026-12-16). */
-  /* stylelint-disable-next-line -- no semantic token is Primary-600 in light mode */
-  stroke: var(--primary-600);
-}
-
-[data-theme='dark'] .cpdrec-ring__arc--courses {
-  stroke: var(--primary-button-background);
-}
-
-.cpdrec-ring__arc--external {
-  /* External training: amber, as its Selected badge (Bruno, 2026-12-16). */
-  stroke: var(--text-selected);
-}
-
-.cpdrec-ring.is-complete .cpdrec-ring__arc {
-  stroke: var(--success-500);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cpdrec-ring__arc {
-    transition: none;
-  }
-}
-
-.cpdrec-ring__center {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: baseline;
+  gap: var(--space-s);
   font-variant-numeric: tabular-nums;
 }
 
-.cpdrec-ring__num {
+.cpdrec-hours__num {
   color: var(--text-primary);
-  font-size: var(--font-size-h3);
+  font-size: var(--font-size-h1);
   font-weight: 700;
   line-height: 1.2;
 }
 
-.cpdrec-ring__of {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-md);
+.cpdrec-hours--mobile .cpdrec-hours__num {
+  font-size: var(--font-size-h2);
+}
+
+.cpdrec-hours__of {
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
   font-weight: 400;
   line-height: 1.5;
 }
 
-/* Legend: one row for each part of the ring, then the hours left. */
+.cpdrec-hours--mobile .cpdrec-hours__of {
+  font-size: var(--font-size-md);
+}
+
+/* The target: at the far right of the legend row, in the type of the legend
+   (Text-tertiary label, Paragraph M medium number; Bruno, 2026-12-16). */
+.cpdrec-hours__target {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+.cpdrec-hours__target-num {
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* The legend, then the target at the far right. */
+.cpdrec-hours__foot {
+  /* 8px below the bar: the card gap is 16px, so the row moves up by the difference
+     (Bruno, 2026-12-16). */
+  margin-top: calc(var(--space-s) - var(--space-m));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+}
+
+/* App: the legend fills the card; the target sits below it. */
+.cpdrec-hours--mobile .cpdrec-hours__foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+/* Target met: the text takes the colour of the tick, Success-500 (Bruno, 2026-12-16). */
+.cpdrec-hours__target.is-met,
+.cpdrec-hours__target.is-met .cpdrec-hours__target-num {
+  /* stylelint-disable-next-line -- Success-500 by request, to match the tick */
+  color: var(--success-500);
+}
+
+/* Target met: the tick sits on the centre of the line. */
+.cpdrec-hours__tick {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+/* Bar: the track is the target (or the total, without a target); the fill is the
+   hours, one segment for each type. It draws in from the left on mount. */
+.cpdrec-bar {
+  height: var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  /* On a card the empty track uses the elevated border. */
+  background: var(--border-elevated);
+}
+
+.cpdrec-bar__fill {
+  display: flex;
+  gap: var(--space-xxs);
+  height: 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cpdrec-bar__fill.is-drawn {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpdrec-bar__fill {
+    transition: none;
+  }
+}
+
+.cpdrec-bar__seg {
+  flex: 1 1 0;
+  min-width: var(--space-xs);
+}
+
+.cpdrec-bar__seg--courses {
+  background: var(--cpdrec-courses);
+}
+
+.cpdrec-bar__seg--external {
+  background: var(--cpdrec-external);
+}
+
+.cpdrec-bar__seg:last-child {
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+/* Legend: one item for each part of the bar, then the hours left. Web: one row. */
 .cpdrec-legend {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
+  flex-flow: row wrap;
+  gap: var(--space-s) var(--space-l);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -187,28 +205,26 @@
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  max-width: 360px;
   color: var(--text-tertiary);
   font-size: var(--font-size-md);
   line-height: 1.5;
 }
 
-/* Web: the legend is as wide as its longest row, so each value sits 24px or
-   more from its label, in one right-aligned column (Bruno, 2026-12-16). */
-.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-legend {
-  align-self: flex-start;
-  width: fit-content;
-}
-
-.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-legend__hours {
-  padding-left: var(--space-l);
-}
-
 .cpdrec-legend__hours {
-  margin-left: auto;
-  color: var(--text-primary);
-  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
+}
+
+/* App: one item on each line, the hours in a right-aligned column. */
+.cpdrec-hours--mobile .cpdrec-legend {
+  flex-flow: column nowrap;
+}
+
+.cpdrec-hours--mobile .cpdrec-legend__hours {
+  margin-left: auto;
 }
 
 .cpdrec-legend__dot {
@@ -216,24 +232,12 @@
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--border);
 }
 
 .cpdrec-legend__dot--courses {
-  /* Each legend dot matches its ring arc. */
-  /* stylelint-disable-next-line -- no semantic token is Primary-600 in light mode */
-  background: var(--primary-600);
-}
-
-[data-theme='dark'] .cpdrec-legend__dot--courses {
-  background: var(--primary-button-background);
+  background: var(--cpdrec-courses);
 }
 
 .cpdrec-legend__dot--external {
-  background: var(--text-selected);
-}
-
-.cpdrec-target:has(.cpdrec-ring.is-complete) .cpdrec-legend__dot--courses,
-.cpdrec-target:has(.cpdrec-ring.is-complete) .cpdrec-legend__dot--external {
-  background: var(--success-500);
+  background: var(--cpdrec-external);
 }

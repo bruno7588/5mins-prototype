@@ -15,8 +15,8 @@ import { COURSES } from '@/pages/user-profile/UserProfile'
 import { CpdSummaryTile, useCpdRecord } from '@/pages/user-profile/components/CpdTab/CpdTab'
 import './CpdScreen.css'
 
-/* DES-364: My Learning > CPD in the app. Same record as the web tab: chips, the total
-   (mobile StatTile), one card per item, Download CPD Record full width under the total.
+/* DES-364: My Learning > CPD in the app. Same record as the web tab: chips, the CPD
+   hours card, one card per item, Download CPD Record full width under the total.
    Cards reuse the External Training card styles (m-xt-). Prefix: m-cpdrec- */
 
 const completions = COURSES.filter((c) => c.status === 'Completed').map((c) => ({
@@ -55,33 +55,37 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
         <Chip label="Previous CPD year" selected={offset === -1} onClick={() => setOffset(-1)} />
       </div>
 
+      {/* A year with a target shows the card at zero hours too. */}
+      {(items.length > 0 || target != null) && (
+        <div className="m-cpdrec__summary">
+          {/* The CPD hours card, as the web tab: the hours, one bar split by type and the
+              legend, with a target and without a target (Bruno, 2026-12-16).
+              The info icon sits at the far right of the header (Bruno, 2026-12-15). */}
+          <CpdSummaryTile
+            key={year.start}
+            device="mobile"
+            year={year}
+            items={items}
+            total={total}
+            target={target}
+            current={current}
+            trailing={
+              <button
+                type="button"
+                className="mp-stat__info m-cpdrec__info"
+                aria-label="About CPD hours"
+                onClick={() =>
+                  onInfo?.({ key: 'cpd', label: 'CPD hours', value: formatCpdHours(total), info: { lines: [CPD_WHAT_COUNTS] } })
+                }
+              >
+                <InfoIcon size={24} color="var(--text-secondary)" />
+              </button>
+            }
+          />
+        </div>
+      )}
       {items.length ? (
         <>
-          <div className="m-cpdrec__summary">
-            {/* One CPD hours tile, as the web tab: the dates after the label; with a target,
-                the Breakdown ring and its legend (Bruno, 2026-12-15).
-                The info icon sits at the far right of the hours tile (Bruno, 2026-12-15). */}
-            <CpdSummaryTile
-              device="mobile"
-              year={year}
-              items={items}
-              total={total}
-              target={target}
-              current={current}
-              trailing={
-                <button
-                  type="button"
-                  className="mp-stat__info m-cpdrec__info"
-                  aria-label="About CPD hours"
-                  onClick={() =>
-                    onInfo?.({ key: 'cpd', label: 'CPD hours', value: formatCpdHours(total), info: { lines: [CPD_WHAT_COUNTS] } })
-                  }
-                >
-                  <InfoIcon size={24} color="var(--text-secondary)" />
-                </button>
-              }
-            />
-          </div>
           <ul className="m-xt-list">
             {items.map((i) => (
               <li key={i.id}>

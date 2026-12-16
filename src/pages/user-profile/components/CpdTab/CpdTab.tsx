@@ -1,15 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ImportCurve, Medal, Timer1 } from 'iconsax-react'
+import { useEffect, useState, type ReactNode, useId } from 'react'
+import { ImportCurve, TickCircle } from 'iconsax-react'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import EmptyState from '@/components/EmptyState/EmptyState'
-import StatTile from '@/components/StatTile/StatTile'
 import Table, { type Column } from '@/components/Table/Table'
 import noCpdIllustration from '@/assets/empty-state-illustrations/no-cpd.svg'
 import { useCourseRules } from '@/data/courseValidity'
 import { formatDay, todayIso, useExternalTraining } from '@/data/externalTraining'
 import {
+  cpdHoursLabel,
   cpdItems,
   cpdRecordFileName,
   cpdRecordPdf,
@@ -51,58 +51,15 @@ export function useCpdRecord(personId: string, completions: CourseCompletionInpu
   return { year, items, total: cpdTotal(items), target, current: offset === 0 }
 }
 
-/* Ring chart for the CPD hours target: the hours from courses, then from external
-   training, clockwise from 12 o'clock; the arcs draw in on mount. Complete turns it green. */
-function CpdRing({ size, stroke, target, courses, external, complete, label, children }: {
-  size: number
-  stroke: number
-  target: number
-  courses: number
-  external: number
-  complete: boolean
-  label: string
-  children: ReactNode
-}) {
-  const r = (size - stroke) / 2
-  const c = 2 * Math.PI * r
-  const [drawn, setDrawn] = useState(false)
-  useEffect(() => {
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true)))
-    return () => cancelAnimationFrame(id)
-  }, [])
-  const parts = [
-    { tone: 'courses', from: 0, to: Math.min(courses, target) },
-    { tone: 'external', from: Math.min(courses, target), to: Math.min(courses + external, target) },
-  ]
-  return (
-    <div className={`cpdrec-ring${complete ? ' is-complete' : ''}`} style={{ width: size, height: size }} role="img" aria-label={label}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="cpdrec-ring__track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} />
-        {parts.map((p) =>
-          p.to > p.from ? (
-            <circle
-              key={p.tone}
-              className={`cpdrec-ring__arc cpdrec-ring__arc--${p.tone}`}
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              strokeWidth={stroke}
-              strokeDasharray={`${drawn ? (c * (p.to - p.from)) / target : 0} ${c}`}
-              strokeDashoffset={(-c * p.from) / target}
-            />
-          ) : null,
-        )}
-      </svg>
-      <div className="cpdrec-ring__center">{children}</div>
-    </div>
-  )
-}
-
-/* The summary (Bruno, 2026-12-15). Without a target: one CPD hours summary tile, the
-   CPD year dates after the label. With a target ("Breakdown", picked from the ring
-   prototype): a ring that splits the hours into courses and external training, the
-   hours in its centre, and a legend with each part and the hours left. Met: the ring
-   turns green and the hours left row goes. Shared by the web tab and the app. */
+/* The summary: one card for a CPD year with a target and without a target (Bar, picked
+   from the chart prototype, Bruno 2026-12-16). The hours, then one bar split into courses
+   and external training, then a legend of the two types. Without a target the bar is the
+   total. With a target the bar is the target: "of 40" follows the hours, the empty part of
+   the bar is the hours left and "Target 40 CPD hours" sits at the end of the legend row.
+   Met: a Bold Success-500 tick sits before the target; the bar keeps its type colours.
+   A closed year that missed the target: "Target not achieved" in that place.
+   The bar draws in on mount; the callers key the card by CPD year, so it draws in again
+   on a year switch. Shared by the web tab and the app. */
 export function CpdSummaryTile({ year, items, total, target, current, device = 'desktop', trailing }: {
   year: CpdYear
   items: CpdItem[]
@@ -113,57 +70,70 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
   /** The app's info button, at the end of the header. */
   trailing?: ReactNode
 }) {
-  const dates = `${formatDay(year.start)} to ${formatDay(year.end)}`
-  if (target == null) {
-    // Summary stat icons: Iconsax Linear (summary-stat.md); Timer on the web, Medal in the app.
-    const glyph = device === 'mobile' ? <Medal color="var(--primary-500)" variant="Linear" /> : <Timer1 color="var(--text-progress)" variant="Linear" />
-    return <StatTile device={device} className="cpdrec-stat" icon={glyph} label="CPD hours" labelMeta={dates} value={formatCpdHours(total)} trailing={trailing} />
-  }
-  const s = cpdTargetStatus(total, target)
+  const [drawn, setDrawn] = useState(false)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true)))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  const s = target == null ? null : cpdTargetStatus(total, target)
+  const met = s?.met ?? false
   const courses = items.filter((i) => i.type === 'Course').reduce((n, i) => n + i.hours, 0)
   const external = total - courses
-  const mobile = device === 'mobile'
+  const scale = target == null ? total : Math.max(target, total)
   const rows = [
     { key: 'courses', label: 'Courses', hours: courses },
     { key: 'external', label: 'External training', hours: external },
-    ...(s.met ? [] : [{ key: 'left', label: 'Hours left', hours: s.left }]),
   ]
-  const head = (
-    <div className="cpdrec-target__head">
-      <span className="cpdrec-target__label">CPD hours</span>
-      <Badge type="informative" label={dates} />
-      {trailing}
-    </div>
-  )
+  const missed = s != null && !current && !s.met
+  const headingId = useId()
   return (
-    <section className={`cpdrec-target${mobile ? ' cpdrec-target--mobile' : ''}`} aria-label="CPD hours">
-      {mobile && head}
-      <div className="cpdrec-target__main">
-        <CpdRing
-          size={mobile ? 112 : 128}
-          stroke={mobile ? 12 : 14}
-          target={target}
-          courses={courses}
-          external={external}
-          complete={s.met}
-          label={`${formatCpdHours(total)} of ${formatCpdHours(target)} CPD hours`}
-        >
-          <span className="cpdrec-ring__num">{formatCpdHours(total)}</span>
-          <span className="cpdrec-ring__of">of {formatCpdHours(target)}</span>
-        </CpdRing>
-        <div className="cpdrec-target__body">
-          {!mobile && head}
-          <ul className="cpdrec-legend">
-            {rows.map((r) => (
-              <li key={r.key} className="cpdrec-legend__row">
-                <span className={`cpdrec-legend__dot cpdrec-legend__dot--${r.key}`} aria-hidden="true" />
-                <span>{r.label}</span>
-                <span className="cpdrec-legend__hours">{formatCpdHours(r.hours)}</span>
-              </li>
-            ))}
-          </ul>
-          {!current && !s.met && <span className="cpdrec-target__result">Target not achieved</span>}
+    <section
+      className={`cpdrec-hours${device === 'mobile' ? ' cpdrec-hours--mobile' : ''}`}
+      aria-labelledby={headingId}
+    >
+      <div className="cpdrec-hours__head">
+        <h3 id={headingId} className="cpdrec-hours__label">CPD hours</h3>
+        <Badge type="informative" label={`${formatDay(year.start)} to ${formatDay(year.end)}`} />
+        {trailing}
+      </div>
+      <div className="cpdrec-hours__value">
+        <span className="cpdrec-hours__num">{formatCpdHours(total)}</span>
+        {/* "of 50" follows the hours when the year has a target (Bruno, 2026-12-16). */}
+        {target != null && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
+      </div>
+      {/* The text and the legend carry each value, so a screen reader skips the bar. */}
+      <div className="cpdrec-bar" aria-hidden="true">
+        <div className={`cpdrec-bar__fill${drawn ? ' is-drawn' : ''}`} style={{ width: `${scale > 0 ? (total / scale) * 100 : 0}%` }}>
+          {courses > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--courses" style={{ flexGrow: courses }} />}
+          {external > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--external" style={{ flexGrow: external }} />}
         </div>
+      </div>
+      <div className="cpdrec-hours__foot">
+        <ul className="cpdrec-legend">
+          {rows.map((r) => (
+            <li key={r.key} className="cpdrec-legend__row">
+              <span className={`cpdrec-legend__dot cpdrec-legend__dot--${r.key}`} aria-hidden="true" />
+              <span>{r.label}</span>
+              <span className="cpdrec-legend__hours">{formatCpdHours(r.hours)}</span>
+            </li>
+          ))}
+        </ul>
+        {/* At the far right of the legend row: the target. Met: a Bold tick in Success-500
+            before it, no badge (Bruno, 2026-12-16). App: below the legend. */}
+        {target != null && (
+          <span className={`cpdrec-hours__target${met ? " is-met" : ""}`}>
+            {missed ? (
+              'Target not achieved'
+            ) : (
+              <>
+                {met && <TickCircle className="cpdrec-hours__tick" size={20} color="var(--success-500)" variant="Bold" role="img" aria-label="Target achieved" />}
+                {/* The wording Bruno typed on the page for each state (2026-12-16). The tick says
+                    "Target achieved" to a screen reader. */}
+                Target: <span className="cpdrec-hours__target-num">{cpdHoursLabel(target)}</span>
+              </>
+            )}
+          </span>
+        )}
       </div>
     </section>
   )
@@ -211,11 +181,12 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
         )}
       </div>
 
+      {/* A year with a target shows the card at zero hours too: "0 of 50" and an empty bar. */}
+      {(items.length > 0 || target != null) && (
+        <CpdSummaryTile key={year.start} year={year} items={items} total={total} target={target} current={current} />
+      )}
       {items.length ? (
-        <>
-          <CpdSummaryTile year={year} items={items} total={total} target={target} current={current} />
-          <Table columns={columns} rows={items} getRowKey={(i) => i.id} />
-        </>
+        <Table columns={columns} rows={items} getRowKey={(i) => i.id} />
       ) : (
         <EmptyState
           illustration={<img src={noCpdIllustration} alt="" width={72} height={72} />}

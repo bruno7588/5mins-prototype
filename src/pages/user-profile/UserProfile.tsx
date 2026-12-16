@@ -120,6 +120,8 @@ export const COURSES: CourseProgress[] = [
   { id: '10', course: 'Bribery and Corruption Awareness', thumb: thumb1, startDate: '2026-08-03', dueDate: '2026-09-04', progress: 0, score: null, status: 'Not Started', completionDate: null, compliance: false },
   { id: '11', course: 'Data Protection for Financial Services', thumb: thumb2, startDate: '2026-09-07', dueDate: '2026-10-09', progress: 0, score: null, status: 'Scheduled', completionDate: null, compliance: false },
   { id: '12', course: 'Whistleblowing and Speak-Up Culture', thumb: thumb3, startDate: '2026-10-05', dueDate: '2026-11-06', progress: 0, score: null, status: 'Scheduled', completionDate: null, compliance: false },
+  /* Completed in the previous CPD year, so that year shows a course and external training (Bruno, 2026-12-16). */
+  { id: '13', course: 'GDPR Essentials (Global): Handling Personal Data, Consent and Breach Reporting', thumb: thumb4, startDate: '2025-09-08', dueDate: '2025-10-10', progress: 100, score: 88, status: 'Completed', completionDate: '2025-10-02', compliance: true },
 ]
 
 /* Standing for the whole course list — deliberately NOT derived from the
