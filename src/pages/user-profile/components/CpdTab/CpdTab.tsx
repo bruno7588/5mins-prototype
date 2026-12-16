@@ -176,7 +176,7 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
 
   const columns: Column<CpdItem>[] = [
     { key: 'name', header: 'Name', render: (i) => i.name },
-    { key: 'type', header: 'Type', width: '0 0 160px', render: (i) => <Badge type={i.type === 'Course' ? 'in-progress' : 'informative'} label={i.type} /> },
+    { key: 'type', header: 'Type', width: '0 0 160px', render: (i) => <Badge type={i.type === 'Course' ? 'in-progress' : 'selected'} label={i.type} /> },
     { key: 'date', header: 'Completion date', width: '0 0 140px', render: (i) => <DateCell iso={i.completionDate} /> },
     { key: 'hours', header: 'CPD hours', width: '0 0 112px', align: 'right', render: (i) => formatCpdHours(i.hours) },
   ]

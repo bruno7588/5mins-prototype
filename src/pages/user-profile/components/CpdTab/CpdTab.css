@@ -54,9 +54,9 @@
 
 .cpdrec-target__label {
   font-size: var(--font-size-md);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
@@ -156,7 +156,8 @@
 
 .cpdrec-ring__of {
   color: var(--text-tertiary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -175,9 +176,20 @@
   align-items: center;
   gap: var(--space-s);
   max-width: 360px;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   font-size: var(--font-size-md);
   line-height: 1.5;
+}
+
+/* Web: the legend is as wide as its longest row, so each value sits 24px or
+   more from its label, in one right-aligned column (Bruno, 2026-12-16). */
+.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-legend {
+  align-self: flex-start;
+  width: fit-content;
+}
+
+.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-legend__hours {
+  padding-left: var(--space-l);
 }
 
 .cpdrec-legend__hours {
