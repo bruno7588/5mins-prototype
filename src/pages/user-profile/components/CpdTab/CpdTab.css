@@ -176,18 +176,28 @@
   align-self: center;
 }
 
-/* Bar: the track is the target (or the total, without a target); the fill is the
-   hours, one segment for each type. It draws in from the left on mount. */
+/* Bar: the full width is the target (or the total, without a target); the fill is the
+   hours, one segment for each type. It draws in from the left on mount. The track
+   shows only the hours left to the target, never behind the segments or in the gap
+   between them (Bruno, 2026-12-16). */
 .cpdrec-bar {
+  display: flex;
+  gap: var(--space-xxs);
   /* 8px (Bruno, 2026-12-16). */
   height: var(--space-s);
   overflow: hidden;
   border-radius: var(--radius-full);
-  /* On a card the empty track uses the elevated border. */
+}
+
+/* The hours left to the target. On a card the empty track uses the elevated border. */
+.cpdrec-bar__rest {
+  flex: 1 1 0;
+  min-width: 0;
   background: var(--border-elevated);
 }
 
 .cpdrec-bar__fill {
+  flex: 0 1 auto;
   display: flex;
   gap: var(--space-xxs);
   height: 100%;

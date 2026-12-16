@@ -111,6 +111,8 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
             {courses > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--courses" style={{ flexGrow: courses }} />}
             {external > 0 && <span className="cpdrec-bar__seg cpdrec-bar__seg--external" style={{ flexGrow: external }} />}
           </div>
+          {/* The track: only the hours left to the target (Bruno, 2026-12-16). */}
+          {total < scale || total === 0 ? <span className="cpdrec-bar__rest" /> : null}
         </div>
         <div className="cpdrec-hours__foot">
           <ul className="cpdrec-legend">

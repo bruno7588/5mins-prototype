@@ -554,19 +554,20 @@ export function cpdRecordPdf(opts: {
      is the full width; one segment for each type that has hours. */
   const BAR_W = inR - inL
   const barY = PANEL_TOP - 78
-  box(inL, barY, BAR_W, 8, 4, C.border)
   const scale = target == null ? total : Math.max(target, total)
   const filled = split.filter((s) => s.hours > 0)
+  // The track shows only the hours left to the target, never behind the segments (Bruno, 2026-12-16).
+  let x = inL
   if (scale > 0 && filled.length) {
     const gaps = 2 * (filled.length - 1)
     const span = BAR_W * (total / scale) - gaps
-    let x = inL
     for (const s of filled) {
       const w = Math.max(4, (s.hours / total) * span)
       box(x, barY, w, 8, Math.min(4, w / 2), s.colour)
       x += w + 2
     }
   }
+  if (inR - x >= 4) box(x, barY, inR - x, 8, 4, C.border)
   const legendY = PANEL_TOP - 98
   let lx = inL
   for (const s of split) {
@@ -579,7 +580,8 @@ export function cpdRecordPdf(opts: {
     const s = cpdTargetStatus(total, target)
     // A closed year that missed the target: "Target not met: 2.5 of 8 CPD hours".
     const missed = !s.met && !current
-    const label = s.met ? 'Target achieved' : missed ? 'Target not met:' : 'Target'
+    // A met target reads "Target", as on the card; the green colour shows it (Bruno, 2026-12-16).
+    const label = missed ? 'Target not met:' : 'Target'
     const value = missed ? `${formatCpdHours(total)} of ${cpdHoursLabel(target)}` : cpdHoursLabel(target)
     const valueW = pdfTextWidth(value, 10, true)
     text(value, inR, legendY, { bold: true, colour: s.met ? C.success : C.text, align: 'right' })
