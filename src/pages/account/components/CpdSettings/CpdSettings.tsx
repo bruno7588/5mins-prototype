@@ -154,13 +154,11 @@ function CpdSettings() {
                 unit="hours"
                 placeholder="0"
                 helperText="Enter the CPD hours each learner should earn in a CPD year."
-                trailing={
-                  <Button hierarchy="primary" disabled={!targetChanged} onClick={saveTarget} className="accpd-save">
-                    Save
-                  </Button>
-                }
                 className="accpd-target"
               />
+              <Button hierarchy="primary" disabled={!targetChanged} onClick={saveTarget} className="accpd-save">
+                Save
+              </Button>
             </div>
             {/* With a target: the year and the target side by side, and a note on how a
                 change applies (Figma 9109:22696, Bruno 2026-12-15). Without one: the Callout. */}

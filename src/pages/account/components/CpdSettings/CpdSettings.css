@@ -102,9 +102,27 @@
   flex: 1;
 }
 
-/* Save sits after "hours", a little further out than the unit. */
-.accpd-target .accpd-save {
-  margin-left: var(--space-s);
+/* The helper sits below the label, before the field (Bruno, 2026-12-16). */
+.accpd-target .input-integer__row {
+  order: 1;
+  margin-top: var(--space-xs); /* keeps 8px from the helper to the field */
+}
+
+/* Label to helper: 4px (Bruno, 2026-12-16). */
+.input-integer.accpd-target {
+  gap: var(--space-xs);
+}
+
+/* Below the label the helper reads as a description: Text-secondary, on this
+   field only (Bruno, 2026-12-16). The shared helper stays Text-tertiary. */
+.accpd-target .input-integer__helper {
+  color: var(--text-secondary);
+}
+
+/* Save sits below the field, 16px under it, at its own width. */
+.accpd-save {
+  align-self: flex-start;
+  margin-top: var(--space-s);
 }
 
 /* Current CPD year with a target (Figma 9109:22696): two columns on the Callout
@@ -188,7 +206,7 @@
 .accpd-settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
+  gap: var(--space-ml);
   margin-top: var(--space-m);
 }
 
