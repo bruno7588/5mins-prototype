@@ -72,6 +72,13 @@
    The dates go to a second row; the info button stays at the top right. */
 .cpdrec-hours--mobile .cpdrec-hours__head {
   flex-wrap: wrap;
+  /* Figma 9189:38401: 8px between the label row and the dates. */
+  row-gap: var(--space-s);
+}
+
+/* App: 12px between the header and the chart (Figma 9189:38401). */
+.cpdrec-hours--mobile {
+  gap: var(--space-sm);
 }
 
 .cpdrec-hours--mobile .cpdrec-hours__head > .badge {

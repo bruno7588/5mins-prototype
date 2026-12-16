@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ImportCurve } from 'iconsax-react'
 import Button from '@/components/Button/Button'
-import Chip from '@/components/Chip/Chip'
+import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import EmptyState from '@/components/EmptyState/EmptyState'
 import InfoIcon from '@/components/icons/InfoIcon'
 import type { ProgressStat } from '@/pages/my-progress/myProgressData'
@@ -15,7 +15,7 @@ import { COURSES } from '@/pages/user-profile/UserProfile'
 import { CpdSummaryTile, useCpdRecord } from '@/pages/user-profile/components/CpdTab/CpdTab'
 import './CpdScreen.css'
 
-/* DES-364: My Learning > CPD in the app. Same record as the web tab: chips, the CPD
+/* DES-364: My Learning > CPD in the app. Same record as the web tab: the year switcher, the CPD
    hours card, one card per item, Download CPD Record full width under the total.
    Cards reuse the External Training card styles (m-xt-). Prefix: m-cpdrec- */
 
@@ -50,9 +50,17 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
 
   return (
     <motion.div key="cpd" className="m-cpdrec" {...ARRIVE(reduce)} transition={arriveTransition(reduce)}>
-      <div className="m-cpdrec__chips" role="group" aria-label="CPD year">
-        <Chip label="This CPD year" selected={offset === 0} onClick={() => setOffset(0)} />
-        <Chip label="Previous CPD year" selected={offset === -1} onClick={() => setOffset(-1)} />
+      {/* The Content Switcher, as the web tab (Bruno, 2026-12-16). */}
+      <div className="m-cpdrec__switch">
+        <ContentSwitcher
+          ariaLabel="CPD year"
+          items={[
+            { key: 'this', label: 'This CPD Year' },
+            { key: 'previous', label: 'Previous CPD Year' },
+          ]}
+          activeKey={offset === 0 ? 'this' : 'previous'}
+          onChange={(key) => setOffset(key === 'this' ? 0 : -1)}
+        />
       </div>
 
       {/* A year with a target shows the card at zero hours too. */}

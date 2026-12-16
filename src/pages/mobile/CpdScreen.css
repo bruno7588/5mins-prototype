@@ -1,10 +1,19 @@
 /* App My Learning > CPD (DES-364). Prefix: m-cpdrec- */
 
-.m-cpdrec__chips {
+.m-cpdrec__switch {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
   padding: var(--space-m) var(--space-m) 0;
+}
+
+/* The switcher takes the full screen width; the two options share it (Bruno, 2026-12-16). */
+.m-cpdrec__switch .switcher {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.m-cpdrec__switch .switcher__item {
+  flex: 1 1 0;
+  justify-content: center;
 }
 
 .m-cpdrec__summary {

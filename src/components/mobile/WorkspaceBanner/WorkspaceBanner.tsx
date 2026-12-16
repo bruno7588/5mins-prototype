@@ -242,15 +242,13 @@ function CourseSlide({ course }: { course: WorkspaceCourse }) {
           <h2 className="m-wsb__title">{course.title}</h2>
         </div>
 
+        <Progress value={course.progress} label="Course completion" />
       </div>
 
-      <Progress value={course.progress} label="Course completion" />
-
       <div className="m-wsb__footer">
-        {/* No mobile course player yet, so the CTA is shown inert rather than as
-            a decoy. `.ui-disabled` dims it and blocks the pointer; tabIndex keeps
-            it off the keyboard path without repainting it in the disabled palette. */}
-        <Button className="m-wsb__cta ui-disabled" tabIndex={-1} aria-disabled>
+        {/* Shown enabled (Bruno, 2026-12-16). There is no mobile course player yet,
+            so a tap does nothing. */}
+        <Button className="m-wsb__cta">
           Continue Course
         </Button>
       </div>
@@ -289,9 +287,8 @@ function ProgramSlide({ program, onOpen }: { program: WorkspaceProgram; onOpen: 
           <h2 className="m-wsb__title">{program.title}</h2>
         </div>
 
+        <Progress value={program.progress} label="Program completion" />
       </div>
-
-      <Progress value={program.progress} label="Program completion" />
 
       <div className="m-wsb__footer">
         <Button className="m-wsb__cta" onClick={onOpen}>
@@ -302,12 +299,12 @@ function ProgramSlide({ program, onOpen }: { program: WorkspaceProgram; onOpen: 
   )
 }
 
-/** Segmented completion bar with the percentage beside it. */
+/** Completion bar with the percentage beside it: the Library Progress bar, 6px, Surface Page,
+    Show value (Figma 9184:29407). */
 function Progress({ value, label }: { value: number; label: string }) {
   return (
     <div className="m-wsb__progress">
-      <ProgressBar value={value} surface="media" height={6} label={label} />
-      <span className="m-wsb__pct">{value}%</span>
+      <ProgressBar value={value} height={6} showValue label={label} />
     </div>
   )
 }

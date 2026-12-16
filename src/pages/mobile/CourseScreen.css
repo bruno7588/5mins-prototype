@@ -57,16 +57,32 @@
 .m-course__card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-m);
   padding: var(--space-m);
   border-radius: var(--radius-sm);
   background: var(--page-background);
 }
 
+/* Meta row and title, 12px apart (Figma 9187:31168). */
+.m-course__titlegroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 .m-course__meta {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-sm);
+}
+
+/* The due date badge is as tall as the meta line: 12px text in a 21px pill (Figma 9187:31168).
+   The Library Badge is 14px; this compact size is local to this row. */
+.m-course__meta .badge {
+  padding-block: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.75;
 }
 
 .m-course__metaitem {
@@ -80,11 +96,6 @@
   white-space: nowrap;
 }
 
-/* The pass score value in the eyebrow row: bold, so the number reads first. */
-.m-course__metavalue {
-  font-weight: 700;
-}
-
 .m-course__title {
   margin: 0;
   font-size: var(--font-size-h4);
@@ -93,12 +104,25 @@
   color: var(--text-primary);
 }
 
+/* Rewards and pass score (8px apart), then the progress row 12px under them. */
+.m-course__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.m-course__helpers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+
 .m-course__helper {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-m);
-  margin-top: var(--space-xs);
+  gap: var(--space-s);
 }
 
 .m-course__helperitem {
@@ -107,22 +131,26 @@
   gap: var(--space-xs);
   font-size: var(--font-size-sm);
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
-/* Two-tone progress row (Figma 13760:212226): shared ProgressBar plus the % label. */
+/* The CPD hours read one step stronger than the other rewards. */
+.m-course__helperitem--cpd {
+  color: var(--text-secondary);
+}
+
+/* Progress row: the shared ProgressBar plus the % label (H5, Bold 14). */
 .m-course__progress {
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  margin-top: var(--space-xs);
 }
 
 .m-course__pct {
   font-size: var(--font-size-md);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.5;
   color: var(--text-secondary);
 }

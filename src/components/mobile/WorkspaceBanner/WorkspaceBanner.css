@@ -1,4 +1,4 @@
-/* Mobile hero banners — Figma "Banner course" 3770:61592. A 240px thumbnail
+/* Mobile hero banners — Figma "Banner course" 9184:29407 (CPD hours file). A 200px thumbnail
    carrying the content-type tag alone, the title block beneath it, and one
    full-width CTA; 12px of padding, radius and gap throughout. Every program
    reads as live, so no status sits beside the tag. */
@@ -47,7 +47,7 @@
 /* ── Thumbnail ── */
 .m-wsb__thumb {
   position: relative;
-  height: 240px;
+  height: 200px;
   overflow: hidden;
   border-radius: var(--radius-sm);
 }
@@ -103,8 +103,11 @@
   gap: var(--space-sm);
 }
 
+/* Meta line, title and progress bar, 8px apart (Figma 9184:29407). It takes the spare
+   height, so the bar and the CTA stay at the foot of each slide. */
 .m-wsb__header {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-s);
 }
@@ -152,18 +155,24 @@
   display: flex;
   align-items: center;
   gap: var(--space-s);
+  /* The row is as tall as the 6px bar; the percentage overflows it above and below, as in
+     Figma 9184:29407, so the title sits 8px over the bar. */
+  height: var(--space-xss);
   /* Bottom cluster: the bar sits above the CTA at the foot of the slide
      however much copy is above it, so neither shifts as the banners advance. */
   margin-top: auto;
 }
 
+/* The empty track on the tinted banner: Neutral-25 at 16% (Bruno, 2026-12-16). The filled
+   and the complete segments keep the shared colours. */
+.m-wsb__progress .ds-progress:not(.ds-progress--complete) .ds-progress__seg:not(.ds-progress__seg--filled, .ds-progress__seg--done) {
+  /* stylelint-disable-next-line -- no token for a translucent track on the tinted banner; --neutral-25 at 16% */
+  background: color-mix(in srgb, var(--neutral-25) 16%, transparent);
+}
 
-.m-wsb__pct {
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  line-height: 1.5;
+/* The percentage beside the bar is secondary text on the banner (Bruno, 2026-12-16). */
+.m-wsb__progress .ds-progress__value {
   color: var(--text-secondary);
-  white-space: nowrap;
 }
 
 /* ── Footer ── */

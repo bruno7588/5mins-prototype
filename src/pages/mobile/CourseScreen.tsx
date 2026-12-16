@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
 import { courseCpdLine, cpdCardLabel } from '@/data/cpd'
-import { ArchiveAdd, ArrowLeft, Clock, Lock, PlayCircle, Send2, TickCircle } from 'iconsax-react'
+import { ArchiveAdd, ArrowLeft, Clock, InfoCircle, Lock, PlayCircle, Send2, TickCircle } from 'iconsax-react'
 import { MobileStatusBar } from '@/components/mobile/TopNav/TopNav'
 import MobileLessonCard from '@/components/mobile/LessonCard/LessonCard'
 import MobileAssessmentCard from '@/components/mobile/AssessmentCard/AssessmentCard'
 import ResourceCard from '@/components/ResourceCard/ResourceCard'
 import Button from '@/components/Button/Button'
+import Badge from '@/components/Badge/Badge'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { getCourseDetail } from '@/pages/courses/mockCourse'
 import { getCourseSituationalTests } from '@/data/courseFeed'
@@ -86,44 +87,54 @@ function CourseScreen({ courseId, onBack, onStartSignOff, onGetCertificate, onOp
           </span>
         </div>
 
+        {/* Header card, Figma 9187:31168 (CPD hours file): the title group, then the rewards,
+            the pass score and the progress bar. */}
         <div className="m-course__card">
-          <div className="m-course__meta">
-            <span className="m-course__metaitem">
-              <PlayCircle size={16} color="var(--text-secondary)" variant="Linear" />
-              {course.lessonCount} lessons
-            </span>
-            <span className="m-course__metaitem">
-              <Clock size={16} color="var(--text-secondary)" variant="Linear" />
-              {course.durationLabel}
-            </span>
-            <span className="m-course__metaitem">
-              Pass score: <strong className="m-course__metavalue">{course.passScore}%</strong>
-            </span>
-          </div>
-          <h1 className="m-course__title">{course.title}</h1>
-          <div className="m-course__helper">
-            <span className="m-course__helperitem">
-              <img src={jewelsIllustration} alt="" width={20} height={20} />
-              {course.jewels} jewels
-            </span>
-            <span className="m-course__helperitem">
-              <img src={certificateIllustration} alt="" width={16} height={16} />
-              Certificate
-            </span>
-            {cpdLine && (
-              <span className="m-course__helperitem">
-                <img src={getProgressIllustration('cpd')} alt="" width={16} height={16} />
-                {cpdCardLabel(cpdLine.hours)}
+          <div className="m-course__titlegroup">
+            <div className="m-course__meta">
+              <span className="m-course__metaitem">
+                <PlayCircle size={16} color="var(--text-secondary)" variant="Linear" />
+                {course.lessonCount} lessons
               </span>
-            )}
+              <span className="m-course__metaitem">
+                <Clock size={16} color="var(--text-secondary)" variant="Linear" />
+                {course.durationLabel}
+              </span>
+              {course.statusLabel?.startsWith('Due') && <Badge type="warning" label={course.statusLabel} />}
+            </div>
+            <h1 className="m-course__title">{course.title}</h1>
           </div>
-          <div className="m-course__progress">
-            <ProgressBar
-              value={progress}
-              doneValue={(doneSteps / totalSteps) * 100}
-              label="Course completion"
-            />
-            <span className="m-course__pct">{progress}%</span>
+          <div className="m-course__details">
+            <div className="m-course__helpers">
+              <div className="m-course__helper">
+                <span className="m-course__helperitem">
+                  <img src={jewelsIllustration} alt="" width={16} height={16} />
+                  {course.jewels} jewels
+                </span>
+                <span className="m-course__helperitem">
+                  <img src={certificateIllustration} alt="" width={16} height={16} />
+                  Certificate
+                </span>
+                {cpdLine && (
+                  <span className="m-course__helperitem m-course__helperitem--cpd">
+                    <img src={getProgressIllustration('cpd')} alt="" width={16} height={16} />
+                    {cpdCardLabel(cpdLine.hours)}
+                  </span>
+                )}
+              </div>
+              <span className="m-course__helperitem">
+                <InfoCircle size={16} color="var(--text-tertiary)" variant="Linear" />
+                Pass Score: {course.passScore}%
+              </span>
+            </div>
+            <div className="m-course__progress">
+              <ProgressBar
+                value={progress}
+                doneValue={(doneSteps / totalSteps) * 100}
+                label="Course completion"
+              />
+              <span className="m-course__pct">{progress}%</span>
+            </div>
           </div>
         </div>
       </header>
