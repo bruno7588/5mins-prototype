@@ -15,10 +15,10 @@ import {
   cpdRecordPdf,
   cpdTargetStatus,
   cpdTotal,
-  cpdYear,
+  cpdYearOn,
   formatCpdHours,
   saveBlob,
-  useCpdStartMonth,
+  useCpdSchedule,
   useCpdTarget,
   type CourseCompletionInput,
   type CpdItem,
@@ -43,8 +43,8 @@ interface Props {
 export function useCpdRecord(personId: string, completions: CourseCompletionInput[], offset: 0 | -1) {
   useCourseRules()
   const training = useExternalTraining()
-  const startMonth = useCpdStartMonth()
-  const year = cpdYear(todayIso(), startMonth, offset)
+  const schedule = useCpdSchedule()
+  const year = cpdYearOn(todayIso(), schedule, offset)
   const items = cpdItems(personId, year, completions, training)
   /* The target that applied to this CPD year (Bruno, 2026-12-15); null = no target. */
   const target = useCpdTarget(year)
@@ -57,7 +57,8 @@ export function useCpdRecord(personId: string, completions: CourseCompletionInpu
    total. With a target the bar is the target: "of 40" follows the hours, the empty part of
    the bar is the hours left and "Target 40 CPD hours" sits at the end of the legend row.
    Met: a Bold Success-500 tick sits before the target; the bar keeps its type colours.
-   A closed year that missed the target: "Target not achieved" in that place.
+   A closed year shows its own target one time, in that place and not after the hours.
+   If it missed the target: "Target not met: 2.5 of 8 CPD hours" (Bruno, 2026-12-16).
    The bar draws in on mount; the callers key the card by CPD year, so it draws in again
    on a year switch. Shared by the web tab and the app. */
 export function CpdSummaryTile({ year, items, total, target, current, device = 'desktop', trailing }: {
@@ -100,8 +101,9 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
       <div className="cpdrec-hours__chart">
         <div className="cpdrec-hours__value">
           <span className="cpdrec-hours__num">{formatCpdHours(total)}</span>
-          {/* "of 50" follows the hours when the year has a target (Bruno, 2026-12-16). */}
-          {target != null && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
+          {/* "of 50" follows the hours when the current year has a target. A closed year
+              shows its target in the target line only (Bruno, 2026-12-16). */}
+          {target != null && current && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
         </div>
         {/* The text and the legend carry each value, so a screen reader skips the bar. */}
         <div className="cpdrec-bar" aria-hidden="true">
@@ -125,7 +127,7 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
           {target != null && (
             <span className={`cpdrec-hours__target${met ? " is-met" : ""}`}>
               {missed ? (
-                'Target not achieved'
+                `Target not met: ${formatCpdHours(total)} of ${cpdHoursLabel(target)}`
               ) : (
                 <>
                   {met && <TickCircle className="cpdrec-hours__tick" size={20} color="var(--success-500)" variant="Bold" role="img" aria-label="Target achieved" />}

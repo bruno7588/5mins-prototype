@@ -7,6 +7,7 @@ import {
   getExternalTraining,
   saveCourse,
   recordTrainingName,
+  todayIso,
   useExternalTraining,
   type DurationUnit,
   type ExternalTrainingState,
@@ -78,9 +79,60 @@ export function cpdYear(date: string, startMonth: number, offset = 0): CpdYear {
 
 export const inCpdYear = (date: string, year: CpdYear) => date >= year.start && date <= year.end
 
-/* ── Tenant setting: the month the CPD year starts ── */
+/* ── Tenant setting: the month the CPD year starts ──
+   A new start month does not cut the current CPD year (Bruno, 2026-12-16). It takes
+   effect the next time that month comes round after the current year has its 12 months.
+   The current year runs until the day before, so one change-over year is longer than
+   12 months and no CPD year is shorter. Hours stay in the year they were earned in. */
 
-let startMonth = 1
+export interface CpdStartEntry {
+  /** ISO day: the first day the month applies from. */
+  from: string
+  /** 1 = January. */
+  month: number
+}
+
+const dayBefore = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  const day = new Date(y, m - 1, d - 1)
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+}
+
+/** The first day 1 of `month` on or after `iso`. */
+const monthStartOnOrAfter = (iso: string, month: number) => {
+  const year = Number(iso.slice(0, 4))
+  const sameYear = `${year}-${String(month).padStart(2, '0')}-01`
+  return sameYear >= iso ? sameYear : `${year + 1}-${String(month).padStart(2, '0')}-01`
+}
+
+/** The CPD year that holds `date`, for a list of start months. `offset` -1 gives the
+    previous CPD year. The year before a new start month runs until that month starts. */
+export function cpdYearOn(date: string, list: CpdStartEntry[], offset = 0): CpdYear {
+  let i = 0
+  list.forEach((e, k) => {
+    if (e.from <= date) i = k
+  })
+  const next = list[i + 1]
+  let year = cpdYear(date, list[i].month)
+  if (next) {
+    // The date is in the added months before the new start: it belongs to the year before.
+    if (addMonthsClamped(year.start, 12) > next.from) year = cpdYear(dayBefore(year.start), list[i].month)
+    if (next.from < addMonthsClamped(year.start, 24)) year = { start: year.start, end: dayBefore(next.from) }
+  }
+  return offset < 0 ? cpdYearOn(dayBefore(year.start), list, offset + 1) : year
+}
+
+/** The list after an admin picks `month` on `today`. The month of the current year again
+    removes a change that has not started. */
+export function withCpdStartMonth(list: CpdStartEntry[], month: number, today: string): CpdStartEntry[] {
+  const kept = list.filter((e) => e.from <= today)
+  if (kept[kept.length - 1].month === month) return kept
+  const current = cpdYearOn(today, list)
+  const earliest = addMonthsClamped(current.start, 12)
+  return [...kept, { from: monthStartOnOrAfter(earliest > today ? earliest : today, month), month }]
+}
+
+let schedule: CpdStartEntry[] = [{ from: '0001-01-01', month: 1 }]
 const listeners = new Set<() => void>()
 const subscribe = (l: () => void) => {
   listeners.add(l)
@@ -89,12 +141,15 @@ const subscribe = (l: () => void) => {
   }
 }
 
-export const getCpdStartMonth = () => startMonth
-export function setCpdStartMonth(month: number) {
-  startMonth = month
+const getCpdSchedule = () => schedule
+/** The month the admin picked last (it can start later). */
+export const getCpdStartMonth = () => schedule[schedule.length - 1].month
+export function setCpdStartMonth(month: number, today: string = todayIso()) {
+  schedule = withCpdStartMonth(schedule, month, today)
   listeners.forEach((l) => l())
 }
 export const useCpdStartMonth = () => useSyncExternalStore(subscribe, getCpdStartMonth)
+export const useCpdSchedule = () => useSyncExternalStore(subscribe, getCpdSchedule)
 
 /* ── Tenant setting: CPD hours target per learner (Bruno, 2026-12-15) ──
    Optional. Each save starts from the current CPD year; earlier years keep the
@@ -492,7 +547,8 @@ export function cpdRecordPdf(opts: {
   text('CPD hours', inL, PANEL_TOP - 26, { size: 11, bold: true })
   text(`${formatDay(year.start)} to ${formatDay(year.end)}`, inR, PANEL_TOP - 26, { size: 9, colour: C.secondary, align: 'right' })
   const numW = text(formatCpdHours(total), inL, PANEL_TOP - 58, { size: 26, bold: true })
-  if (target != null) text(`of ${formatCpdHours(target)}`, inL + numW + 6, PANEL_TOP - 58, { size: 11, colour: C.secondary })
+  // A closed year shows its target in the target line only, as the card does.
+  if (target != null && current) text(`of ${formatCpdHours(target)}`, inL + numW + 6, PANEL_TOP - 58, { size: 11, colour: C.secondary })
 
   /* The bar, with the rules of the card: the target (or the total, without a target)
      is the full width; one segment for each type that has hours. */
@@ -521,8 +577,10 @@ export function cpdRecordPdf(opts: {
   }
   if (target != null) {
     const s = cpdTargetStatus(total, target)
-    const label = s.met ? 'Target achieved' : current ? 'Target' : 'Target not achieved'
-    const value = cpdHoursLabel(target)
+    // A closed year that missed the target: "Target not met: 2.5 of 8 CPD hours".
+    const missed = !s.met && !current
+    const label = s.met ? 'Target achieved' : missed ? 'Target not met:' : 'Target'
+    const value = missed ? `${formatCpdHours(total)} of ${cpdHoursLabel(target)}` : cpdHoursLabel(target)
     const valueW = pdfTextWidth(value, 10, true)
     text(value, inR, legendY, { bold: true, colour: s.met ? C.success : C.text, align: 'right' })
     text(label, inR - valueW - 4, legendY, { colour: s.met ? C.success : C.tertiary, align: 'right' })

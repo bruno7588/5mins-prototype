@@ -50,10 +50,11 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   const [months, setMonths] = useState(course?.retrainingMonths ?? 12)
   const [otherNames, setOtherNames] = useState<string[]>(course?.otherNames ?? [])
   // DES-364 CPD hours, opt-in (Bruno, 2026-12-15). The "CPD hours" checkbox enables the
-  // field. Hours fill in from a duration in hours and follow a duration change until the
-  // admin types in the field. Minutes and days: the admin enters them (Bruno, 2026-12-15).
-  // Only a duration in hours fills in the CPD hours.
-  const fillCpd = (value: number, u: DurationUnit) => (u === 'hours' ? cpdHoursFromDuration(value, u) ?? 0 : 0)
+  // field. Hours fill in from the duration and follow a duration change until the
+  // admin types in the field.
+  // Minutes and hours fill the CPD hours, as on 5Mins courses. Days do not: the admin
+  // enters the hours (Bruno, 2026-12-16).
+  const fillCpd = (value: number, u: DurationUnit) => cpdHoursFromDuration(value, u) ?? 0
   const cpdEnabled = useCpdEnabled()
   const savedCpd = course?.cpdHours ?? null
   const [awardCpd, setAwardCpd] = useState(savedCpd != null)
@@ -109,11 +110,11 @@ function CourseDrawer({ open, course, initialName = '', onClose, onSaved }: Prop
   // Same duration helper as Course settings > Award CPD, on add and edit; only an error replaces it.
   // The edit subtitle already says changes apply to new records only (Bruno, 2026-12-15).
   const cpdHelper =
-    (unit !== 'hours'
-      ? cpdHours === 0 ? `The duration is in ${unit}. Enter the CPD hours.` : undefined
-      : duration > 0
-        ? `These hours come from the course duration (${durationLabel({ value: duration, unit })}). You can change them.`
-        : undefined) ||
+    (unit === 'days'
+      ? cpdHours === 0 ? 'The duration is in days. Enter the CPD hours.' : undefined
+      : cpdHoursFromDuration(duration, unit) != null
+        ? `Suggested from the course duration (${durationLabel({ value: duration, unit })})${unit === 'minutes' ? ', to the nearest quarter hour' : ''}. You can change the hours.`
+        : duration > 0 && cpdHours === 0 ? 'Enter the CPD hours for this course.' : undefined) ||
     undefined
 
   return (

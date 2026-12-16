@@ -159,7 +159,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
     ? 'Enter a number that is more than 0.'
     // The duration helper stays while the admin edits the hours; only an error replaces it (Bruno, 2026-12-15).
     : durationMinutes
-      ? `These hours come from the course duration (${durationText(durationMinutes)}), to the nearest quarter hour. You can change them.`
+      ? `Suggested from the course duration (${durationText(durationMinutes)}), to the nearest quarter hour. You can change the hours.`
       : null
 
   // Section order and content follow the production app.

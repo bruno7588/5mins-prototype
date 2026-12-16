@@ -16,13 +16,14 @@ import {
   CPD_MONTHS,
   CPD_STEP,
   cpdHoursLabel,
-  cpdYear,
+  cpdYearOn,
   learnersOnCpdCourses,
   monthName,
   setCpdEnabled,
   setCpdStartMonth,
   setCpdTarget,
   useCpdEnabled,
+  useCpdSchedule,
   useCpdStartMonth,
   useCpdTarget,
   type CourseDuration,
@@ -50,7 +51,10 @@ function CpdSettings() {
   const enabled = useCpdEnabled()
   const month = useCpdStartMonth()
   const { toasts, show } = useToast()
-  const current = cpdYear(todayIso(), month)
+  const schedule = useCpdSchedule()
+  const current = cpdYearOn(todayIso(), schedule)
+  /* A new start month that has not started yet (Bruno, 2026-12-16). */
+  const pending = schedule.find((e) => e.from > todayIso())
   const rules = useCourseRules()
   const target = useCpdTarget(current)
   /* The typed target, saved only by Save (Bruno, 2026-12-15). 0 or empty = no target. */
@@ -99,7 +103,7 @@ function CpdSettings() {
   const pickMonth = (m: number) => {
     if (m === month) return
     setCpdStartMonth(m)
-    show('success', `CPD year now starts in ${monthName(m)}`)
+    show('success', `CPD year start month saved: ${monthName(m)}`)
   }
 
   return (
@@ -130,6 +134,12 @@ function CpdSettings() {
               <p className="accpd-helper">
                 Each CPD year lasts 12 months. Learners see their CPD hours for each year in the CPD tab of My Learning.
               </p>
+              {/* The change-over, in one line: the current year runs until the new month starts. */}
+              {pending && (
+                <p className="accpd-helper" role="status">
+                  The current CPD year ends on {formatDay(current.end)}. The next CPD year starts in {monthName(pending.month)}.
+                </p>
+              )}
             </div>
             {/* Optional target per learner. A typed number is not a finished choice, so
                 it saves only with Save, unlike the month (Bruno, 2026-12-15). */}
@@ -157,7 +167,7 @@ function CpdSettings() {
                 className="accpd-target"
               />
               <Button hierarchy="primary" disabled={!targetChanged} onClick={saveTarget} className="accpd-save">
-                Save
+                Save Target
               </Button>
             </div>
             {/* With a target: the year and the target side by side, and a note on how a

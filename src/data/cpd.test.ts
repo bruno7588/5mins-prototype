@@ -11,7 +11,7 @@ import {
   cpdItems,
   cpdTargetFor,
   cpdTotal,
-  cpdYear,
+  cpdYear, cpdYearOn, withCpdStartMonth,
   formatCpdHours,
   isValidCpdHours,
   tenantUsesCpd,
@@ -133,6 +133,27 @@ describe('CPD year', () => {
   it('runs November to October for an SRA start', () => {
     expect(cpdYear('2026-10-31', 11)).toEqual({ start: '2025-11-01', end: '2026-10-31' })
     expect(cpdYear('2026-11-01', 11)).toEqual({ start: '2026-11-01', end: '2027-10-31' })
+  })
+
+  it('keeps the current year until a new start month comes round', () => {
+    const list = withCpdStartMonth([{ from: '0001-01-01', month: 1 }], 4, '2026-12-16')
+    expect(list[1]).toEqual({ from: '2027-04-01', month: 4 })
+    expect(cpdYearOn('2026-12-16', list)).toEqual({ start: '2026-01-01', end: '2027-03-31' })
+    expect(cpdYearOn('2027-02-10', list)).toEqual({ start: '2026-01-01', end: '2027-03-31' })
+    expect(cpdYearOn('2026-12-16', list, -1)).toEqual({ start: '2025-01-01', end: '2025-12-31' })
+    expect(cpdYearOn('2027-04-01', list)).toEqual({ start: '2027-04-01', end: '2028-03-31' })
+    expect(cpdYearOn('2027-04-01', list, -1)).toEqual({ start: '2026-01-01', end: '2027-03-31' })
+  })
+
+  it('never makes a CPD year shorter than 12 months', () => {
+    const list = withCpdStartMonth([{ from: '0001-01-01', month: 1 }], 6, '2026-03-10')
+    expect(list[1].from).toBe('2027-06-01')
+    expect(cpdYearOn('2026-03-10', list)).toEqual({ start: '2026-01-01', end: '2027-05-31' })
+  })
+
+  it('removes a change that has not started when the admin picks the current month again', () => {
+    const list = withCpdStartMonth([{ from: '0001-01-01', month: 1 }], 4, '2026-12-16')
+    expect(withCpdStartMonth(list, 1, '2026-12-17')).toEqual([{ from: '0001-01-01', month: 1 }])
   })
 
   it('ends on Feb 29 in a leap year for a March start', () => {
