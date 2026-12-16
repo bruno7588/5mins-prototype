@@ -49,7 +49,8 @@
 .cpdrec-hours__head {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
+  /* 12px (Bruno, 2026-12-16). */
+  gap: var(--space-sm);
 }
 
 .cpdrec-hours__label {
@@ -171,7 +172,8 @@
 /* Bar: the track is the target (or the total, without a target); the fill is the
    hours, one segment for each type. It draws in from the left on mount. */
 .cpdrec-bar {
-  height: var(--space-sm);
+  /* 8px (Bruno, 2026-12-16). */
+  height: var(--space-s);
   overflow: hidden;
   border-radius: var(--radius-full);
   /* On a card the empty track uses the elevated border. */
@@ -217,7 +219,8 @@
 .cpdrec-legend {
   display: flex;
   flex-flow: row wrap;
-  gap: var(--space-s) var(--space-l);
+  /* Figma 9154:20318: 16px between the items. */
+  gap: var(--space-s) var(--space-m);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -226,7 +229,8 @@
 .cpdrec-legend__row {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
+  /* Figma 9154:20318: 4px between the label and the hours; the dot adds 4px to make 8px. */
+  gap: var(--space-xs);
   color: var(--text-tertiary);
   font-size: var(--font-size-md);
   line-height: 1.5;
@@ -251,6 +255,7 @@
 
 .cpdrec-legend__dot {
   flex: 0 0 auto;
+  margin-right: var(--space-xs);
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-full);

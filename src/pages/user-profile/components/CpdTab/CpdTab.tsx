@@ -177,6 +177,8 @@ function CpdTab({ personId, personName, personEmail, completions, showToast }: P
             hierarchy="secondary"
             icon={<ImportCurve size={20} color="currentColor" variant="Linear" />}
             loading={download.isBusy('cpd')}
+            /* The label stays next to the spinner during the download (Bruno, 2026-12-16). */
+            loadingLabel="Download CPD Record"
             onClick={() => download.start('cpd', 'CPD record downloaded', save)}
           >
             Download CPD Record
