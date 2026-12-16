@@ -35,11 +35,10 @@ describe('duplicateEvent', () => {
     expect(d.courseIds).toEqual(['Fire Safety'])
   })
 
-  it('copies every session in date order, with the date and start cleared', () => {
+  it('copies only the first session in date order, with the date and start cleared', () => {
     const d = duplicateEvent(source)
     expect(d.sessions).toEqual([
       { date: '', start: '', duration: 90, unit: 'mins', timezone: 'GMT', location: 'Room A', instructor: 'Grace Bennett' },
-      { date: '', start: '', duration: 90, unit: 'mins', timezone: 'GMT', location: 'Room B', instructor: 'Omar Haddad', providerId: 'p1' },
     ])
   })
 

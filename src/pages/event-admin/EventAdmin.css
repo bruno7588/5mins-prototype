@@ -119,12 +119,6 @@
   transition: background 150ms ease, color 150ms ease;
 }
 
-/* The session card bin is 28px, as in Figma (session card header). */
-.eva-create__session-head .eva-icon-btn {
-  width: 28px;
-  height: 28px;
-}
-
 /* DS rule: every icon-only button fills --input-background on hover (circular). */
 .eva-icon-btn:hover {
   background: var(--input-background);
@@ -948,11 +942,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-m);
-}
-
-/* The row is the H4 line (24px): the 40px delete button overhangs it by 8px each side. */
-.eva-create__session-head .eva-icon-btn {
-  margin: calc(-1 * var(--space-s));
 }
 
 .eva-create__session-title {

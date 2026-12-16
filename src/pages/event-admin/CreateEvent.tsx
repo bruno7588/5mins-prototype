@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import CloseButton from '@/components/CloseButton/CloseButton'
 import InputInline from '@/components/InputInline/InputInline'
@@ -6,8 +6,7 @@ import InputField from '@/components/InputField/InputField'
 import Radio from '@/components/Radio/Radio'
 import Button from '@/components/Button/Button'
 import Tooltip from '@/components/Tooltip/Tooltip'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Global, Lock, Trash } from 'iconsax-react'
+import { Global, Lock } from 'iconsax-react'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import Collapse from '@/components/Collapse/Collapse'
 import {
@@ -15,11 +14,9 @@ import {
   createEvent,
   duplicateEvent,
   makeId,
-  overlaps,
   useEventsState,
   type EventAvailability,
   type EventKind,
-  type EventSession,
 } from '@/data/events'
 import SessionFields, { draftFromSession, emptySessionDraft, instructorGap, providerGap, sessionValues, type SessionDraft } from './SessionFields'
 import ThemeField from './ThemeField'
@@ -60,7 +57,6 @@ const AVAILABILITY_OPTIONS = [
 function CreateEvent() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const reduceMotion = useReducedMotion()
   const { events } = useEventsState()
   // Duplicate mode (DES-379): ?from=<event id> opens the form with that event copied.
   const fromId = params.get('from')
@@ -71,8 +67,9 @@ function CreateEvent() {
 
   const [title, setTitle] = useState(draft?.title ?? '')
   const [description, setDescription] = useState(draft?.description ?? '')
-  const [sessions, setSessions] = useState<{ key: string; value: SessionDraft }[]>(() =>
-    (draft ? draft.sessions.map(draftFromSession) : [emptySessionDraft()]).map((value) => ({ key: makeId('k'), value })),
+  // A new event has one session. A duplicate copies the first session of its source.
+  const [session, setSession] = useState<SessionDraft>(() =>
+    draft?.sessions[0] ? draftFromSession(draft.sessions[0]) : emptySessionDraft(),
   )
   // Opened from a course's Add Events drawer: start as a course event.
   const [kind, setKind] = useState<EventKind>(draft?.kind ?? (params.get('kind') === 'course' ? 'course' : 'standalone'))
@@ -82,39 +79,19 @@ function CreateEvent() {
   // Page wash from the theme image: its darkest to its lightest main colour, at 8% (Figma 10113:219619).
   const accents = useThumbnailAccents(theme)
 
-  const many = sessions.length > 1
-  // One session: "Session details". Two or more: numbered, so each heading is different.
-  const label = (i: number) => (many ? `Session ${i + 1}` : 'Session details')
-  const setSession = (i: number, value: SessionDraft) => setSessions((list) => list.map((s, j) => (j === i ? { ...s, value } : s)))
-  const removeSession = (i: number) => setSessions((list) => list.filter((_, j) => j !== i))
-
-  // Each session that clashes with an earlier one, as in the session drawer.
-  const clashes = useMemo(() => {
-    const probe = (v: SessionDraft, i: number) => ({ ...v, id: String(i), name: `Session ${i + 1}` }) as EventSession
-    return sessions.map(({ value }, i) =>
-      value.date && value.start
-        ? sessions.findIndex((o, j) => j < i && o.value.date && o.value.start && overlaps(probe(o.value, j), probe(value, i)))
-        : -1,
-    )
-  }, [sessions])
-
   // The first thing still missing: shown in a tooltip on the disabled Create button.
   const gap = (() => {
     if (title.trim() === '') return 'Add an event name.'
-    for (const [i, { value }] of sessions.entries()) {
-      const where = many ? ` for ${label(i)}` : ''
-      if (!value.date) return `Select a date${where}.`
-      if (!value.start) return `Select a start time${where}.`
-      if (!(value.duration > 0)) return `Add a duration${where}.`
-      if (!online && (value.location ?? '').trim() === '') return `Add a location${where}.`
-      const instructor = instructorGap(value)
-      if (instructor === 'name') return `Add the instructor's name${where}.`
-      if (instructor === 'email') return `Correct the instructor email${where}.`
-      const provider = providerGap(value)
-      if (provider === 'missing') return `Select a provider${where}.`
-      if (provider === 'archived') return `Select another provider${where}.`
-      if (clashes[i] >= 0) return `${label(i)} overlaps with ${label(clashes[i])}.`
-    }
+    if (!session.date) return 'Select a date.'
+    if (!session.start) return 'Select a start time.'
+    if (!(session.duration > 0)) return 'Add a duration.'
+    if (!online && (session.location ?? '').trim() === '') return 'Add a location.'
+    const instructor = instructorGap(session)
+    if (instructor === 'name') return "Add the instructor's name."
+    if (instructor === 'email') return 'Correct the instructor email.'
+    const provider = providerGap(session)
+    if (provider === 'missing') return 'Select a provider.'
+    if (provider === 'archived') return 'Select another provider.'
     return null
   })()
   const ready = gap === null
@@ -154,7 +131,7 @@ function CreateEvent() {
       passcode: online && passcode.trim() ? passcode.trim() : undefined,
       availability: kind === 'standalone' ? availability : undefined,
       courseIds: draft && kind === 'course' ? draft.courseIds : undefined,
-      sessions: sessions.map(({ value }, i) => ({ ...sessionValues(value, online), id: makeId('s'), name: `Session ${i + 1}` })),
+      sessions: [{ ...sessionValues(session, online), id: makeId('s'), name: 'Session 1' }],
     })
     navigate(`/manage/events/${id}`, { replace: true, state: { toast: 'New event created' } })
   }
@@ -178,51 +155,20 @@ function CreateEvent() {
           descriptionAriaLabel="Event description"
         />
 
-        {/* Create and duplicate: each session is a card with its own "Session N" title. */}
         <section className="eva-create__section" aria-label="Session details">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {sessions.map(({ key, value }, i) => (
-              <motion.div
-                key={key}
-                layout={!reduceMotion}
-                className="eva-create__session"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}
-                transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.42, 0, 0.58, 1] }}
-              >
-                <div className="eva-create__session-head">
-                  <h4 className="eva-create__session-title">{label(i)}</h4>
-                  {many && (
-                    <Tooltip icon={false} text="Delete session" position="Top">
-                      <button
-                        type="button"
-                        className="eva-icon-btn eva-icon-btn--danger"
-                        aria-label={`Delete ${label(i)}`}
-                        onClick={() => removeSession(i)}
-                      >
-                        <Trash size={20} color="currentColor" variant="Linear" />
-                      </button>
-                    </Tooltip>
-                  )}
-                </div>
-                <SessionFields
-                  value={value}
-                  onChange={(v) => setSession(i, v)}
-                  online={online}
-                  /* Duplicate: the date and start the admin must pick show in the error state. */
-                  dateError={draft && !value.date ? 'Select a date.' : undefined}
-                  startError={
-                    clashes[i] >= 0
-                      ? `This overlaps with ${label(clashes[i])}`
-                      : draft && !value.start
-                        ? 'Select a start time.'
-                        : undefined
-                  }
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
+          <div className="eva-create__session">
+            <div className="eva-create__session-head">
+              <h4 className="eva-create__session-title">Session details</h4>
+            </div>
+            <SessionFields
+              value={session}
+              onChange={setSession}
+              online={online}
+              /* Duplicate: the date and start the admin must pick show in the error state. */
+              dateError={draft && !session.date ? 'Select a date.' : undefined}
+              startError={draft && !session.start ? 'Select a start time.' : undefined}
+            />
+          </div>
         </section>
 
         {/* Online events: the passcode is for the whole event, so it has its own card. */}

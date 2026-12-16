@@ -500,8 +500,9 @@ export interface EventDraft {
 }
 
 /**
- * Duplicate an event (DES-379): every field is copied, except each session's date and
- * start, which stay empty so an old date cannot be kept by accident. Invitations,
+ * Duplicate an event (DES-379): every field is copied. Only the first session (in date
+ * order) is copied, because a new event has one session (Bruno, 2026-12-16). Its date and
+ * start stay empty so an old date cannot be kept by accident. Invitations,
  * registrations and attendance are not copied: a new run gets new people. Online or in
  * person comes from the source event. Pure: nothing is saved until Create Event.
  */
@@ -516,7 +517,9 @@ export function duplicateEvent(source: EventItem): EventDraft {
     passcode: source.passcode,
     availability: source.availability,
     courseIds: [...source.courseIds],
-    sessions: sortedSessions(source).map(({ id: _id, name: _name, inviteSentTo: _sent, ...rest }) => ({ ...rest, date: '', start: '' })),
+    sessions: sortedSessions(source)
+      .slice(0, 1)
+      .map(({ id: _id, name: _name, inviteSentTo: _sent, ...rest }) => ({ ...rest, date: '', start: '' })),
   }
 }
 
