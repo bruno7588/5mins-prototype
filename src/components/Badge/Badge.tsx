@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { TickCircle, InfoCircle, Danger, TaskSquare } from 'iconsax-react'
+import { TickCircle, InfoCircle, Danger, TaskSquare, Edit } from 'iconsax-react'
 import './Badge.css'
 
 type BadgeType =
@@ -8,6 +8,7 @@ type BadgeType =
   | 'error'
   | 'in-progress'
   | 'informative'
+  | 'selected'
   | 'scheduled'
   | 'quiz'
   | 'new'
@@ -18,6 +19,7 @@ const DEFAULT_LABELS: Record<BadgeType, string> = {
   error: 'Error',
   'in-progress': 'In Progress',
   informative: 'Information',
+  selected: 'Selected',
   scheduled: 'Scheduled',
   quiz: 'Quiz Required',
   new: 'New',
@@ -29,6 +31,7 @@ const ICON_MAP: Partial<Record<BadgeType, ReactNode>> = {
   error: <Danger size={16} variant="Linear" color="currentColor" />,
   'in-progress': <TaskSquare size={16} variant="Linear" color="currentColor" />,
   informative: <InfoCircle size={16} variant="Linear" color="currentColor" />,
+  selected: <Edit size={16} variant="Linear" color="currentColor" />,
 }
 
 interface BadgeProps {

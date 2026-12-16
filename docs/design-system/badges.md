@@ -1,6 +1,6 @@
 ---
 name: 5mins-badges
-description: Badge component for 5Mins.ai - pill-shaped status indicators (Success, Warning, Error, In Progress, Informative, New) with an optional leading type-icon and an optional trailing dismiss ✕. Use when implementing any status pill, state tag, category label, or count chip in tables, cards, headers, or lists.
+description: Badge component for 5Mins.ai - pill-shaped status indicators (Success, Warning, Error, In Progress, Informative, Selected, New) with an optional leading type-icon and an optional trailing dismiss ✕. Use when implementing any status pill, state tag, category label, or count chip in tables, cards, headers, or lists.
 ---
 
 # Badges
@@ -9,7 +9,7 @@ Small, pill-shaped status indicators that communicate state, category, or metada
 
 **Code:** `import Badge from '@/components/Badge/Badge'` (`src/components/Badge/Badge.tsx` + `Badge.css`; use it, never hand-roll a pill)
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `5799:479`
-**Last verified:** 2026-10-14
+**Last verified:** 2026-12-16
 
 Both nodes have the same structure; only the resolved text/fill tokens differ per mode.
 
@@ -49,23 +49,24 @@ Both nodes have the same structure; only the resolved text/fill tokens differ pe
 | Quiz failed / overdue / deactivated | Error | ✓ |
 | Course being taken, pending approval | In Progress | Optional |
 | Category label, count, metadata | Informative | ✗ usually |
+| Item that is selected or in edit | Selected | Optional |
 | Enrolment not open yet | Scheduled (ext.) | ✗ |
 | Quiz required on a lesson | Quiz (ext.) | ✓ |
 | Freshly added content | New | ✗ always |
 
 Badges appear inside table cells, cards, headers, and list rows.
 
-**Canonical spec:** padding `var(--space-xss) var(--space-sm)` (6px 12px); radius `var(--radius-full)`; gap `var(--space-xs)` (4px), `var(--space-s)` (8px) once a × is present; label 14px Medium, line height 1.2; icons 16px `currentColor`; text tokens `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`; fills are 16% tints of the type colour, `var(--input-background)` for informative, solid `var(--danger-400)` for new; ✕ is io5 `IoCloseOutline` (1px stroke, 16px box); Hover (dismissible only) keeps the Enabled fill and puts the ✕ on a 24% disc of the type colour (informative: Neutral-200 light / Neutral-500 dark). Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5799:479`.
+**Canonical spec:** padding `var(--space-xss) var(--space-sm)` (6px 12px); radius `var(--radius-full)`; gap `var(--space-xs)` (4px), `var(--space-s)` (8px) once a × is present; label 14px Medium, line height 1.2; icons 16px `currentColor`; text tokens `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`, `--text-selected`; fills are 16% tints of the type colour, `var(--input-background)` for informative, `var(--selected-row)` for selected, solid `var(--danger-400)` for new; ✕ is io5 `IoCloseOutline` (1px stroke, 16px box); Hover (dismissible only) keeps the Enabled fill and puts the ✕ on a 24% disc of the type colour (informative: Neutral-200 light / Neutral-500 dark; selected: `var(--selected-row-hover)`). Figma: Library `EC26cSVe9KNTCWXvYovakw`, `5799:479`.
 
 ## Figma to code
 
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
-| Type | Success / Warning / Error / In progress / Informative / New | `type` | `success` (default) / `warning` / `error` / `in-progress` / `informative` / `new` | Figma default is also Success |
+| Type | Success / Warning / Error / In progress / Informative / Selected / New | `type` | `success` (default) / `warning` / `error` / `in-progress` / `informative` / `selected` / `new` | Figma default is also Success |
 | Icon left | true / false | `icon` | `true` / `false` (default) | `customIcon` replaces the type icon; ignored on `new` |
 | Icon right | true / false | `onDismiss` | handler present / absent | the ✕ renders only when a handler is passed; there is no boolean |
 | State | Enabled / Hover / Focus | n/a | CSS `:hover`, `:focus-visible` | Hover and Focus exist only on dismissible badges; Focus draws the ring on the ✕ |
-| (label text) | each type carries its own label ("Success", "Warning", "In progress", "Error", "Informative", "New") | `label` | string or node, defaults to the type label | no shared text property on purpose: one would give every type the same default label; type over the text in Figma |
+| (label text) | each type carries its own label ("Success", "Warning", "In progress", "Error", "Informative", "Selected", "New") | `label` | string or node, defaults to the type label | no shared text property on purpose: one would give every type the same default label; type over the text in Figma |
 
 There is **no size axis**. Both icons are independent: a badge can carry either, both, or neither. Figma draws no variant with a type icon **and** a ✕; see Anatomy.
 
@@ -158,9 +159,9 @@ The ✕ is io5 `IoCloseOutline` as drawn in the Library: a 1px stroked path in a
 }
 
 .badge__dismiss:focus-visible {
-  outline: 2px solid var(--primary-button-background);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-s);
 }
 ```
 
@@ -175,6 +176,7 @@ Fills are 16% tints of the type's 500-level colour and are **the same in both mo
 | **Error** | `var(--badge-danger-background)` Danger-500 @ 16% | `--text-error` | `#DF1642` | `#E95C7B` | `Danger` | Error |
 | **In Progress** | `rgba(0, 206, 230, 0.16)` Primary-500 | `--text-progress` | `#008393` | `#00CEE6` | `TaskSquare` | In Progress |
 | **Informative** | `var(--input-background)` Neutral @ 16% | `--text-secondary` | `#454C5E` | `#BFC2CC` | `InfoCircle` ¹ | Information |
+| **Selected** | `var(--selected-row)` Secondary-500 @ 16% | `--text-selected` | `#EDA30D` | `#FFBB38` | `Edit` | Selected |
 | **New** | `var(--danger-400)` `#E95C7B` **solid** | `--neutral-25` | `#F9F9FA` | `#F9F9FA` | none, never | New |
 
 ¹ Figma draws Informative with Ionicons `IoInformationCircleOutline`; the codebase is Iconsax-only, so `InfoCircle` Linear is the approved stand-in (visually equivalent at 16px).
@@ -185,6 +187,7 @@ Fills are 16% tints of the type's 500-level colour and are **the same in both mo
 .badge--error        { background: rgba(223, 22, 66, 0.16);  color: var(--text-error); }
 .badge--in-progress  { background: rgba(0, 206, 230, 0.16);  color: var(--text-progress); }
 .badge--informative  { background: var(--input-background); color: var(--text-secondary); }
+.badge--selected     { background: var(--selected-row);     color: var(--text-selected); }
 .badge--new          { background: var(--danger-400);        color: var(--neutral-25); }
 ```
 
@@ -209,14 +212,14 @@ Not in the Library Badge component. They follow the same box and typography; tre
 | State | Applies to | Pill fill | ✕ |
 |---|---|---|---|
 | Enabled | all types | type fill (see Variants) | no chrome, inherits text colour |
-| Hover | dismissible badges only | unchanged (Enabled fill) | sits on a 24% disc of the type colour (informative: Neutral-200 light / Neutral-500 dark) |
-| Focus-visible | the ✕ button | unchanged | 2px `var(--focus-ring)` outline, 2px offset, `var(--radius-xs)` |
+| Hover | dismissible badges only | unchanged (Enabled fill) | sits on a 24% disc of the type colour (informative: Neutral-200 light / Neutral-500 dark; selected: `var(--selected-row-hover)`) |
+| Focus-visible | the ✕ button | unchanged | 2px `var(--focus-ring)` outline, 2px offset, `var(--radius-s)` (a 24px box round the ✕) |
 
 A badge without a ✕ is read-only and has no hover.
 
 ## Tokens
 
-`--space-xss`, `--space-sm`, `--space-xs`, `--space-s`, `--radius-full`, `--radius-xs`; text `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`, `--neutral-25`, `--text-quiz`, `--accent-blue`; fills `--input-background`, `--danger-400`, `--quiz-background`; focus `--focus-ring`. Values per type and mode are in the Variants tables.
+`--space-xss`, `--space-sm`, `--space-xs`, `--space-s`, `--radius-full`, `--radius-s`; text `--text-success`, `--text-warning`, `--text-error`, `--text-progress`, `--text-secondary`, `--text-selected`, `--neutral-25`, `--text-quiz`, `--accent-blue`; fills `--input-background`, `--selected-row`, `--selected-row-hover`, `--danger-400`, `--quiz-background`; focus `--focus-ring`. Values per type and mode are in the Variants tables.
 
 ## Accessibility
 
@@ -227,7 +230,7 @@ A badge without a ✕ is read-only and has no hover.
 
 ## Content
 
-- Default labels: Success, Warning, Error, In Progress, Information, New, Quiz Required, Scheduled. Pass `label` to override.
+- Default labels: Success, Warning, Error, In Progress, Information, Selected, New, Quiz Required, Scheduled. Pass `label` to override.
 - `New` takes no icons at either end.
 
 ## Examples

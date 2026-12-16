@@ -1,4 +1,4 @@
-/* Badge — Figma Library dark 5799:479 / light 12137:2230 (verified 2026-08-26).
+/* Badge — Figma Library dark 5799:479 / light 12137:2230 (verified 2026-12-16).
    Padding XSS/SM, gap XS, radius XXL (≡ --radius-full); same box with or without the leading icon. */
 .badge {
   display: inline-flex;
@@ -44,7 +44,7 @@
 .badge__dismiss:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-s); /* Library Focus ring: 24px box, radius S */
 }
 
 /* Fills are 16% tints of the type's 500 colour and do not change per mode;
@@ -54,6 +54,7 @@
 .badge--error        { background: var(--badge-danger-background);  color: var(--text-error); }
 .badge--in-progress  { background: var(--primary-button-background-ghost);  color: var(--text-progress); }
 .badge--informative  { background: var(--input-background); color: var(--text-secondary); }
+.badge--selected     { background: var(--selected-row); color: var(--text-selected); }
 .badge--new          { background: var(--danger-400); color: var(--neutral-25); }
 
 /* App extensions — not in the Library Badge component. */
@@ -67,6 +68,7 @@
 .badge--warning.badge--dismissible:hover .badge__dismiss      { background: color-mix(in srgb, var(--warning-500) 24%, transparent); }
 .badge--error.badge--dismissible:hover .badge__dismiss        { background: color-mix(in srgb, var(--danger-500) 24%, transparent); }
 .badge--in-progress.badge--dismissible:hover .badge__dismiss  { background: color-mix(in srgb, var(--primary-500) 24%, transparent); }
+.badge--selected.badge--dismissible:hover .badge__dismiss     { background: var(--selected-row-hover); }
 /* Informative follows --input-background's per-mode neutral (200 light, 500 dark). */
 .badge--informative.badge--dismissible:hover .badge__dismiss  { background: color-mix(in srgb, var(--neutral-200) 24%, transparent); }
 [data-theme='dark'] .badge--informative.badge--dismissible:hover .badge__dismiss { background: color-mix(in srgb, var(--neutral-500) 24%, transparent); }
