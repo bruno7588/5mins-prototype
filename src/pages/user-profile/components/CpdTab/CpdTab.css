@@ -87,6 +87,12 @@
   min-width: 0;
 }
 
+/* Web: the label and legend start at the top of the ring, so they keep the same
+   position when a year has fewer legend rows (Bruno, 2026-12-16). */
+.cpdrec-target:not(.cpdrec-target--mobile) .cpdrec-target__body {
+  align-self: flex-start;
+}
+
 .cpdrec-target__result {
   color: var(--text-secondary);
   font-size: var(--font-size-md);
@@ -120,13 +126,19 @@
 }
 
 .cpdrec-ring__arc--courses {
-  /* stylelint-disable-next-line -- courses arc matches the Progress bar fill (Primary-600) */
+  /* Courses: Primary-600 in light mode, as the Progress bar fill; the primary
+     button colour is too dark there (Bruno, 2026-12-16). */
+  /* stylelint-disable-next-line -- no semantic token is Primary-600 in light mode */
   stroke: var(--primary-600);
 }
 
+[data-theme='dark'] .cpdrec-ring__arc--courses {
+  stroke: var(--primary-button-background);
+}
+
 .cpdrec-ring__arc--external {
-  /* stylelint-disable-next-line -- external training arc: the lighter step of the same hue */
-  stroke: var(--primary-300);
+  /* External training: amber, as its Selected badge (Bruno, 2026-12-16). */
+  stroke: var(--text-selected);
 }
 
 .cpdrec-ring.is-complete .cpdrec-ring__arc {
@@ -208,13 +220,17 @@
 }
 
 .cpdrec-legend__dot--courses {
-  /* stylelint-disable-next-line -- legend dot matches its ring arc */
+  /* Each legend dot matches its ring arc. */
+  /* stylelint-disable-next-line -- no semantic token is Primary-600 in light mode */
   background: var(--primary-600);
 }
 
+[data-theme='dark'] .cpdrec-legend__dot--courses {
+  background: var(--primary-button-background);
+}
+
 .cpdrec-legend__dot--external {
-  /* stylelint-disable-next-line -- legend dot matches its ring arc */
-  background: var(--primary-300);
+  background: var(--text-selected);
 }
 
 .cpdrec-target:has(.cpdrec-ring.is-complete) .cpdrec-legend__dot--courses,
