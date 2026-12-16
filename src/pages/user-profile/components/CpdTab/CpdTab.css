@@ -67,6 +67,16 @@
   margin: 0 0 0 auto;
 }
 
+/* App: the label, the dates and the info button do not fit on one 311px row.
+   The dates go to a second row; the info button stays at the top right. */
+.cpdrec-hours--mobile .cpdrec-hours__head {
+  flex-wrap: wrap;
+}
+
+.cpdrec-hours--mobile .cpdrec-hours__head > .badge {
+  order: 1;
+}
+
 .cpdrec-hours__value {
   display: flex;
   align-items: baseline;
@@ -78,7 +88,7 @@
   color: var(--text-primary);
   font-size: var(--font-size-h1);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.5;
 }
 
 .cpdrec-hours--mobile .cpdrec-hours__num {
@@ -120,7 +130,7 @@
   margin-left: auto;
 }
 
-/* The bar and its legend: one group, 8px apart (Bruno, 2026-12-16). */
+/* The hours, the bar and the legend: one group, 8px apart (Bruno, 2026-12-16). */
 .cpdrec-hours__chart {
   display: flex;
   flex-direction: column;
@@ -128,12 +138,14 @@
 }
 
 /* The legend, then the target at the far right. */
+/* 12px between the bar and the labels: the 8px group gap plus 4px (Bruno, 2026-12-16). */
 .cpdrec-hours__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s) var(--space-l);
+  margin-top: var(--space-xs);
 }
 
 /* App: the legend fills the card; the target sits below it. */

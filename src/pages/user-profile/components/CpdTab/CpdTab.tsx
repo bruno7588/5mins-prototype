@@ -96,13 +96,13 @@ export function CpdSummaryTile({ year, items, total, target, current, device = '
         <Badge type="informative" label={`${formatDay(year.start)} to ${formatDay(year.end)}`} />
         {trailing}
       </div>
-      <div className="cpdrec-hours__value">
-        <span className="cpdrec-hours__num">{formatCpdHours(total)}</span>
-        {/* "of 50" follows the hours when the year has a target (Bruno, 2026-12-16). */}
-        {target != null && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
-      </div>
-      {/* The bar and its legend are one group, 8px apart. */}
+      {/* The hours, the bar and the legend are one group, 8px apart (Bruno, 2026-12-16). */}
       <div className="cpdrec-hours__chart">
+        <div className="cpdrec-hours__value">
+          <span className="cpdrec-hours__num">{formatCpdHours(total)}</span>
+          {/* "of 50" follows the hours when the year has a target (Bruno, 2026-12-16). */}
+          {target != null && <span className="cpdrec-hours__of">of {formatCpdHours(target)}</span>}
+        </div>
         {/* The text and the legend carry each value, so a screen reader skips the bar. */}
         <div className="cpdrec-bar" aria-hidden="true">
           <div className={`cpdrec-bar__fill${drawn ? ' is-drawn' : ''}`} style={{ width: `${scale > 0 ? (total / scale) * 100 : 0}%` }}>
