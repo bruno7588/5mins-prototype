@@ -23,7 +23,7 @@ const isRail = () => window.matchMedia(RAIL).matches
 
 /**
  * Learner-sidebar profile card. Hovers to `--input-background-hover` and opens
- * a small menu: Saved (DES-368), Edit Profile, Dark Mode and Log out (which restarts
+ * a small menu: Edit Profile, Saved (DES-368), Dark Mode and Log out (which restarts
  * the onboarding flow). While impersonating, it names the impersonated person with
  * the same name and role the People table and the banner show.
  */
@@ -52,6 +52,17 @@ export default function ProfileMenu({
     <div className="mt-side__profile-wrap" ref={ref}>
       {open && (
         <div className="profile-menu" role="menu">
+          {/* Left enabled but not wired to a page on purpose: its destination is designed
+              later (Bruno, 2026-11-17). It only closes the menu. */}
+          <button
+            type="button"
+            role="menuitem"
+            className="profile-menu__item"
+            onClick={() => setOpen(false)}
+          >
+            <User size={20} color="var(--text-primary)" variant="Linear" />
+            <span>Edit Profile</span>
+          </button>
           <button
             type="button"
             role="menuitem"
@@ -63,17 +74,6 @@ export default function ProfileMenu({
           >
             <Save2 size={20} color="var(--text-primary)" variant="Linear" />
             <span>Saved content</span>
-          </button>
-          {/* Left enabled but not wired to a page on purpose: its destination is designed
-              later (Bruno, 2026-11-17). It only closes the menu. */}
-          <button
-            type="button"
-            role="menuitem"
-            className="profile-menu__item"
-            onClick={() => setOpen(false)}
-          >
-            <User size={20} color="var(--text-primary)" variant="Linear" />
-            <span>Edit Profile</span>
           </button>
           {/* Toggling the theme keeps the menu open (checkbox-row behaviour). */}
           <button
