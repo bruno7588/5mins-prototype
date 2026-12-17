@@ -324,3 +324,141 @@
 .cf-quiz .ql-choice__options {
   gap: var(--space-sm);
 }
+
+/* ── DES-383: preview bar, subtitles, question language ── */
+
+/* The admin preview bar, below the top bar: the same cyan tint as the course page's
+   preview banner (.pcd-preview-banner). */
+.cf-previewbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  flex-shrink: 0;
+  padding: var(--space-sm) var(--space-xl);
+  background: color-mix(in srgb, var(--primary-500) 12%, transparent);
+  color: var(--text-progress);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cf-previewbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s) var(--space-l);
+}
+
+.cf-previewbar__text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* One subtitle line over the lesson still, above the progress bars. The fill is the
+   scrim, so the line reads on any picture. */
+.cf-caption {
+  position: relative;
+  align-self: center;
+  max-width: calc(100% - var(--space-xl));
+  margin: 0 0 var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-xs);
+  background: var(--scrim);
+  color: var(--neutral-0);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Demo marker: the language a question shows in, when it is not English. In line with
+   the question column. */
+.cf-langlead {
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-s) var(--cf-gutter) 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Subtitles menu (listbox.md): opens to the left of the three-dot button. */
+.cf-subs {
+  position: relative;
+}
+
+.cf-subs__menu {
+  position: absolute;
+  right: calc(100% + var(--space-s));
+  bottom: 0;
+  z-index: 20;
+  min-width: 240px;
+  padding: var(--space-s);
+  border: 1px solid var(--border-elevated);
+  border-radius: var(--radius-sm);
+  background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
+  box-shadow: var(--shadow-l);
+}
+
+.cf-subs__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  padding: var(--space-s) var(--space-sm);
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.cf-subs__item:hover {
+  background: var(--cards-background-hover);
+}
+
+.cf-subs__item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.cf-subs__item--back {
+  font-weight: 600;
+}
+
+.cf-subs__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cf-subs__value {
+  color: var(--text-secondary);
+}
+
+.cf-subs__divider {
+  height: 1px;
+  margin: var(--space-xs) 0;
+  background: var(--border-elevated);
+}
+
+/* The row is the control: the radio never takes the click or the hover halo. */
+.cf-subs__radio {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-subs__item {
+    transition: none;
+  }
+}

@@ -5,6 +5,7 @@ import Avatar from '@/components/Avatar/Avatar'
 import Button from '@/components/Button/Button'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { COMPANY } from '@/data/people'
+import { learnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import avatarAnthonny from '@/assets/avatars/avatar-1.jpg'
 import './AccountSettingsScreen.css'
 
@@ -13,6 +14,8 @@ interface Row {
   label: string
   value?: string
   chevron?: boolean
+  /** The row opens a screen. Rows with no screen built are display only. */
+  onClick?: () => void
 }
 
 const SECTIONS: { title: string; rows: Row[] }[] = [
@@ -52,9 +55,22 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
 ]
 
 /* Native app "Settings" screen (DES-368): what the gear on the My Learning header opens. Mirrors the production app's Settings screen: photo, then grouped rows, then
-   Log Out. The rows' own screens are not built, so the rows are display only.
+   Log Out. Only Content Language has its own screen (DES-383); the other rows are display only.
    Prefix: m-acct- */
-function AccountSettingsScreen({ onLogOut }: { onLogOut: () => void }) {
+function AccountSettingsScreen({ onLogOut, onOpenLanguage }: { onLogOut: () => void; onOpenLanguage: () => void }) {
+  const language = useContentLanguageState()
+  /* Content Language shows only for a tenant with content languages (DES-383). */
+  const sections = SECTIONS.map((section) =>
+    section.title === 'Preferences' && language.enabled
+      ? {
+          ...section,
+          rows: [
+            ...section.rows,
+            { label: 'Content Language', value: learnerLanguage(language).native, chevron: true, onClick: onOpenLanguage },
+          ],
+        }
+      : section,
+  )
   const reduce = useReducedMotion()
   /* The phone's content area keeps the previous screen's scroll position. Start at the top. */
   const rootRef = useRef<HTMLDivElement>(null)
@@ -72,17 +88,30 @@ function AccountSettingsScreen({ onLogOut }: { onLogOut: () => void }) {
         </button>
       </div>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.title} className="m-acct__section">
           <h2 className="m-acct__heading">{section.title}</h2>
           <ul className="m-acct__rows">
-            {section.rows.map((row) => (
-              <li key={row.label} className="m-acct__row">
+            {section.rows.map((row) => {
+              const content = (
+                <>
                 <span className="m-acct__label">{row.label}</span>
                 {row.value ? <span className="m-acct__value">{row.value}</span> : null}
                 {row.chevron ? <ArrowRight2 size={20} color="var(--text-secondary)" variant="Linear" /> : null}
-              </li>
-            ))}
+                </>
+              )
+              return row.onClick ? (
+                <li key={row.label}>
+                  <button type="button" className="m-acct__row m-acct__row--button" onClick={row.onClick}>
+                    {content}
+                  </button>
+                </li>
+              ) : (
+                <li key={row.label} className="m-acct__row">
+                  {content}
+                </li>
+              )
+            })}
           </ul>
         </section>
       ))}

@@ -1,0 +1,22 @@
+/* The dropdown sits in a tinted banner: its label follows the banner's text colour. */
+.pvl-dropdown {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.pvl-report {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.pvl-notice {
+  width: 100%;
+}
+
+/* "Preview language" stays on one line beside the field. */
+.pvl-dropdown .dropdown-label {
+  white-space: nowrap;
+}

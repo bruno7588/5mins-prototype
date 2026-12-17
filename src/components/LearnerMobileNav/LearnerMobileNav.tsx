@@ -11,6 +11,7 @@ import {
   Moon,
   LogoutCurve,
   CloseCircle,
+  Global,
 } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
 import FeedIcon from '@/components/icons/FeedIcon'
@@ -18,6 +19,9 @@ import Button from '@/components/Button/Button'
 import Toggle from '@/components/Toggle/Toggle'
 import ImpersonationLock from '@/impersonation/ImpersonationLock'
 import { useTheme } from '@/hooks/useTheme'
+import ContentLanguageModal from '@/components/ContentLanguageModal/ContentLanguageModal'
+import ToastContainer, { useToast } from '@/components/Toast/Toast'
+import { learnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import './LearnerMobileNav.css'
 
 const BANNER_KEY = '5mins-app-banner-dismissed'
@@ -45,6 +49,9 @@ function LearnerMobileNav() {
   const { pathname } = useLocation()
   const { isDark, toggle } = useTheme()
   const [moreOpen, setMoreOpen] = useState(false)
+  const language = useContentLanguageState()
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const { toasts, show } = useToast()
   const [bannerOpen, setBannerOpen] = useState(() => {
     try {
       return sessionStorage.getItem(BANNER_KEY) !== '1'
@@ -148,6 +155,33 @@ function LearnerMobileNav() {
                 {menuIcon(MonitorMobbile)}
                 <span>Knowledge Hub</span>
               </button>
+              {/* Content Language (DES-383, D4): its own item, directly above Dark Mode. It opens
+                  the same modal as the account menu. */}
+              {language.enabled && (
+                <ImpersonationLock action="change the language" position="Top">
+                  {(locked) => (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`profile-menu__item${locked ? ' profile-menu__item--locked' : ''}`}
+                      aria-disabled={locked || undefined}
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setMoreOpen(false)
+                        setLanguageOpen(true)
+                      }}
+                    >
+                      {menuIcon(Global, locked ? 'var(--text-disabled)' : undefined)}
+                      <span className="profile-menu__item-text">
+                        <span>Content Language</span>
+                        <span className="profile-menu__item-value" lang={learnerLanguage(language).code}>
+                          {learnerLanguage(language).native}
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </ImpersonationLock>
+              )}
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -179,6 +213,12 @@ function LearnerMobileNav() {
           </button>
         </div>
       </nav>
+      <ContentLanguageModal
+        open={languageOpen}
+        onClose={() => setLanguageOpen(false)}
+        onSaved={(native) => show('success', `Language changed to ${native}`)}
+      />
+      <ToastContainer toasts={toasts} />
     </div>
   )
 }

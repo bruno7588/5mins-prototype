@@ -1,0 +1,35 @@
+.lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.lang-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: 48px;
+  padding: var(--space-xs) 0;
+  cursor: pointer;
+}
+
+.lang-list__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lang-list__native {
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.lang-list__english {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

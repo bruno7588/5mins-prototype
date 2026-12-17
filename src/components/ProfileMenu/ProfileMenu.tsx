@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Moon, User, Save2, Setting2, LogoutCurve } from 'iconsax-react'
+import { Global, Moon, User, Save2, Setting2, LogoutCurve } from 'iconsax-react'
 import Toggle from '../Toggle/Toggle'
 import Tooltip from '../Tooltip/Tooltip'
 import { useTheme } from '../../hooks/useTheme'
 import { useImpersonation } from '@/impersonation/ImpersonationContext'
+import ImpersonationLock from '@/impersonation/ImpersonationLock'
+import ContentLanguageModal from '@/components/ContentLanguageModal/ContentLanguageModal'
+import ToastContainer, { useToast } from '@/components/Toast/Toast'
+import { learnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import './ProfileMenu.css'
 
 interface ProfileMenuProps {
@@ -23,7 +27,7 @@ const isRail = () => window.matchMedia(RAIL).matches
 
 /**
  * Learner-sidebar profile card. Hovers to `--input-background-hover` and opens
- * a small menu: Edit Profile, Saved (DES-368), Dark Mode and Log out (which restarts
+ * a small menu: Edit Profile, Content Language (DES-383), Saved (DES-368), Dark Mode and Log out (which restarts
  * the onboarding flow). While impersonating, it names the impersonated person with
  * the same name and role the People table and the banner show.
  */
@@ -37,6 +41,9 @@ export default function ProfileMenu({
   const { isDark, toggle } = useTheme()
   const { person } = useImpersonation()
   const rail = useSyncExternalStore(subscribeRail, isRail)
+  const language = useContentLanguageState()
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const { toasts, show } = useToast()
   const displayName = person ? person.name : name
   const secondary = person ? person.role : email
 
@@ -63,6 +70,33 @@ export default function ProfileMenu({
             <User size={20} color="var(--text-primary)" variant="Linear" />
             <span>Edit Profile</span>
           </button>
+          {/* Content Language (DES-383): only for a tenant with content languages. It closes the
+              menu and opens the modal. Locked while an Admin impersonates the learner. */}
+          {language.enabled && (
+            <ImpersonationLock action="change the language" position="Top" className="profile-menu__lock">
+              {(locked) => (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`profile-menu__item${locked ? ' profile-menu__item--locked' : ''}`}
+                  aria-disabled={locked || undefined}
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setOpen(false)
+                    setLanguageOpen(true)
+                  }}
+                >
+                  <Global size={20} color={locked ? 'var(--text-disabled)' : 'var(--text-primary)'} variant="Linear" />
+                  <span className="profile-menu__item-text">
+                    <span>Content Language</span>
+                    <span className="profile-menu__item-value" lang={learnerLanguage(language).code}>
+                      {learnerLanguage(language).native}
+                    </span>
+                  </span>
+                </button>
+              )}
+            </ImpersonationLock>
+          )}
           <button
             type="button"
             role="menuitem"
@@ -120,6 +154,12 @@ export default function ProfileMenu({
           <Setting2 size={20} color="var(--text-secondary)" variant="Linear" />
         </button>
       </Tooltip>
+      <ContentLanguageModal
+        open={languageOpen}
+        onClose={() => setLanguageOpen(false)}
+        onSaved={(native) => show('success', `Language changed to ${native}`)}
+      />
+      <ToastContainer toasts={toasts} />
     </div>
   )
 }

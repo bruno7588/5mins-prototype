@@ -81,3 +81,39 @@
 .profile-menu__item--toggle .profile-menu__toggle {
   pointer-events: none;
 }
+
+/* Content Language row (DES-383): the current language is support text below the
+   label (listbox.md supporting text), so the label stays on one line in a narrow menu. */
+.profile-menu__item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-menu__item-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* The impersonation lock wraps the row: keep the row full width inside it. */
+.profile-menu__lock,
+.profile-menu__lock > * {
+  display: flex;
+  width: 100%;
+}
+
+.profile-menu__item--locked,
+.profile-menu__item--locked .profile-menu__item-value {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.profile-menu__item--locked:hover {
+  background: transparent;
+}
+
+.profile-menu__item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

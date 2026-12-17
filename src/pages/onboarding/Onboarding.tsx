@@ -1,4 +1,4 @@
-import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentType, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'iconsax-react'
 import gsap from 'gsap'
@@ -8,10 +8,12 @@ import { ONBOARDING_GRADIENTS } from './gradients'
 import Progress from './Progress'
 import StepWelcome from './steps/StepWelcome'
 import StepRole from './steps/StepRole'
+import StepLanguage from './steps/StepLanguage'
 import StepDetails from './steps/StepDetails'
 import StepPlan from './steps/StepPlan'
 import StepTools from './steps/StepTools'
 import { EMPTY_ONBOARDING, type OnboardingData, type StepProps } from './types'
+import { asksLanguageInOnboarding, setLearnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import './Onboarding.css'
 
 interface StepDef {
@@ -25,6 +27,10 @@ interface StepDef {
    *  (used for the long chip lists). Only safe on steps without overlays
    *  (dropdowns / listboxes), which need overflow-visible to escape. */
   scrollable?: boolean
+  /** Runs when the learner continues from this step. */
+  onContinue?: (data: OnboardingData) => void
+  /** Which background gradient the step uses (index into ONBOARDING_GRADIENTS). */
+  gradient: number
 }
 
 const STEPS: StepDef[] = [
@@ -34,6 +40,7 @@ const STEPS: StepDef[] = [
       "Before your upskilling journey begins we need to know a bit about you!\nWe'll use this to show you content we know you'll love!",
     primaryLabel: 'Continue',
     Body: StepWelcome,
+    gradient: 0,
     isValid: (d) => d.firstName.trim() !== '' && d.lastName.trim() !== '',
   },
   {
@@ -41,6 +48,7 @@ const STEPS: StepDef[] = [
     subtitle: "Tell us about your role and we'll show the lessons most relevant to you",
     primaryLabel: 'Continue',
     Body: StepRole,
+    gradient: 1,
     isValid: (d) => d.role.trim() !== '' && d.experience !== '',
   },
   {
@@ -48,6 +56,7 @@ const STEPS: StepDef[] = [
     subtitle: 'These help us send you the right learning from day one',
     primaryLabel: 'Continue',
     Body: StepDetails,
+    gradient: 2,
     isValid: (d) => d.region !== '' && d.department !== '' && d.office !== '',
   },
   {
@@ -56,6 +65,7 @@ const STEPS: StepDef[] = [
       "We've researched hundreds of roles and skill maps to handpick the hard and soft skills you need to succeed in your role.",
     primaryLabel: 'Continue',
     Body: StepPlan,
+    gradient: 3,
   },
   {
     title: 'Tools & Life Skills',
@@ -63,10 +73,26 @@ const STEPS: StepDef[] = [
       "Tell us the tools you use, and we'll help you get more efficient with them. Let us know your interests and the life skills you want to improve, and we'll recommend relevant lessons.",
     primaryLabel: 'Start Learning',
     Body: StepTools,
+    gradient: 4,
     isValid: (d) => d.tools.length > 0 && d.lifeSkills.length > 0,
     scrollable: true,
   },
 ]
+
+/* "Your language" (DES-383): added after "Your role" only when the tenant has content
+   languages and asks for the language in onboarding. It keeps the "Your role" gradient,
+   so the six gradients still line up with the other steps and the loading screen. */
+const LANGUAGE_STEP: StepDef = {
+  title: 'Your language',
+  subtitle: 'Choose the language for your lesson subtitles and course questions. You can change it later.',
+  primaryLabel: 'Continue',
+  Body: StepLanguage,
+  onContinue: (d) => setLearnerLanguage(d.language),
+  gradient: 1,
+}
+const ROLE_STEP_INDEX = 1
+/** The gradient behind the "Setting things up" screen. */
+const LOADING_GRADIENT = ONBOARDING_GRADIENTS.length - 1
 
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -90,6 +116,15 @@ export default function Onboarding() {
   const formRef = useRef<HTMLDivElement>(null)
   const dirRef = useRef(1) // 1 = forward, -1 = back
   const animatingRef = useRef(false)
+
+  const asksLanguage = asksLanguageInOnboarding(useContentLanguageState())
+  const steps = useMemo(
+    () =>
+      asksLanguage
+        ? [...STEPS.slice(0, ROLE_STEP_INDEX + 1), LANGUAGE_STEP, ...STEPS.slice(ROLE_STEP_INDEX + 1)]
+        : STEPS,
+    [asksLanguage],
+  )
 
   const update = useCallback(
     (patch: Partial<OnboardingData>) => setData((d) => ({ ...d, ...patch })),
@@ -144,13 +179,14 @@ export default function Onboarding() {
   const go = useCallback(
     (target: number, dir: 1 | -1) => {
       if (animatingRef.current || target < 0) return
-      if (target >= STEPS.length) {
-        setGradientIndex(STEPS.length) // morph to the Screen 6 gradient
+      if (dir === 1) steps[target - 1]?.onContinue?.(data)
+      if (target >= steps.length) {
+        setGradientIndex(LOADING_GRADIENT) // morph to the Screen 6 gradient
         setLoading(true) // the loading screen navigates after its 3s
         return
       }
       dirRef.current = dir
-      setGradientIndex(target) // start the background morph immediately on click
+      setGradientIndex(steps[target].gradient) // start the background morph immediately on click
       if (reducedMotion()) {
         setStep(target)
         return
@@ -164,7 +200,7 @@ export default function Onboarding() {
         onComplete: () => setStep(target),
       })
     },
-    [navigate],
+    [steps, data],
   )
 
   // Hold the loading screen for 5s: fade it out at 4.7s, then navigate.
@@ -236,7 +272,7 @@ export default function Onboarding() {
     )
   }
 
-  const current = STEPS[step]
+  const current = steps[step]
   const Body = current.Body
   const canContinue = current.isValid ? current.isValid(data) : true
 
@@ -248,7 +284,7 @@ export default function Onboarding() {
         <div className="onboarding__column">
           <header className="onboarding__topbar">
             <Logo />
-            <Progress current={step + 1} total={STEPS.length} />
+            <Progress current={step + 1} total={steps.length} />
           </header>
 
           <div className="onboarding__form" ref={formRef}>

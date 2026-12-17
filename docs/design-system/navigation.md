@@ -450,3 +450,17 @@ The learner **course-inside-a-program** header uses this component as the first 
 - `headers.md` - Page Header label slot (Breadcrumb)
 - `listbox.md` - the Create Course Add Content picker (`src/pages/your-courses/components/AddContentMenu/`, Figma Create Course `10210:26756`) is a DS listbox with hover flyouts, not this menu-item language
 - `impersonation-banner.md` - the locked learner Admin item (`AdminMenuItem`)
+
+## Account menu (`ProfileMenu`) and More menu
+
+**Code:** `import ProfileMenu from '@/components/ProfileMenu/ProfileMenu'`; under 600px the same items are in the More menu of `LearnerMobileNav`.
+**Figma:** none yet; the code is the reference.
+
+The learner's account menu opens from the profile card at the foot of the side panel. Items, in order: Edit Profile, Content Language, Saved content, Dark Mode, Log out.
+
+- **Content Language (DES-383)** shows only when the tenant has content languages. The row has the `Global` icon, the label, and the current language as support text below the label (the native name). It closes the menu and opens the Content language modal (`ContentLanguageModal`, see `confirm-modal.md`).
+- In the More menu, Content Language is its own item, directly above Dark Mode. It opens the same modal.
+- While an Admin impersonates a learner, the item is locked through `ImpersonationLock` ("change the language").
+- Dark Mode acts in place and keeps the menu open. Each other item closes the menu.
+
+Known gap: the menu container uses `--border` and its own shadow, not the `listbox.md` container values.

@@ -138,3 +138,12 @@ See the Dialog and Modal samples in [overlays.md](overlays.md#examples).
 - [overlays.md](overlays.md) - Dialog, Modal, Side Drawer and Bottom Sheet spec
 - [buttons.md](buttons.md) - Tertiary Cancel and semantic commit buttons
 - [alerts-toast.md](alerts-toast.md) - Toast, for feedback after an action
+
+## Example: Content language modal (DES-383)
+
+`src/components/ContentLanguageModal`: a short `closable` modal with a list and two buttons.
+
+- Header: `.confirm-modal-title` "Content language", then `.confirm-modal-body` with what changes and what does not.
+- Content: `LanguageRadioList` (`src/components/LanguageRadioList`), a `radiogroup` where each row shows the native name with the English name below. The current language is selected.
+- Actions: "Cancel" (Tertiary) and "Save" (Primary), right-aligned. Save closes the modal and the host shows a success toast, "Language changed to Français". Cancel, the close X, Escape and the backdrop close it with no change.
+- The list scrolls inside the panel, so the buttons stay in view on a small screen.

@@ -1,0 +1,47 @@
+/* App onboarding screens (DES-383). Prefix: m-onb- */
+.m-onb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  width: 100%;
+  padding: var(--space-m);
+}
+
+.m-onb__helper {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.m-onb__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.m-onb__label {
+  margin: 0;
+  font-size: var(--font-size-h5);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.m-onb__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+/* The screen's one primary action, full width at the foot (mobile.md Buttons). */
+.m-onb__footer {
+  padding: var(--space-m);
+  border-top: 1px solid var(--border);
+  background: var(--page-background);
+}
+
+.m-onb__continue {
+  width: 100%;
+}

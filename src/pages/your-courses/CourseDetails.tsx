@@ -65,6 +65,7 @@ import CourseEventsTab from './components/CourseEvents/CourseEventsTab'
 import { courseEvents, useEventsState } from '@/data/events'
 import { useCourseRules } from '@/data/courseValidity'
 import { cpdHoursLabel } from '@/data/cpd'
+import { closePreview } from '@/data/contentLanguage'
 
 type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'events' | 'settings' | 'overview'
 
@@ -747,7 +748,11 @@ function CourseDetails() {
               <Button
                 hierarchy="secondary"
                 icon={<Eye size={20} color="currentColor" variant="Linear" />}
-                onClick={() => navigate('/courses/admin-preview', { state: { adminPreview: { title: courseTitle } } })}
+                onClick={() => {
+                  // Each preview starts in English (DES-383).
+                  closePreview()
+                  navigate('/courses/admin-preview', { state: { adminPreview: { title: courseTitle } } })
+                }}
               >
                 Preview
               </Button>

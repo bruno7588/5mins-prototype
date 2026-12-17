@@ -1,7 +1,9 @@
 import WebAppTopNav from '@/components/WebAppTopNav/WebAppTopNav'
-import { Fragment, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
 import { useNavigate, useLocation, useParams } from 'react-router-dom'
+import { openPreview } from '@/data/contentLanguage'
+import { PreviewLanguageDropdown, PreviewLanguageNotices, PreviewLanguageReportLine } from '@/components/PreviewLanguage/PreviewLanguage'
 import {
   ArchiveAdd,
   ArrowLeft2,
@@ -157,6 +159,18 @@ function ProgramCourseDetails() {
   const resources = course.resources ?? []
   const { toasts, show: showToast } = useToast()
   const download = useDownload((message) => showToast('success', message))
+  /* DES-383: the admin preview keeps one language for the course page and the player. */
+  useEffect(() => {
+    if (adminPreview && id) openPreview(id)
+  }, [adminPreview, id])
+  const previewReady = useCallback(
+    (native: string) => showToast('success', `The ${native} translation is ready`),
+    // showToast only queues a toast, so the first one is safe to keep.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  /* In the admin preview each row opens in the player, as in production. */
+  const feedPath = (query: string) => `/courses/${id}/feed?${query}${adminPreview ? '&preview=1' : ''}`
   /* The prototype has no files behind these cards, so a download is a toast; links open. */
   const openResource = (resource: CourseResourceItem) =>
     resource.url
@@ -262,8 +276,17 @@ function ProgramCourseDetails() {
             <header className="pcd-header">
               {adminPreview && (
                 <div className="pcd-preview-banner" role="status">
-                  <Eye size={16} color="currentColor" variant="Bold" />
-                  <span>Preview mode - Your progress here won't affect your enrolment or analytics.</span>
+                  <div className="pcd-preview-banner__row">
+                    <span className="pcd-preview-banner__text">
+                      <Eye size={16} color="currentColor" variant="Bold" />
+                      <span>Preview mode - Your progress here won't affect your enrolment or analytics.</span>
+                    </span>
+                    {/* DES-383: the Admin sees the course in a content language. It never
+                        changes the Admin's own Content Language setting. */}
+                    <PreviewLanguageDropdown />
+                  </div>
+                  <PreviewLanguageReportLine />
+                  <PreviewLanguageNotices onReady={previewReady} />
                 </div>
               )}
               {program && (
@@ -364,11 +387,11 @@ function ProgramCourseDetails() {
                           className="pcd-lesson pcd-lesson--openable"
                           role="button"
                           tabIndex={0}
-                          onClick={() => navigate(`/courses/${id}/feed?test=${n + 1}`)}
+                          onClick={() => navigate(feedPath(`test=${n + 1}`))}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault()
-                              navigate(`/courses/${id}/feed?test=${n + 1}`)
+                              navigate(feedPath(`test=${n + 1}`))
                             }
                           }}
                         >
@@ -418,7 +441,9 @@ function ProgramCourseDetails() {
                               onOpen={
                                 lesson.questionId !== undefined
                                   ? () => setOpenQuizId(lesson.questionId!)
-                                  : undefined
+                                  : adminPreview
+                                    ? () => navigate(feedPath(`lesson=${lesson.id}`))
+                                    : undefined
                               }
                             />
                           ))}

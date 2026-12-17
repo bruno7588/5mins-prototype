@@ -473,3 +473,15 @@ import Button from '@/components/Button/Button'
 - `layout.md` - spacing and radius tokens, Shadow L
 - `buttons.md` - for the full standalone button component (Alert uses inline patterns, not the button component)
 - `confirm-modal.md` - ConfirmModal, for blocking feedback that needs user action
+
+## Example: course preview language notices (DES-383)
+
+`src/components/PreviewLanguage`: the notices an Admin sees in the course preview banner and in the player's preview bar.
+
+| State | Component | Copy |
+|---|---|---|
+| Translation in progress | `Alert type="Callout"` with `icon` | "The translation into Polski is in progress. Questions show in English until it is ready." |
+| Translation ready | Success toast | "The Polski translation is ready" |
+| Translation failed | `Alert type="Alert"` with a title, a "Try Again" button and a close | Title "The preview did not change to Polski". Text "The translation failed. The preview is still in Français. Try again, or contact 5Mins support." |
+
+The in-progress notice goes away by itself when the translation is ready. The failure warning stays until the Admin closes it or tries again.

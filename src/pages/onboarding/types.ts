@@ -10,6 +10,8 @@ export interface OnboardingData {
   office: string
   tools: string[]
   lifeSkills: string[]
+  /** Content language code (DES-383). English until the learner picks another. */
+  language: string
 }
 
 export const EMPTY_ONBOARDING: OnboardingData = {
@@ -23,6 +25,7 @@ export const EMPTY_ONBOARDING: OnboardingData = {
   office: '',
   tools: [],
   lifeSkills: [],
+  language: 'en',
 }
 
 /** Props every step body receives from the shell. */

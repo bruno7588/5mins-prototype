@@ -1,0 +1,13 @@
+/* A long list scrolls inside the modal, so Cancel and Save stay in view on a small screen. */
+.clm {
+  max-height: 100%;
+}
+
+.clm__list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.clm__actions {
+  justify-content: flex-end;
+}

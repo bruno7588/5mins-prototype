@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1616 1824" width="1616" height="1824" font-family="Poppins, Helvetica, Arial, sans-serif" role="img" aria-label="DES-383 user journey: content language">
+<defs><marker id="ah" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#656B7C"/></marker></defs>
+<rect width="1616" height="1824" fill="#F9F9FA"/>
+<text x="64" y="92" font-size="28" font-weight="700" fill="#20222A">DES-383 user journey: content language</text>
+<text x="64" y="123" font-size="14" fill="#454C5E">Solid arrow: main path. Dashed arrow and dashed card: branch. Italic text: the question in the person's mind.</text>
+<text x="200" y="175" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">1 TRIGGER</text>
+<text x="504" y="175" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">2 ORIENT</text>
+<text x="808" y="175" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">3 DECIDE</text>
+<text x="1112" y="175" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">4 ACT</text>
+<text x="1416" y="175" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#005862">5 CONFIRM</text>
+<rect x="64" y="200" width="1488" height="964" rx="16" fill="#EFF0F2"/>
+<rect x="64" y="1196" width="1488" height="564" rx="16" fill="#EFF0F2"/>
+<text x="80" y="229" font-size="14" font-weight="700" fill="#20222A">Learner, web and mobile app</text>
+<text x="80" y="253" font-size="14" fill="#454C5E">When they first sign in, or their needs change, the Learner wants to choose their content language so they can learn and take tests in it without a request to an Admin and without a loss of</text>
+<text x="80" y="273" font-size="14" fill="#454C5E">progress.</text>
+<text x="80" y="1225" font-size="14" font-weight="700" fill="#20222A">Admin, web</text>
+<text x="80" y="1249" font-size="14" fill="#454C5E">When a course is ready for learners in other languages, the Admin wants to preview it in each content language so they can find translation problems first without a change to their own language</text>
+<text x="80" y="1269" font-size="14" fill="#454C5E">or to a learner's.</text>
+<line x1="320" y1="370" x2="379" y2="370" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="928" y1="370" x2="987" y2="370" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="200" y1="444" x2="200" y2="487" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="1112" y1="444" x2="1112" y2="688" stroke="#656B7C" stroke-width="2" stroke-linecap="round"/>
+<line x1="1112" y1="688" x2="200" y2="688" stroke="#656B7C" stroke-width="2" stroke-linecap="round"/>
+<line x1="200" y1="688" x2="200" y2="731" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="320" y1="840" x2="379" y2="840" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="624" y1="840" x2="683" y2="840" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="928" y1="840" x2="987" y2="840" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="1232" y1="840" x2="1291" y2="840" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="200" y1="992" x2="200" y2="949" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="504" y1="944" x2="504" y2="987" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="1416" y1="944" x2="1416" y2="987" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="320" y1="1396" x2="379" y2="1396" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="624" y1="1396" x2="683" y2="1396" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="928" y1="1396" x2="987" y2="1396" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="1232" y1="1396" x2="1291" y2="1396" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="1112" y1="1500" x2="1112" y2="1543" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<line x1="504" y1="1500" x2="504" y2="1543" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="808" y1="1500" x2="808" y2="1543" stroke="#656B7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<line x1="1232" y1="1642" x2="1291" y2="1642" stroke="#656B7C" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>
+<rect x="80.5" y="296.5" width="239" height="147" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="94" y="325" font-size="14" font-weight="700" fill="#20222A">L1 Onboarding, "Your role"</text>
+<text x="94" y="345" font-size="14" fill="#454C5E">A new learner completes the</text>
+<text x="94" y="365" font-size="14" fill="#454C5E">step.</text>
+<text x="94" y="385" font-size="14" font-style="italic" fill="#656B7C">What comes next?</text>
+<rect x="384.5" y="296.5" width="543" height="147" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="398" y="325" font-size="14" font-weight="700" fill="#20222A">L2 Onboarding, "Your language" step</text>
+<text x="398" y="345" font-size="14" fill="#454C5E">Reads the helper and the list. English is first and selected. Each other</text>
+<text x="398" y="365" font-size="14" fill="#454C5E">option shows the native name, with the English name below.</text>
+<text x="398" y="385" font-size="14" font-style="italic" fill="#656B7C">Which language do I learn best in?</text>
+<rect x="992.5" y="296.5" width="239" height="147" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="325" font-size="14" font-weight="700" fill="#20222A">L3 "Your language" step</text>
+<text x="1006" y="345" font-size="14" fill="#454C5E">Selects a language, then</text>
+<text x="1006" y="365" font-size="14" fill="#454C5E">Continue. The language is</text>
+<text x="1006" y="385" font-size="14" fill="#454C5E">saved. Onboarding goes on.</text>
+<text x="1006" y="405" font-size="14" font-style="italic" fill="#656B7C">Can I change it later?</text>
+<rect x="80.5" y="736.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="94" y="765" font-size="14" font-weight="700" fill="#20222A">L4 Any learner page, later</text>
+<text x="94" y="785" font-size="14" fill="#454C5E">Wants a different language</text>
+<text x="94" y="805" font-size="14" fill="#454C5E">for subtitles and questions.</text>
+<text x="94" y="825" font-size="14" font-style="italic" fill="#656B7C">Where do I change my</text>
+<text x="94" y="845" font-size="14" font-style="italic" fill="#656B7C">language?</text>
+<rect x="384.5" y="736.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="398" y="765" font-size="14" font-weight="700" fill="#20222A">L5 Account menu, More</text>
+<text x="398" y="785" font-size="14" font-weight="700" fill="#20222A">menu, app Settings</text>
+<text x="398" y="805" font-size="14" fill="#454C5E">Finds Content Language</text>
+<text x="398" y="825" font-size="14" fill="#454C5E">with the current language.</text>
+<text x="398" y="845" font-size="14" fill="#454C5E">Web: below Edit Profile. App:</text>
+<text x="398" y="865" font-size="14" fill="#454C5E">in Preferences.</text>
+<text x="398" y="885" font-size="14" font-style="italic" fill="#656B7C">Is this for my lessons?</text>
+<rect x="688.5" y="736.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="702" y="765" font-size="14" font-weight="700" fill="#20222A">L6 Content language modal</text>
+<text x="702" y="785" font-size="14" fill="#454C5E">Web: a modal says what</text>
+<text x="702" y="805" font-size="14" fill="#454C5E">changes and what stays in</text>
+<text x="702" y="825" font-size="14" fill="#454C5E">English. The current</text>
+<text x="702" y="845" font-size="14" fill="#454C5E">language is selected. App: a</text>
+<text x="702" y="865" font-size="14" fill="#454C5E">screen with the same text.</text>
+<text x="702" y="885" font-size="14" font-style="italic" fill="#656B7C">Does this change my menus</text>
+<text x="702" y="905" font-size="14" font-style="italic" fill="#656B7C">or my progress?</text>
+<rect x="992.5" y="736.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="765" font-size="14" font-weight="700" fill="#20222A">L7 Content language modal</text>
+<text x="1006" y="785" font-size="14" fill="#454C5E">Web: selects a language,</text>
+<text x="1006" y="805" font-size="14" fill="#454C5E">then Save. Cancel closes the</text>
+<text x="1006" y="825" font-size="14" fill="#454C5E">modal with no change. App: a</text>
+<text x="1006" y="845" font-size="14" fill="#454C5E">tap saves.</text>
+<text x="1006" y="865" font-size="14" font-style="italic" fill="#656B7C">Can I go back?</text>
+<rect x="1296.5" y="736.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1310" y="765" font-size="14" font-weight="700" fill="#20222A">L8 Toast and menu item</text>
+<text x="1310" y="785" font-size="14" fill="#454C5E">The modal closes. A short</text>
+<text x="1310" y="805" font-size="14" fill="#454C5E">toast confirms the change.</text>
+<text x="1310" y="825" font-size="14" fill="#454C5E">The item shows the new</text>
+<text x="1310" y="845" font-size="14" fill="#454C5E">language.</text>
+<text x="1310" y="865" font-size="14" font-style="italic" fill="#656B7C">Did it work?</text>
+<rect x="80.5" y="492.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="94" y="521" font-size="14" font-weight="700" fill="#20222A">Step not shown</text>
+<text x="94" y="541" font-size="14" fill="#454C5E">The setting is off, or the</text>
+<text x="94" y="561" font-size="14" fill="#454C5E">tenant has no content</text>
+<text x="94" y="581" font-size="14" fill="#454C5E">languages. The learner</text>
+<text x="94" y="601" font-size="14" fill="#454C5E">counts as English.</text>
+<rect x="80.5" y="992.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="94" y="1021" font-size="14" font-weight="700" fill="#20222A">Existing learner</text>
+<text x="94" y="1041" font-size="14" fill="#454C5E">Completed onboarding</text>
+<text x="94" y="1061" font-size="14" fill="#454C5E">before this change. Starts</text>
+<text x="94" y="1081" font-size="14" fill="#454C5E">here. Nothing sends them</text>
+<text x="94" y="1101" font-size="14" fill="#454C5E">back.</text>
+<rect x="384.5" y="992.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="398" y="1021" font-size="14" font-weight="700" fill="#20222A">No content languages</text>
+<text x="398" y="1041" font-size="14" fill="#454C5E">No Content Language item</text>
+<text x="398" y="1061" font-size="14" fill="#454C5E">and no row.</text>
+<rect x="1296.5" y="992.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="1310" y="1021" font-size="14" font-weight="700" fill="#20222A">Assessment is open</text>
+<text x="1310" y="1041" font-size="14" fill="#454C5E">The learner closes it first.</text>
+<text x="1310" y="1061" font-size="14" fill="#454C5E">The account menu is behind</text>
+<text x="1310" y="1081" font-size="14" fill="#454C5E">the assessment.</text>
+<rect x="80.5" y="1292.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="94" y="1321" font-size="14" font-weight="700" fill="#20222A">A1 Course page (admin)</text>
+<text x="94" y="1341" font-size="14" fill="#454C5E">Selects Preview.</text>
+<text x="94" y="1361" font-size="14" font-style="italic" fill="#656B7C">Is this course ready in other</text>
+<text x="94" y="1381" font-size="14" font-style="italic" fill="#656B7C">languages?</text>
+<rect x="384.5" y="1292.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="398" y="1321" font-size="14" font-weight="700" fill="#20222A">A2 Preview banner</text>
+<text x="398" y="1341" font-size="14" fill="#454C5E">Sees "Preview mode" and a</text>
+<text x="398" y="1361" font-size="14" fill="#454C5E">"Preview language"</text>
+<text x="398" y="1381" font-size="14" fill="#454C5E">dropdown set to English.</text>
+<text x="398" y="1401" font-size="14" font-style="italic" fill="#656B7C">Which language is on</text>
+<text x="398" y="1421" font-size="14" font-style="italic" fill="#656B7C">screen?</text>
+<rect x="688.5" y="1292.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="702" y="1321" font-size="14" font-weight="700" fill="#20222A">A3 Preview language</text>
+<text x="702" y="1341" font-size="14" font-weight="700" fill="#20222A">dropdown</text>
+<text x="702" y="1361" font-size="14" fill="#454C5E">Opens it. It lists English and</text>
+<text x="702" y="1381" font-size="14" fill="#454C5E">the tenant's content</text>
+<text x="702" y="1401" font-size="14" fill="#454C5E">languages.</text>
+<text x="702" y="1421" font-size="14" font-style="italic" fill="#656B7C">Which language do I check?</text>
+<rect x="992.5" y="1292.5" width="239" height="207" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="1321" font-size="14" font-weight="700" fill="#20222A">A4 Preview language</text>
+<text x="1006" y="1341" font-size="14" font-weight="700" fill="#20222A">dropdown</text>
+<text x="1006" y="1361" font-size="14" fill="#454C5E">Selects a language. If the</text>
+<text x="1006" y="1381" font-size="14" fill="#454C5E">course is translated,</text>
+<text x="1006" y="1401" font-size="14" fill="#454C5E">subtitles and questions</text>
+<text x="1006" y="1421" font-size="14" fill="#454C5E">show at once.</text>
+<text x="1006" y="1441" font-size="14" font-style="italic" fill="#656B7C">Is the translation ready?</text>
+<rect x="992.5" y="1548.5" width="239" height="187" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1006" y="1577" font-size="14" font-weight="700" fill="#20222A">A5 Lesson, quiz,</text>
+<text x="1006" y="1597" font-size="14" font-weight="700" fill="#20222A">assessment, situational</text>
+<text x="1006" y="1617" font-size="14" font-weight="700" fill="#20222A">test</text>
+<text x="1006" y="1637" font-size="14" fill="#454C5E">Opens each one. The</text>
+<text x="1006" y="1657" font-size="14" fill="#454C5E">dropdown and any notice</text>
+<text x="1006" y="1677" font-size="14" fill="#454C5E">stay on screen in the player.</text>
+<text x="1006" y="1697" font-size="14" font-style="italic" fill="#656B7C">Does each part read well?</text>
+<rect x="1296.5" y="1548.5" width="239" height="187" rx="12" fill="#FFFFFF" stroke="#DFE1E6"/>
+<text x="1310" y="1577" font-size="14" font-weight="700" fill="#20222A">A6 Course preview</text>
+<text x="1310" y="1597" font-size="14" fill="#454C5E">Sees the course as that</text>
+<text x="1310" y="1617" font-size="14" fill="#454C5E">learner sees it. One line says</text>
+<text x="1310" y="1637" font-size="14" fill="#454C5E">how to report a problem. The</text>
+<text x="1310" y="1657" font-size="14" fill="#454C5E">Admin's own language did</text>
+<text x="1310" y="1677" font-size="14" fill="#454C5E">not change.</text>
+<text x="1310" y="1697" font-size="14" font-style="italic" fill="#656B7C">Did I change anything?</text>
+<rect x="384.5" y="1548.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="398" y="1577" font-size="14" font-weight="700" fill="#20222A">No content languages</text>
+<text x="398" y="1597" font-size="14" fill="#454C5E">No dropdown. The preview is</text>
+<text x="398" y="1617" font-size="14" fill="#454C5E">as today.</text>
+<rect x="688.5" y="1548.5" width="239" height="147" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="702" y="1577" font-size="14" font-weight="700" fill="#20222A">Language not in the list</text>
+<text x="702" y="1597" font-size="14" fill="#454C5E">The Content tab lists the</text>
+<text x="702" y="1617" font-size="14" fill="#454C5E">tenant's languages and says</text>
+<text x="702" y="1637" font-size="14" fill="#454C5E">to contact 5Mins support.</text>
+<rect x="1296.5" y="1292.5" width="239" height="207" rx="12" fill="#F9F9FA" stroke="#656B7C" stroke-dasharray="4 4"/>
+<text x="1310" y="1321" font-size="14" font-weight="700" fill="#20222A">Not translated yet</text>
+<text x="1310" y="1341" font-size="14" fill="#454C5E">A notice shows. Questions</text>
+<text x="1310" y="1361" font-size="14" fill="#454C5E">stay in English, then change</text>
+<text x="1310" y="1381" font-size="14" fill="#454C5E">by themselves. If the</text>
+<text x="1310" y="1401" font-size="14" fill="#454C5E">translation fails, the</text>
+<text x="1310" y="1421" font-size="14" fill="#454C5E">dropdown goes back. A</text>
+<text x="1310" y="1441" font-size="14" fill="#454C5E">warning gives Try Again and</text>
+<text x="1310" y="1461" font-size="14" fill="#454C5E">the support route.</text>
+<text x="656" y="672" font-size="13" text-anchor="middle" fill="#454C5E">Later, when their needs change</text>
+</svg>

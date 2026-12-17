@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown2, ArrowUp2, SidebarLeft, SidebarRight } from 'iconsax-react'
+import { ArrowDown2, ArrowUp2, Eye, SidebarLeft, SidebarRight } from 'iconsax-react'
 import CloseButton from '@/components/CloseButton/CloseButton'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import QuizHeader from '@/pages/quiz-lab/components/QuizHeader'
@@ -26,7 +26,7 @@ import {
   SituationalBrief,
   SituationalQuestionScreen,
 } from '@/components/SituationalTestPlayer/SituationalTestPlayer'
-import { Bar, ExpandIcon, MoreIcon } from '@/pages/for-you/components/LessonFeed'
+import { Bar, ExpandIcon } from '@/pages/for-you/components/LessonFeed'
 import { getCourseDetail } from '@/pages/courses/mockCourse'
 import CourseOutlineList from '@/components/CourseOutlineList/CourseOutlineList'
 import Collapse from '@/components/Collapse/Collapse'
@@ -43,6 +43,19 @@ import {
   lockedReason,
   type CourseFeedItem,
 } from '@/data/courseFeed'
+import {
+  ENGLISH,
+  captionFor,
+  isCourseTranslated,
+  languageOptions,
+  learnerLanguage,
+  openPreview,
+  questionLanguageLead,
+  useContentLanguageState,
+  usePreview,
+} from '@/data/contentLanguage'
+import { PreviewLanguageDropdown, PreviewLanguageNotices, PreviewLanguageReportLine } from '@/components/PreviewLanguage/PreviewLanguage'
+import SubtitlesMenu, { SUBTITLES_OFF } from './SubtitlesMenu'
 import '@/pages/for-you/components/LessonFeed.css'
 import './CourseFeed.css'
 
@@ -113,9 +126,36 @@ function CourseFeed() {
   /* ?test=2 opens the course's second situational test straight away: each row on the
      course page opens its own test. The ones before it are left as they are. */
   const [search] = useSearchParams()
-  const startAt = Math.max(0, Number(search.get('test') ?? 1) - 1)
   const course = getCourseDetail(id)
   const items = getCourseFeed(id)
+  /* ?lesson=<id> opens that lesson (the admin preview opens each row, DES-383). A row the
+     feed has no lesson for is an assessment, so it opens the first assessment. */
+  const lessonParam = search.get('lesson')
+  const lessonIndex = items.findIndex((i) => i.id === lessonParam)
+  const lessonAt = !lessonParam ? -1 : lessonIndex >= 0 ? lessonIndex : items.findIndex((i) => i.kind === 'assessment')
+  const startAt = lessonAt >= 0 ? lessonAt : Math.max(0, Number(search.get('test') ?? 1) - 1)
+
+  /* DES-383. An Admin in preview sees the course in the preview language; the dropdown
+     and any notice stay on screen here. A learner sees it in their content language. */
+  const inPreview = search.get('preview') === '1'
+  const languageState = useContentLanguageState()
+  const preview = usePreview()
+  useEffect(() => {
+    if (inPreview && id) openPreview(id)
+  }, [inPreview, id])
+  const learnerCode = learnerLanguage(languageState).code
+  const contentCode = inPreview ? preview.language : learnerCode
+  /* Questions are in English until the course has a translation in the language. */
+  const questionCode = inPreview
+    ? preview.questionLanguage
+    : isCourseTranslated(id ?? '', learnerCode)
+      ? learnerCode
+      : ENGLISH.code
+  const questionLead = questionLanguageLead(questionCode)
+  /* A change in the subtitles menu is for the lesson on screen only (D16): null means
+     "as the content language", and each new lesson starts from null again. */
+  const [subtitleChoice, setSubtitleChoice] = useState<string | null>(null)
+  const subtitle = subtitleChoice ?? contentCode
 
   const [index, setIndex] = useState(startAt)
   /* Inside a situational test: 0 is the brief, 1..n the questions, n + 1 the results. */
@@ -152,13 +192,15 @@ function CourseFeed() {
   const pendingQuiz = item.kind === 'lesson' && !!item.quiz && !done.has(item.id)
   const atFirst = index === 0
   const atLast = index === items.length - 1
-  const backToCourse = () => navigate(`/courses/${id}`)
+  /* The admin preview lives in router state, so the way back to it is the history. */
+  const backToCourse = () => (inPreview ? navigate(-1) : navigate(`/courses/${id}`))
 
   const go = (to: number, complete: boolean) => {
     if (complete) setDone((prev) => new Set(prev).add(item.id))
     if (to >= items.length) return backToCourse()
     setReached((r) => Math.max(r, to))
     setDir(to > index ? 1 : -1)
+    setSubtitleChoice(null)
     setScreen(0)
     /* Each test's media starts from the beginning. */
     if (to !== index) mediaPosition.current = 0
@@ -184,7 +226,14 @@ function CourseFeed() {
     setScreen(1)
   }
 
-  const unlocked = (i: number) => isFeedItemUnlocked(items, i, reached, done)
+  /* Nothing is locked in the admin preview: the Admin checks each item in any order. */
+  const unlocked = (i: number) => inPreview || isFeedItemUnlocked(items, i, reached, done)
+  const previewReady = useCallback(
+    (native: string) => showToast('success', `The ${native} translation is ready`),
+    // showToast only queues a toast, so the first one is safe to keep.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
   const nextLocked = !atLast && !unlocked(index + 1)
 
   /* The ring starts from the course's own progress and fills as items are completed here. */
@@ -218,6 +267,20 @@ function CourseFeed() {
         </div>
       </header>
 
+      {inPreview && (
+        <div className="cf-previewbar" role="status">
+          <div className="cf-previewbar__row">
+            <span className="cf-previewbar__text">
+              <Eye size={16} color="currentColor" variant="Bold" />
+              <span>Preview mode</span>
+            </span>
+            <PreviewLanguageDropdown />
+          </div>
+          <PreviewLanguageReportLine />
+          <PreviewLanguageNotices onReady={previewReady} />
+        </div>
+      )}
+
       <div className="cf-body">
         <main className="cf-main">
           <AnimatePresence mode="wait" initial={false} custom={dir}>
@@ -229,6 +292,11 @@ function CourseFeed() {
                       <div className="lf-video" role="img" aria-label={item.title}>
                         <img className="lf-video__media" src={item.media} alt="" />
                         <div className="lf-video__gradient" />
+                        {subtitle !== SUBTITLES_OFF && (
+                          <p className="cf-caption" lang={subtitle}>
+                            {captionFor(subtitle)}
+                          </p>
+                        )}
                         <div className="lf-video__progress">
                           <div className="lf-video__bars">
                             <Bar
@@ -254,6 +322,7 @@ function CourseFeed() {
                         showAttempts={false}
                         showHearts={item.assessment.type === 'multiple-choice'}
                       />
+                      {questionLead && <p className="cf-langlead" lang={questionCode}>{questionLead}</p>}
                       <CourseAssessment
                         variant="web"
                         assessment={item.assessment}
@@ -285,6 +354,7 @@ function CourseFeed() {
                           total={FEED_ATTEMPTS}
                           showAttempts={false}
                         />
+                        {questionLead && <p className="cf-langlead" lang={questionCode}>{questionLead}</p>}
                         {/* The scenario at the top of every question; View Brief expands the
                             media, where it was left, and the brief below it (DES-371). */}
                         {item.kind === 'situational-test' ? (
@@ -406,9 +476,7 @@ function CourseFeed() {
                 <button type="button" className="lf-icon-btn ui-disabled" disabled aria-label="Full screen (coming soon)">
                   <ExpandIcon />
                 </button>
-                <button type="button" className="lf-icon-btn ui-disabled" disabled aria-label="More (coming soon)">
-                  <MoreIcon />
-                </button>
+                <SubtitlesMenu languages={languageOptions(languageState)} value={subtitle} onChange={setSubtitleChoice} />
               </>
             ) : null}
           </div>

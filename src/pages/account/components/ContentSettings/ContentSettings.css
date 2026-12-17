@@ -1,0 +1,83 @@
+/* Account & Settings > Content tab (DES-383). Same card as the CPD tab. Prefix: accon- */
+
+.accon-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-l);
+  padding-top: var(--space-l);
+}
+
+.accon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+  width: 100%;
+  max-width: 900px;
+  padding: var(--space-m);
+  border-radius: var(--radius-sm);
+  background: var(--cards-background);
+}
+
+.accon-title {
+  margin: 0;
+  font-size: var(--font-size-h4);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* Setting text left, toggle at the far right (same row as the CPD card). */
+.accon-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-m);
+  width: 100%;
+}
+
+.accon-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.accon-text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Read-only list of the tenant languages: the native name, with the English name
+   below it. No dividers. */
+.accon-languages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accon-language {
+  display: flex;
+  flex-direction: column;
+}
+
+.accon-language__name {
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.accon-language__english {
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}

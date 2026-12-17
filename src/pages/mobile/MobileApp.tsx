@@ -24,6 +24,9 @@ import CourseFeedScreen from './CourseFeedScreen'
 import CertificateScreen from './CertificateScreen'
 import SavedScreen, { type SavedTab, type SavedView } from './SavedScreen'
 import AccountSettingsScreen from './AccountSettingsScreen'
+import ContentLanguageScreen from './ContentLanguageScreen'
+import MobileOnboarding from './OnboardingScreens'
+import { useContentLanguageState } from '@/data/contentLanguage'
 import CertificateReady from '@/pages/courses/components/CertificateReady/CertificateReady'
 import { getCourseDetail } from '@/pages/courses/mockCourse'
 import deepDivePage from '@/assets/for-you/webview-deep-dive.png'
@@ -39,7 +42,10 @@ function MobileApp() {
   const navigate = useNavigate()
   /* Demo deep links: ?program=p7 opens a program, &course=p7c1 one of its courses
      (DES-335; the workspace banner features only one program per state). */
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  /* Demo entry: ?onboarding=1 opens the app onboarding first (DES-383). Without it the
+     app opens at Home, as before. */
+  const [onboardingOpen, setOnboardingOpen] = useState(searchParams.has('onboarding'))
   const [tab, setTab] = useState<MobileTab>('home')
   const [homeChip, setHomeChip] = useState('For You')
   /** A My Learning stat tile's info, open in a bottom sheet. */
@@ -73,6 +79,11 @@ function MobileApp() {
   const [savedView, setSavedView] = useState<SavedView>('lessons')
   /** The account Settings screen, opened from the gear on the My Learning header. */
   const [accountOpen, setAccountOpen] = useState(false)
+  /** Content Language (DES-383), pushed over Account settings; Back returns there. */
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const contentLanguage = useContentLanguageState()
+  /* If the tenant switch goes off while the screen is open, fall back to Settings. */
+  const languageScreenOpen = accountOpen && languageOpen && contentLanguage.enabled
   /** Saved or Account settings is covering the current tab. */
   const menuScreenOpen = savedOpen || accountOpen
   const { toasts, show: showToast } = useToast()
@@ -90,6 +101,7 @@ function MobileApp() {
     setCourseSheetId(null)
     setExternalRecordId(null)
     setSheetIndex(null)
+    setLanguageOpen(false)
     setWebView(null)
   }
 
@@ -117,6 +129,9 @@ function MobileApp() {
     }
     if (savedOpen) {
       return <MobileTopNav variant="detail" title="Saved" onBack={() => setSavedOpen(false)} />
+    }
+    if (languageScreenOpen) {
+      return <MobileTopNav variant="detail" title="Content Language" onBack={() => setLanguageOpen(false)} />
     }
     if (accountOpen) {
       return <MobileTopNav variant="detail" title="Account settings" onBack={() => setAccountOpen(false)} />
@@ -168,6 +183,25 @@ function MobileApp() {
         return <MobileTopNav variant="title" title="Feed" />
     }
   })()
+
+  if (onboardingOpen) {
+    return (
+      <MobileOnboarding
+        onDone={() => {
+          setOnboardingOpen(false)
+          /* Drop the parameter, so a reload opens Home and not the onboarding again. */
+          setSearchParams(
+            (params) => {
+              params.delete('onboarding')
+              return params
+            },
+            { replace: true },
+          )
+        }}
+        onExit={() => navigate('/content-library')}
+      />
+    )
+  }
 
   return (
     <PhoneFrame
@@ -293,8 +327,11 @@ function MobileApp() {
           onOpenCourse={setOpenCourseId}
         />
       ) : null}
-      {feedIndex === null && !openProgram && !openCourseId && accountOpen ? (
-        <AccountSettingsScreen onLogOut={() => navigate('/onboarding')} />
+      {feedIndex === null && !openProgram && !openCourseId && languageScreenOpen ? (
+        <ContentLanguageScreen onChanged={(name) => showToast('success', `Language changed to ${name}`)} />
+      ) : null}
+      {feedIndex === null && !openProgram && !openCourseId && accountOpen && !languageScreenOpen ? (
+        <AccountSettingsScreen onLogOut={() => navigate('/onboarding')} onOpenLanguage={() => setLanguageOpen(true)} />
       ) : null}
       {feedIndex === null && !openProgram && !openCourseId && !menuScreenOpen && tab === 'home' && homeChip === 'For You' ? (
         <ForYouScreen onOpenLesson={(i) => setFeedIndex(i % feedLessons.length)} />

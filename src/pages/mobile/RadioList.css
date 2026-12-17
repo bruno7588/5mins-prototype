@@ -1,0 +1,40 @@
+/* Single-choice list for the app (DES-383). Rows match the Settings rows.
+   Prefix: m-radiolist- */
+.m-radiolist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.m-radiolist__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-sm);
+  border-radius: var(--radius-s);
+  background: var(--cards-background);
+  --control-hover-background: var(--cards-background-hover);
+  cursor: pointer;
+}
+
+.m-radiolist__text {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.m-radiolist__title {
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.m-radiolist__support {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-secondary);
+}

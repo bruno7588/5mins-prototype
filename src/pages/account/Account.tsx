@@ -5,6 +5,7 @@ import Tabs from '@/components/Tabs/Tabs'
 import AuditLog from './components/AuditLog/AuditLog'
 import LayoutSettings from './components/LayoutSettings/LayoutSettings'
 import CpdSettings from './components/CpdSettings/CpdSettings'
+import ContentSettings from './components/ContentSettings/ContentSettings'
 
 import { isFullAdmin } from '@/data/externalTraining'
 import './Account.css'
@@ -33,7 +34,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'categories', label: 'Categories' },
   { key: 'authentication', label: 'Authentication' },
   { key: 'hugo-ai', label: 'Hugo AI' },
-  { key: 'content-access', label: 'Content Access' },
+  { key: 'content-access', label: 'Content' },
 ]
 
 /* DES-364: the CPD tab sits after Audit Log, for full admins of every tenant (Bruno, 2026-12-14). */
@@ -75,6 +76,8 @@ function Account() {
             <LayoutSettings />
           ) : activeTab === 'cpd' && showCpd ? (
             <CpdSettings />
+          ) : activeTab === 'content-access' ? (
+            <ContentSettings />
           ) : (
             <div className="acs-placeholder">
               This section isn’t part of this prototype yet.
