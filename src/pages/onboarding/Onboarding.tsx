@@ -79,11 +79,11 @@ const STEPS: StepDef[] = [
   },
 ]
 
-/* "Your language" (DES-383): added after "Your role" only when the tenant has content
+/* "Content language" (DES-383): added after "Your role" only when the tenant has content
    languages and asks for the language in onboarding. It keeps the "Your role" gradient,
    so the six gradients still line up with the other steps and the loading screen. */
 const LANGUAGE_STEP: StepDef = {
-  title: 'Your language',
+  title: 'Content language',
   subtitle: 'Choose the language for your lesson subtitles and course questions. You can change it later.',
   primaryLabel: 'Continue',
   Body: StepLanguage,

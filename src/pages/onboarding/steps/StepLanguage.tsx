@@ -1,18 +1,26 @@
-import LanguageRadioList from '@/components/LanguageRadioList/LanguageRadioList'
-import { languageOptions, useContentLanguageState } from '@/data/contentLanguage'
+import Dropdown from '@/components/Dropdown/Dropdown'
+import { ENGLISH, languageOptions, useContentLanguageState } from '@/data/contentLanguage'
 import type { StepProps } from '../types'
 
-/** "Your language" (DES-383): shown after "Your role" when the tenant asks for it.
- *  English is first and selected, because a person with no language counts as English. */
+/** "Content language" (DES-383): shown after "Your role" when the tenant asks for it.
+ *  A dropdown, as on the other onboarding steps. English is selected, because a person
+ *  with no language counts as English. Each option shows the native name, with the
+ *  English name below it ("Original" for English). */
 export default function StepLanguage({ data, update }: StepProps) {
   const state = useContentLanguageState()
+  const options = languageOptions(state).map((l) => ({
+    value: l.code,
+    label: l.native,
+    description: l.code === ENGLISH.code ? 'Original' : l.english,
+  }))
   return (
     <div className="onboarding__field">
-      <LanguageRadioList
-        options={languageOptions(state)}
+      <Dropdown
+        menuClassName="onboarding-menu"
+        label="Language"
+        options={options}
         value={data.language}
         onChange={(language) => update({ language })}
-        ariaLabel="Your language"
       />
     </div>
   )

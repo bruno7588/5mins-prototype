@@ -354,6 +354,15 @@
   box-shadow: 0 8px 28px color-mix(in srgb, var(--neutral-900) 45%, transparent);
 }
 
+/* Onboarding is dark in both themes, so the options do not follow the theme tokens. */
+.onboarding-menu .dropdown-option {
+  color: var(--neutral-25);
+}
+
+.onboarding-menu .dropdown-option__desc {
+  color: var(--neutral-200);
+}
+
 .onboarding-menu .dropdown-option:hover:not(:disabled) {
   background: var(--neutral-600);
 }
@@ -361,6 +370,10 @@
 /* Selected option sits on gold — keep its label dark for contrast */
 .onboarding-menu .dropdown-option.is-selected,
 .onboarding-menu .dropdown-option.is-selected:hover:not(:disabled) {
+  color: var(--text-on-selected);
+}
+
+.onboarding-menu .dropdown-option.is-selected .dropdown-option__desc {
   color: var(--text-on-selected);
 }
 
