@@ -88,6 +88,8 @@
 .hub-program-card__label {
   position: relative;
   align-self: flex-start;
+  /* 12px to the title: the text block gap (8px) plus 4px, so the status badge has room. */
+  margin-bottom: var(--space-xs);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.2;
