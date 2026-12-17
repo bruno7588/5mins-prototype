@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft2, ArrowRight2, Calendar, Clock, Copy, Danger, Edit2, Eye, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus, Link21 } from 'iconsax-react'
+import { ArrowLeft2, ArrowRight2, Clock, Copy, Danger, Edit2, Eye, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus, Link21 } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
@@ -181,7 +181,7 @@ function ProgramAdminDetails() {
   // DES-374: a 5Mins program keeps its enrolment in the store (one per tenant); the
   // tenant's own programs still hold it in page state.
   const fiveMinsEnrolment = id ? getFiveMinsEnrolment(id) : undefined
-  const [enrolled, setEnrolled] = useState(!!fiveMinsEnrolment)
+  const [enrolled, setEnrolled] = useState(!!fiveMinsEnrolment && fiveMinsEnrolment.learnerCount > 0)
   const [programStart, setProgramStart] = useState<string | null>(fiveMinsEnrolment?.startsAt ?? null)
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -396,12 +396,12 @@ function ProgramAdminDetails() {
                       role="menuitem"
                       onClick={() => navigate(`/programs/builder/${draft.id}`)}
                     >
-                      <Calendar size={20} color="var(--text-primary)" variant="Linear" />
-                      Edit schedule
+                      <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
+                      Edit program
                     </button>
                     <button type="button" className="pad-menu__item" role="menuitem" onClick={handleDuplicate}>
                       <Copy size={20} color="var(--text-primary)" variant="Linear" />
-                      Duplicate program
+                      Duplicate
                     </button>
                     <button
                       type="button"
@@ -413,7 +413,7 @@ function ProgramAdminDetails() {
                       }}
                     >
                       <Trash size={20} color="var(--text-error)" variant="Linear" />
-                      Remove program
+                      Remove
                     </button>
                   </>
                 ) : (

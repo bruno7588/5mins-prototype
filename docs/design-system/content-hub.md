@@ -42,7 +42,7 @@ The admin's shop window for 5Mins content: the hub lists programs above the cour
 
 ## Anatomy
 
-**Program card** (300px wide): 16:9 thumbnail (`var(--radius-s)`), "Program" label (12px Medium `--text-tertiary`), title (16px Bold, 2 lines), description (14px, 2 lines), meta (12px `--text-secondary`), then a badge row: New (added in the last 30 days), Certificate, In Your Programs (once enrolled).
+**Program card** (300px wide): 16:9 thumbnail (`var(--radius-s)`), "Program" label (12px Medium `--text-tertiary`), title (16px Bold, 2 lines), description (14px, 2 lines), meta (12px `--text-secondary`). Badges do not change the card height: Certificate and New sit on the thumbnail, and a program in Your Programs shows its status badge (Ready to Launch, Scheduled or Live) 8px after the "Program" label.
 
 **Function card** (300px, Figma `3649:70426`): 40px Linear icon in `var(--accent-violet)` over a blurred glow, name (16px Bold, centred), course count (14px). 24px padding, 16px gap, `var(--radius-s)`.
 

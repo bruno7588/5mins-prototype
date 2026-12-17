@@ -155,9 +155,9 @@ function CourseOutline({
 
   return (
     <div className="co-outline">
-      <div className="co-table">
+      <div className={`co-table${locked ? ' co-table--locked' : ''}`}>
         <div className="co-head">
-          <span className="co-head__course">{hasActivities ? 'Courses and activities' : 'Course'}</span>
+          <span className="co-head__course">{hasActivities ? 'Courses' : 'Course'}</span>
           <span className="co-head__col">Enrolment</span>
           <span className="co-head__col">Due date</span>
         </div>

@@ -355,6 +355,22 @@
   color: var(--text-primary);
 }
 
+/* Locked outline: no grip or trash, so the grey wrapper goes. The cards stand alone, 16px apart,
+   and the header columns line up with the card columns. */
+.co-table--locked {
+  gap: var(--space-m);
+}
+
+.co-table--locked .co-head {
+  padding-inline: 0;
+}
+
+.co-table--locked .co-head__course {
+  padding-left: var(--space-sm);
+}
+
 .co-row--locked {
+  padding: 0;
+  background: transparent;
   cursor: default;
 }

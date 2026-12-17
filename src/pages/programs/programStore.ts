@@ -566,10 +566,37 @@ export function isNewProgram(p: Pick<ProgramDraft, 'addedAt'>, now: number = Dat
   return age >= 0 && age <= 14 * 24 * 60 * 60 * 1000
 }
 
+const ENROLLED_SEED_KEY = '5mins-programs-enrolled-seeded-v2'
+
+const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Demo entries, so the Content Hub shows one card for each status a 5Mins program can have in
+ *  Your Programs: Live (started 30 days ago), Scheduled (starts in 30 days) and Ready to Launch
+ *  (in Your Programs with no learners yet). */
+function seedFiveMinsEnrolments(): Record<string, FiveMinsEnrolment> {
+  const day = 24 * 60 * 60 * 1000
+  return {
+    'fm-guest-service': { startsAt: isoDay(new Date(Date.now() - 30 * day)), learnerCount: 28 },
+    'fm-leadership-essentials': { startsAt: isoDay(new Date(Date.now() + 30 * day)), learnerCount: 12 },
+    'fm-ai-fluency': { startsAt: isoDay(new Date()), learnerCount: 0 },
+  }
+}
+
 export function loadFiveMinsEnrolments(): Record<string, FiveMinsEnrolment> {
   try {
     const raw = localStorage.getItem(ENROLLED_KEY)
-    return raw ? (JSON.parse(raw) as Record<string, FiveMinsEnrolment>) : {}
+    const stored = raw ? (JSON.parse(raw) as Record<string, FiveMinsEnrolment>) : {}
+    // Once per browser: add the demo enrolments under the ones already made, so a later
+    // "Remove from Your Programs" stays removed.
+    // Not in unit tests: they start from an empty store.
+    if (import.meta.env.MODE !== 'test' && !localStorage.getItem(ENROLLED_SEED_KEY)) {
+      const seeded = { ...seedFiveMinsEnrolments(), ...stored }
+      localStorage.setItem(ENROLLED_KEY, JSON.stringify(seeded))
+      localStorage.setItem(ENROLLED_SEED_KEY, '1')
+      return seeded
+    }
+    return stored
   } catch {
     return {}
   }
@@ -584,7 +611,8 @@ export function getFiveMinsEnrolment(id: string): FiveMinsEnrolment | undefined 
 export function enrolFiveMinsProgram(id: string, startsAt: string, addLearners: number): FiveMinsEnrolment {
   const all = loadFiveMinsEnrolments()
   const prev = all[id]
-  const next: FiveMinsEnrolment = prev
+  // A Ready to Launch entry (no learners yet) takes the start date of its first enrolment.
+  const next: FiveMinsEnrolment = prev && prev.learnerCount > 0
     ? { startsAt: prev.startsAt, learnerCount: prev.learnerCount + addLearners }
     : { startsAt, learnerCount: addLearners }
   all[id] = next

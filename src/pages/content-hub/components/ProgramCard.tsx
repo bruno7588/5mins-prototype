@@ -6,8 +6,10 @@ import {
   getFiveMinsEnrolment,
   isNewProgram,
   programCounts,
+  programLifecycle,
   type ProgramDraft,
 } from '../../programs/programStore'
+import ProgramStatusBadge from '../../programs/components/ProgramStatusBadge/ProgramStatusBadge'
 import './ProgramCard.css'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -18,7 +20,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  */
 function ProgramCard({ program }: { program: ProgramDraft }) {
   const counts = programCounts(program)
-  const enrolled = !!getFiveMinsEnrolment(program.id)
+  const enrolment = getFiveMinsEnrolment(program.id)
   const isNew = isNewProgram(program)
   return (
     <article className="hub-program-card">
@@ -31,7 +33,16 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
         </span>
         <span className="hub-program-card__body">
           <span className="hub-program-card__text">
-            <span className="hub-program-card__label">Program</span>
+            <span className="hub-program-card__label">
+              Program
+              {/* Enrolled: the same status badge as the Your Programs list, 8px after the label.
+                  Out of the flow, so a card is the same height with or without it. */}
+              {enrolment && (
+                <span className="hub-program-card__status">
+                  <ProgramStatusBadge status={programLifecycle(enrolment)} />
+                </span>
+              )}
+            </span>
             <span className="hub-program-card__title">{program.title}</span>
             <span className="hub-program-card__desc">{program.description}</span>
           </span>
@@ -49,12 +60,6 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
           customIcon={<MedalStar size={16} variant="Linear" color="currentColor" />}
           label="Certificate"
         />
-      )}
-      {/* Badges sit outside the link text so the link's name stays the program title. */}
-      {enrolled && (
-        <div className="hub-program-card__badges">
-          <Badge type="success" label="In Your Programs" />
-        </div>
       )}
     </article>
   )

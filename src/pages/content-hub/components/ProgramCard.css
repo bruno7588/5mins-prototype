@@ -2,8 +2,9 @@
    Device=Desktop (EC26cSVe9KNTCWXvYovakw 5213:4524): 300px wide, 160px image flush to
    the card edge, 24px info padding, 16px between blocks, 8px inside the text block.
    The marketplace price line is the program's meta line here; the "Program" label and
-   the badge row are additions. */
+   the badges are additions. */
 .hub-program-card {
+  --hub-program-card-media: 160px;
   position: relative;
   flex: 0 0 300px;
   width: 300px;
@@ -30,7 +31,7 @@
   text-decoration: none;
 }
 
-/* The whole card is the target, badges row included. */
+/* The whole card is the target, badges included. */
 .hub-program-card__link::after {
   content: '';
   position: absolute;
@@ -51,7 +52,7 @@
    (WorkspaceCourseCard: 1.12x, 300ms). */
 .hub-program-card__media {
   display: block;
-  height: 160px;
+  height: var(--hub-program-card-media);
   overflow: hidden;
   /* Flush with the card edge: only the top corners are rounded. */
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -85,6 +86,8 @@
 }
 
 .hub-program-card__label {
+  position: relative;
+  align-self: flex-start;
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.2;
@@ -121,11 +124,19 @@
   color: var(--text-tertiary);
 }
 
-.hub-program-card__badges {
+/* Status badge for a program in Your Programs: 8px after the "Program" label, centred on it.
+   Out of the flow, so a card is the same height with or without it. */
+.hub-program-card__status {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--space-s));
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
-  padding: var(--space-m) var(--space-l) 0;
+  transform: translateY(-50%);
+}
+
+/* Tighter than the shared pill (4px 12px), on the card only. */
+.hub-program-card__status .psb {
+  padding: var(--space-xs) var(--space-s);
 }
 
 @media (prefers-reduced-motion: reduce) {

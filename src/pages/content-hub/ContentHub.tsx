@@ -146,7 +146,7 @@ function ContentHub() {
               <section className="hub-section">
                 <SectionHeader
                   title="Programs"
-                  description="Courses and activities built around what your team will be able to do, ending in a certificate"
+                  description="Courses and activities built around what your team will be able to do"
                   divider={false}
                   ctas={
                     programs.length > 0 ? (

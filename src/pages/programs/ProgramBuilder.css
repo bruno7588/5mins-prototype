@@ -226,14 +226,6 @@
   color: var(--text-secondary);
 }
 
-.pb-setting-link {
-  color: var(--text-button-outlined);
-  text-decoration: underline;
-}
-
-.pb-setting-link:hover {
-  text-decoration: none;
-}
 
 /* ── DES-374: certificate rule, and the note on a locked 5Mins schedule ──── */
 .pb-cert-rule {
@@ -259,10 +251,4 @@
   font-size: var(--font-size-md);
   line-height: 1.5;
   color: var(--text-secondary);
-}
-
-.pb-locked-note {
-  width: 100%;
-  max-width: 900px;
-  margin-bottom: var(--space-m);
 }

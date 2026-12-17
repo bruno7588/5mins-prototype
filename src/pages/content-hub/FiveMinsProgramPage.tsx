@@ -16,6 +16,7 @@ import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
 import EnrolProgramModal, { enrolledToast } from '../programs/components/EnrolProgramModal/EnrolProgramModal'
 import LaunchSuccessModal from '../programs/components/LaunchSuccessModal/LaunchSuccessModal'
+import ProgramStatusBadge from '../programs/components/ProgramStatusBadge/ProgramStatusBadge'
 import {
   ACTIVITY_LABEL,
   durationLabel,
@@ -23,6 +24,7 @@ import {
   getFiveMinsEnrolment,
   getFiveMinsProgram,
   programCounts,
+  programLifecycle,
   type ActivityStep,
   type CourseStep,
   type ProgramOutcome,
@@ -39,7 +41,6 @@ const ENROLLED_HEADCOUNT = 28
 
 /** Sample learner and date on the certificate preview (the signed-in learner, today). */
 const CERT_LEARNER = 'Anthonny Wallace'
-const CERT_SLUG = CERT_LEARNER.toLowerCase().replace(/\s+/g, '-')
 const CERT_DATE = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -302,22 +303,21 @@ function FiveMinsProgramPage() {
     '--pgp-theme-light': `url(${theme.light})`,
     '--pgp-theme-dark': `url(${theme.dark})`,
   } as CSSProperties
-  const actions = (
-    <>
-      {enrolment && (
-        <Button hierarchy="link" onClick={() => navigate(`/programs/${program.id}/overview`)}>
-          In Your Programs
-        </Button>
+  const preview = () => navigate(`/programs/${program.id}`)
+  const previewIcon = <Eye size={20} color="currentColor" variant="Linear" />
+  /* The main button follows the state. Not enrolled: Enrol People. Enrolled (Live or Scheduled):
+     Manage Program, which opens the program in Your Programs; more people are enrolled there. */
+  const actions = (end = false) => (
+    <div className={`pgp-cta${end ? ' pgp-cta--end' : ''}`}>
+      {enrolment ? (
+        <Button onClick={() => navigate(`/programs/${program.id}/overview`)}>Manage Program</Button>
+      ) : (
+        <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
       )}
-      <Button onClick={() => setDrawerOpen(true)}>Enrol People</Button>
-      <Button
-        hierarchy="secondary"
-        icon={<Eye size={20} color="currentColor" variant="Linear" />}
-        onClick={() => navigate(`/programs/${program.id}`)}
-      >
+      <Button hierarchy="secondary" icon={previewIcon} onClick={preview}>
         Preview
       </Button>
-    </>
+    </div>
   )
 
   return (
@@ -338,7 +338,11 @@ function FiveMinsProgramPage() {
             <div className="pgp-hero__main">
               <div className="pgp-hero__body">
                 <div className="pgp-headline">
-                  <h2 className="pgp-title">{program.title}</h2>
+                  <div className="pgp-title-row">
+                    <h2 className="pgp-title">{program.title}</h2>
+                    {/* Enrolled: the same status badge as the Your Programs list (Scheduled or Live). */}
+                    {enrolment && <ProgramStatusBadge status={programLifecycle(enrolment)} />}
+                  </div>
                   <p className="pgp-desc">{program.description}</p>
                   <ul className="pgp-meta">
                     <li>
@@ -359,7 +363,7 @@ function FiveMinsProgramPage() {
                     )}
                   </ul>
                 </div>
-                <div className="pgp-cta">{actions}</div>
+                {actions()}
               </div>
             </div>
             {program.introVideo && (
@@ -436,7 +440,7 @@ function FiveMinsProgramPage() {
                     <ul className="pgp-cert__points">
                       <li className="pgp-cert__point">
                         <span className="pgp-cert__point-icon" aria-hidden="true">
-                          <Award size={20} variant="Linear" color="currentColor" />
+                          <Award size={24} variant="Linear" color="currentColor" />
                         </span>
                         <span className="pgp-cert__point-text">
                           <span className="pgp-cert__point-title">Earned, not just completed</span>
@@ -449,12 +453,12 @@ function FiveMinsProgramPage() {
                       </li>
                       <li className="pgp-cert__point">
                         <span className="pgp-cert__point-icon" aria-hidden="true">
-                          <Link21 size={20} variant="Linear" color="currentColor" />
+                          <Link21 size={24} variant="Linear" color="currentColor" />
                         </span>
                         <span className="pgp-cert__point-text">
-                          <span className="pgp-cert__point-title">Shared as a web page</span>
+                          <span className="pgp-cert__point-title">Demonstrate your competency and help accelerate your career</span>
                           <span className="pgp-cert__point-desc">
-                            A link for LinkedIn instead of a PDF: 5mins.ai/c/{CERT_SLUG}/{program.id.replace(/^fm-/, '')}
+                            A link for LinkedIn instead of a PDF
                           </span>
                         </span>
                       </li>
@@ -462,7 +466,7 @@ function FiveMinsProgramPage() {
                   </div>
                 </section>
               )}
-              <div className="pgp-cta pgp-cta--end">{actions}</div>
+              {actions(true)}
             </div>
           </div>
         </div>

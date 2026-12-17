@@ -5,14 +5,12 @@ import PageHeader from '../your-courses/components/PageHeader/PageHeader'
 import Button from '../../components/Button/Button'
 import Checkbox from '../../components/Checkbox/Checkbox'
 import Radio from '../../components/Radio/Radio'
-import Alert from '../../components/Alert/Alert'
 import InputInteger from '../../components/InputInteger/InputInteger'
 import InputInline from '@/components/InputInline/InputInline'
 import ToastContainer, { useToast } from '../../components/Toast/Toast'
 import {
   DEFAULT_PASS_SCORE,
   certificateRuleText,
-  isFiveMinsProgram,
   loadDraftForBuilder,
   makeId,
   removeStepFromDraft,
@@ -39,9 +37,7 @@ function ProgramBuilder() {
   const { toasts, show } = useToast()
 
   const [draft, setDraft] = useState<ProgramDraft>(() => loadDraftForBuilder(id))
-  // DES-374: a 5Mins program opens here for its schedule only. Content is locked.
-  const scheduleOnly = isFiveMinsProgram(draft)
-  const [activeTab, setActiveTab] = useState(scheduleOnly ? 'Courses' : 'Details')
+  const [activeTab, setActiveTab] = useState('Details')
   const [activityTarget, setActivityTarget] = useState<ActivityTarget | null>(null)
 
   // Toast handed over by Duplicate Program: says where the copy was saved.
@@ -117,12 +113,6 @@ function ProgramBuilder() {
     })
 
   const handleSave = () => {
-    if (scheduleOnly) {
-      // Keeps the 5Mins source: this is the tenant's schedule, not a copy.
-      saveProgram(draft)
-      navigate(`/programs/${draft.id}/overview`, { state: { toast: 'Schedule saved' } })
-      return
-    }
     if (!draft.title.trim()) {
       setActiveTab('Details')
       show('error', 'Add a program name before saving.')
@@ -140,12 +130,12 @@ function ProgramBuilder() {
   return (
     <>
       <PageHeader
-        title={scheduleOnly ? 'Edit schedule' : id ? 'Edit program' : 'Create program'}
-        tabs={scheduleOnly ? [] : TABS}
+        title={id ? 'Edit program' : 'Create program'}
+        tabs={TABS}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         primaryAction={
-          activeTab === 'Courses' && !scheduleOnly ? (
+          activeTab === 'Courses' ? (
             <Button
               hierarchy="tertiary"
               icon={<Add size={20} color="currentColor" variant="Linear" />}
@@ -156,13 +146,13 @@ function ProgramBuilder() {
           ) : undefined
         }
         hideSecondary
-        primaryLabel={scheduleOnly ? 'Save Schedule' : id ? 'Update Program' : 'Create Program'}
+        primaryLabel={id ? 'Update Program' : 'Create Program'}
         primaryIcon={id ? undefined : <Add size={20} color="currentColor" variant="Linear" />}
         onPrimary={() => handleSave()}
         /* Always pressable: saving without a name explains itself (error toast, back to
            Details) instead of sitting disabled with no reason. */
         primaryDisabled={false}
-        onClose={() => navigate(scheduleOnly ? `/programs/${draft.id}/overview` : '/programs')}
+        onClose={() => navigate('/programs')}
       />
 
       <div className={`app-content-area cpd-content-area${pickerOpen ? ' cpd-content-area--with-picker' : ''}`}>
@@ -210,14 +200,6 @@ function ProgramBuilder() {
           {activeTab === 'Courses' && (
             <div className={`pb-panel ${draft.steps.length === 0 ? 'pb-panel--full' : 'pb-panel--courses'}`}>
               <div className="pb-section">
-                {scheduleOnly && (
-                  <Alert
-                    icon
-                    className="pb-locked-note"
-                    title={draft.title}
-                    message="5Mins keeps this program up to date, so its courses and activities can't be changed. Set when each one opens and when it is due."
-                  />
-                )}
                 {draft.steps.length === 0 ? (
                   <div className="pb-empty">
                     <img className="pb-empty__art" src={emptyCoursesPlus} alt="" aria-hidden="true" />
@@ -234,7 +216,6 @@ function ProgramBuilder() {
                     onRemove={removeStep}
                     onPatch={patchStep}
                     onAddCourse={() => setPickerOpen(true)}
-                    locked={scheduleOnly}
                     onEditActivity={(step) => setActivityTarget({ mode: 'edit', step })}
                     onAddActivity={(type) => setActivityTarget({ mode: 'new', type })}
                   />
@@ -260,9 +241,9 @@ function ProgramBuilder() {
                     <p className="pb-setting-name">Certificate</p>
                     <p className="pb-setting-desc">
                       Add a certificate for completion.{' '}
-                      <span className="pb-setting-link ui-disabled" aria-disabled="true">
+                      <Button hierarchy="link" className="ui-disabled" disabled>
                         Read
-                      </span>{' '}
+                      </Button>{' '}
                       how certification works.
                     </p>
                     {/* DES-374: what earns the certificate. Shown only while it is on. */}

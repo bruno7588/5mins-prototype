@@ -105,10 +105,17 @@
   gap: var(--space-sm);
 }
 
-/* The same actions at the end of the page, so admins can enrol without scrolling back up. */
+/* The same actions at the end of the page, so admins can act without scrolling back up. */
 .pgp-cta--end {
   justify-content: center;
   padding-top: var(--space-s);
+}
+
+.pgp-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 /* ── Body ────────────────────────────────────── */
@@ -223,8 +230,8 @@
 }
 
 .pgp-cert__point-title {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
   line-height: 1.5;
   color: var(--text-primary);
 }

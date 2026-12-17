@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Add, Calendar, Copy, Danger, Edit2, Routing, Trash } from 'iconsax-react'
+import { Add, Copy, Danger, Edit2, Routing, Trash } from 'iconsax-react'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import Table, { type Column } from '../../components/Table/Table'
@@ -350,8 +350,8 @@ function ProgramsAdmin() {
                     closeMenu()
                   }}
                 >
-                  <Calendar size={20} color="var(--text-primary)" variant="Linear" />
-                  Edit schedule
+                  <Edit2 size={20} color="var(--text-primary)" variant="Linear" />
+                  Edit program
                 </button>
                 <button
                   className="programs-kebab-item"
@@ -362,7 +362,7 @@ function ProgramsAdmin() {
                   }}
                 >
                   <Copy size={20} color="var(--text-primary)" variant="Linear" />
-                  Duplicate program
+                  Duplicate
                 </button>
                 <button
                   className="programs-kebab-item programs-kebab-item--danger"
@@ -373,7 +373,7 @@ function ProgramsAdmin() {
                   }}
                 >
                   <Trash size={20} color="var(--danger-500)" variant="Linear" />
-                  Remove program
+                  Remove
                 </button>
               </>
             ) : (
