@@ -137,4 +137,4 @@ No Library source yet; ask before deciding:
 
 - **Row:** Settings, Preferences group, after Weekly Goal. Label "Content Language", the current language's native name, and a chevron. Shown only when the tenant has content languages.
 - **Screen:** detail top nav "Content Language", one paragraph that says what changes and what does not, then a radio list of card rows (native name, English name below). A tap saves at once and shows the app toast "Language changed to Português". No Save button.
-- **Onboarding:** `/mobile?onboarding=1` opens "Your role", then "Your language" when the tenant asks for the language in onboarding. "Continue" is a Large full-width button in the footer.
+- **Onboarding:** `/mobile?onboarding=1` opens "Your role", then "Content language" when the tenant asks for the language in onboarding. "Continue" is a Large full-width button in the footer.

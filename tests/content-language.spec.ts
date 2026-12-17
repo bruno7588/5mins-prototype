@@ -217,6 +217,6 @@ test.describe('app', () => {
   test('onboarding asks for the language only when the tenant asks', async ({ page }) => {
     await open(page, '/mobile?onboarding=1', { askInOnboarding: true })
     await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(page.getByText('Your language').first()).toBeVisible()
+    await expect(page.getByText('Content language').first()).toBeVisible()
   })
 })

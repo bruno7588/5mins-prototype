@@ -35,7 +35,7 @@ interface MobileOnboardingProps {
   onExit: () => void
 }
 
-/* App onboarding (DES-383, D15): "Your role", then "Your language" when the tenant asks
+/* App onboarding (DES-383, D15): "Your role", then "Content language" when the tenant asks
    for the language in onboarding. "Your role" is a static stand-in for the production
    step, so its choices are not saved and "Continue" does not wait for them.
    Prefix: m-onb- */
@@ -71,7 +71,7 @@ function MobileOnboarding({ onDone, onExit }: MobileOnboardingProps) {
       header={
         <MobileTopNav
           variant="detail"
-          title={step === 'role' ? 'Your role' : 'Your language'}
+          title={step === 'role' ? 'Your role' : 'Content language'}
           onBack={step === 'language' ? () => setStep('role') : undefined}
         />
       }
@@ -112,7 +112,7 @@ function MobileOnboarding({ onDone, onExit }: MobileOnboardingProps) {
             Choose the language for your lesson subtitles and course questions. You can change it later.
           </p>
           <RadioList
-            label="Your language"
+            label="Content language"
             name="m-onb-language"
             options={languageRadioOptions(languageOptions(state))}
             value={language}
