@@ -59,7 +59,7 @@ All component docs are Figma-verified (2026-07, with node refs in each file). **
 ## Strict rules
 
 - **Never improvise design values.** Use only tokens defined in the design system (colors, spacing, radius, font sizes via `--font-size-*`). Run `pnpm lint:css` on the CSS you touched; it flags raw colours and raw font sizes.
-- **Run the `/apple-design` skill, then read `docs/design-system/motion.md`, before adding or changing any animation.** `/apple-design` is the rule and wins if they do not agree. Always add a reduced-motion fallback.
+- **Run the `/apple-design` and `/animate` skills, then read `docs/design-system/motion.md`, before adding or changing any animation.** `/apple-design` is the rule and wins if they do not agree. Always add a reduced-motion fallback.
 - **Run the `apple-design` skill for all design work**: each new screen, UI improvement, interaction or design review. Use it with `design-foundations`. It guides feel: fluid motion, springs, gestures, interruptible transitions, materials and depth. It is the rule for motion and interaction feel; it wins over `motion.md`. The 5Mins design system still wins on tokens and components; flag a conflict there, do not act on it.
 - **Borders on a card or menu use `--border-elevated`**, including field borders such as Search (`elevated` prop). `--border` is for the page ground and inside drawers and modals; in dark mode it matches the card fill and disappears.
 - **Radio and checkbox hover halos follow the surface:** `--cards-background-hover` on a card, `--page-background-hover` on the page. Every `--cards-background` rule also sets `--control-hover-background: var(--cards-background-hover)`; add it to any new card surface (selection-controls.md).

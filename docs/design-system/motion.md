@@ -5,7 +5,7 @@ description: 5Mins.ai motion rules that add to the /apple-design skill - what th
 
 # Motion
 
-**The `/apple-design` skill is the rule for motion.** Run it first for any animation, transition, hover effect, enter or exit, expand or collapse, or screen swap. Use `/animate` for build details that `/apple-design` does not cover.
+**The `/apple-design` skill is the rule for motion.** Run it and `/animate` for any animation, transition, hover effect, enter or exit, expand or collapse, or screen swap. `/animate` covers the build details that `/apple-design` does not.
 
 This doc holds only the 5Mins rules that agree with `/apple-design`. If a rule here does not agree with `/apple-design`, `/apple-design` wins.
 
@@ -53,4 +53,4 @@ Use these values, so the same kind of movement looks the same everywhere. Anythi
 
 ## Reduced motion
 
-Every animation respects `prefers-reduced-motion: reduce`, as `/apple-design` describes: replace slides and springs with a short opacity cross-fade. `Collapse` already checks the media query.
+Follow `/apple-design`; use `REDUCED_FADE` or `var(--reduced-fade)`.
