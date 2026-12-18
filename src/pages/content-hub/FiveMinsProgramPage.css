@@ -286,6 +286,12 @@
   border-radius: 9px;
   background:
     url('@/assets/programs/certificate/certificate-overlay.png') center / 100% 100% no-repeat,
+    /* A white wash lightens the pattern, so a company logo stays clear on any theme. The
+       paper stays light in dark mode, so the raw palette token is deliberate. */
+    linear-gradient(
+      color-mix(in srgb, var(--neutral-0) 55%, transparent),
+      color-mix(in srgb, var(--neutral-0) 55%, transparent)
+    ),
     var(--pgp-theme-light) 39.8% 50% / 109.3% auto no-repeat;
 }
 
