@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ENGLISH,
   TENANT_LANGUAGES,
-  TRANSLATION_MS,
   asksLanguageInOnboarding,
   closePreview,
   defaultContentLanguageState,
@@ -15,7 +14,6 @@ import {
   selectPreviewLanguage,
   setAskLanguageInOnboarding,
   setContentLanguagesEnabled,
-  setFailNextTranslation,
   setLearnerLanguage,
 } from './contentLanguage'
 
@@ -25,7 +23,6 @@ describe('content languages (DES-383)', () => {
     setContentLanguagesEnabled(false)
     setAskLanguageInOnboarding(false)
     setLearnerLanguage(ENGLISH.code)
-    setFailNextTranslation(false)
     closePreview()
   })
   afterEach(() => vi.useRealTimers())
@@ -35,7 +32,6 @@ describe('content languages (DES-383)', () => {
       enabled: true,
       askInOnboarding: true,
       learnerLanguage: 'en',
-      failNextTranslation: false,
     })
   })
 
@@ -66,40 +62,21 @@ describe('content languages (DES-383)', () => {
     expect(getContentLanguageState().learnerLanguage).toBe('fr')
   })
 
-  it('previews a translated language at once, and never changes the learner language', () => {
+  it('changes the preview language at once, and never changes the learner language', () => {
     openPreview('c1')
     selectPreviewLanguage('fr')
-    expect(getPreview()).toMatchObject({ language: 'fr', questionLanguage: 'fr', translating: false })
+    expect(getPreview()).toMatchObject({ language: 'fr', failed: null })
     expect(getContentLanguageState().learnerLanguage).toBe('en')
   })
 
-  it('keeps questions in English until a translation is ready', () => {
-    openPreview('c2')
-    selectPreviewLanguage('pl')
-    expect(getPreview()).toMatchObject({ language: 'pl', questionLanguage: 'en', translating: true })
-    vi.advanceTimersByTime(TRANSLATION_MS)
-    expect(getPreview()).toMatchObject({ language: 'pl', questionLanguage: 'pl', translating: false, readyLanguage: 'pl' })
-    // Translated once: the next time it shows at once.
-    selectPreviewLanguage('en')
-    selectPreviewLanguage('pl')
-    expect(getPreview().translating).toBe(false)
-  })
-
-  it('goes back to the earlier language when a translation fails, then succeeds on a retry', () => {
+  it('falls back to English when a change fails, then changes on a retry', () => {
     openPreview('c3')
     selectPreviewLanguage('fr')
-    setFailNextTranslation(true)
+    // The demo: the first change to Polski fails.
     selectPreviewLanguage('pl')
-    vi.advanceTimersByTime(TRANSLATION_MS)
-    expect(getPreview()).toMatchObject({
-      language: 'fr',
-      questionLanguage: 'fr',
-      translating: false,
-      failed: { target: 'pl', keptLanguage: 'fr' },
-    })
+    expect(getPreview()).toMatchObject({ language: 'en', failed: { target: 'pl' } })
     selectPreviewLanguage('pl')
-    vi.advanceTimersByTime(TRANSLATION_MS)
-    expect(getPreview()).toMatchObject({ language: 'pl', questionLanguage: 'pl', failed: null })
+    expect(getPreview()).toMatchObject({ language: 'pl', failed: null })
   })
 
   it('keeps the preview language for the same course and resets it for another', () => {

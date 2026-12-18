@@ -109,7 +109,7 @@ function MobileOnboarding({ onDone, onExit }: MobileOnboardingProps) {
       ) : (
         <div className="m-onb" key="language" ref={bodyRef}>
           <p className="m-onb__helper">
-            Choose the language for your lesson subtitles and course questions. You can change it later.
+            Choose the language for your lesson subtitles and course questions. Menus and buttons stay in English. You can change it later.
           </p>
           <RadioList
             label="Content language"

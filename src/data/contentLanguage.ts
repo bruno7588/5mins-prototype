@@ -21,19 +21,24 @@ export interface ContentLanguage {
 
 export const ENGLISH: ContentLanguage = { code: 'en', native: 'English', english: 'English' }
 
-/** The demo tenant's content languages, A to Z by English name. */
+/** The demo tenant's content languages, A to Z by English name. Eight, like the client who asked
+    for the feature: mostly European languages. */
 export const TENANT_LANGUAGES: ContentLanguage[] = [
   { code: 'fr', native: 'Français', english: 'French' },
+  { code: 'de', native: 'Deutsch', english: 'German' },
+  { code: 'hi', native: 'हिन्दी', english: 'Hindi' },
+  { code: 'it', native: 'Italiano', english: 'Italian' },
   { code: 'pl', native: 'Polski', english: 'Polish' },
   { code: 'pt', native: 'Português', english: 'Portuguese' },
+  { code: 'ro', native: 'Română', english: 'Romanian' },
   { code: 'es', native: 'Español', english: 'Spanish' },
 ]
 
-/** Languages each demo course has a translation for. Polski is translated on demand. */
-const TRANSLATED_BY_DEFAULT = ['fr', 'pt', 'es']
-
-/** How long a translation takes in the demo. */
-export const TRANSLATION_MS = 3000
+/* Every enabled language is translated before anyone can choose it, so a change of
+   language is instant. A change can still fail (a network error, for example). In the
+   demo, the first change to Polski in an Admin preview fails, to show that case. */
+const DEMO_FAILS_ONCE = 'pl'
+let demoFailed = false
 
 export const languageByCode = (code: string): ContentLanguage =>
   code === ENGLISH.code ? ENGLISH : (TENANT_LANGUAGES.find((l) => l.code === code) ?? ENGLISH)
@@ -47,15 +52,12 @@ export interface ContentLanguageState {
   askInOnboarding: boolean
   /** The signed-in learner's language. A person with no language counts as English. */
   learnerLanguage: string
-  /** Demo switch: the next translation started in the preview fails. */
-  failNextTranslation: boolean
 }
 
 export const defaultContentLanguageState = (): ContentLanguageState => ({
   enabled: true,
   askInOnboarding: true,
   learnerLanguage: ENGLISH.code,
-  failNextTranslation: false,
 })
 
 /** Whatever was stored, made safe: an unknown language counts as English. */
@@ -70,7 +72,6 @@ export function normaliseContentLanguageState(stored: unknown): ContentLanguageS
       typeof s.learnerLanguage === 'string' && TENANT_LANGUAGES.some((l) => l.code === s.learnerLanguage)
         ? s.learnerLanguage
         : ENGLISH.code,
-    failNextTranslation: s.failNextTranslation === true,
   }
 }
 
@@ -111,7 +112,6 @@ function update(patch: Partial<ContentLanguageState>) {
 export const setContentLanguagesEnabled = (enabled: boolean) => update({ enabled })
 export const setAskLanguageInOnboarding = (askInOnboarding: boolean) => update({ askInOnboarding })
 export const setLearnerLanguage = (code: string) => update({ learnerLanguage: code })
-export const setFailNextTranslation = (failNextTranslation: boolean) => update({ failNextTranslation })
 
 export const useContentLanguageState = () => useSyncExternalStore(subscribe, getContentLanguageState)
 
@@ -127,51 +127,26 @@ export const learnerLanguage = (state: ContentLanguageState = current): ContentL
 /** The onboarding step shows only when both tenant switches are on. */
 export const asksLanguageInOnboarding = (state: ContentLanguageState = current) => state.enabled && state.askInOnboarding
 
-/* ── Course translations ── */
-
-const translatedLater = new Map<string, Set<string>>()
-
-export function isCourseTranslated(courseId: string, code: string): boolean {
-  if (code === ENGLISH.code || TRANSLATED_BY_DEFAULT.includes(code)) return true
-  return translatedLater.get(courseId)?.has(code) ?? false
-}
-
-function markTranslated(courseId: string, code: string) {
-  const set = translatedLater.get(courseId) ?? new Set<string>()
-  set.add(code)
-  translatedLater.set(courseId, set)
-}
-
 /* ── Admin course preview ──
    The preview language belongs to the preview, not to the Admin: a change here never
    changes `learnerLanguage`. The state is shared by the course page banner and the
-   player, so the dropdown and any notice stay on screen when a lesson opens. */
+   player, so the dropdown and any warning stay on screen when a lesson opens. */
 
 export interface PreviewState {
   courseId: string | null
-  /** The language the subtitles show in. */
+  /** The language the subtitles and questions show in. */
   language: string
-  /** The language the questions show in. It follows `language` once that is translated. */
-  questionLanguage: string
-  /** A translation into `language` is in progress. */
-  translating: boolean
-  /** The last change failed: the language asked for, and the one the preview went back to. */
-  failed: { target: string; keptLanguage: string } | null
-  /** Set for a moment when a translation becomes ready, so a toast can say so. */
-  readyLanguage: string | null
+  /** The last change failed: the language asked for. The preview fell back to English. */
+  failed: { target: string } | null
 }
 
 const idlePreview = (courseId: string | null = null): PreviewState => ({
   courseId,
   language: ENGLISH.code,
-  questionLanguage: ENGLISH.code,
-  translating: false,
   failed: null,
-  readyLanguage: null,
 })
 
 let preview = idlePreview()
-let timer: ReturnType<typeof setTimeout> | undefined
 const previewListeners = new Set<() => void>()
 const emitPreview = () => previewListeners.forEach((l) => l())
 
@@ -188,61 +163,32 @@ export const usePreview = () => useSyncExternalStore(subscribePreview, getPrevie
 /** Start a preview of a course. The same course keeps its language (course page to player and back). */
 export function openPreview(courseId: string) {
   if (preview.courseId === courseId) return
-  clearTimeout(timer)
   preview = idlePreview(courseId)
   emitPreview()
 }
 
 export function closePreview() {
-  clearTimeout(timer)
   preview = idlePreview()
   emitPreview()
 }
 
-/** The Admin selects a preview language. A translated language shows at once. Any other
-    language is translated first: subtitles change at once and questions stay in English
-    until the translation is ready. A failed translation puts the earlier language back. */
+/** The Admin selects a preview language. The change is instant. If it fails, the
+    preview falls back to English and keeps the failure, so a warning can show. */
 export function selectPreviewLanguage(code: string) {
-  const courseId = preview.courseId
-  if (!courseId) return
-  clearTimeout(timer)
-  if (isCourseTranslated(courseId, code)) {
-    preview = { ...preview, language: code, questionLanguage: code, translating: false, failed: null, readyLanguage: null }
-    emitPreview()
-    return
+  if (!preview.courseId) return
+  if (code === DEMO_FAILS_ONCE && !demoFailed) {
+    // Fails once only, so Try Again works.
+    demoFailed = true
+    preview = { ...preview, language: ENGLISH.code, failed: { target: code } }
+  } else {
+    preview = { ...preview, language: code, failed: null }
   }
-  const earlier = preview.translating ? preview.questionLanguage : preview.language
-  preview = { ...preview, language: code, questionLanguage: ENGLISH.code, translating: true, failed: null, readyLanguage: null }
   emitPreview()
-  timer = setTimeout(() => {
-    if (current.failNextTranslation) {
-      // The demo switch is for one failure, so "Try Again" can succeed.
-      update({ failNextTranslation: false })
-      preview = {
-        ...preview,
-        language: earlier,
-        questionLanguage: earlier,
-        translating: false,
-        failed: { target: code, keptLanguage: earlier },
-      }
-    } else {
-      markTranslated(courseId, code)
-      preview = { ...preview, questionLanguage: code, translating: false, readyLanguage: code }
-    }
-    emitPreview()
-  }, TRANSLATION_MS)
 }
 
 export function dismissPreviewFailure() {
   if (!preview.failed) return
   preview = { ...preview, failed: null }
-  emitPreview()
-}
-
-/** The "ready" toast was shown. */
-export function clearPreviewReady() {
-  if (!preview.readyLanguage) return
-  preview = { ...preview, readyLanguage: null }
   emitPreview()
 }
 
@@ -253,8 +199,12 @@ export function clearPreviewReady() {
 const CAPTIONS: Record<string, string> = {
   en: 'In this lesson, you will learn the key steps.',
   fr: 'Dans cette leçon, vous apprendrez les étapes clés.',
+  de: 'In dieser Lektion lernen Sie die wichtigsten Schritte.',
+  hi: 'इस पाठ में, आप मुख्य चरण सीखेंगे।',
+  it: 'In questa lezione imparerai i passaggi principali.',
   pl: 'W tej lekcji poznasz najważniejsze kroki.',
   pt: 'Nesta lição, vai aprender os passos principais.',
+  ro: 'În această lecție, veți învăța pașii principali.',
   es: 'En esta lección, aprenderá los pasos clave.',
 }
 
@@ -263,8 +213,12 @@ export const captionFor = (code: string) => CAPTIONS[code] ?? CAPTIONS.en
 
 const QUESTION_LEADS: Record<string, string> = {
   fr: 'Question en français',
+  de: 'Frage auf Deutsch',
+  hi: 'हिन्दी में प्रश्न',
+  it: 'Domanda in italiano',
   pl: 'Pytanie po polsku',
   pt: 'Pergunta em português',
+  ro: 'Întrebare în limba română',
   es: 'Pregunta en español',
 }
 

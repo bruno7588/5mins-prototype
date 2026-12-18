@@ -1,9 +1,7 @@
-import { useEffect } from 'react'
 import Alert from '@/components/Alert/Alert'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import {
   ENGLISH,
-  clearPreviewReady,
   dismissPreviewFailure,
   languageByCode,
   languageOptions,
@@ -50,49 +48,23 @@ export function PreviewLanguageReportLine() {
   return <p className="pvl-report">To report a translation problem, contact 5Mins support.</p>
 }
 
-/** The notice while a translation is in progress, and the warning when one fails.
-    `onReady` is called once when a translation becomes ready, so the host can show a toast. */
-export function PreviewLanguageNotices({ onReady }: { onReady?: (nativeName: string) => void }) {
+/** The warning when a change of language fails. The preview falls back to English. */
+export function PreviewLanguageNotices() {
   const state = useContentLanguageState()
   const preview = usePreview()
-
-  useEffect(() => {
-    if (!preview.readyLanguage) return
-    onReady?.(languageByCode(preview.readyLanguage).native)
-    clearPreviewReady()
-  }, [preview.readyLanguage, onReady])
-
-  if (!state.enabled) return null
-
-  if (preview.failed) {
-    const target = languageByCode(preview.failed.target).native
-    const kept = languageByCode(preview.failed.keptLanguage).native
-    return (
-      <div className="pvl-notice" role="alert">
-        <Alert
-          type="Alert"
-          title={`The preview did not change to ${target}`}
-          message={`The translation failed. The preview is still in ${kept}. Try again, or contact 5Mins support.`}
-          button
-          buttonLabel="Try Again"
-          onButtonClick={() => selectPreviewLanguage(preview.failed!.target)}
-          onClose={dismissPreviewFailure}
-        />
-      </div>
-    )
-  }
-
-  if (preview.translating) {
-    return (
-      <div className="pvl-notice" role="status">
-        <Alert
-          type="Callout"
-          icon
-          message={`The translation into ${languageByCode(preview.language).native} is in progress. Questions show in English until it is ready.`}
-        />
-      </div>
-    )
-  }
-
-  return null
+  if (!state.enabled || !preview.failed) return null
+  const target = languageByCode(preview.failed.target).native
+  return (
+    <div className="pvl-notice" role="alert">
+      <Alert
+        type="Alert"
+        title={`The preview did not change to ${target}`}
+        message="Something went wrong. The preview shows in English. Try again, or contact 5Mins support."
+        button
+        buttonLabel="Try Again"
+        onButtonClick={() => selectPreviewLanguage(preview.failed!.target)}
+        onClose={dismissPreviewFailure}
+      />
+    </div>
+  )
 }

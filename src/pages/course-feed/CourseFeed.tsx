@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown2, ArrowUp2, Eye, SidebarLeft, SidebarRight } from 'iconsax-react'
@@ -44,9 +44,7 @@ import {
   type CourseFeedItem,
 } from '@/data/courseFeed'
 import {
-  ENGLISH,
   captionFor,
-  isCourseTranslated,
   languageOptions,
   learnerLanguage,
   openPreview,
@@ -145,12 +143,8 @@ function CourseFeed() {
   }, [inPreview, id])
   const learnerCode = learnerLanguage(languageState).code
   const contentCode = inPreview ? preview.language : learnerCode
-  /* Questions are in English until the course has a translation in the language. */
-  const questionCode = inPreview
-    ? preview.questionLanguage
-    : isCourseTranslated(id ?? '', learnerCode)
-      ? learnerCode
-      : ENGLISH.code
+  /* Every enabled language is translated, so the questions follow the content language. */
+  const questionCode = contentCode
   const questionLead = questionLanguageLead(questionCode)
   /* A change in the subtitles menu is for the lesson on screen only (D16): null means
      "as the content language", and each new lesson starts from null again. */
@@ -228,12 +222,6 @@ function CourseFeed() {
 
   /* Nothing is locked in the admin preview: the Admin checks each item in any order. */
   const unlocked = (i: number) => inPreview || isFeedItemUnlocked(items, i, reached, done)
-  const previewReady = useCallback(
-    (native: string) => showToast('success', `The ${native} translation is ready`),
-    // showToast only queues a toast, so the first one is safe to keep.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
   const nextLocked = !atLast && !unlocked(index + 1)
 
   /* The ring starts from the course's own progress and fills as items are completed here. */
@@ -277,7 +265,7 @@ function CourseFeed() {
             <PreviewLanguageDropdown />
           </div>
           <PreviewLanguageReportLine />
-          <PreviewLanguageNotices onReady={previewReady} />
+          <PreviewLanguageNotices />
         </div>
       )}
 

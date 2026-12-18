@@ -1,5 +1,5 @@
 import WebAppTopNav from '@/components/WebAppTopNav/WebAppTopNav'
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
 import { useNavigate, useLocation, useParams } from 'react-router-dom'
 import { openPreview } from '@/data/contentLanguage'
@@ -163,12 +163,6 @@ function ProgramCourseDetails() {
   useEffect(() => {
     if (adminPreview && id) openPreview(id)
   }, [adminPreview, id])
-  const previewReady = useCallback(
-    (native: string) => showToast('success', `The ${native} translation is ready`),
-    // showToast only queues a toast, so the first one is safe to keep.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
   /* In the admin preview each row opens in the player, as in production. */
   const feedPath = (query: string) => `/courses/${id}/feed?${query}${adminPreview ? '&preview=1' : ''}`
   /* The prototype has no files behind these cards, so a download is a toast; links open. */
@@ -286,7 +280,7 @@ function ProgramCourseDetails() {
                     <PreviewLanguageDropdown />
                   </div>
                   <PreviewLanguageReportLine />
-                  <PreviewLanguageNotices onReady={previewReady} />
+                  <PreviewLanguageNotices />
                 </div>
               )}
               {program && (
