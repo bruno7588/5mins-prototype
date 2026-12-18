@@ -34,7 +34,7 @@
   border-radius: 50%;
   background: var(--neutral-25);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--neutral-900) 15%, transparent);
-  transition: transform 150ms ease;
+  transition: transform var(--spring);
   pointer-events: none;
 }
 
@@ -115,4 +115,8 @@
 
 .toggle-row:has(.toggle--disabled) .toggle-row__label {
   color: var(--text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle__thumb { transition: none; }
 }

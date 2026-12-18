@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { REDUCED_FADE, SPRING } from '@/styles/motion'
 import { Add } from 'iconsax-react'
 import './BulkActionBar.css'
 
@@ -42,17 +43,16 @@ function BulkActionBar({ count, onClear, children, label = 'selected' }: BulkAct
     return () => ro.disconnect()
   }, [visible])
 
+  /* The house spring (/apple-design, motion.md): it rises 16px and leaves down the
+     same path, and a selection change mid-flight reverses it from where it is.
+     Reduced motion: a fade, and width changes at once. */
   const motionProps = reduceMotion
-    ? { transition: { duration: 0 } }
-    : {
-        transition: {
-          duration: 0.14,
-          ease: 'easeOut' as const,
-          width: { duration: 0.2, ease: 'easeInOut' as const },
-        },
-        // Leaves a touch quicker than it arrives, so dismissal feels responsive.
-        exit: { opacity: 0, y: 16, transition: { duration: 0.1, ease: 'easeIn' as const } },
+    ? {
+        initial: { opacity: 0 },
+        exit: { opacity: 0 },
+        transition: { ...REDUCED_FADE, width: { duration: 0 } },
       }
+    : { transition: SPRING }
 
   return (
     <div className="bulk-bar-layer">

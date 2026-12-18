@@ -389,7 +389,7 @@ Shared elements:
 
 ### Behaviour
 
-- Expandable Admin groups toggle their sub-menu; expand/collapse animates per the project GSAP ease-in-out convention (`Collapse` component). The chevron flips between `ArrowDown2`/`ArrowUp2`.
+- Expandable Admin groups toggle their sub-menu; expand/collapse animates on the house spring (`Collapse` component, `motion.md`). The chevron flips between `ArrowDown2`/`ArrowUp2`.
 - A group shows as the parent of the current page while it is open and one of its children is selected: Bold label and Bold icon, both `--text-secondary`, no row fill (`.sidebar-item--parent`).
 - Collapsing the panel keeps the selected state on the icon (amber Bold); labels move into the flyout tooltip on hover.
 - Selected item = current route; navigation items are links/buttons with `aria-current="page"` on the active one.

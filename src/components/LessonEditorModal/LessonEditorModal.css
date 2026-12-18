@@ -106,7 +106,7 @@
 
 .lesson-editor-guidelines-field svg {
   flex-shrink: 0;
-  transition: transform 150ms ease;
+  transition: transform var(--spring);
 }
 
 .lesson-editor-guidelines-field--open svg {
@@ -297,4 +297,8 @@
 /* Tab content */
 .lesson-editor-tab-content {
   padding-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-editor-guidelines-field svg { transition: none; }
 }

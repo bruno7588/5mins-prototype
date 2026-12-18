@@ -260,7 +260,7 @@ A floating feedback pill that appears after an action (save, delete, error) and 
 - Don't shorten the 5s auto-dismiss; long messages need the reading time
 - Don't hand-roll a toast or recolour the fills
 
-**Canonical spec:** padding `var(--space-sm) var(--space-m)` (12px 16px); radius `var(--radius-sm)` (12px); gap `var(--space-s)` (8px); label 16px Bold `var(--neutral-25)` on every fill; icon 24px; fills `var(--success-500)`, `var(--danger-500)`, `var(--warning-600)`, `var(--neutral-700)` (info); stacked bottom centre, `var(--space-l)` (24px) from the bottom, above drawers; 5s including a 300ms fade. **Mobile app:** full width with `var(--space-m)` (16px) sides, `var(--space-ml)` (20px) from the bottom edge, label wraps (Figma Lessons-Feed `10758:36883`); the phone frame scopes this, so pages call Toast as usual.
+**Canonical spec:** padding `var(--space-sm) var(--space-m)` (12px 16px); radius `var(--radius-sm)` (12px); gap `var(--space-s)` (8px); label 16px Bold `var(--neutral-25)` on every fill; icon 24px; fills `var(--success-500)`, `var(--danger-500)`, `var(--warning-600)`, `var(--neutral-700)` (info); stacked bottom centre, `var(--space-l)` (24px) from the bottom, above drawers; 5s; it rises 8px on the house spring (`--spring`) and leaves down the same path, a 200ms fade under reduced motion. **Mobile app:** full width with `var(--space-m)` (16px) sides, `var(--space-ml)` (20px) from the bottom edge, label wraps (Figma Lessons-Feed `10758:36883`); the phone frame scopes this, so pages call Toast as usual.
 
 ### Figma to code
 
@@ -306,7 +306,7 @@ Width:     hugs content (no fixed width)
 | State | Behaviour |
 |---|---|
 | Showing | appears on action feedback, stacked bottom centre (or per app convention) |
-| Fading | auto-dismisses after ~5s with a 300ms fade. Budget roughly 1s to notice the pill plus ~300ms per word (200wpm); raise the duration rather than let a long message time out before it can be read |
+| Fading | auto-dismisses after ~5s, leaving down 8px on the house spring. Budget roughly 1s to notice the pill plus ~300ms per word (200wpm); raise the duration rather than let a long message time out before it can be read |
 | Action focus-visible | `outline: 2px solid currentColor`, offset 3px, radius 2px |
 
 **Info fill:** the Library binds Info to `Neutral-700` (`5812:115`). Code uses the raw `--neutral-700` (`#2D313D`), which does not change per mode, so the near-white label stays legible in light mode too.

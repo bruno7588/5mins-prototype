@@ -19,7 +19,10 @@ export const ARRIVE = (reduce: boolean | null) => ({
   animate: { opacity: 1, y: 0 },
 })
 
+/** How a screen leaves: back along the path it arrived on (/apple-design, motion.md). */
+export const DEPART = (reduce: boolean | null) => (reduce ? { opacity: 0 } : { opacity: 0, y: 8 })
+
 export const arriveTransition = (reduce: boolean | null): Transition =>
   reduce
-    ? { duration: 0 }
+    ? { duration: 0.2, ease: 'easeOut' }
     : { duration: ARRIVE_MS / 1000, ease: [...ARRIVE_EASE] }

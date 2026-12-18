@@ -256,6 +256,10 @@ function RowActionsMenu({
                   ? { left: rect.left }
                   : { right: Math.max(8, window.innerWidth - rect.right) }),
               zIndex: 2000,
+              /* The menu grows out of the trigger (/apple-design, motion.md). */
+              transformOrigin: `${placement === 'top' || flipped ? 'bottom' : 'top'} ${
+                align === 'center' ? 'center' : startAligned || align === 'start' ? 'left' : 'right'
+              }`,
               ...(placement === 'top' || flipped
                 ? { bottom: window.innerHeight - rect.top + 8 }
                 : { top: rect.bottom + 8 }),

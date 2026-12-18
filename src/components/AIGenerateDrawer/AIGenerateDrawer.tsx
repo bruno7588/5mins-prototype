@@ -10,7 +10,7 @@ import { QuestionPreview } from '@/pages/your-courses/components/SituationalTest
 import type { SituationalQuestion } from '@/pages/your-courses/components/SituationalTestDrawer/SituationalTestDrawer'
 import Collapse from '../Collapse/Collapse'
 import AIWorkingCard from '../AIWorkingCard/AIWorkingCard'
-import { ARRIVE, arriveTransition } from '../AIWorkingCard/arrive'
+import { ARRIVE, DEPART, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { useTyped, prefersReducedMotion } from '../AIWorkingCard/useTyped'
 import './AIGenerateDrawer.css'
 
@@ -306,7 +306,7 @@ function AIGenerateDrawer({ open, onComplete, lessonTitle }: AIGenerateDrawerPro
           <motion.div
             key="working"
             className="ai-drawer-phase"
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            exit={DEPART(reduce)}
             transition={arriveTransition(reduce)}
           >
             <AIWorkingCard
@@ -326,7 +326,7 @@ function AIGenerateDrawer({ open, onComplete, lessonTitle }: AIGenerateDrawerPro
             className="ai-drawer-phase"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            exit={DEPART(reduce)}
             transition={arriveTransition(reduce)}
           >
             {/* The course builder's question card, so both AI reviews read the same:

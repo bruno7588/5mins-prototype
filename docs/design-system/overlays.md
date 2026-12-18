@@ -151,7 +151,7 @@ The overlay components, **Dialog**, **Modal** and **Side Drawer** on desktop and
 **Prototype pointers**
 - **Dialog:** `src/components/ConfirmModal/ConfirmModal.tsx`. `open`, `onClose` (called by your Cancel; Escape and backdrop only when `closable`), `ariaLabel`, `className` for sizing; content is composed from `.confirm-modal-*` classes.
 - **Modal:** no dedicated component; centred modals use `src/components/ConfirmModal/ConfirmModal.tsx` with a `className`, full-screen ones use their own shell with `src/hooks/useOverlayA11y.ts` and `src/components/CloseButton/CloseButton.tsx` (`variant="fullscreen"`).
-- **Side Drawer:** `src/components/SideDrawer/SideDrawer.tsx` (default export). Every drawer in the prototype uses it (migrated 2026-11-10). It owns the backdrop, 720px panel, header with `CloseButton` and divider, scrolling body, pinned footer, focus trap (`useOverlayA11y`, no Escape) and the 300ms slide in and out.
+- **Side Drawer:** `src/components/SideDrawer/SideDrawer.tsx` (default export). Every drawer in the prototype uses it (migrated 2026-11-10). It owns the backdrop, 720px panel, header with `CloseButton` and divider, scrolling body, pinned footer, focus trap (`useOverlayA11y`, no Escape) and the spring slide in and out.
 - **Bottom Sheet:** `src/components/BottomSheet/BottomSheet.tsx` (default export). `onClose` (called after the slide-out), `ariaLabel`, `children`, `className`. Used by the mobile lesson sheet (`src/pages/mobile/LessonSheet.tsx`) and the My Learning sheets (`src/pages/mobile/MyLearningScreen.tsx`: course detail, skill description, stat info).
 
 **Production:**
@@ -586,29 +586,13 @@ All four icons render at 56×56px; the Info icon sits inside a plain flex wrappe
 
 | Component | Animation | Duration | Easing |
 |-----------|-----------|----------|--------|
-| **Backdrop** | Fade in (opacity 0 → 1, scrim carries its own alpha) | 200ms | ease-out |
-| **Dialog** | Scale up + fade (0.96 → 1, opacity 0 → 1) | 250ms | ease |
-| **Modal** | Scale up + fade (0.96 → 1, opacity 0 → 1) | 250ms | ease |
-| **Side Drawer** | Slide in from right (translateX(100%) → 0) | 300ms | ease-in-out (in and out) |
-| **Bottom Sheet** | Rise from bottom (translateY(100%) → 0); overlay fades with it | in 420ms, out 240ms | in cubic-bezier(0.32, 0.72, 0, 1), out cubic-bezier(0.4, 0, 1, 1); follows the finger while dragged |
+| **Backdrop** | Fades with its panel (opacity 0 → 1, scrim carries its own alpha), in and out | The panel's spring | The panel's spring |
+| **Dialog** | Scale up + fade (0.96 → 1, opacity 0 → 1); leaves the same way | Spring, about 0.35s to settle | Framer `SPRING` (`src/styles/motion.ts`), in and out (`ConfirmModal`) |
+| **Modal** | Scale up + fade (0.96 → 1, opacity 0 → 1); leaves the same way | Spring, about 0.35s to settle | Framer `SPRING`, in and out (`ConfirmModal`) |
+| **Side Drawer** | Slide in from right (translateX(100%) → 0), backdrop fades with it; leaves to the right | Spring, about 0.35s to settle | Framer `{ type: 'spring', bounce: 0, duration: 0.35 }`, in and out; can be reversed mid-flight |
+| **Bottom Sheet** | Rise from bottom (translateY(100%) → 0); overlay opacity follows the sheet's position; leaves down | Spring, about 0.35s to settle | Framer spring, `bounce: 0` from a tap, `bounce: 0.2` after a drag. Tracks the finger 1:1 from the grab point, rubber-bands when pulled up, and can be grabbed while it moves. On release it projects the flick and goes to the nearer end (open or closed), at the finger's speed |
 
-```css
-/* Entry animations */
-@keyframes overlay-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes dialog-enter {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
-  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-@keyframes drawer-slide-in {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
-}
-```
+Every overlay follows `/apple-design` (see `motion.md`). Under reduced motion each one swaps its movement for a 200ms opacity fade.
 
 **Close button states**
 

@@ -1,11 +1,11 @@
 ---
 name: 5mins-collapse
-description: Collapse for 5Mins.ai - the animated expand/collapse container that eases content open and closed with a GSAP height and opacity tween instead of mounting or unmounting it. Use when building any accordion, expandable section, "show more" region, disclosure panel, or content that appears and disappears in place.
+description: Collapse for 5Mins.ai - the animated expand/collapse container that springs content open and closed (Framer height and opacity) instead of mounting or unmounting it. Use when building any accordion, expandable section, "show more" region, disclosure panel, or content that appears and disappears in place.
 ---
 
 # Collapse
 
-An invisible wrapper that opens and closes its children in place, tweening height and opacity with GSAP on an ease-in-ease-out curve so the page around it moves smoothly instead of jumping.
+An invisible wrapper that opens and closes its children in place, moving height and opacity on the house spring (`/apple-design`, `motion.md`) so the page around it moves smoothly instead of jumping.
 
 **Code:** `import Collapse from '@/components/Collapse/Collapse'` (`src/components/Collapse/Collapse.tsx`; code is the reference)
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, no component (node not recorded)
@@ -29,7 +29,7 @@ An invisible wrapper that opens and closes its children in place, tweening heigh
 - Wrap the content in `<Collapse open={...}>` and keep it in the tree; let `open` drive it.
 - Give the trigger `aria-expanded` and a visible `:focus-visible` style.
 - Rotate the trigger chevron 180° when open, with a short CSS transition, and turn that transition off under `prefers-reduced-motion`.
-- Keep the default 0.3s duration unless there is a reason not to.
+- Keep the default spring unless there is a reason not to; `duration` (seconds) shortens its settle time.
 - Put spacing on an inner element, not on the Collapse wrapper itself, so it closes fully to 0.
 
 **Don't**
@@ -37,7 +37,7 @@ An invisible wrapper that opens and closes its children in place, tweening heigh
 - Don't hand-roll a `grid-template-rows: 0fr` / `1fr` transition or measure heights yourself for a plain open/close.
 - Don't add your own `aria-hidden` or `inert` to the content; Collapse sets both while closed.
 
-**Canonical spec:** GSAP `height` 0 ↔ `auto` and `opacity` 0 ↔ 1, ease `power2.inOut`, duration 0.3s; `overflow: hidden` while animating and closed, cleared once open. First render sets the state with no animation.
+**Canonical spec:** Framer `height` 0 ↔ `auto` and `opacity` 0 ↔ 1 on `SPRING` (`src/styles/motion.ts`: critically damped, about 0.35s); a toggle mid-flight reverses from where it is. `overflow: hidden` while moving and closed, cleared once open. First render sets the state with no animation. Reduced motion: the height changes at once and the content fades over 200ms.
 
 ## Figma to code
 

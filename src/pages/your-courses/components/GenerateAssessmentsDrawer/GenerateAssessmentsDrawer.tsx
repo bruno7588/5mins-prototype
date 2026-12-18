@@ -7,7 +7,7 @@ import Button from '@/components/Button/Button'
 import InputField from '@/components/InputField/InputField'
 import { getAssessmentIllustration } from '@/assets/assessment-illustrations'
 import AIWorkingCard from '@/components/AIWorkingCard/AIWorkingCard'
-import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
+import { ARRIVE, DEPART, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import { prefersReducedMotion, useTyped } from '@/components/AIWorkingCard/useTyped'
 import SparkleIcon from '@/components/icons/SparkleIcon'
 import QuizIllustration from '@/components/icons/QuizIllustration'
@@ -233,7 +233,7 @@ function GenerateAssessmentsDrawer({
             <motion.div
               key="working"
               className="gen-drawer__phase"
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+              exit={DEPART(reduce)}
               transition={arriveTransition(reduce)}
             >
               {/* The wait replaces the form it was started from, so the drawer stays the
@@ -678,7 +678,7 @@ function AssessmentReview({
               key={`review-${reviewed}`}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+              exit={DEPART(reduce)}
               transition={arriveTransition(reduce)}
             >
               <QuestionCard

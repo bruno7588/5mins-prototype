@@ -12,7 +12,6 @@
      reach — you cannot scroll back up to it. This way the overlay scrolls. */
   overflow-y: auto;
   padding: var(--space-l);
-  animation: confirm-overlay-in 200ms ease;
 }
 
 .confirm-modal {
@@ -28,7 +27,7 @@
   align-items: flex-start;
   gap: var(--space-ml);
   box-shadow: var(--shadow-l);
-  animation: confirm-pop-in 250ms ease;
+  /* Open and close are a Framer spring in ConfirmModal.tsx (motion.md). */
   position: relative;
 }
 
@@ -40,18 +39,4 @@
   right: var(--space-ssm);
 }
 
-@keyframes confirm-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 
-@keyframes confirm-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}

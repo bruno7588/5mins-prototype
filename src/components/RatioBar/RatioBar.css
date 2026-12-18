@@ -11,7 +11,7 @@
   width: 100%;
   border-radius: var(--radius-ml);
   /* Slides in from the left (translateX set inline) rather than animating width. */
-  transition: transform 400ms ease, background-color 300ms ease;
+  transition: transform var(--spring), background-color 300ms ease;
 }
 
 .ratio-bar-fill--strong {
@@ -28,4 +28,8 @@
 
 .ratio-bar-fill--static {
   background: var(--neutral-300); /* TODO(dark): verify — static ratio-bar segment fill */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ratio-bar-fill { transition: background-color 300ms ease; }
 }

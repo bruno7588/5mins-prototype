@@ -170,7 +170,7 @@
 
 .alert__chevron {
   flex-shrink: 0;
-  transition: transform 200ms ease-out;
+  transition: transform var(--spring);
 }
 
 .alert__headline[aria-expanded='false'] .alert__chevron {

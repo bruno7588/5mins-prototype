@@ -225,6 +225,15 @@
   --space-xl: 2rem;      /* 32px */
   --space-xxl: 2.5rem;   /* 40px */
 
+  /* Motion (motion.md, /apple-design). A critically damped spring (no overshoot) as a
+     CSS curve, for anything that moves with a CSS transition or animation. Framer code
+     uses SPRING from src/styles/motion.ts, which matches it. */
+  --spring-duration: 400ms;
+  --spring-ease: linear(0, 0.05 4%, 0.159 8%, 0.287 13%, 0.414 17%, 0.528 21%, 0.627 25%, 0.708 29%, 0.775 33%, 0.827 38%, 0.868 42%, 0.9 46%, 0.925 50%, 0.944 54%, 0.958 58%, 0.969 63%, 0.977 67%, 0.983 71%, 0.987 75%, 0.991 79%, 0.993 83%, 0.995 88%, 0.996 92%, 0.997 96%, 1);
+  --spring: var(--spring-duration) var(--spring-ease);
+  /* Reduced motion: a short fade replaces any movement. */
+  --reduced-fade: 200ms ease-out;
+
   /* Border Radius */
   --radius-xs: 0.25rem;  /* 4px */
   --radius-s: 0.5rem;    /* 8px */

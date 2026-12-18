@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { REDUCED_FADE, SPRING } from '@/styles/motion'
 import CloseButton from '@/components/CloseButton/CloseButton'
 import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
 import { useOverlayA11y } from '@/hooks/useOverlayA11y'
 import './SideDrawer.css'
 
-/** Must match the slide and fade durations in SideDrawer.css. */
-const EXIT_MS = 300
+/* Motion per /apple-design (motion.md): a critically damped spring, so the drawer
+   has no overshoot and can be reversed mid-flight from where it is on screen. It
+   leaves along the path it came in. Reduced motion swaps the slide for a short fade. */
 
 interface SideDrawerProps {
   /** Controls visibility. Set it to false to close: the drawer plays its exit
@@ -67,96 +70,80 @@ function SideDrawer({
   bodyClassName,
   children,
 }: SideDrawerProps) {
-  const [rendered, setRendered] = useState(open)
-  const [closing, setClosing] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
   const titleId = useId()
+  const reduce = useReducedMotion()
+  const transition = reduce ? REDUCED_FADE : SPRING
+  const hiddenPanel = reduce ? { opacity: 0 } : { x: '100%' }
 
-  useEffect(() => {
-    if (open) {
-      setRendered(true)
-      setClosing(false)
-      return
-    }
-    if (!rendered) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      setRendered(false)
-      return
-    }
-    setClosing(true)
-    const t = window.setTimeout(() => {
-      setRendered(false)
-      setClosing(false)
-    }, EXIT_MS)
-    return () => window.clearTimeout(t)
-  }, [open, rendered])
-
-  useOverlayA11y(panelRef, rendered && !closing)
-
-  if (!rendered) return null
-
-  const mods = [
-    belowPageHeader && 'ds-drawer--below-header',
-    closing && 'ds-drawer--closing',
-    instant && !closing && 'ds-drawer--instant',
-  ]
-    .filter(Boolean)
-    .join(' ')
+  useOverlayA11y(panelRef, open)
 
   const labelledBy = title && !header ? titleId : undefined
 
   return (
-    <div
-      className={`ds-drawer-backdrop ${mods}`.trim()}
-      /* Only a press on the backdrop itself closes. Stopping propagation on the
-         panel instead would also stop the document listeners that close a
-         portalled menu when you click outside it. */
-      onMouseDown={(e) => {
-        if (closeOnBackdrop && e.target === e.currentTarget) onClose()
-      }}
-    >
-      <aside
-        ref={panelRef}
-        className={['ds-drawer', size === 'wide' && 'ds-drawer--wide', className].filter(Boolean).join(' ')}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : ariaLabel}
-        tabIndex={-1}
-      >
-        {header ? (
-          <header className="ds-drawer__header">
-            <div className="ds-drawer__headline">
-              {header}
-              <CloseButton onClick={onClose} className="ds-drawer__close" />
-            </div>
-            <div className="ds-drawer__divider" />
-          </header>
-        ) : (
-          /* Title, supporting text and divider: the DS Section Header (overlays.md). */
-          <div className="ds-drawer__header">
-            <SectionHeader
-              title={title ?? ''}
-              titleId={titleId}
-              description={subtitle}
-              ctas={<CloseButton onClick={onClose} className="ds-drawer__close" />}
-            />
-          </div>
-        )}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="ds-drawer"
+          className={['ds-drawer-backdrop', belowPageHeader && 'ds-drawer--below-header'].filter(Boolean).join(' ')}
+          initial={instant ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+          /* Only a press on the backdrop itself closes. Stopping propagation on the
+             panel instead would also stop the document listeners that close a
+             portalled menu when you click outside it. */
+          onMouseDown={(e) => {
+            if (closeOnBackdrop && e.target === e.currentTarget) onClose()
+          }}
+        >
+          <motion.aside
+            ref={panelRef}
+            initial={instant ? false : hiddenPanel}
+            animate={{ x: 0, opacity: 1 }}
+            exit={hiddenPanel}
+            transition={transition}
+            className={['ds-drawer', size === 'wide' && 'ds-drawer--wide', className].filter(Boolean).join(' ')}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={labelledBy}
+            aria-label={labelledBy ? undefined : ariaLabel}
+            tabIndex={-1}
+          >
+            {header ? (
+              <header className="ds-drawer__header">
+                <div className="ds-drawer__headline">
+                  {header}
+                  <CloseButton onClick={onClose} className="ds-drawer__close" />
+                </div>
+                <div className="ds-drawer__divider" />
+              </header>
+            ) : (
+              /* Title, supporting text and divider: the DS Section Header (overlays.md). */
+              <div className="ds-drawer__header">
+                <SectionHeader
+                  title={title ?? ''}
+                  titleId={titleId}
+                  description={subtitle}
+                  ctas={<CloseButton onClick={onClose} className="ds-drawer__close" />}
+                />
+              </div>
+            )}
 
-        {subheader && <div className="ds-drawer__subheader">{subheader}</div>}
+            {subheader && <div className="ds-drawer__subheader">{subheader}</div>}
 
-        <div className={['ds-drawer__body', bodyClassName].filter(Boolean).join(' ')}>{children}</div>
+            <div className={['ds-drawer__body', bodyClassName].filter(Boolean).join(' ')}>{children}</div>
 
-        {footer && (
-          <footer className="ds-drawer__footer">
-            <div className="ds-drawer__divider" />
-            <div className="ds-drawer__actions">{footer}</div>
-          </footer>
-        )}
-      </aside>
-    </div>
+            {footer && (
+              <footer className="ds-drawer__footer">
+                <div className="ds-drawer__divider" />
+                <div className="ds-drawer__actions">{footer}</div>
+              </footer>
+            )}
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 

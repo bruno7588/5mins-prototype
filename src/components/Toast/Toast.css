@@ -27,7 +27,8 @@
   /* Near-white label + icon on every fill, in both modes. */
   color: var(--neutral-25);
   white-space: nowrap;
-  animation: toast-slide-in 250ms ease;
+  /* Rises 8px on the house spring and leaves down the same path (motion.md). */
+  animation: toast-slide-in var(--spring);
 }
 
 /* Info is Neutral-700 in both modes, as the Library binds it (5812:115). */
@@ -54,8 +55,17 @@
 }
 
 .toast--fading {
-  animation: toast-slide-out 300ms ease forwards;
+  animation: toast-slide-out var(--spring) forwards;
 }
+
+/* Reduced motion: a fade only. */
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: toast-fade-in var(--reduced-fade); }
+  .toast--fading { animation: toast-fade-out var(--reduced-fade) forwards; }
+}
+
+@keyframes toast-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toast-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 @keyframes toast-slide-in {
   from {

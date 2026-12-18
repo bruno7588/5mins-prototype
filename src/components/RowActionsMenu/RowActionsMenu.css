@@ -36,16 +36,19 @@
   border-radius: var(--radius-sm); /* 12px */
   padding: var(--space-s); /* 8px */
   box-shadow: var(--shadow-l); /* Shadow L */
-  animation: ram-in 120ms ease;
+  /* Grows out of the trigger on the house spring; transform-origin is set inline. */
+  animation: ram-in var(--spring);
 }
 
 @keyframes ram-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes ram-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .ram-menu { animation: none; }
+  .ram-menu { animation: ram-fade-in var(--reduced-fade); }
 }
 
 /* Caret — a rotated square sitting over the border at the top-right (menu below

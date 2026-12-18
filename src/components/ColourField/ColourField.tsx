@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { REDUCED_FADE, SPRING } from '@/styles/motion'
 import { Colorfilter } from 'iconsax-react'
 import Tooltip from '@/components/Tooltip/Tooltip'
 import { normaliseHex } from './colour'
@@ -121,10 +122,13 @@ function ColourField({ label, value, onChange, id }: ColourFieldProps) {
             className={`colour-field__popover${alignEnd ? ' colour-field__popover--end' : ''}`}
             role="dialog"
             aria-label={`${label} colour`}
-            initial={reduce ? false : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.15, ease: 'easeInOut' }}
+            /* Grows out of the field on the house spring and leaves the same way
+               (/apple-design, motion.md). Reduced motion: a fade. */
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            transition={reduce ? REDUCED_FADE : SPRING}
+            style={{ transformOrigin: alignEnd ? 'top right' : 'top left' }}
           >
             <ColourPicker label={label} value={value} onChange={onChange} />
           </motion.div>

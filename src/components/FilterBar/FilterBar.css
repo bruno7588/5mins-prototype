@@ -95,7 +95,7 @@
 
 .filter-bar__chevron {
   display: flex;
-  transition: transform 200ms ease;
+  transition: transform var(--spring);
 }
 
 .filter-bar__chevron--open {

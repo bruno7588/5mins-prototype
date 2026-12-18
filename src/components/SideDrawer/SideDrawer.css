@@ -7,7 +7,6 @@
   display: flex;
   justify-content: flex-end;
   background: var(--scrim);
-  animation: ds-drawer-fade-in 200ms ease-out;
 }
 
 .ds-drawer {
@@ -20,8 +19,7 @@
   padding: var(--space-ml) var(--space-l);
   background: var(--page-background);
   overflow: hidden;
-  /* Even ease-in-out, in and out (motion.md). EXIT_MS in SideDrawer.tsx matches. */
-  animation: ds-drawer-slide-in 300ms ease-in-out;
+  /* The slide and fade are a Framer spring in SideDrawer.tsx (motion.md). */
 }
 
 /* Wide drawer (900px, Figma Events drawers): only for a body that holds a wide table. */
@@ -29,24 +27,8 @@
   width: 900px;
 }
 
-.ds-drawer--closing { animation: ds-drawer-fade-out 300ms ease-out forwards; }
-.ds-drawer--closing .ds-drawer { animation: ds-drawer-slide-out 300ms ease-in-out forwards; }
-
-.ds-drawer--instant,
-.ds-drawer--instant .ds-drawer { animation: none; }
-
 /* Course builder: start below the page header so its title and CTAs stay visible. */
 .ds-drawer--below-header { top: var(--page-header-offset, 0px); }
-
-@keyframes ds-drawer-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ds-drawer-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes ds-drawer-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes ds-drawer-slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-drawer-backdrop,
-  .ds-drawer { animation: none; }
-}
 
 /* Header: title block + close, divider below */
 .ds-drawer__header {

@@ -9,7 +9,8 @@
      whole screen. */
   padding: calc(2 * var(--space-xxl)) calc(2 * var(--space-xxl));
   background: var(--scrim);
-  animation: scmedia-zoom-in 200ms ease-out;
+  /* A fade only, so it stays the same under reduced motion (motion.md). */
+  animation: scmedia-zoom-in var(--reduced-fade);
 }
 
 /* In the mobile app it covers the phone screen, not the browser window. */
@@ -69,11 +70,5 @@
 @keyframes scmedia-zoom-in {
   from {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scmedia-zoom {
-    animation: none;
   }
 }

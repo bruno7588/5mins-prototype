@@ -5,20 +5,13 @@
   z-index: 20;
 }
 
-/* The overlay fades in with the sheet; --scrim is Neutral-900 at 50% in dark. */
+/* The overlay's opacity follows the sheet (BottomSheet.tsx); --scrim is Neutral-900 at 50% in dark. */
 .bottom-sheet__overlay {
   position: absolute;
   inset: 0;
   border: none;
   background: var(--scrim);
-  opacity: 0;
   cursor: pointer;
-  transition: opacity 240ms ease-out;
-}
-
-.bottom-sheet--shown .bottom-sheet__overlay {
-  opacity: 1;
-  transition-duration: 320ms;
 }
 
 .bottom-sheet__panel {
@@ -34,23 +27,19 @@
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--page-background);
   outline: none;
-  transform: translateY(100%);
-  /* Leaving: a quick ease-in so it gets out of the way. */
-  transition: transform 240ms cubic-bezier(0.4, 0, 1, 1);
+  /* Position is a Framer spring in BottomSheet.tsx (motion.md). */
   will-change: transform;
 }
 
-/* Arriving: a long decelerating curve, fast off the edge and settling softly,
-   the way native sheets move. */
-.bottom-sheet--shown .bottom-sheet__panel {
-  transform: translateY(0);
-  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-/* Follows the finger while dragging; the curve takes over again on release. */
-.bottom-sheet__panel--dragging,
-.bottom-sheet--shown .bottom-sheet__panel--dragging {
-  transition: none;
+/* Fills the gap below the sheet when it overshoots or is pulled up past open. */
+.bottom-sheet__panel::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 100%;
+  background: var(--page-background);
 }
 
 .bottom-sheet__header {
@@ -73,13 +62,4 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bottom-sheet__overlay,
-  .bottom-sheet__panel,
-  .bottom-sheet--shown .bottom-sheet__overlay,
-  .bottom-sheet--shown .bottom-sheet__panel {
-    transition: none;
-  }
 }

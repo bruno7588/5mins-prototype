@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
+import { springEase } from '@/styles/motion'
 import { ArrowLeft2, ArrowRight2, Clock, PlayCircle, Routing } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
@@ -20,8 +21,10 @@ const META_ICON = 'var(--text-secondary)'
 const SLIDE_MS = 5000
 /* Slower off the mark and slower into the stop than power2 — the banner eases
    out of rest rather than snapping into the slide. */
-const SLIDE_EASE = 'power3.inOut'
-const SLIDE_SECONDS = 1.4
+/* The house spring as a GSAP ease (/apple-design, motion.md): no overshoot. A
+   full-width banner is a big surface, so it gets a longer settle than UI. */
+const SLIDE_EASE = springEase
+const SLIDE_SECONDS = 0.8
 
 interface Props {
   courses: WorkspaceCourse[]

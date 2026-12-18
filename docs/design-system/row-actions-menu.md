@@ -112,7 +112,7 @@ button.ram-trigger   aria-haspopup="menu", aria-expanded
 
 - **Position:** right-aligned to the trigger, 8px below it (or above with `placement="top"`). A tall menu on a low row flips above the trigger when there is more room there. It re-measures on scroll and resize.
 - **Close:** selecting an item, Escape, or mousedown outside the trigger and menu.
-- **Motion:** the menu fades and slides 4px in over 120ms; `prefers-reduced-motion` removes it.
+- **Motion:** the menu grows out of its trigger (scale 0.96 → 1 and a fade, `transform-origin` at the trigger corner) on the house spring (`--spring`); `prefers-reduced-motion` makes it a 200ms fade.
 
 ## Variants
 

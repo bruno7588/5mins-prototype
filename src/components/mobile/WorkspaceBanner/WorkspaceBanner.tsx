@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { gsap } from 'gsap'
+import { springEase } from '@/styles/motion'
 import { Clock, PlayCircle, Routing, Timer1 } from 'iconsax-react'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
@@ -20,8 +21,10 @@ function trackGap(el: HTMLElement) {
 const META_ICON = 'var(--text-secondary)'
 /** Dwell per banner. The pager fill is animated over the same span. */
 const SLIDE_MS = 5000
-const SLIDE_EASE = 'power3.inOut'
-const SLIDE_SECONDS = 1.4
+/* The house spring as a GSAP ease (/apple-design, motion.md): no overshoot. A
+   full-width banner is a big surface, so it gets a longer settle than UI. */
+const SLIDE_EASE = springEase
+const SLIDE_SECONDS = 0.8
 /** The wash runs almost horizontally on the phone (Figma 3747:66818). */
 const TINT_ANGLE = '93.68deg'
 

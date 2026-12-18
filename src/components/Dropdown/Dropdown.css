@@ -123,7 +123,7 @@
 .dropdown-chevron {
   flex-shrink: 0;
   color: var(--text-secondary);
-  transition: transform 150ms ease;
+  transition: transform var(--spring);
 }
 
 .dropdown-trigger.is-active .dropdown-chevron {
@@ -501,4 +501,8 @@
 /* Short note after an option label, e.g. "(archived)" (menu row and trigger). */
 .dropdown-option__suffix {
   color: var(--text-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-chevron { transition: none; }
 }
