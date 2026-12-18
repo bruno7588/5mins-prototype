@@ -50,6 +50,9 @@ function ContentSettings() {
                 <span className="accon-language__name" lang={l.code}>
                   {l.native}
                 </span>
+                <span className="accon-language__english" aria-hidden="true">
+                  -
+                </span>
                 <span className="accon-language__english">{l.english}</span>
               </li>
             ))}

@@ -93,7 +93,7 @@
 
 .profile-menu__item-value {
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 /* The impersonation lock wraps the row: keep the row full width inside it. */
@@ -116,4 +116,10 @@
 .profile-menu__item:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* A row with a value below its label (Content Language): the icon lines up with the
+   label, not with the middle of the two lines. */
+.profile-menu__item--stacked {
+  align-items: flex-start;
 }

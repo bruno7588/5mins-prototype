@@ -27,7 +27,7 @@ function ContentLanguageScreen({ onChanged }: { onChanged: (nativeName: string) 
   return (
     <motion.div ref={rootRef} className="m-clang" {...ARRIVE(reduce)} transition={arriveTransition(reduce)}>
       <p className="m-clang__text">
-        This language is for lesson subtitles and course questions. Menus and buttons stay in English. Your
+        This language is for lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. Your
         progress and scores stay the same.
       </p>
       <RadioList

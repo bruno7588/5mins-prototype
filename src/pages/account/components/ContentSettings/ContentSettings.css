@@ -51,8 +51,8 @@
   color: var(--text-secondary);
 }
 
-/* Read-only list of the tenant languages: the native name, with the English name
-   below it. No dividers. */
+/* Read-only list of the tenant languages: the native name, then the English name on
+   the same line. No dividers. */
 .accon-languages {
   display: flex;
   flex-direction: column;
@@ -65,7 +65,8 @@
 
 .accon-language {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: var(--space-xs);
 }
 
 .accon-language__name {

@@ -84,7 +84,7 @@ const STEPS: StepDef[] = [
    so the six gradients still line up with the other steps and the loading screen. */
 const LANGUAGE_STEP: StepDef = {
   title: 'Content language',
-  subtitle: 'Choose the language for your lesson subtitles and course questions. Menus and buttons stay in English. You can change it later.',
+  subtitle: 'Choose the language for your lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. You can change it later.',
   primaryLabel: 'Continue',
   Body: StepLanguage,
   onContinue: (d) => setLearnerLanguage(d.language),

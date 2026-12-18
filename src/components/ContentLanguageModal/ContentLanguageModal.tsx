@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Button from '@/components/Button/Button'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import LanguageRadioList from '@/components/LanguageRadioList/LanguageRadioList'
+import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
 import { languageByCode, languageOptions, learnerLanguage, setLearnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import './ContentLanguageModal.css'
 
@@ -26,23 +27,19 @@ function ContentLanguageModal({ open, onClose, onSaved }: ContentLanguageModalPr
     if (open) setDraft(saved)
   }, [open, saved])
 
+  /* Save always confirms with a toast, also when the language did not change. */
   const save = () => {
-    if (draft !== saved) {
-      setLearnerLanguage(draft)
-      onSaved(languageByCode(draft).native)
-    }
+    if (draft !== saved) setLearnerLanguage(draft)
+    onSaved(languageByCode(draft).native)
     onClose()
   }
 
   return (
     <ConfirmModal open={open} onClose={onClose} ariaLabel="Content language" className="clm" closable>
-      <div className="confirm-modal-header">
-        <h3 className="confirm-modal-title">Content language</h3>
-        <p className="confirm-modal-body">
-          This language is for lesson subtitles and course questions. Menus and buttons stay in English. Your
-          progress and scores stay the same.
-        </p>
-      </div>
+      <SectionHeader
+        title="Content language"
+        description="This language is for lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. Your progress and scores stay the same."
+      />
       <LanguageRadioList
         className="clm__list"
         options={languageOptions(state)}
@@ -50,7 +47,7 @@ function ContentLanguageModal({ open, onClose, onSaved }: ContentLanguageModalPr
         onChange={setDraft}
         ariaLabel="Content language"
       />
-      <div className="confirm-modal-actions clm__actions">
+      <div className="confirm-modal-actions">
         <Button hierarchy="tertiary" onClick={onClose}>
           Cancel
         </Button>

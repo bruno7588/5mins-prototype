@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import Radio from '@/components/Radio/Radio'
-import type { ContentLanguage } from '@/data/contentLanguage'
+import { ENGLISH, type ContentLanguage } from '@/data/contentLanguage'
 import './LanguageRadioList.css'
 
 interface LanguageRadioListProps {
@@ -14,8 +14,9 @@ interface LanguageRadioListProps {
 }
 
 /* DES-383: the language list in onboarding and in the Content language modal.
-   Each language shows its own name first, with the English name below as support
-   text (W3C: write a language name in its own language and script).
+   Each language shows its own name first, then the English name on the same line,
+   as in Account & Settings ("Français - French", "English - Original"). W3C: write a
+   language name in its own language and script.
    Prefix: lang-list */
 function LanguageRadioList({ options, value, onChange, ariaLabel, className }: LanguageRadioListProps) {
   const name = useId()
@@ -32,7 +33,10 @@ function LanguageRadioList({ options, value, onChange, ariaLabel, className }: L
           <span className="lang-list__text">
             {/* The native name is in its own language, so screen readers pronounce it correctly. */}
             <span className="lang-list__native" lang={language.code}>{language.native}</span>
-            {language.english !== language.native && <span className="lang-list__english">{language.english}</span>}
+            <span className="lang-list__english" aria-hidden="true">
+              -
+            </span>
+            <span className="lang-list__english">{language.code === ENGLISH.code ? 'Original' : language.english}</span>
           </span>
         </label>
       ))}

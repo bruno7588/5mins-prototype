@@ -163,7 +163,7 @@ function LearnerMobileNav() {
                     <button
                       type="button"
                       role="menuitem"
-                      className={`profile-menu__item${locked ? ' profile-menu__item--locked' : ''}`}
+                      className={`profile-menu__item profile-menu__item--stacked${locked ? ' profile-menu__item--locked' : ''}`}
                       aria-disabled={locked || undefined}
                       aria-haspopup="dialog"
                       onClick={() => {
@@ -216,7 +216,7 @@ function LearnerMobileNav() {
       <ContentLanguageModal
         open={languageOpen}
         onClose={() => setLanguageOpen(false)}
-        onSaved={(native) => show('success', `Subtitles and questions now show in ${native}`)}
+        onSaved={(native) => show('success', `Subtitles, quizzes and assessments now show in ${native}`)}
       />
       <ToastContainer toasts={toasts} />
     </div>

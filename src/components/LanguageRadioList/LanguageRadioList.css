@@ -10,13 +10,23 @@
   align-items: center;
   gap: var(--space-s);
   min-height: 48px;
-  padding: var(--space-xs) 0;
+  padding: var(--space-s) var(--space-sm);
+  border-radius: var(--radius-s);
   cursor: pointer;
+  /* The radio hover halo matches the row fill, so it does not show as a second circle. */
+  --control-hover-background: var(--cards-background-hover);
 }
 
+.lang-list__row:hover {
+  background: var(--cards-background-hover);
+}
+
+/* One line: the native name, a hyphen, then the English name (as Account & Settings). */
 .lang-list__text {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
   min-width: 0;
 }
 
@@ -28,8 +38,8 @@
 }
 
 .lang-list__english {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-lg);
   font-weight: 400;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
