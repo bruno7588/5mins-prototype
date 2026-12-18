@@ -1,0 +1,29 @@
+/* Library "Play actions" (Figma Library 2358:21387): white Bold icons, 32 / 48 / 32,
+   gap L(24), Shadow S on each icon. */
+.play-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-l);
+}
+
+.play-actions__btn {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(1px 1px 2px color-mix(in srgb, var(--neutral-800) 4%, transparent))
+    drop-shadow(-1px -1px 2px color-mix(in srgb, var(--neutral-800) 4%, transparent));
+  transition: transform 150ms ease-out;
+}
+
+.play-actions__btn:active {
+  transform: scale(0.94);
+}
+
+.play-actions__btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

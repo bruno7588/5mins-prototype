@@ -547,7 +547,7 @@
   align-items: center;
   gap: var(--space-s);
   margin: calc(-1 * var(--space-l)) calc(-1 * var(--space-l)) calc(var(--space-m) - var(--space-ml));
-  padding: var(--space-sm) var(--space-l);
+  padding: var(--space-s) var(--space-m);
   border-radius: var(--radius-m) var(--radius-m) 0 0;
   background: color-mix(in srgb, var(--primary-500) 12%, transparent);
   color: var(--text-progress);
@@ -561,13 +561,14 @@
   flex-shrink: 0;
 }
 
-/* The preview text, with the Preview language dropdown beside it (DES-383). They wrap
-   onto two lines on a narrow page. */
+/* The preview text on the left, the Preview language dropdown on the far right
+   (DES-383). They wrap onto two lines on a narrow page. */
 .pcd-preview-banner__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  align-self: stretch;
   gap: var(--space-s) var(--space-l);
 }
 

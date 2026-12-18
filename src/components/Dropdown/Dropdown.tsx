@@ -32,6 +32,8 @@ export interface DropdownProps {
   value?: string
   placeholder?: string
   label?: string
+  /** Accessible name when there is no visible label. */
+  ariaLabel?: string
   labelPlacement?: 'top' | 'start'
   /** Text, or text with an inline link button. */
   helperText?: ReactNode
@@ -73,6 +75,9 @@ export interface DropdownProps {
   emptyText?: (query: string) => string
   /** One link pinned under the options after a divider, e.g. "Not on the list" (proposed,
       Revolut-style). Closes the menu and gets the current search text. */
+  /** One short line at the top of the menu, above the options and a divider, that says
+      what the choice changes. The listbox is described by it. */
+  menuNote?: string
   footerLink?: { label: string; onClick: (query: string) => void; /** Leading icon: renders a primary Text button instead of a link. */ icon?: ReactNode }
 }
 
@@ -81,6 +86,7 @@ function Dropdown({
   value,
   placeholder = 'Select',
   label,
+  ariaLabel,
   labelPlacement = 'top',
   helperText,
   error,
@@ -96,6 +102,7 @@ function Dropdown({
   summaryLabel,
   className = '',
   menuClassName = '',
+  menuNote,
   menuAlign = 'start',
   searchable = false,
   searchPlaceholder = 'Search',
@@ -352,6 +359,7 @@ function Dropdown({
         aria-controls={isActive ? listId : undefined}
         /* Named by the visible label, then the value it shows. */
         aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
+        aria-label={label ? undefined : ariaLabel}
         aria-multiselectable={multiple || undefined}
         aria-disabled={readOnly}
         disabled={readOnly}
@@ -383,9 +391,15 @@ function Dropdown({
           role="listbox"
           aria-labelledby={label ? labelId : undefined}
           aria-multiselectable={multiple || undefined}
+          aria-describedby={menuNote ? `${baseId}-note` : undefined}
           style={menuStyle()}
           onKeyDown={onMenuKeyDown}
         >
+          {menuNote && (
+            <li id={`${baseId}-note`} role="presentation" className="dropdown-menu__note">
+              {menuNote}
+            </li>
+          )}
           {multiple && allLabel && (
             <li>
               <div

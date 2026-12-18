@@ -13,6 +13,8 @@ import {
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import SideDrawer from '@/components/SideDrawer/SideDrawer'
 import Button from '@/components/Button/Button'
+import Badge from '@/components/Badge/Badge'
+import { hasAssessmentTranslation, hasTranslation, translateAssessment, translateQuestion, translateTest } from '@/data/situationalTranslations'
 import {
   LEAVE_BODY,
   LEAVE_TITLE,
@@ -52,7 +54,8 @@ import {
   useContentLanguageState,
   usePreview,
 } from '@/data/contentLanguage'
-import { PreviewLanguageDropdown, PreviewLanguageNotices, PreviewLanguageReportLine } from '@/components/PreviewLanguage/PreviewLanguage'
+import { PreviewLanguageDropdown, PreviewLanguageNotices } from '@/components/PreviewLanguage/PreviewLanguage'
+import PlayActions from '@/components/PlayActions/PlayActions'
 import SubtitlesMenu, { SUBTITLES_OFF } from './SubtitlesMenu'
 import '@/pages/for-you/components/LessonFeed.css'
 import './CourseFeed.css'
@@ -61,6 +64,12 @@ const RING = 40
 const STROKE = 3
 const RADIUS = (RING - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+
+/** "1:42" as seconds. */
+function toSeconds(clock: string) {
+  const [m, sec] = clock.split(':').map(Number)
+  return (m || 0) * 60 + (sec || 0)
+}
 
 /** Course progress ring from the feed's top bar (Figma 17024:82013). */
 function ProgressRing({ value }: { value: number }) {
@@ -175,6 +184,33 @@ function CourseFeed() {
   const [outlineOpen, setOutlineOpen] = useState(false)
 
   const item = items[index]
+
+  /* Lesson playback. The stand-in picture plays as a clock, so Play, Pause and the
+     10-second skips move the progress bar. A lesson starts where the learner left it. */
+  const lessonTotal = item.kind === 'lesson' ? toSeconds(item.duration) : 0
+  const lessonStart = item.kind === 'lesson' && item.progress < 1 ? Math.round(item.progress * lessonTotal) : 0
+  const [playing, setPlaying] = useState(true)
+  const [elapsed, setElapsed] = useState(lessonStart)
+  /* Playback speed and Like, from the More menu. The speed stays across lessons. */
+  const [speed, setSpeed] = useState(1)
+  const [liked, setLiked] = useState<Set<string>>(() => new Set())
+  const ended = lessonTotal > 0 && elapsed >= lessonTotal
+  useEffect(() => {
+    setElapsed(lessonStart)
+    setPlaying(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id])
+  useEffect(() => {
+    if (!playing || ended || item.kind !== 'lesson' || screen !== 0) return
+    const tick = window.setInterval(() => setElapsed((e) => Math.min(lessonTotal, e + 1)), 1000 / speed)
+    return () => window.clearInterval(tick)
+  }, [playing, ended, item.kind, screen, lessonTotal, speed])
+  const skip = (seconds: number) => setElapsed((e) => Math.min(lessonTotal, Math.max(0, e + seconds)))
+  const replay = () => {
+    setElapsed(0)
+    setPlaying(true)
+  }
+
   const attemptsUsed = attempts[item.id] ?? 0
   /* The questions the item runs through: a situational test's, or a lesson's quiz. */
   const runQuestions =
@@ -249,37 +285,45 @@ function CourseFeed() {
           />
         </Tooltip>
         <h1 className="cf-topbar__title">{course.title}</h1>
+        {/* Preview sits in the header, as in production: a Preview badge, then the
+            preview language (DES-383). */}
+        {inPreview && (
+          <div className="cf-topbar__preview">
+            <Badge type="in-progress" customIcon={<Eye size={16} color="currentColor" variant="Bold" />} label="Preview" />
+            <PreviewLanguageDropdown />
+          </div>
+        )}
         <div className="cf-topbar__progress">
           <span className="cf-topbar__progresslabel">Course Progress</span>
           <ProgressRing value={progress} />
         </div>
       </header>
 
-      {inPreview && (
-        <div className="cf-previewbar" role="status">
-          <div className="cf-previewbar__row">
-            <span className="cf-previewbar__text">
-              <Eye size={16} color="currentColor" variant="Bold" />
-              <span>Preview mode</span>
-            </span>
-            <PreviewLanguageDropdown />
-          </div>
-          <PreviewLanguageReportLine />
-          <PreviewLanguageNotices />
-        </div>
-      )}
-
       <div className="cf-body">
         <main className="cf-main">
+          {/* The failed-change warning, on the feed column only and only when there is one. */}
+          {inPreview && (
+            <div className="cf-previewnotice" role="status">
+              <PreviewLanguageNotices />
+            </div>
+          )}
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div key={`${item.id}-${screen}-${attemptsUsed}`} className="cf-stage" {...slide}>
               {item.kind === 'lesson' && screen === 0 ? (
                 <div className="cf-lesson">
                   <div className="lf-stage">
                     <div className="lf-video-wrap">
-                      <div className="lf-video" role="img" aria-label={item.title}>
-                        <img className="lf-video__media" src={item.media} alt="" />
+                      {/* The picture carries the name; the video holds real buttons, so it is not role="img". */}
+                      <div className="lf-video">
+                        <img className="lf-video__media" src={item.media} alt={item.title} />
                         <div className="lf-video__gradient" />
+                        <PlayActions
+                          className={`cf-play${playing && !ended ? ' cf-play--hover' : ''}`}
+                          state={ended ? 'play-again' : playing ? 'pause' : 'play'}
+                          onToggle={() => setPlaying((p) => !p)}
+                          onSkip={skip}
+                          onReplay={replay}
+                        />
                         {subtitle !== SUBTITLES_OFF && (
                           <p className="cf-caption" lang={subtitle}>
                             {captionFor(subtitle)}
@@ -288,8 +332,8 @@ function CourseFeed() {
                         <div className="lf-video__progress">
                           <div className="lf-video__bars">
                             <Bar
-                              progress={item.progress}
-                              tone={item.progress >= 1 ? 'success' : 'primary'}
+                              progress={lessonTotal ? elapsed / lessonTotal : item.progress}
+                              tone={ended ? 'success' : 'primary'}
                               height={2}
                             />
                           </div>
@@ -310,10 +354,12 @@ function CourseFeed() {
                         showAttempts={false}
                         showHearts={item.assessment.type === 'multiple-choice'}
                       />
-                      {questionLead && <p className="cf-langlead" lang={questionCode}>{questionLead}</p>}
+                      {questionLead && !hasAssessmentTranslation(item.assessment, questionCode) && (
+                        <p className="cf-langlead" lang={questionCode}>{questionLead}</p>
+                      )}
                       <CourseAssessment
                         variant="web"
-                        assessment={item.assessment}
+                        assessment={translateAssessment(item.assessment, questionCode)}
                         onSubmitted={(message) => showToast('success', message)}
                       />
                     </div>
@@ -342,14 +388,16 @@ function CourseFeed() {
                           total={FEED_ATTEMPTS}
                           showAttempts={false}
                         />
-                        {questionLead && <p className="cf-langlead" lang={questionCode}>{questionLead}</p>}
+                        {questionLead && !hasTranslation(question.id, questionCode) && (
+                          <p className="cf-langlead" lang={questionCode}>{questionLead}</p>
+                        )}
                         {/* The scenario at the top of every question; View Brief expands the
                             media, where it was left, and the brief below it (DES-371). */}
                         {item.kind === 'situational-test' ? (
                           <div className="cf-quiz__brief">
                             <ScenarioBriefCard
                               media={item.test.media}
-                              title={item.test.title}
+                              title={translateTest(item.test, questionCode).title}
                               expanded={briefOpen}
                               onOpen={() => setBriefOpen((open) => !open)}
                             />
@@ -358,12 +406,14 @@ function CourseFeed() {
                                 {item.test.media ? (
                                   <ScenarioMedia media={item.test.media} position={mediaPosition} />
                                 ) : null}
-                                <p className="cf-quiz__brieftext">{item.test.brief}</p>
+                                <p className="cf-quiz__brieftext">{translateTest(item.test, questionCode).brief}</p>
                               </div>
                             </Collapse>
                           </div>
                         ) : null}
-                        <SituationalQuestionScreen question={question} />
+                        <div className="cf-quiz__lang" lang={hasTranslation(question.id, questionCode) ? questionCode : undefined}>
+                          <SituationalQuestionScreen question={translateQuestion(question, questionCode)} />
+                        </div>
                       </div>
                     </QuizResultContext.Provider>
                   </QuizAdvanceContext.Provider>
@@ -398,8 +448,8 @@ function CourseFeed() {
                 <div className="cf-brief">
                   <SituationalBrief
                     variant="web"
-                    title={item.test.title}
-                    brief={item.test.brief}
+                    title={translateTest(item.test, questionCode).title}
+                    brief={translateTest(item.test, questionCode).brief}
                     media={item.test.media}
                     mediaPosition={mediaPosition}
                     onStart={startAttempt}
@@ -464,7 +514,22 @@ function CourseFeed() {
                 <button type="button" className="lf-icon-btn ui-disabled" disabled aria-label="Full screen (coming soon)">
                   <ExpandIcon />
                 </button>
-                <SubtitlesMenu languages={languageOptions(languageState)} value={subtitle} onChange={setSubtitleChoice} />
+                <SubtitlesMenu
+                  languages={languageOptions(languageState)}
+                  value={subtitle}
+                  onChange={setSubtitleChoice}
+                  speed={speed}
+                  onSpeedChange={setSpeed}
+                  liked={liked.has(item.id)}
+                  onLikeChange={(on) =>
+                    setLiked((prev) => {
+                      const next = new Set(prev)
+                      if (on) next.add(item.id)
+                      else next.delete(item.id)
+                      return next
+                    })
+                  }
+                />
               </>
             ) : null}
           </div>
@@ -523,7 +588,7 @@ function CourseFeed() {
           title="Situational test"
           subtitle="Review your answers"
         >
-          <ReviewAnswers variant="web" questions={item.test.questions} results={results} />
+          <ReviewAnswers variant="web" questions={item.test.questions.map((q) => translateQuestion(q, questionCode))} results={results} />
         </SideDrawer>
       ) : null}
 

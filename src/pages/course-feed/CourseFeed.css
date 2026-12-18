@@ -327,34 +327,23 @@
 
 /* ── DES-383: preview bar, subtitles, question language ── */
 
-/* The admin preview bar, below the top bar: the same cyan tint as the course page's
-   preview banner (.pcd-preview-banner). */
-.cf-previewbar {
+/* Preview badge and preview language, in the header before Course Progress. */
+.cf-topbar__preview {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: var(--space-s);
   flex-shrink: 0;
-  padding: var(--space-sm) var(--space-xl);
-  background: color-mix(in srgb, var(--primary-500) 12%, transparent);
-  color: var(--text-progress);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  line-height: 1.2;
 }
 
-.cf-previewbar__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-s) var(--space-l);
+/* The failed-change warning at the top of the feed column, on the quiz content width
+   (the same gutter as .cf-quiz); no space when there is none. */
+.cf-previewnotice {
+  flex-shrink: 0;
+  padding: var(--space-sm) max(var(--cf-rail-lane), calc((100% - 900px) / 2)) 0;
 }
 
-.cf-previewbar__text {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+.cf-previewnotice:empty {
+  display: none;
 }
 
 /* One subtitle line over the lesson still, above the progress bars. The fill is the
@@ -433,8 +422,19 @@
   outline-offset: -2px;
 }
 
+/* The level title ("Subtitles", "Playback speed") is H5. */
 .cf-subs__item--back {
-  font-weight: 600;
+  font-size: var(--font-size-h5);
+  font-weight: 700;
+}
+
+/* "Français - French": the English name after the native one, in tertiary. */
+.cf-subs__desc {
+  color: var(--text-tertiary);
+}
+
+.cf-subs__desc::before {
+  content: " - " / "";
 }
 
 .cf-subs__label {
@@ -461,4 +461,29 @@
   .cf-subs__item {
     transition: none;
   }
+}
+
+/* Lesson play actions, centred on the video. Paused or ended: always shown. Playing:
+   shown while the pointer is on the video or a control has focus. */
+.cf-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: opacity 150ms ease-out;
+}
+
+.cf-play--hover {
+  opacity: 0;
+}
+
+.lf-video:hover .cf-play--hover,
+.cf-play--hover:focus-within {
+  opacity: 1;
+}
+
+/* Carries the question's lang attribute only; the quiz layout sees its children. */
+.cf-quiz__lang {
+  display: contents;
 }

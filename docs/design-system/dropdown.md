@@ -35,6 +35,7 @@ A closed field that opens a listbox so the user picks one value, or several, fro
 - Pass `summaryLabel` to read the picks back in the trigger ("Selected: 3"); leave it out when chips below the field already list the picks.
 - Use `readOnly` for a disabled dropdown (e.g. while its card's toggle is off).
 - Default to `size="md"` (the most used size); `size="sm"` is used for compact filter rows, small popovers and the label-start course status filter. `lg` has no call site.
+- Use `menuNote` for one short line at the top of the menu that says what the choice changes (e.g. the preview language: "Changes the subtitles, quizzes and assessments. Menus and buttons stay in English."). It sits above the options, with a `--border-elevated` divider under it, in Paragraph M regular (`--font-size-md`, 400) `--text-secondary`, and the listbox is described by it. Proposed: the Library listbox has no note slot yet.
 - Style the menu through `menuClassName`; it is portalled to `<body>`, so descendant selectors from the field's ancestors won't reach it.
 - Show errors with the `error` prop: it draws the `--text-error` border, turns the label `--text-error`, adds a trailing 20px Iconsax `Danger` (Bold, `--text-error`) before the chevron, and replaces the helper text.
 - Colour a leading icon `--text-primary`, the same as the trigger text; the chevron is `--text-secondary` at rest and `--text-primary` while open.

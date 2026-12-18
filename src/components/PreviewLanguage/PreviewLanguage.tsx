@@ -24,28 +24,21 @@ export function PreviewLanguageDropdown() {
   return (
     <Dropdown
       className="pvl-dropdown"
+      menuClassName="pvl-menu"
       size="sm"
-      label="Preview language"
-      labelPlacement="start"
+      ariaLabel="Preview language"
+      menuNote="Changes the subtitles, quizzes and assessments. Menus and buttons stay in English."
       fitOptions
       menuAlign="end"
       value={preview.language}
       options={languageOptions(state).map((l) => ({
         value: l.code,
         label: l.native,
-        description: l.code === ENGLISH.code ? undefined : l.english,
+        description: l.code === ENGLISH.code ? 'Original' : l.english,
       }))}
       onChange={selectPreviewLanguage}
     />
   )
-}
-
-/** How to report a translation problem (D9). Only for a language other than English. */
-export function PreviewLanguageReportLine() {
-  const state = useContentLanguageState()
-  const preview = usePreview()
-  if (!state.enabled || preview.language === ENGLISH.code) return null
-  return <p className="pvl-report">To report a translation problem, contact 5Mins support.</p>
 }
 
 /** The warning when a change of language fails. The preview falls back to English. */

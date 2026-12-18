@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from 'react'
 import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
 import { useNavigate, useLocation, useParams } from 'react-router-dom'
 import { openPreview } from '@/data/contentLanguage'
-import { PreviewLanguageDropdown, PreviewLanguageNotices, PreviewLanguageReportLine } from '@/components/PreviewLanguage/PreviewLanguage'
+import { PreviewLanguageDropdown, PreviewLanguageNotices } from '@/components/PreviewLanguage/PreviewLanguage'
 import {
   ArchiveAdd,
   ArrowLeft2,
@@ -279,7 +279,6 @@ function ProgramCourseDetails() {
                         changes the Admin's own Content Language setting. */}
                     <PreviewLanguageDropdown />
                   </div>
-                  <PreviewLanguageReportLine />
                   <PreviewLanguageNotices />
                 </div>
               )}

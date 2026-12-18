@@ -4,14 +4,6 @@
   flex-shrink: 0;
 }
 
-.pvl-report {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 .pvl-notice {
   width: 100%;
 }
@@ -19,4 +11,16 @@
 /* "Preview language" stays on one line beside the field. */
 .pvl-dropdown .dropdown-label {
   white-space: nowrap;
+}
+
+/* One line for each language, "Français - French", as in Account & Settings. The hyphen
+   is decoration only: screen readers read the two names. */
+.pvl-menu .dropdown-option__text.is-rich {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.pvl-menu .dropdown-option__desc::before {
+  content: '- ' / '';
 }
