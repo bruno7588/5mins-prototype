@@ -243,3 +243,14 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* With a title and body the close × centres on the whole banner, not the title line. */
+.alert--with-body .alert__close {
+  align-self: center;
+}
+
+/* On the Alert type the close × takes the warning text colour. */
+.alert--alert .alert__close,
+.alert--alert .alert__close:hover {
+  color: var(--text-warning);
+}

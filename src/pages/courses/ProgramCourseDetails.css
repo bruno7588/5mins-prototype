@@ -582,3 +582,8 @@
 .pcd-preview-banner .pvl-notice {
   text-align: left;
 }
+
+/* The warning carries its own top space (it closes with it), so cancel the banner gap. */
+.pcd-preview-banner > .pvl-collapse {
+  margin-top: calc(-1 * var(--space-s));
+}

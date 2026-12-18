@@ -1,4 +1,8 @@
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import Alert from '@/components/Alert/Alert'
+import Collapse from '@/components/Collapse/Collapse'
+import { SPRING } from '@/styles/motion'
 import Dropdown from '@/components/Dropdown/Dropdown'
 import {
   ENGLISH,
@@ -27,7 +31,7 @@ export function PreviewLanguageDropdown() {
       menuClassName="pvl-menu"
       size="sm"
       ariaLabel="Preview language"
-      menuNote="Changes the subtitles, quizzes and assessments. Menus and buttons stay in English."
+      menuNote="Changes the subtitles, quizzes and assessments. Interface content, like menus and buttons, stays in English."
       fitOptions
       menuAlign="end"
       value={preview.language}
@@ -41,23 +45,38 @@ export function PreviewLanguageDropdown() {
   )
 }
 
-/** The warning when a change of language fails. The preview falls back to English. */
+/** The warning when a change of language fails. The preview falls back to English.
+    It opens with Collapse (the content below glides) and slides 8px down as it fades in. */
 export function PreviewLanguageNotices() {
   const state = useContentLanguageState()
   const preview = usePreview()
-  if (!state.enabled || !preview.failed) return null
-  const target = languageByCode(preview.failed.target).native
+  const reduce = useReducedMotion()
+  const open = state.enabled && !!preview.failed
+  // Keep the last target on screen while the warning closes.
+  const [target, setTarget] = useState(preview.failed?.target ?? null)
+  if (preview.failed && preview.failed.target !== target) setTarget(preview.failed.target)
+  const name = target ? languageByCode(target).native : ''
   return (
-    <div className="pvl-notice" role="alert">
-      <Alert
-        type="Alert"
-        title={`The preview did not change to ${target}`}
-        message="Something went wrong. The preview shows in English. Try again, or contact 5Mins support."
-        button
-        buttonLabel="Try Again"
-        onButtonClick={() => selectPreviewLanguage(preview.failed!.target)}
-        onClose={dismissPreviewFailure}
-      />
-    </div>
+    <Collapse open={open} className="pvl-collapse">
+      <motion.div
+        className="pvl-notice"
+        role="alert"
+        initial={false}
+        animate={{ y: open || reduce ? 0 : -8 }}
+        transition={reduce ? { duration: 0 } : SPRING}
+      >
+        {target && (
+          <Alert
+            type="Alert"
+            title={`The preview did not change to ${name}`}
+            message="Something went wrong. The preview shows in English. Try again, or contact 5Mins support."
+            button
+            buttonLabel="Try Again"
+            onButtonClick={() => selectPreviewLanguage(target)}
+            onClose={dismissPreviewFailure}
+          />
+        )}
+      </motion.div>
+    </Collapse>
   )
 }

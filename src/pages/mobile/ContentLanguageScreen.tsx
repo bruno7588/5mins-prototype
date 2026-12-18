@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import LanguageRadioList from '@/components/LanguageRadioList/LanguageRadioList'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ARRIVE, arriveTransition } from '@/components/AIWorkingCard/arrive'
 import {
@@ -8,8 +9,6 @@ import {
   setLearnerLanguage,
   useContentLanguageState,
 } from '@/data/contentLanguage'
-import RadioList from './RadioList'
-import { languageRadioOptions } from './languageRadioOptions'
 import './ContentLanguageScreen.css'
 
 /* App "Content Language" screen (DES-383), opened from the Settings row. A tap on a
@@ -27,13 +26,12 @@ function ContentLanguageScreen({ onChanged }: { onChanged: (nativeName: string) 
   return (
     <motion.div ref={rootRef} className="m-clang" {...ARRIVE(reduce)} transition={arriveTransition(reduce)}>
       <p className="m-clang__text">
-        This language is for lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. Your
-        progress and scores stay the same.
+        This language is for lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English.
       </p>
-      <RadioList
-        label="Content language"
-        name="m-content-language"
-        options={languageRadioOptions(languageOptions(state))}
+      <LanguageRadioList
+        ariaLabel="Content language"
+        className="lang-list--app"
+        options={languageOptions(state)}
         value={learnerLanguage(state).code}
         onChange={(code) => {
           setLearnerLanguage(code)

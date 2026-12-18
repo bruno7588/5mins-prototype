@@ -130,21 +130,22 @@
 }
 
 /* Toasts inside the phone (Figma Lessons-Feed 10758:36883): full width with 16px
-   sides, 20px off the bottom edge, anchored to the screen instead of the browser
+   sides, 20px above the tab bar (or the bottom edge when there is none), anchored to the screen instead of the browser
    window the desktop container is fixed to. Long labels wrap. */
 .m-phone__screen .toast-container {
   position: absolute;
   left: var(--space-m);
   right: var(--space-m);
-  bottom: var(--space-ml);
+  bottom: calc(var(--m-footer-height, 0px) + var(--space-ml));
   transform: none;
   align-items: stretch;
 }
 
 .m-phone__screen .toast {
   width: auto;
+  justify-content: flex-start;
   white-space: normal;
-  text-align: center;
+  text-align: left;
 }
 
 /* On a phone-sized screen there is no room for a bezel: the app fills the screen,

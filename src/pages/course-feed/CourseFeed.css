@@ -339,12 +339,13 @@
    (the same gutter as .cf-quiz); no space when there is none. */
 .cf-previewnotice {
   flex-shrink: 0;
-  padding: var(--space-sm) max(var(--cf-rail-lane), calc((100% - 900px) / 2)) 0;
+  padding: 0 max(var(--cf-rail-lane), calc((100% - 900px) / 2));
 }
 
-.cf-previewnotice:empty {
-  display: none;
+.cf-previewnotice .pvl-notice {
+  padding-top: var(--space-sm);
 }
+
 
 /* One subtitle line over the lesson still, above the progress bars. The fill is the
    scrim, so the line reads on any picture. */

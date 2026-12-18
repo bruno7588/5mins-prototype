@@ -157,7 +157,7 @@ export default function ProfileMenu({
       <ContentLanguageModal
         open={languageOpen}
         onClose={() => setLanguageOpen(false)}
-        onSaved={(native) => show('success', `Subtitles, quizzes and assessments now show in ${native}`)}
+        onSaved={(native) => show('success', `Content language changed to ${native}`)}
       />
       <ToastContainer toasts={toasts} />
     </div>

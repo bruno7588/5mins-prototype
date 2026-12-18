@@ -4,8 +4,14 @@
   flex-shrink: 0;
 }
 
+.pvl-collapse {
+  width: 100%;
+}
+
+/* The space above the warning sits inside the Collapse, so it closes with it. */
 .pvl-notice {
   width: 100%;
+  padding-top: var(--space-s);
 }
 
 /* "Preview language" stays on one line beside the field. */

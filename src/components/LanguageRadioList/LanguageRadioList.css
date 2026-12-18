@@ -43,3 +43,25 @@
   line-height: 1.5;
   color: var(--text-tertiary);
 }
+
+/* App (className="lang-list--app"): each language is a card row, as the Settings rows,
+   with no hover fill (a phone has no pointer to hover with). */
+.lang-list--app {
+  gap: var(--space-sm);
+}
+
+.lang-list--app .lang-list__row {
+  background: var(--cards-background);
+  border-radius: var(--radius-sm);
+  --control-hover-background: var(--cards-background);
+}
+
+.lang-list--app .lang-list__row:hover {
+  background: var(--cards-background);
+}
+
+/* App: Paragraph M (14px). */
+.lang-list--app .lang-list__native,
+.lang-list--app .lang-list__english {
+  font-size: var(--font-size-md);
+}

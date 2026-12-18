@@ -161,7 +161,7 @@ Supporting text: [ icon ] [ Title                          ]
 | Supporting text | 14px, 4px (`--space-xs`) under the title; Paragraph M Regular; Callout `--text-secondary`, Alert `--text-warning`; bullets 21px indent, 4px apart |
 | One-line message | Callout: Paragraph M Regular, `--text-secondary`. Alert: Paragraph M SemiBold, `--text-warning` |
 | Action | Callout: shared `Button hierarchy="text"`; Alert: `Button hierarchy="primary" intent="warning"`. Always 24px from the text. One line: on the far right, centred. Callout with supporting text: on the right, on the title line. Alert with supporting text: on the right, centred on the alert. Collapsible Callout: under the text |
-| Close × (`onClose`) | 24px round button at the row end, `--text-secondary`, `--text-primary` on hover |
+| Close × (`onClose`) | Optional; most banners have none. Use it only when the person can dismiss the banner. 24px round button at the row end, centred on the banner height, `--text-secondary`, `--text-primary` on hover. On the Alert type: `--text-warning` at rest and on hover. Figma: `Close=true` (Alert, Button, Supporting text; node 12985:49) |
 
 ### States
 

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft } from 'iconsax-react'
 import { PinnedMode } from '@/hooks/useTheme'
 import Tooltip from '@/components/Tooltip/Tooltip'
@@ -36,6 +36,24 @@ function PhoneFrame({ header, footer, children, overlayHeader = false, overlay, 
   // Desktop demos: drag with the mouse to scroll, as a finger would.
   useDragScroll(screenRef)
 
+  /* The footer (tab bar) height, as --m-footer-height on the screen, so toasts sit above it. */
+  const footerRef = useRef<HTMLDivElement>(null)
+  const hasFooter = Boolean(footer)
+  useEffect(() => {
+    const screen = screenRef.current
+    const el = footerRef.current
+    if (!screen) return
+    if (!el) {
+      screen.style.removeProperty('--m-footer-height')
+      return
+    }
+    const sync = () => screen.style.setProperty('--m-footer-height', `${el.offsetHeight}px`)
+    sync()
+    const ro = new ResizeObserver(sync)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [hasFooter])
+
   return (
     <div className="m-phone-stage">
       {onExit ? (
@@ -54,7 +72,7 @@ function PhoneFrame({ header, footer, children, overlayHeader = false, overlay, 
             <div className={`m-phone__header${overlayHeader ? ' m-phone__header--overlay' : ''}`}>{header}</div>
           ) : null}
           <div className="m-phone__content">{children}</div>
-          {footer ? <div className="m-phone__footer">{footer}</div> : null}
+          {footer ? <div className="m-phone__footer" ref={footerRef}>{footer}</div> : null}
           {overlay}
         </div>
       </div>

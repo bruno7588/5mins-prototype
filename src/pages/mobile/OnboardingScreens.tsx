@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import LanguageRadioList from '@/components/LanguageRadioList/LanguageRadioList'
 import PhoneFrame from '@/components/mobile/PhoneFrame/PhoneFrame'
 import MobileTopNav from '@/components/mobile/TopNav/TopNav'
 import Button from '@/components/Button/Button'
@@ -13,7 +14,6 @@ import {
   useContentLanguageState,
 } from '@/data/contentLanguage'
 import RadioList, { type RadioListOption } from './RadioList'
-import { languageRadioOptions } from './languageRadioOptions'
 import './OnboardingScreens.css'
 
 /* A short list is enough for the static step: the company's roles, then popular roles.
@@ -109,12 +109,12 @@ function MobileOnboarding({ onDone, onExit }: MobileOnboardingProps) {
       ) : (
         <div className="m-onb" key="language" ref={bodyRef}>
           <p className="m-onb__helper">
-            Choose the language for your lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. You can change it later.
+            Choose the language for your lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English. You can change it later.
           </p>
-          <RadioList
-            label="Content language"
-            name="m-onb-language"
-            options={languageRadioOptions(languageOptions(state))}
+          <LanguageRadioList
+            ariaLabel="Content language"
+            className="lang-list--app"
+            options={languageOptions(state)}
             value={language}
             onChange={setLanguage}
           />

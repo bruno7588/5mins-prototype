@@ -38,7 +38,7 @@ function ContentLanguageModal({ open, onClose, onSaved }: ContentLanguageModalPr
     <ConfirmModal open={open} onClose={onClose} ariaLabel="Content language" className="clm" closable>
       <SectionHeader
         title="Content language"
-        description="This language is for lesson subtitles, quizzes and course assessments. Menus and buttons stay in English. Your progress and scores stay the same."
+        description="This language is for lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English."
       />
       <LanguageRadioList
         className="clm__list"
