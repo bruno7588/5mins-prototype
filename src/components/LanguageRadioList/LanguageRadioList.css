@@ -17,8 +17,11 @@
   --control-hover-background: var(--cards-background-hover);
 }
 
-.lang-list__row:hover {
-  background: var(--cards-background-hover);
+/* Only on a device that can hover: on touch, the tapped row kept the fill. */
+@media (hover: hover) {
+  .lang-list__row:hover {
+    background: var(--cards-background-hover);
+  }
 }
 
 /* One line: the native name, a hyphen, then the English name (as Account & Settings). */

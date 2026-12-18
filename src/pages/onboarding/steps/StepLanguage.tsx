@@ -5,7 +5,7 @@ import type { StepProps } from '../types'
 /** "Content language" (DES-383): shown after "Your role" when the tenant asks for it.
  *  A dropdown, as on the other onboarding steps. English is selected, because a person
  *  with no language counts as English. Each option shows the native name, with the
- *  English name below it ("Original" for English). */
+ *  English name after it on the same line ("Original" for English). */
 export default function StepLanguage({ data, update }: StepProps) {
   const state = useContentLanguageState()
   const options = languageOptions(state).map((l) => ({
@@ -16,7 +16,7 @@ export default function StepLanguage({ data, update }: StepProps) {
   return (
     <div className="onboarding__field">
       <Dropdown
-        menuClassName="onboarding-menu"
+        menuClassName="onboarding-menu dropdown-menu--inline-desc"
         label="Language"
         options={options}
         value={data.language}

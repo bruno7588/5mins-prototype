@@ -40,10 +40,15 @@ function ContentSettings() {
       </section>
       {/* Only for a tenant with content languages. No control here on purpose. */}
       {enabled && (
-        <section className="accon-card" aria-labelledby="accon-languages-title">
-          <h3 id="accon-languages-title" className="accon-title">
-            Content languages
-          </h3>
+        <section className="accon-card" aria-labelledby="accon-languages-title" aria-describedby="accon-languages-text">
+          <div className="accon-head">
+            <h3 id="accon-languages-title" className="accon-title">
+              Content languages
+            </h3>
+            <p id="accon-languages-text" className="accon-text">
+              Learners choose one of these for lesson subtitles, quizzes and course assessments.
+            </p>
+          </div>
           <ul className="accon-languages">
             {[{ ...ENGLISH, english: 'Original' }, ...TENANT_LANGUAGES].map((l) => (
               <li key={l.code} className="accon-language">

@@ -264,6 +264,19 @@
   color: var(--text-on-selected);
 }
 
+/* menuClassName="dropdown-menu--inline-desc": the description sits on the label line,
+   after a hyphen ("Français - French"), as in the language lists. The hyphen is
+   decoration only: screen readers read the two texts. */
+.dropdown-menu--inline-desc .dropdown-option__text.is-rich {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.dropdown-menu--inline-desc .dropdown-option__desc::before {
+  content: '- ' / '';
+}
+
 /* Helper / Error */
 .dropdown-helper {
   font-family: 'Poppins', sans-serif;

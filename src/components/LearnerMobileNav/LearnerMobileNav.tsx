@@ -149,7 +149,7 @@ function LearnerMobileNav() {
               </button>
               <button type="button" role="menuitem" className="profile-menu__item" onClick={() => go('/saved')}>
                 {menuIcon(Save2)}
-                <span>Saved content</span>
+                <span>Saved Content</span>
               </button>
               <button type="button" role="menuitem" className="profile-menu__item ui-disabled" disabled>
                 {menuIcon(MonitorMobbile)}

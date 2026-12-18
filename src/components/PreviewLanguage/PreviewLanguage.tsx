@@ -28,10 +28,10 @@ export function PreviewLanguageDropdown() {
   return (
     <Dropdown
       className="pvl-dropdown"
-      menuClassName="pvl-menu"
+      menuClassName="pvl-menu dropdown-menu--inline-desc"
       size="sm"
       ariaLabel="Preview language"
-      menuNote="Changes the subtitles, quizzes and assessments. Interface content, like menus and buttons, stays in English."
+      menuNote="Changes the lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English."
       fitOptions
       menuAlign="end"
       value={preview.language}

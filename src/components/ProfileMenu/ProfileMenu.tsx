@@ -27,7 +27,7 @@ const isRail = () => window.matchMedia(RAIL).matches
 
 /**
  * Learner-sidebar profile card. Hovers to `--input-background-hover` and opens
- * a small menu: Edit Profile, Content Language (DES-383), Saved (DES-368), Dark Mode and Log out (which restarts
+ * a small menu: Edit Profile, Content Language (DES-383), Saved (DES-368), Dark Mode and Log Out (which restarts
  * the onboarding flow). While impersonating, it names the impersonated person with
  * the same name and role the People table and the banner show.
  */
@@ -107,7 +107,7 @@ export default function ProfileMenu({
             }}
           >
             <Save2 size={20} color="var(--text-primary)" variant="Linear" />
-            <span>Saved content</span>
+            <span>Saved Content</span>
           </button>
           {/* Toggling the theme keeps the menu open (checkbox-row behaviour). */}
           <button
@@ -133,7 +133,7 @@ export default function ProfileMenu({
             }}
           >
             <LogoutCurve size={20} color="var(--text-error)" variant="Linear" />
-            <span>Log out</span>
+            <span>Log Out</span>
           </button>
         </div>
       )}
