@@ -398,7 +398,7 @@ export const courseCpdText = (line: CourseCpdLine) => cpdHoursLabel(line.hours)
    has, so the file stays small (Bruno, 2026-12-16: "a better looking PDF"). */
 
 export const CPD_WHAT_COUNTS =
-  'You earn CPD hours when you pass a 5Mins course or an external training. Your organisation sets the hours.'
+  'You earn CPD hours when you complete a 5Mins course or an external training. Your organisation sets the hours.'
 
 export const cpdRecordFileName = (year: CpdYear) => `CPD_record_${year.start}_to_${year.end}.pdf`
 

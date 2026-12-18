@@ -137,7 +137,7 @@ function CpdScreen({ onToast, onInfo }: { onToast: (message: string) => void; on
           device="mobile"
           illustration={<img src={noCpdIllustration} alt="" width={72} height={72} />}
           title="No CPD hours earned"
-          description="Courses and external training that award CPD hours show here after you pass them."
+          description="Courses and external training that award CPD hours show here after you complete them."
         />
       )}
     </motion.div>

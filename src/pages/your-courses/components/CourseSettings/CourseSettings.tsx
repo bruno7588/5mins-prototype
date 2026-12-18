@@ -303,7 +303,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
           key: 'awardCpd',
           title: 'Award CPD',
           description:
-            "Learners who pass this course earn CPD hours. The hours show on the course page, the certificate and in Learning Records.",
+            "Learners who complete this course earn CPD hours. The hours show on the course page, the certificate and in Learning Records.",
           expand: (
             <div className="cs-card-expand">
               <InputInteger

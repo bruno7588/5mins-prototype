@@ -113,7 +113,7 @@ function CpdSettings() {
           <div className="accpd-head">
             <h3 className="accpd-title">Turn on CPD hours</h3>
             <p className="accpd-text">
-              Let courses award CPD hours. Learners earn the hours when they pass a course.
+              Let courses award CPD hours. Learners earn the hours when they complete a course.
             </p>
           </div>
           <Toggle checked={enabled} onChange={(e) => toggle(e.target.checked)} aria-label="Turn on CPD hours" />
@@ -212,7 +212,7 @@ function CpdSettings() {
         <div className="confirm-modal-header">
           <h2 className="confirm-modal-title">Turn on CPD hours</h2>
           <p className="confirm-modal-body">
-            Choose the courses that award CPD hours. Learners earn the hours when they pass a course.
+            Choose the courses that award CPD hours. Learners earn the hours when they complete a course.
           </p>
         </div>
         <div className="confirm-modal-radio-cards">
