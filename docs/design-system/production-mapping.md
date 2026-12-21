@@ -88,7 +88,8 @@ Figma Checkbox `6339:10484`, Radio `5001:18926`, Toggle `8160:364` · Prototype 
 | Radio | Selected | true / false | `checked` | | | |
 | Radio | State | Enabled / Hover / Focus | CSS | | | |
 | Radio | Disabled | false / true | `disabled` | | | |
-| Toggle | Toggle | true / false | `checked` | | | |
+| Toggle | Value | On / Off | `checked` | | | |
+| Toggle | State | Enabled / Focus / Disabled | `disabled`, CSS | | | Disabled is a state, not the value Off |
 | Toggle | Size | two sizes | `size` `md` / `sm` | | | |
 | Toggle | Live (automations) | Success-500 track | `live` | | | amber for settings, green for live automations |
 

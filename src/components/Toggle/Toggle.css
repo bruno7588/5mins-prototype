@@ -71,13 +71,13 @@
   cursor: not-allowed;
 }
 
+/* Disabled, on and off: one solid style; the thumb position shows the value. */
 .toggle--disabled .toggle__track {
-  background: var(--text-disabled);
+  background: var(--border-elevated);
 }
 
-.toggle--disabled.toggle--on .toggle__track {
-  background: var(--selected);
-  opacity: 0.4;
+.toggle--disabled .toggle__thumb {
+  background: var(--text-disabled);
 }
 
 .toggle__input:focus-visible + .toggle__track {

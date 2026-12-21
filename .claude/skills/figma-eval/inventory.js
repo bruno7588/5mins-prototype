@@ -54,7 +54,7 @@ async function screenInfo(s) {
     if (p.State === 'Disabled' || p.Disabled === true || p.Disabled === 'true') flags.disabled.push(label());
     if (/tooltip/i.test(set) && !/icon/i.test(n.name)) flags.tooltips.push(label());
     if (/cursor/i.test(set)) flags.cursors.push(p.Type || n.name);
-    if (/toggle|switch/i.test(set)) flags.toggles.push(`${label()}: ${p.Toggle ?? p.Checked ?? p.State ?? '?'}`);
+    if (/toggle|switch/i.test(set)) flags.toggles.push(`${label()}: ${p.Value ?? p.Toggle ?? p.Checked ?? p.State ?? '?'}`);
     if (/toast/i.test(set)) flags.toasts.push(label());
   }
   for (const k of Object.keys(flags)) if (!flags[k].length) delete flags[k];

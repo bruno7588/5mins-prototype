@@ -115,7 +115,7 @@ Key rule: radios and checkboxes are **form inputs** (committed on submit). Toggl
 - Don't add a hover halo; the toggle has none.
 - Don't remove the focus outline; focus-visible draws 2px `--focus-ring` around the track.
 
-**Canonical spec:** md track 36 × 20px, sm track 28 × 16px; thumb 16px (sm 12px) in `--neutral-25` with a 2px inset. Track off `--text-disabled`, on `--selected`; disabled off `--text-disabled`, disabled on `--selected` at 40% opacity. Row gap `var(--space-s)` (8px), label 14px / 400 `--text-primary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `8160:364`.
+**Canonical spec:** md track 36 × 20px, sm track 28 × 16px; thumb 16px (sm 12px) in `--neutral-25` with a 2px inset. Enabled: value Off track `--text-disabled`, value On track `--selected`. Disabled (value On or Off): `--border-elevated` track with a `--text-disabled` thumb (solid, no opacity); the thumb position shows the value. Row gap `var(--space-s)` (8px), label 14px / 400 `--text-primary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, `8160:364`.
 
 ## Figma to code
 
@@ -146,12 +146,14 @@ Key rule: radios and checkboxes are **form inputs** (committed on submit). Toggl
 
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
-| Toggle | true / false | `checked` | `true` / `false` | On / Off |
-| State | Enabled / Focus | n/a | CSS `:focus-visible` | ring around the track; axis added 2026-10-14 |
+| Value | On / Off | `checked` | `true` / `false` | What the toggle is set to. Renamed from `Toggle` = true / false on 2026-12-21 |
+| State | Enabled / Focus / Disabled | `disabled` | CSS `:focus-visible`; `disabled` sets `aria-disabled` | Whether a person can change the value. Focus axis added 2026-10-14. Disabled added 2026-12-21: the toggle stays focusable, ignores clicks, and needs a Tooltip that says why |
+
+Value and State are separate: Off is a value, Disabled is a state. An Off toggle is enabled, and a person can switch it on. A disabled toggle can be On or Off, and nobody can change it.
 | Size | Medium / Small | `size` | `'md'` (default) / `'sm'` | Small is the compact 16px-high toggle; see Sizes |
 
 - **Figma only:** none.
-- **Code only:** `label`, `labelPosition` (`'left' | 'right'`), `disabled` and the disabled states, `className`.
+- **Code only:** `label`, `labelPosition` (`'left' | 'right'`), `className`.
 
 ### Props
 
@@ -209,7 +211,7 @@ Binary on/off control. On a card or row it applies immediately; inside a form wi
 
 ## Variants
 
-Checkbox has three checked variants: Not checked, Checked (tick) and Indeterminate (minus bar, for a parent row where some but not all children are selected). Radio has Selected and unselected. Toggle has On and Off.
+Checkbox has three checked variants: Not checked, Checked (tick) and Indeterminate (minus bar, for a parent row where some but not all children are selected). Radio has Selected and unselected. Toggle has the values On and Off; Disabled is a separate state that either value can have.
 
 ## Sizes
 
@@ -345,13 +347,13 @@ The thumb sits 2px inside the track in both sizes. Use Small where a 20px track 
 
 ### Toggle
 
-| State | Track colour | Thumb colour | Thumb position |
+| State, Value | Track colour | Thumb colour | Thumb position |
 |---|---|---|---|
-| Off (enabled) | `--text-disabled` (`#9EA4B3` light, `#656B7C` dark) | `--neutral-25` (`#F9F9FA`) | left |
-| On (enabled) | `var(--selected)` (`#EDA30D` light / `#FFBB38` dark) | `--neutral-25` | right |
-| Off (disabled) | `--text-disabled` (`#9EA4B3`, neutral-300) | `--neutral-25` | left |
-| On (disabled) | `var(--selected)` at 40% opacity | `--neutral-25` | right |
-| Focus-visible (either) | same + 2px `--focus-ring` outline around track, 2px offset | n/a | n/a |
+| Enabled, value Off | `--text-disabled` (`#9EA4B3` light, `#656B7C` dark) | `--neutral-25` (`#F9F9FA`) | left |
+| Enabled, value On | `var(--selected)` (`#EDA30D` light / `#FFBB38` dark) | `--neutral-25` | right |
+| Disabled, value Off | `var(--border-elevated)` | `--text-disabled` | left |
+| Disabled, value On | `var(--border-elevated)` | `--text-disabled` | right |
+| Focus-visible (any value) | same + 2px `--focus-ring` outline around track, 2px offset | n/a | n/a |
 
 No hover halo on the toggle (unlike radio/checkbox). Optional subtle darkening of the track on hover is acceptable.
 
@@ -402,8 +404,8 @@ No hover halo on the toggle (unlike radio/checkbox). Optional subtle darkening o
 
 /* Disabled */
 .toggle--disabled { cursor: not-allowed; }
-.toggle--disabled .toggle__track { background: var(--text-disabled); }
-.toggle--disabled.toggle--on .toggle__track { background: var(--selected); opacity: 0.4; }
+.toggle--disabled .toggle__track { background: var(--border-elevated); } /* disabled, value On or Off; solid, never opacity */
+.toggle--disabled .toggle__thumb { background: var(--text-disabled); }
 
 /* Focus */
 .toggle__input:focus-visible + .toggle__track {
@@ -432,7 +434,7 @@ Always use the semantic token; the hexes are documented so prototypes render cor
 |---|---|---|---|
 | Radio | `var(--selected)` | surface hover, 24 × 24 | `var(--text-disabled)` (ring + dot) |
 | Checkbox | `var(--selected)` | surface hover, 32 × 32 | `var(--text-disabled)` (border) |
-| Toggle | `var(--selected)` | none | off track `var(--text-disabled)`; on track `var(--selected)` at 40% opacity |
+| Toggle | `var(--selected)` | none | enabled, value Off track `var(--text-disabled)`; disabled (value On or Off) track `var(--border-elevated)`, thumb `var(--text-disabled)` |
 
 ### Hover halo by surface
 

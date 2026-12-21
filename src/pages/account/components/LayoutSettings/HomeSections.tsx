@@ -31,12 +31,26 @@ const HIDDEN_NOTE: Record<SectionKey, string> = {
   experts: 'Hidden from Your Workspace.',
 }
 
-function ShownToggle({ shown, onToggle, what, label }: { shown: boolean; onToggle: () => void; what: string; label: string }) {
+/* The last visible item cannot be hidden, so Your Workspace is never empty. */
+function ShownToggle({
+  shown,
+  onToggle,
+  what,
+  label,
+  last = false,
+}: {
+  shown: boolean
+  onToggle: () => void
+  what: string
+  label: string
+  last?: boolean
+}) {
+  const tip = last ? 'Keep at least one section visible' : shown ? `Hide ${what}` : `Show ${what}`
   return (
     <div className="acl-hs-shown">
       <span className="acl-hs-shown__label">{shown ? 'Visible' : 'Hidden'}</span>
-      <Tooltip text={shown ? `Hide ${what}` : `Show ${what}`} position="Top" alignment="End" icon={false}>
-        <Toggle size="sm" checked={shown} onChange={onToggle} aria-label={`${label} visible`} />
+      <Tooltip text={tip} position="Top" alignment="End" icon={false}>
+        <Toggle size="sm" checked={shown} onChange={onToggle} disabled={last} aria-label={`${label} visible`} />
       </Tooltip>
     </div>
   )
@@ -54,6 +68,9 @@ function HomeSections({ onSaved, onReset }: { onSaved: () => void; onReset: () =
   // The card is long, so it can be folded down to its heading.
   const [expanded, setExpanded] = useState(true)
   const bodyId = useId()
+
+  /* How many items learners would see: the banner and each visible section. */
+  const visibleCount = (draft.bannerShown ? 1 : 0) + draft.order.filter((k) => !draft.hidden[k]).length
 
   /* What learners would read for a section: its heading, or the default when empty. */
   const shownAs = (k: SectionKey) => ((draft.headings[k] ?? DEFAULT_HEADINGS[k]).trim() || DEFAULT_HEADINGS[k]).toLowerCase()
@@ -150,6 +167,7 @@ function HomeSections({ onSaved, onReset }: { onSaved: () => void; onReset: () =
               onToggle={() => setDraft({ ...draft, bannerShown: !draft.bannerShown })}
               what="home banner"
               label="Home banner"
+              last={draft.bannerShown && visibleCount === 1}
             />
           </div>
           {/* Keeps this card the same width as the rows that carry move buttons. */}
@@ -230,6 +248,7 @@ function HomeSections({ onSaved, onReset }: { onSaved: () => void; onReset: () =
                     onToggle={() => setDraft({ ...draft, hidden: { ...draft.hidden, [key]: !hidden } })}
                     what="section"
                     label={custom ? value.trim() : fallback}
+                    last={!hidden && visibleCount === 1}
                   />
                 </div>
                 {/* The same up and down buttons as a sequencing step, for moving a row

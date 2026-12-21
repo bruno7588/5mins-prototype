@@ -8,7 +8,7 @@ type ToggleProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> 
 }
 
 const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
-  ({ label, labelPosition = 'right', size = 'md', checked, disabled, id, className, ...props }, ref) => {
+  ({ label, labelPosition = 'right', size = 'md', checked, disabled, id, className, onChange, onClick, ...props }, ref) => {
     const reactId = useId()
     const controlId = id ?? `toggle-${reactId}`
     const wrapperClass = [
@@ -29,9 +29,19 @@ const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
           id={controlId}
           className="toggle__input"
           checked={checked}
-          disabled={disabled}
           aria-checked={checked ? 'true' : 'false'}
           {...props}
+          /* Disabled uses aria-disabled, not the native attribute: the toggle stays in the
+             tab order, so a keyboard user can reach it and read the tooltip that says why.
+             A click or Space press changes nothing. */
+          aria-disabled={disabled || undefined}
+          onClick={(e) => {
+            if (disabled) e.preventDefault()
+            onClick?.(e)
+          }}
+          onChange={(e) => {
+            if (!disabled) onChange?.(e)
+          }}
         />
         <span className="toggle__track" aria-hidden="true" />
         <span className="toggle__thumb" aria-hidden="true" />
