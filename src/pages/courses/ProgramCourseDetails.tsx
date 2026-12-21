@@ -2,7 +2,7 @@ import WebAppTopNav from '@/components/WebAppTopNav/WebAppTopNav'
 import { Fragment, useEffect, useState } from 'react'
 import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
 import { useNavigate, useLocation, useParams } from 'react-router-dom'
-import { openPreview } from '@/data/contentLanguage'
+import { ENGLISH, languageByCode, openPreview, useContentLanguageState, usePreview } from '@/data/contentLanguage'
 import { PreviewLanguageDropdown, PreviewLanguageNotices } from '@/components/PreviewLanguage/PreviewLanguage'
 import {
   ArchiveAdd,
@@ -163,6 +163,12 @@ function ProgramCourseDetails() {
   useEffect(() => {
     if (adminPreview && id) openPreview(id)
   }, [adminPreview, id])
+  const contentLanguages = useContentLanguageState()
+  const previewLanguage = usePreview()
+  const previewLanguageNote =
+    contentLanguages.enabled && !previewLanguage.failed && previewLanguage.language !== ENGLISH.code
+      ? `${languageByCode(previewLanguage.language).english} is used in the lesson subtitles, quizzes and assessments. Menus and buttons stay in English.`
+      : null
   /* In the admin preview each row opens in the player, as in production. */
   const feedPath = (query: string) => `/courses/${id}/feed?${query}${adminPreview ? '&preview=1' : ''}`
   /* The prototype has no files behind these cards, so a download is a toast; links open. */
@@ -273,7 +279,11 @@ function ProgramCourseDetails() {
                   <div className="pcd-preview-banner__row">
                     <span className="pcd-preview-banner__text">
                       <Eye size={16} color="currentColor" variant="Bold" />
-                      <span>Preview mode - Your progress here won't affect your enrolment or analytics.</span>
+                      <span className="pcd-preview-banner__copy">
+                        <span>Preview mode - Your progress here won't affect your enrolment or analytics.</span>
+                        {/* DES-383: tell the Admin why the page stays in English in another language. */}
+                        {previewLanguageNote && <span>{previewLanguageNote}</span>}
+                      </span>
                     </span>
                     {/* DES-383: the Admin sees the course in a content language. It never
                         changes the Admin's own Content Language setting. */}
