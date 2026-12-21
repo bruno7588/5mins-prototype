@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Alert from '@/components/Alert/Alert'
 import Collapse from '@/components/Collapse/Collapse'
 import { SPRING } from '@/styles/motion'
 import Dropdown from '@/components/Dropdown/Dropdown'
+import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import {
   ENGLISH,
   dismissPreviewFailure,
@@ -20,28 +21,41 @@ import './PreviewLanguage.css'
    bar), so the dropdown and any notice stay on screen when a lesson opens.
    Prefix: pvl- */
 
-/** The "Preview language" dropdown. Renders nothing for a tenant with no content languages. */
+/** The "Preview language" dropdown. Renders nothing for a tenant with no content languages.
+    A successful change, also from Try Again, shows a toast with the new language.
+    A failed change shows the warning only. */
 export function PreviewLanguageDropdown() {
   const state = useContentLanguageState()
   const preview = usePreview()
+  const { toasts, show } = useToast()
+  // The language when the dropdown mounts gets no toast (course page to player).
+  const shown = useRef(preview.language)
+  useEffect(() => {
+    if (preview.language === shown.current) return
+    shown.current = preview.language
+    if (!preview.failed) show('success', `Preview language changed to ${languageByCode(preview.language).native}`)
+  }, [preview.language, preview.failed, show])
   if (!state.enabled) return null
   return (
-    <Dropdown
-      className="pvl-dropdown"
-      menuClassName="pvl-menu dropdown-menu--inline-desc"
-      size="sm"
-      ariaLabel="Preview language"
-      menuNote="Changes the lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English."
-      fitOptions
-      menuAlign="end"
-      value={preview.language}
-      options={languageOptions(state).map((l) => ({
-        value: l.code,
-        label: l.native,
-        description: l.code === ENGLISH.code ? 'Original' : l.english,
-      }))}
-      onChange={selectPreviewLanguage}
-    />
+    <>
+      <Dropdown
+        className="pvl-dropdown"
+        menuClassName="pvl-menu dropdown-menu--inline-desc"
+        size="sm"
+        ariaLabel="Preview language"
+        menuNote="Changes the lesson subtitles, quizzes and course assessments. Interface content, like menus and buttons, stays in English."
+        fitOptions
+        menuAlign="end"
+        value={preview.language}
+        options={languageOptions(state).map((l) => ({
+          value: l.code,
+          label: l.native,
+          description: l.code === ENGLISH.code ? 'Original' : l.english,
+        }))}
+        onChange={selectPreviewLanguage}
+      />
+      <ToastContainer toasts={toasts} />
+    </>
   )
 }
 
