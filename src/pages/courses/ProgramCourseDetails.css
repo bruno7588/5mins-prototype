@@ -578,12 +578,12 @@
   gap: var(--space-xs);
 }
 
-/* A notice in the banner reads left to right, as on any other page. */
-.pcd-preview-banner .pvl-notice {
-  text-align: left;
+/* The failed-change warning sits below the banner (Figma 9381:7941). It carries its
+   own top space, so the header gap above it closes with it: 16px under the banner. */
+.pcd-header > .pvl-collapse {
+  margin-top: calc(-1 * var(--space-ml));
 }
 
-/* The warning carries its own top space (it closes with it), so cancel the banner gap. */
-.pcd-preview-banner > .pvl-collapse {
-  margin-top: calc(-1 * var(--space-s));
+.pcd-header .pvl-notice {
+  padding-top: var(--space-ml);
 }

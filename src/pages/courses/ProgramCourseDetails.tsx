@@ -279,9 +279,10 @@ function ProgramCourseDetails() {
                         changes the Admin's own Content Language setting. */}
                     <PreviewLanguageDropdown />
                   </div>
-                  <PreviewLanguageNotices />
                 </div>
               )}
+              {/* The failed-change warning sits below the banner, in the header (Figma 9381:7941). */}
+              {adminPreview && <PreviewLanguageNotices />}
               {program && (
                 <Breadcrumb
                   items={[
