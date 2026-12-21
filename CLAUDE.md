@@ -35,3 +35,27 @@ Non-negotiables that apply even outside the skill:
 
 - CSS custom properties (design tokens) for all styling values
 - All interactive elements must have visible `:focus-visible` indicators
+
+## Skill routing
+
+Load the matching skills yourself. Do not wait for a slash command. If a task covers more than one job, load all the matching skills. The design system always wins over other guidance.
+
+| Job | Skills to load |
+|---|---|
+| Any UI code (TSX or CSS) | `5mins-design-system`, `find-icon`, `design-foundations`, `apple-design` |
+| Motion, screen swaps, expand and collapse | `animate` |
+| UI copy or email copy | `5mins-copy-review` |
+| Build or edit a screen in Figma | `figma-conventions`, `figma:figma-use`, `figma:figma-generate-design` |
+| Implement a Figma design in code | `figma:figma-design-to-code` |
+| Send a feature to Figma | `figma-ship`, then `figma-eval`, then `ticket-sync` (if there is a ticket) |
+| Check Figma coverage | `figma-eval` |
+| Check a Jira ticket against the design | `ticket-sync` |
+| PRD or spec for a Jira ticket | `jira-prd` |
+| Explore an idea or compare options | `thinking-partner` |
+| Review a plan or journey before build | `ux-auditor` agent |
+| Test a built feature | `test-feature` |
+| Name a motion effect | `animation-vocabulary` |
+| Charts and dashboards | `dataviz` |
+| Git commits | `commit` |
+
+Only the user can start `/ship` and `/steward`. If the user asks for them in other words, tell the user to type the command.
