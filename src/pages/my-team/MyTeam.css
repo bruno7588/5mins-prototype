@@ -34,6 +34,16 @@
   gap: 0;
 }
 
+/* Short windows (200% zoom on a laptop): the nav list scrolls, so the account
+   button below it stays in view and its menu can open. Only here, because a
+   scrolling list clips the collapsed sidebar's flyout labels. */
+@media (max-height: 620px) {
+  .mt-side__menu {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 .mt-side__item {
   display: flex;
   align-items: center;
