@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Alert from '@/components/Alert/Alert'
+import Button from '@/components/Button/Button'
 import Collapse from '@/components/Collapse/Collapse'
 import { SPRING } from '@/styles/motion'
 import Dropdown from '@/components/Dropdown/Dropdown'
@@ -83,7 +84,16 @@ export function PreviewLanguageNotices() {
           <Alert
             type="Alert"
             title={`The preview did not change to ${name}`}
-            message="Something went wrong. The preview shows in English. Try again, or contact 5Mins support."
+            message={
+              <>
+                Something went wrong. The preview shows in English. Try again, or contact{' '}
+                {/* As on the Content tab: the Featurebase chat in production, the help centre here. */}
+                <Button hierarchy="link" onClick={() => window.open('https://5mins.featurebase.app', '_blank', 'noreferrer')}>
+                  5Mins support
+                </Button>
+                .
+              </>
+            }
             button
             buttonLabel="Try Again"
             onButtonClick={() => selectPreviewLanguage(target)}

@@ -72,9 +72,12 @@ export function useToast() {
   const [toasts, setToasts] = useState<ToastEntry[]>([])
   const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map())
 
-  function show(type: ToastType, message: string, icon?: ToastIcon) {
+  /* `replace` shows this toast alone: it takes the place of any toast still on
+     screen, so quick repeated actions do not stack toasts. */
+  function show(type: ToastType, message: string, icon?: ToastIcon, options?: { replace?: boolean }) {
     const id = ++globalIdCounter
-    setToasts(prev => [...prev, { id, type, message, icon, fading: false }])
+    const entry = { id, type, message, icon, fading: false }
+    setToasts(prev => (options?.replace ? [entry] : [...prev, entry]))
 
     const fadeTimer = setTimeout(() => {
       setToasts(prev => prev.map(t => t.id === id ? { ...t, fading: true } : t))

@@ -328,7 +328,9 @@ function MobileApp() {
         />
       ) : null}
       {feedIndex === null && !openProgram && !openCourseId && languageScreenOpen ? (
-        <ContentLanguageScreen onChanged={(name) => showToast('success', `Content language changed to ${name}`)} />
+        <ContentLanguageScreen
+          onChanged={(name) => showToast('success', `Content language changed to ${name}`, undefined, { replace: true })}
+        />
       ) : null}
       {feedIndex === null && !openProgram && !openCourseId && accountOpen && !languageScreenOpen ? (
         <AccountSettingsScreen onLogOut={() => navigate('/onboarding')} onOpenLanguage={() => setLanguageOpen(true)} />

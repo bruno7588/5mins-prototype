@@ -23,3 +23,10 @@
 .pvl-menu {
   max-height: min(560px, 70vh);
 }
+
+/* "5Mins support" in the warning takes the warning text colour, in every state. */
+.pvl-notice .ds-btn--link,
+.pvl-notice .ds-btn--link:hover:not(:disabled),
+.pvl-notice .ds-btn--link:active:not(:disabled) {
+  color: var(--text-warning);
+}

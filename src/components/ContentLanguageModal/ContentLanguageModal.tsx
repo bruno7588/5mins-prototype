@@ -27,10 +27,12 @@ function ContentLanguageModal({ open, onClose, onSaved }: ContentLanguageModalPr
     if (open) setDraft(saved)
   }, [open, saved])
 
-  /* Save always confirms with a toast, also when the language did not change. */
+  /* A toast confirms only a real change: Save with the same language just closes. */
   const save = () => {
-    if (draft !== saved) setLearnerLanguage(draft)
-    onSaved(languageByCode(draft).native)
+    if (draft !== saved) {
+      setLearnerLanguage(draft)
+      onSaved(languageByCode(draft).native)
+    }
     onClose()
   }
 
