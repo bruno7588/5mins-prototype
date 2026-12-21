@@ -330,8 +330,9 @@
   white-space: nowrap;
 }
 
-/* Chip hover on dark (base uses light --neutral-50) */
-.onboarding .chip:hover {
+/* Chip hover on dark (base uses light --neutral-50). Same selector as the shared
+   Chip hover plus .onboarding, so this rule wins; a bare .chip:hover loses to it. */
+.onboarding .chip:not(.chip--disabled):not(.chip--selected):hover {
   background: color-mix(in srgb, var(--neutral-0) 4%, transparent);
 }
 
