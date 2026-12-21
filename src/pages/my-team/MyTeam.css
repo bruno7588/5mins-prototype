@@ -671,10 +671,6 @@
 /* ── Responsive shell (learner web app; every page that uses .mt-app) ──
    Under 1200px the side panel collapses to an icon rail (navigation.md "Collapsed side
    panel"); under 600px the top nav and side panel give way to LearnerMobileNav. */
-.mt-mobile-chips {
-  display: none;
-}
-
 @media (max-width: 1199px) {
   .mt-side {
     width: 72px;
@@ -748,12 +744,6 @@
 
   .mt-body {
     padding: var(--space-m);
-  }
-
-  .mt-mobile-chips {
-    display: flex;
-    gap: var(--space-s);
-    margin-bottom: var(--space-m);
   }
 }
 

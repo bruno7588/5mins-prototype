@@ -297,11 +297,14 @@ A chevron-separated trail. A horizontal list, `4px` gap between items. Each item
 
 The learner **mobile app** chrome (phone-frame prototype): a top header and a bottom tab bar.
 
-**Bottom tab bar (375 x 66).** 5 equal-width tabs, in order: **Home** (Iconsax `Home` Bold), **Search** (`SearchNormal1` Bold), **Progress** (`Award` Bold), **Feed** (custom people-in-circle glyph, `src/components/icons/FeedIcon.tsx`, no Iconsax equivalent), **Profile** (`UserSquare` Bold).
+**Bottom tab bar (375 x 66).** Library set `Tab nav` (`1324:35285`), with two properties: `Platform` and `Tab nav` (the selected tab). It has 5 equal-width tabs:
+
+- **Platform=App** (native app, `src/components/mobile/TabNav`): **Home** (Iconsax `Home` Bold), **Search** (`SearchNormal1` Bold), **My Learning** (`Medal` Bold), **My Team** (`Award` Bold), **Feed** (custom people-in-circle glyph, `src/components/icons/FeedIcon.tsx`, no Iconsax equivalent).
+- **Platform=Web** (mobile web under 600px, `src/components/LearnerMobileNav`): the same first four tabs, then **More** (Library icon `more-horizontal`, `9986:44145`), which opens the More menu. Feed is an item in the More menu. The More tab has no selected state.
 
 - Container: `--page-background`, 1px top border `--border`, 16px/8px padding, no radius/shadow.
 - Item: column, centred, 4px gap, 4px padding, flex 1. Icon 24px; label Poppins Regular **10px**/1.4 (literal in Figma, the one place below the normal type scale).
-- Variant nodes: Enabled `50:29236`, Home `9105:1719`, Search `9105:1752`, Progress `9105:1785`, Feed `9105:1818`, Profile `9105:1851`.
+- Variant nodes, App: Enabled `50:29236`, Home `9105:1719`, Search `9105:1752`, My Learning `9105:1785`, My Team `9105:1818`, Feed `9105:1851`. Web: Enabled `12995:852`, Home `12995:871`, Search `12995:890`, My Learning `12995:909`, My Team `12995:928`.
 
 **Top header (375 wide, per-page variants).** The Figma component includes the iOS status bar (clock "9:41" + signal/wifi/battery, 16px/4px padding) above the header row; the prototype component renders a lightweight equivalent. Header row: `--page-background`, 1px bottom border `--border`, **no divider on Home and Lesson feed**; **Lesson feed is fully transparent** (floats over content).
 

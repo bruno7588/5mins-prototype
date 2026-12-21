@@ -50,7 +50,6 @@ import { tenantUsesCpd } from '@/data/cpd'
 import { useExternalTraining } from '@/data/externalTraining'
 import EngagementPanel from './components/EngagementPanel/EngagementPanel'
 import SkillsTab from './components/SkillsTab/SkillsTab'
-import Chip from '@/components/Chip/Chip'
 import type { Panel } from '@/pages/my-progress/MyProgress'
 import { SIGNED_IN_LEARNER_ID } from '@/data/externalTraining'
 import { getCourseRule, useCourseRules, validUntil } from '@/data/courseValidity'
@@ -1033,13 +1032,6 @@ function UserProfile() {
           </aside>
 
           <section className="mt-body">
-            {/* Mobile web only: the Progress tab holds My Team and My Learning. */}
-            {onMyLearning && (
-              <div className="mt-mobile-chips">
-                <Chip label="My Learning" selected />
-                <Chip label="My Team" onClick={() => navigate('/my-team')} />
-              </div>
-            )}
             {page}
           </section>
         </div>

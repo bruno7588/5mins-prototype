@@ -4,13 +4,13 @@ import {
   Home,
   SearchNormal1,
   Award,
+  Medal,
   ShieldSecurity,
   Profile2User,
   Save2,
   MonitorMobbile,
   Moon,
   LogoutCurve,
-  CloseCircle,
   Global,
 } from 'iconsax-react'
 import MoreIcon from '@/components/icons/MoreIcon'
@@ -24,8 +24,6 @@ import ToastContainer, { useToast } from '@/components/Toast/Toast'
 import { learnerLanguage, useContentLanguageState } from '@/data/contentLanguage'
 import './LearnerMobileNav.css'
 
-const BANNER_KEY = '5mins-app-banner-dismissed'
-
 interface TabDef {
   label: string
   icon: (color: string) => ReactNode
@@ -37,8 +35,8 @@ interface TabDef {
 const TABS: TabDef[] = [
   { label: 'Home', icon: (c) => <Home size={24} color={c} variant="Bold" />, path: '/for-you', isActive: (p) => p === '/for-you' },
   { label: 'Search', icon: (c) => <SearchNormal1 size={24} color={c} variant="Bold" /> },
-  { label: 'Progress', icon: (c) => <Award size={24} color={c} variant="Bold" />, path: '/my-team', isActive: (p) => p.startsWith('/my-team') || p.startsWith('/my-learning') },
-  { label: 'Feed', icon: (c) => <FeedIcon size={24} color={c} /> },
+  { label: 'My Learning', icon: (c) => <Medal size={24} color={c} variant="Bold" />, path: '/my-learning', isActive: (p) => p.startsWith('/my-learning') },
+  { label: 'My Team', icon: (c) => <Award size={24} color={c} variant="Bold" />, path: '/my-team', isActive: (p) => p.startsWith('/my-team') },
 ]
 
 /* Mobile web chrome for the learner web app (under 600px): the "open the app" banner,
@@ -52,13 +50,6 @@ function LearnerMobileNav() {
   const language = useContentLanguageState()
   const [languageOpen, setLanguageOpen] = useState(false)
   const { toasts, show } = useToast()
-  const [bannerOpen, setBannerOpen] = useState(() => {
-    try {
-      return sessionStorage.getItem(BANNER_KEY) !== '1'
-    } catch {
-      return true
-    }
-  })
   const moreRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -82,30 +73,16 @@ function LearnerMobileNav() {
     navigate(path)
   }
 
-  const dismissBanner = () => {
-    setBannerOpen(false)
-    try {
-      sessionStorage.setItem(BANNER_KEY, '1')
-    } catch {
-      /* storage unavailable: the banner stays dismissed until the page changes */
-    }
-  }
-
   const menuIcon = (Icon: typeof Home, color = 'var(--text-primary)') => <Icon size={24} color={color} variant="Bold" />
 
   return (
     <div className="lmn">
-      {bannerOpen && (
-        <div className="lmn-banner">
-          <button type="button" className="lmn-banner__close" aria-label="Dismiss" onClick={dismissBanner}>
-            <CloseCircle size={20} color="currentColor" variant="Linear" />
-          </button>
-          <p className="lmn-banner__text">Get the full experience on the app</p>
-          <Button size="sm" onClick={() => navigate('/mobile')}>
-            Open
-          </Button>
-        </div>
-      )}
+      <div className="lmn-banner">
+        <p className="lmn-banner__text">Get the full experience on the app</p>
+        <Button size="sm" onClick={() => navigate('/mobile')}>
+          Open
+        </Button>
+      </div>
 
       <nav className="lmn-tabs" aria-label="Main">
         {TABS.map((tab) => {
@@ -150,6 +127,11 @@ function LearnerMobileNav() {
               <button type="button" role="menuitem" className="profile-menu__item" onClick={() => go('/saved')}>
                 {menuIcon(Save2)}
                 <span>Saved Content</span>
+              </button>
+              {/* Feed moved here from the tab bar (Bruno, 2026-12-21). Not built yet. */}
+              <button type="button" role="menuitem" className="profile-menu__item ui-disabled" disabled>
+                <FeedIcon size={24} color="var(--text-primary)" />
+                <span>Feed</span>
               </button>
               <button type="button" role="menuitem" className="profile-menu__item ui-disabled" disabled>
                 {menuIcon(MonitorMobbile)}

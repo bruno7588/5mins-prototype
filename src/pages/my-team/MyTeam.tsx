@@ -1,7 +1,7 @@
 import WebAppTopNav from '@/components/WebAppTopNav/WebAppTopNav'
 import LearnerMobileNav from '@/components/LearnerMobileNav/LearnerMobileNav'
 import Button from '@/components/Button/Button'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ComponentType } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Home2,
@@ -10,7 +10,6 @@ import {
   SearchNormal1,
   Award,
   Medal,
-  Messages2,
   SmsNotification,
   ArrowDown,
   ArrowUp,
@@ -23,6 +22,7 @@ import Search from '../../components/Search/Search'
 import { Table, type Column } from '@/components/Table/Table'
 import Tabs from '@/components/Tabs/Tabs'
 import Avatar from '@/components/Avatar/Avatar'
+import FeedIcon from '@/components/icons/FeedIcon'
 import Badge from '../../components/Badge/Badge'
 import ContentSwitcher from '../../components/ContentSwitcher/ContentSwitcher'
 import Dropdown, { type DropdownOption } from '../../components/Dropdown/Dropdown'
@@ -42,7 +42,6 @@ import { formatRelative } from './relativeTime'
 import { coursesTotal, type CourseStatus } from './memberStatus'
 import { COURSE_STATUS_CARDS, type CourseStatusCard } from '@/data/courseStatusCards'
 import StatTile from '@/components/StatTile/StatTile'
-import Chip from '@/components/Chip/Chip'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { DateCell } from '@/pages/learning-records/components/ExternalTraining/ExternalRecordsTable'
 import './MyTeam.css'
@@ -247,14 +246,17 @@ export const teamProfiles: Record<string, { name: string; role: string; email: s
     avatarImg: m.avatarSrc,
   }]))
 
-export const learnerSideItems: { label: string; icon: typeof Home2; path?: string }[] = [
+/* Feed uses the custom Library feed glyph (Icons, Name=feed), which Iconsax does not have. */
+type SideIcon = ComponentType<{ size?: number; color?: string; variant?: 'Bold' | 'Linear' }>
+
+export const learnerSideItems: { label: string; icon: SideIcon; path?: string }[] = [
   { label: 'For You', icon: Home2, path: '/for-you' },
   { label: 'Your Workspace', icon: Profile2User, path: '/workspace' },
   { label: 'Knowledge Hub', icon: MonitorMobbile },
   { label: 'Search', icon: SearchNormal1 },
   { label: 'My Learning', icon: Medal, path: '/my-learning' },
   { label: 'My Team', icon: Award, path: '/my-team' },
-  { label: 'Feed', icon: Messages2 },
+  { label: 'Feed', icon: FeedIcon },
 ]
 
 function MyTeam() {
@@ -644,11 +646,6 @@ function MyTeam() {
         </aside>
 
         <section className="mt-body">
-          {/* Mobile web only: the Progress tab holds My Team and My Learning. */}
-          <div className="mt-mobile-chips">
-            <Chip label="My Learning" onClick={() => navigate('/my-learning')} />
-            <Chip label="My Team" selected />
-          </div>
           <header className="mt-pageheader">
             <div className="mt-pageheader__row">
               <div className="mt-pageheader__headline">
