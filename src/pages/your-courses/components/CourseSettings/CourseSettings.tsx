@@ -597,8 +597,11 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
 
   const impact = check.status === 'done' ? check.impact : null
   const affected = !!impact && impact.groups.length > 0
-  // Only good news (failed to passed): the Success Alert, not Warning.
-  const onlyPassed = affected && impact.groups.every((g) => g.group === 'passed')
+  /* Bad news goes in a Warning, learners who pass go in a Success. When both apply, two
+     alerts show and the notification line sits under them, as it counts both groups. */
+  const lossGroups = impact ? impact.groups.filter((g) => g.group !== 'passed') : []
+  const passGroups = impact ? impact.groups.filter((g) => g.group === 'passed') : []
+  const mixed = lossGroups.length > 0 && passGroups.length > 0
   /* No learner list in the popup (Bruno, 2026-12-22): the report marks whose result
      changes, so the popup stays short at any number of learners. */
   const downloadReport = () => onDownloadReport?.(impact?.rows)
@@ -682,21 +685,45 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
           <Collapse open={affected}>
             {impact && affected && (
               <div className="cs-pass-block cs-pass-impact">
-                <Alert
-                  type={onlyPassed ? 'Success' : 'Warning'}
-                  icon
-                  className="cs-pass-alert"
-                  message={
-                    <>
-                      {impact.groups.map((g) => (
-                        <span key={g.group} className="cs-pass-line cs-pass-line--group">
-                          {groupLine(g.group, g.count)}
-                        </span>
-                      ))}
-                      <span className="cs-pass-line cs-pass-notified">{notifiedLine(impact.notifiedCount)}</span>
-                    </>
-                  }
-                />
+                {lossGroups.length > 0 && (
+                  <Alert
+                    type="Warning"
+                    icon
+                    className="cs-pass-alert"
+                    message={
+                      <>
+                        {lossGroups.map((g) => (
+                          <span key={g.group} className="cs-pass-line cs-pass-line--group">
+                            {groupLine(g.group, g.count)}
+                          </span>
+                        ))}
+                        {!mixed && (
+                          <span className="cs-pass-line cs-pass-notified">{notifiedLine(impact.notifiedCount)}</span>
+                        )}
+                      </>
+                    }
+                  />
+                )}
+                {passGroups.length > 0 && (
+                  <Alert
+                    type="Success"
+                    icon
+                    className="cs-pass-alert"
+                    message={
+                      <>
+                        {passGroups.map((g) => (
+                          <span key={g.group} className="cs-pass-line cs-pass-line--group">
+                            {groupLine(g.group, g.count)}
+                          </span>
+                        ))}
+                        {!mixed && (
+                          <span className="cs-pass-line cs-pass-notified">{notifiedLine(impact.notifiedCount)}</span>
+                        )}
+                      </>
+                    }
+                  />
+                )}
+                {mixed && <p className="cs-pass-notified-below">{notifiedLine(impact.notifiedCount)}</p>}
               </div>
             )}
           </Collapse>
