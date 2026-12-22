@@ -151,6 +151,6 @@ export function groupLine(group: ImpactGroup, count: number): string {
   }
 }
 
-export const notifiedLine = (n: number) => `We will notify ${learnersText(n)} after you update.`
+export const notifiedLine = (n: number) => `We will notify ${learnersText(n)} after update.`
 
 export const savedToast = (n: number) => (n > 0 ? `Pass Score updated. We notified ${learnersText(n)}.` : 'Pass Score updated')

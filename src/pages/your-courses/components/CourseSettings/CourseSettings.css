@@ -242,9 +242,8 @@
   display: block;
 }
 
+/* The notification line sits inside the alert, under the groups: Regular, as supporting text. */
 .cs-pass-notified {
-  margin: 0;
-  font-size: var(--font-size-md);
-  line-height: 1.5;
-  color: var(--text-secondary);
+  margin-top: var(--space-xs);
+  font-weight: 400;
 }

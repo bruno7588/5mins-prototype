@@ -693,10 +693,10 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
                           {groupLine(g.group, g.count)}
                         </span>
                       ))}
+                      <span className="cs-pass-line cs-pass-notified">{notifiedLine(impact.notifiedCount)}</span>
                     </>
                   }
                 />
-                <p className="cs-pass-notified">{notifiedLine(impact.notifiedCount)}</p>
               </div>
             )}
           </Collapse>

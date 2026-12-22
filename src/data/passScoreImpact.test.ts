@@ -46,7 +46,7 @@ describe('passScoreImpact totals', () => {
 
   it('copy has singular forms', () => {
     expect(groupLine('lostCompletion', 1)).toBe('1 learner will lose their completion and certificate')
-    expect(notifiedLine(1)).toBe('We will notify 1 learner after you update.')
+    expect(notifiedLine(1)).toBe('We will notify 1 learner after update.')
     expect(savedToast(0)).toBe('Pass Score updated')
     expect(savedToast(23)).toBe('Pass Score updated. We notified 23 learners.')
   })
