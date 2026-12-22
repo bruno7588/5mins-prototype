@@ -597,7 +597,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
 
   const impact = check.status === 'done' ? check.impact : null
   const affected = !!impact && impact.groups.length > 0
-  // Only good news (failed to passed): a Callout, not the amber Alert.
+  // Only good news (failed to passed): the Success Alert, not Warning.
   const onlyPassed = affected && impact.groups.every((g) => g.group === 'passed')
   /* No learner list in the popup (Bruno, 2026-12-22): the report marks whose result
      changes, so the popup stays short at any number of learners. */
@@ -666,24 +666,24 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
         <div className="cs-pass-status" aria-live="polite">
           <Collapse open={check.status === 'checking' && checkSlow}>
             <div className="cs-pass-block">
-              <Alert type="Callout" icon message="We check which learners this change affects." />
+              <Alert type="Informative" icon message="We check which learners this change affects." />
             </div>
           </Collapse>
           <Collapse open={check.status === 'failed'}>
             <div className="cs-pass-block">
-              <Alert type="Callout" icon message="We could not check which learners this change affects." />
+              <Alert type="Informative" icon message="We could not check which learners this change affects." />
             </div>
           </Collapse>
           <Collapse open={!!impact && !affected}>
             <div className="cs-pass-block">
-              <Alert type="Callout" icon message="No learner's result changes." />
+              <Alert type="Informative" icon message="No learner's result changes." />
             </div>
           </Collapse>
           <Collapse open={affected}>
             {impact && affected && (
               <div className="cs-pass-block cs-pass-impact">
                 <Alert
-                  type={onlyPassed ? 'Callout' : 'Alert'}
+                  type={onlyPassed ? 'Success' : 'Warning'}
                   icon
                   className="cs-pass-alert"
                   message={

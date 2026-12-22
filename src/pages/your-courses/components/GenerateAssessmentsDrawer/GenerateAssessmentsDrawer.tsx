@@ -85,7 +85,7 @@ export interface GenerationFailure {
 function FailureAlert({ failure }: { failure: GenerationFailure }) {
   return (
     <Alert
-      type="Alert"
+      type="Warning"
       customIcon={<Danger size={24} color="currentColor" variant="Bold" className="alert__icon" />}
       title={failure.title}
       message={failure.message}
@@ -327,7 +327,7 @@ function GenerateAssessmentsDrawer({
             course's own artwork rather than a generic info glyph, so the callout reads
             as being about this thing (Figma 9155:41921). */}
         <Alert
-          type="Callout"
+          type="Informative"
           className={`gen-drawer__callout${scope === 'assessments' ? ' gen-drawer__callout--quiz' : ''}`}
           customIcon={
             scope === 'assessments' ? (
@@ -348,7 +348,7 @@ function GenerateAssessmentsDrawer({
         {/* FR-04: partial coverage is surfaced, never silently skipped. */}
         {skipped > 0 && (
           <Alert
-            type="Alert"
+            type="Warning"
             icon
             className="gen-drawer__coverage"
             message={`${readable} of ${total} lessons have transcripts. ${skipped === 1 ? 'This one will be skipped' : 'These will be skipped'}: ${coverage.withoutTranscript.map((l) => l.title).join(', ')}.`}

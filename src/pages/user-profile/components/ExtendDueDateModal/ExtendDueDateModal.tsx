@@ -118,7 +118,7 @@ function ExtendDueDateModal({ count, courseName, onClose, onApply }: ExtendDueDa
         </div>
 
         <Alert
-          type="Callout"
+          type="Informative"
           customIcon={<span className="edd__callout-icon" aria-hidden="true">🗓️</span>}
           message={isDate ? copy.dateNote(longDate(date)) : copy.daysNote(days)}
         />

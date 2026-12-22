@@ -157,7 +157,7 @@ function InteractiveDrawer({ type, initial = null, onSave, onDirtyChange }: Prop
             statement of where the correct answer lives, since nothing is clicked
             to mark it. */}
         <Alert
-          type="Callout"
+          type="Informative"
           className="iq-drawer__callout"
           customIcon={<QuizIllustration className="alert__icon" />}
           message={config.callout}

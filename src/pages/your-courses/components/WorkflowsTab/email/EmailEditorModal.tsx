@@ -575,7 +575,7 @@ function EmailEditorModal({ target, onClose, onSave, onReset }: Props) {
                 Another reminder is already sent {days} {days === 1 ? 'day' : 'days'} before the due date.
               </p>
             )}
-            {target.callout && <Alert type="Callout" message={target.callout} />}
+            {target.callout && <Alert type="Informative" message={target.callout} />}
             {target.notes?.map((note) => (
               <p key={note} className="eed-note">{note}</p>
             ))}

@@ -102,7 +102,7 @@
 }
 
 /* DS Alert override for the role-edit warning — 14px per Figma (DS default is 16px) */
-.roles-panel-edit-alert.alert--alert {
+.roles-panel-edit-alert.alert--warning {
   font-size: var(--font-size-md);
   font-weight: 500;
   gap: var(--space-s);

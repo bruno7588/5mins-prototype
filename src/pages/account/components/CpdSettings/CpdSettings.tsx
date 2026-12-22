@@ -198,7 +198,7 @@ function CpdSettings() {
               </div>
             ) : (
               <Alert
-                type="Callout"
+                type="Informative"
                 customIcon={<img src={spiralCalendar} width={20} height={21} alt="" className="alert__icon" />}
                 title="Current CPD year"
                 message={`${formatDay(current.start)} to ${formatDay(current.end)}`}

@@ -32,7 +32,7 @@ function GiveAnotherAttemptModal({ count, courseName, learnerName, onClose, onAp
       {/* Same wording as the course-level reset on Your Courses, so the
           consequence reads identically wherever an admin grants an attempt. */}
       <Alert
-        type="Callout"
+        type="Informative"
         title="What happens:"
         bullets={[
           'Their current attempt is archived and a new attempt begins in the same enrolment',

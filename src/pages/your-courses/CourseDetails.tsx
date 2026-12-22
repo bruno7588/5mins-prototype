@@ -962,7 +962,7 @@ function CourseDetails() {
               </div>
               {exceedsCap && (
                 <Alert
-                  type="Alert"
+                  type="Warning"
                   customIcon={<BellIcon />}
                   className="cd-reset-cap-alert"
                   message={`${resetTarget.name.split(' ')[0]} has used all ${MAX_COURSE_ATTEMPTS} re-attempts allowed by auto-reset. This grants one more beyond that limit.`}

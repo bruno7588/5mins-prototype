@@ -1,7 +1,8 @@
-/* Alert / Callout - Figma Library Alert 3658:32304, docs/design-system/alerts-toast.md
+/* Alert - Figma Library Alert 3658:32304, docs/design-system/alerts-toast.md
 
-   Callout: neutral text (Text-secondary title and message), Text button.
-   Alert: every line in Text-warning on the warning tint, Primary Warning button. */
+   Informative: neutral text (Text-secondary title and message).
+   Warning and Success: every line in the type colour on its tint.
+   Every type has the same layouts and a Text button in its intent. */
 
 .alert {
   display: flex;
@@ -25,33 +26,41 @@
   gap: var(--space-sm);
 }
 
-/* ── Callout: neutral guidance ── */
-.alert--callout {
+/* ── Informative: neutral guidance ── */
+.alert--informative {
   background: var(--input-background);
   color: var(--text-secondary);
 }
 
-.alert--callout .alert__icon {
+.alert--informative .alert__icon {
   color: var(--text-secondary);
 }
 
-/* ── Alert: warning ── */
-.alert--alert {
-  background: var(--alert-background); /* Warning-500 @ 12% */
+/* ── Warning ── */
+.alert--warning {
+  background: var(--badge-warning-background); /* the badge tint: Warning-500 @ 16% */
   color: var(--text-warning);
+}
+
+/* ── Success ── */
+.alert--success {
+  background: var(--badge-success-background); /* the badge tint: Success-500 @ 16% */
+  color: var(--text-success);
 }
 
 /* One line without a title: the message is the headline, Paragraph M semibold. */
-.alert--alert:not(.alert--with-body) > .alert__message {
+.alert--warning:not(.alert--with-body) > .alert__message,
+.alert--success:not(.alert--with-body) > .alert__message {
   font-weight: 600;
 }
 
-/* The warning glyph carries the colour, at 20px (callers pass Iconsax at 24). */
-.alert--alert > svg {
+/* The glyph carries the type colour, at 20px (callers pass Iconsax at 24). */
+.alert--warning > svg,
+.alert--success > svg {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  color: var(--text-warning);
+  color: currentColor;
 }
 
 /* ── With supporting text: icon on the first line ── */
@@ -74,8 +83,8 @@
   display: block;
 }
 
-/* The Callout pin with supporting text sits 2px down (Library illustration frame). */
-.alert--callout.alert--with-body > .alert__illustration {
+/* The Informative pin with supporting text sits 2px down (Library illustration frame). */
+.alert--informative.alert--with-body > .alert__illustration {
   margin-top: 2px;
 }
 
@@ -112,12 +121,13 @@
   font-weight: 700;
 }
 
-.alert--callout .alert__body .alert__message,
-.alert--callout .alert__bullets {
+.alert--informative .alert__body .alert__message,
+.alert--informative .alert__bullets {
   color: var(--text-secondary);
 }
 
-.alert--alert .alert__body .alert__message {
+.alert--warning .alert__body .alert__message,
+.alert--success .alert__body .alert__message {
   font-weight: 400;
 }
 
@@ -211,9 +221,8 @@
   margin-left: var(--space-sm);
 }
 
-/* A Callout with supporting text keeps the action on the title line (Library);
-   on the Alert it centres on the alert, the icon stays on the first line. */
-.alert--callout.alert--with-body > .alert__action {
+/* With supporting text the action stays on the title line, on every type (Library). */
+.alert--with-body > .alert__action {
   align-self: flex-start;
 }
 
@@ -249,8 +258,10 @@
   align-self: center;
 }
 
-/* On the Alert type the close × takes the warning text colour. */
-.alert--alert .alert__close,
-.alert--alert .alert__close:hover {
-  color: var(--text-warning);
+/* On Warning and Success the close × takes the type colour. */
+.alert--warning .alert__close,
+.alert--warning .alert__close:hover,
+.alert--success .alert__close,
+.alert--success .alert__close:hover {
+  color: currentColor;
 }

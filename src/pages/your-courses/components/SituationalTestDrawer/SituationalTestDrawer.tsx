@@ -22,7 +22,7 @@ import './SituationalTestDrawer.css'
 function GuidanceCallout({ title, bullets }: { title: string; bullets: string[] }) {
   const [open, setOpen] = useState(true)
   return (
-    <div className="alert alert--callout alert--with-body st-drawer__guidance">
+    <div className="alert alert--informative alert--with-body st-drawer__guidance">
       {/* The platform's own info glyph (Tooltip, PoolHeader) rather than Iconsax's. */}
       <InfoIcon size={20} color="currentColor" className="alert__icon" />
       <div className="alert__body">

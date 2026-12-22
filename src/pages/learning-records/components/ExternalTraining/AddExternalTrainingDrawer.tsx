@@ -636,7 +636,7 @@ function AddExternalTrainingDrawer({ open, lockedPersonId, record: initialRecord
             {/* One Alert at a time, for the first problem the admin should fix (see `problem`). */}
             {problem && !reading && (
               <Alert
-                type="Alert"
+                type="Warning"
                 customIcon={<Danger size={24} color="currentColor" variant="Bold" />}
                 title={problem.title}
                 message={problem.message}

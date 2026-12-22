@@ -236,7 +236,7 @@ function Roles() {
           <div className="roles-header__divider" />
           {unmappedCount > 0 && (
             <Alert
-              type="Alert"
+              type="Warning"
               customIcon={<DangerIcon />}
               title={`${unmappedCount} HRIS job title${unmappedCount !== 1 ? 's' : ''} couldn't be auto-matched`}
               message={`${unmappedEmployeeCount} employee${unmappedEmployeeCount !== 1 ? 's' : ''} will pick their role during onboarding unless mapped`}

@@ -46,7 +46,7 @@ Every component doc follows `_template.md`: Usage, then Figma to code. Read the 
 | `table.md` | Card-row data table | Any data table or list view |
 | `overlays.md` | Dialog, Modal, Side Drawer, mobile Bottom Sheet | Any overlay |
 | `confirm-modal.md` | `ConfirmModal` dialog shell | Confirmations and small modals |
-| `alerts-toast.md` | Alert, Callout, Toast, Tooltip | Inline messages, feedback, hints |
+| `alerts-toast.md` | Alert (Informative, Warning, Success), Toast, Tooltip | Inline messages, feedback, hints |
 | `input.md` | Outlined, inline, radio-row and integer inputs | Any text or number entry |
 | `dropdown.md` | Dropdown / select, multi-select | Any option picker |
 | `listbox.md` | Menu surface and list items | Menus and popovers |

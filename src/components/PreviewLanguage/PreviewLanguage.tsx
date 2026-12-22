@@ -82,7 +82,7 @@ export function PreviewLanguageNotices() {
       >
         {target && (
           <Alert
-            type="Alert"
+            type="Warning"
             title={`The preview did not change to ${name}`}
             message={
               <>

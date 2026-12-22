@@ -33,7 +33,7 @@ function ExistingEnrolmentsCallout({
 
   return (
     <>
-      <div className="alert alert--callout alert--with-body acw-existing">
+      <div className="alert alert--informative alert--with-body acw-existing">
         <InfoIcon size={20} color="currentColor" className="alert__icon" />
         <div className="alert__body">
           <p className="alert__title">{title}</p>

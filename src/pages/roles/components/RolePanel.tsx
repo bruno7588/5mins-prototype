@@ -443,7 +443,7 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
           <>
             {mode.role.employeeCount > 0 && (
               <Alert
-                type="Alert"
+                type="Warning"
                 customIcon={<Danger size={24} variant="Bold" color="currentColor" className="alert__icon" />}
                 message={`${mode.role.employeeCount} learner${mode.role.employeeCount !== 1 ? 's' : ''} have this role. Changing skills will update their recommendations.`}
                 className="roles-panel-edit-alert"

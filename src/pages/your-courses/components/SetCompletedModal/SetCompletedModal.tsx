@@ -137,7 +137,7 @@ function SetCompletedModal({ learnerName, selectedCount, eligibleCount, passScor
         /* Every selected row is already completed: the modal still opens and
            says so, rather than greying the bulk action (M13, D2). */
         <Alert
-          type="Callout"
+          type="Informative"
           icon
           message={selectedCount === 1 ? 'This enrolment is already completed.' : `All ${selectedCount} enrolments are already completed. Select one that isn’t to continue.`}
         />
@@ -184,7 +184,7 @@ function SetCompletedModal({ learnerName, selectedCount, eligibleCount, passScor
 
           {isBulk && skipped > 0 && (
             <Alert
-              type="Callout"
+              type="Informative"
               icon
               message={`${plural(skipped, 'enrolment')} ${skipped === 1 ? 'is' : 'are'} already completed and will be skipped`}
             />

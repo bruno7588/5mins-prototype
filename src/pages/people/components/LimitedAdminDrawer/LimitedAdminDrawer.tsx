@@ -139,14 +139,14 @@ function LimitedAdminDrawer({ open, person: livePerson, fields, onClose, onSave,
 
       {/* What the role means */}
       <Alert
-        type="Callout"
+        type="Informative"
         customIcon={<InfoCircle size={20} color="var(--text-secondary)" variant="Linear" />}
         message="A Limited Admin manages people, enrolments and learning records for the people in their scope only. They cannot see reports, teams, cohorts or settings, and cannot manage other admins."
       />
 
       {orphans.length > 0 && (
         <Alert
-          type="Alert"
+          type="Warning"
           customIcon={<Danger size={20} color="var(--text-warning)" variant="Bold" />}
           title="This scope is out of date"
           message="A field or value it relies on has been removed. Until you fix it, this Limited Admin sees nobody."

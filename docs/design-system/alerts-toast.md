@@ -1,14 +1,16 @@
 ---
 name: 5mins-alerts-toast
-description: Alert, Callout, and Toast components for 5Mins.ai. Alert/Callout are inline banners (warning strips, informational callouts, contextual guidance, CTA banners); Toast is the floating auto-dismissing feedback pill (Success/Warning/Error/Info) shown after an action. Trigger this skill whenever building any alert, callout, warning strip, info banner, notification box, toast, or snackbar in the 5Mins.ai admin or learner UI.
+description: Alert (Informative, Warning, Success) and Toast components for 5Mins.ai. Alert is the inline banner (neutral guidance, warning strips, success notes, CTA banners); Toast is the floating auto-dismissing feedback pill (Success/Warning/Error/Info) shown after an action. Trigger this skill whenever building any alert, callout, warning strip, info banner, success banner, notification box, toast, or snackbar in the 5Mins.ai admin or learner UI.
 ---
 
-# Alert, Callout, Toast and Tooltip
+# Alert, Toast and Tooltip
 
-Four informative components:
+Three informative components:
 
-- **Callout:** inline, informational, neutral surface, used for guidance, tips, and contextual help
-- **Alert:** inline, warning state, yellow-tinted surface, used for system warnings and attention-required messages
+- **Alert:** inline banner in three types, with the same layouts on every type:
+  - **Informative:** neutral surface, for guidance, tips and contextual help (was "Callout")
+  - **Warning:** warning tint, for system warnings and attention-required messages (was "Alert")
+  - **Success:** success tint, for a good outcome that must stay on screen
 - **Toast:** floating, solid-colour feedback pill that confirms an action and auto-dismisses
 - **Tooltip:** small dark floating label on hover or focus of a trigger, for nonessential context
 
@@ -18,45 +20,48 @@ Every colour is a semantic token that resolves per mode (see `colors.md`), excep
 
 Pick by persistence and placement:
 
-| | Callout | Alert | Toast | Tooltip |
-|---|---|---|---|---|
-| Placement | inline with content | inline with content | floating overlay | floating, anchored to a trigger |
-| Trigger | always visible | always visible | after an action | hover / focus |
-| Purpose | guidance / tips | warnings needing attention | action feedback | nonessential context |
-| Dismissal | persistent | persistent | auto (~5s) | on leave/blur |
-| Fill | translucent neutral | Warning-500 @ 12% tint | solid semantic colour | `--tooltip-background` |
-| Type scale | Regular 14 (title H5 Bold 14) | SemiBold 14 one line; title H5 Bold 14 + Regular 14 | **Bold 16** | Regular 14 |
+| | Alert Informative | Alert Warning | Alert Success | Toast | Tooltip |
+|---|---|---|---|---|---|
+| Placement | inline with content | inline with content | inline with content | floating overlay | floating, anchored to a trigger |
+| Trigger | always visible | always visible | always visible | after an action | hover / focus |
+| Purpose | guidance / tips | warnings needing attention | a good outcome to keep on screen | action feedback | nonessential context |
+| Dismissal | persistent | persistent | persistent | auto (~5s) | on leave/blur |
+| Fill | translucent neutral (`--input-background`) | `--badge-warning-background` | `--badge-success-background` | solid semantic colour | `--tooltip-background` |
+| Type scale | Regular 14 (title H5 Bold 14) | SemiBold 14 one line; title H5 Bold 14 + Regular 14 | as Warning | **Bold 16** | Regular 14 |
 
-- Use **Callout** for tips, guidance, onboarding hints, feature announcements.
-- Use **Alert** for system warnings, expiring content, required actions.
+- Use **Informative** for tips, guidance, onboarding hints, feature announcements.
+- Use **Warning** for system warnings, expiring content, required actions.
+- Use **Success** when only good news follows from an action and the person must read it before they continue (for example "4 learners will pass"). After the action, use a Toast.
 
 ---
 
-## Alert and Callout
+## Alert
 
-Inline banners: one React component, `type="Callout"` or `type="Alert"`.
+Inline banner: one React component, `type="Informative"` (default), `type="Warning"` or `type="Success"`.
 
 **Code:** `import Alert from '@/components/Alert/Alert'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `3658:32304`. Both modes share identical structure.
-**Last verified:** 2026-12-14 (all 18 Library variants rebuilt and checked in code)
+**Last verified:** 2026-12-22 (Library rebuilt: three types with the same 24 layouts, Success without illustration; 64 variants)
 
 ### Quick pick (for agents)
 
-Pick the row, copy the props. Every row is one Library variant.
+Pick the row, copy the props. Every row is one Library variant. Swap `type` for the same layout on another type.
 
 | Need | Props |
 |---|---|
 | Neutral tip, one line | `message` (+ `icon` for the info glyph, or `illustration` for the pin) |
 | Neutral tip with a headline | `title` + `message` (or `bullets`) + `illustration` or nothing |
-| Long guidance the admin can fold away | `icon` + `title` + `message`: opens and closes from its title row, action under the text |
+| Long guidance the admin can fold away | `icon` + `title` + `message`: opens and closes from its title row, action under the text (every type) |
 | Tip with a feature illustration | `customIcon={<img ... className="alert__icon" />}` + `title` + `message` (never collapsible) |
-| Warning, one line | `type="Alert"` + `message` (+ `icon` for the warning glyph, or `illustration` for the bell) |
-| Warning with a headline | `type="Alert"` + `title` + `message` + `icon` or `illustration` |
-| Warning with a fix | `type="Alert"` + `icon` + `title` + `message` + `button` + `buttonLabel` + `onButtonClick` |
+| Warning, one line | `type="Warning"` + `message` (+ `icon` for the warning glyph, or `illustration` for the bell) |
+| Warning with a headline | `type="Warning"` + `title` + `message` + `icon` or `illustration` |
+| Warning with a fix | `type="Warning"` + `customIcon` or nothing + `title` + `message` + `button` + `buttonLabel` + `onButtonClick` |
+| Good outcome, one line | `type="Success"` + `message` (+ `icon` for the tick) |
+| Good outcome with a headline | `type="Success"` + `title` + `message` |
 
 ### Usage
 
-#### Callout
+#### Informative
 
 **Intent:** persistent, neutral guidance inside the flow of a page, drawer or modal. It tells the admin what will happen or how something works before they act.
 
@@ -66,28 +71,25 @@ Pick the row, copy the props. Every row is one Library variant.
 - Giving guidance at the top of a create or configure drawer
 
 **Don't use when**
-- Something is at risk or needs attention → Alert type (this doc)
+- Something is at risk or needs attention → Warning
+- Only good news follows from the action → Success
 - Confirming an action that just happened → Toast (this doc)
 - Adding nonessential context to one control → Tooltip (this doc)
 - The admin must make a blocking decision → ConfirmModal ([doc](confirm-modal.md))
 
 **Do**
-- Use `<Alert type="Callout">`
+- Use `<Alert>` (Informative is the default) or `<Alert type="Informative">`
 - Use `title` + `bullets` for a list of consequences, only when the message genuinely needs a title + list structure
 - Use `icon` for the platform `InfoIcon`, `illustration` for the Library pin, or `customIcon` for a feature illustration; pick one
-- With `icon` + `title` + supporting text, the Callout is collapsible: the title row is a button (`aria-expanded`) with the Library `ArrowUp2` (16px), it starts open, and the action sits under the text. Use this for long guidance the admin reads once
 - Keep the button label short (1-2 words) and in Title Case
 
 **Don't**
-- Don't hand-roll a grey guidance box with its own colours; use the Callout
+- Don't hand-roll a grey guidance box with its own colours; use the Alert
 - Don't use `supportingText`; it is not a prop in code
 - Don't use both `illustration` and `icon` together; `icon` wins
 - Don't add your own chevron or collapse; use `icon` + `title` + supporting text
-- Don't swap the action style: a Callout uses the Text button, an Alert the Primary Warning button
 
-**Canonical spec:** see [Shared spec](#shared-spec); background `var(--input-background)`, icon `--text-secondary`. Figma: Library `EC26cSVe9KNTCWXvYovakw`, Alert `3658:32304`.
-
-#### Alert
+#### Warning
 
 **Intent:** persistent inline warning that something needs attention, or that an action will affect other people.
 
@@ -97,91 +99,110 @@ Pick the row, copy the props. Every row is one Library variant.
 - Stating what an action will skip or cannot do
 
 **Don't use when**
-- The message is neutral guidance → Callout (this doc)
+- The message is neutral guidance → Informative
 - Confirming an action → Toast (this doc)
 - The admin must decide before continuing → ConfirmModal ([doc](confirm-modal.md))
 
 **Do**
-- Use `<Alert type="Alert">`
+- Use `<Alert type="Warning">`
 - Use `icon` for the warning triangle (Iconsax `Danger` Bold, the Library default), or `illustration` for the Library bell
-- Show the count of people the change affects in the title, e.g. "266 learners can still earn CPD hours", and hide the Alert when the count is 0
+- Show the count of people the change affects in the title, e.g. "266 learners can still earn CPD hours", and hide the Warning when the count is 0
 - Use `title` + `message` when the warning needs a headline and an explanation
 - `message` takes a node when part of it needs weight, e.g. a SemiBold course name in running text
-- Show one Alert at a time in a drawer or modal; when two apply, show the one the admin must fix first
-- Use `button` for the fix; it renders a Primary Warning button, label in Title Case
+- Show one Warning at a time in a drawer or modal; when two apply, show the one the admin must fix first
 
 **Don't**
-- Don't pass `bullets`; the Alert type ignores them; use `title` + `message`
+- Don't pass `bullets`; only Informative renders them; use `title` + `message`
 - Don't hardcode the warning colour; use `var(--text-warning)` (resolves per mode)
 
-**Canonical spec:** see [Shared spec](#shared-spec); background `var(--alert-background)` (Warning-500 at 12%, Library Surface colours `Alert-background`), warning glyph `--text-warning`; a one-line Alert without a title is Paragraph M SemiBold. Figma: Library `EC26cSVe9KNTCWXvYovakw`, Alert `3658:32304`.
+#### Success
+
+**Intent:** persistent inline note that the result of an action is good, when the person must see it before they continue.
+
+**Use when**
+- A confirmation shows only good news, e.g. a Pass Score change where learners only go from failed to passed
+
+**Don't use when**
+- The action already happened → Toast (this doc)
+- The news is mixed → Warning
+
+**Do**
+- Use `<Alert type="Success">`; `icon` shows the Iconsax `TickCircle` Bold
+- Keep it short; one line is usually enough
+
+**Don't**
+- Don't use `illustration`; Success has no illustration in the Library
+- Don't pass `bullets`; use `title` + `message`
 
 ### Figma to code
 
 | Figma property | Figma values | React prop | Prop values | Notes |
 |---|---|---|---|---|
-| Type | Callout / Alert | `type` | `'Callout'` (default) / `'Alert'` | same casing |
-| Illustration | false / true | `illustration` | `false` (default) / `true` | the Library bell on an Alert (12px to the text), the Library pin on a Callout (8px to the text). Assets: `src/assets/emoji/bell.svg`, `pin.svg`, `pin-tall.svg` (pin with supporting text, 2px down). A Callout can swap the pin for its own illustration through `customIcon` |
-| Icon | false / true | `icon` | `false` (default) / `true` | Callout: the platform `InfoIcon`. Alert: Iconsax `Danger` Bold (the Library warning glyph). 20px, 12px to the text. `customIcon` swaps the glyph. Icon wins over Illustration |
-| Button | false / true | `button` | `false` (default) / `true` | label from `buttonLabel`, handler `onButtonClick` |
-| Supporting text | false / true | n/a | `title` + `message` (both types) or `title` + `bullets` (Callout) | no 1:1 prop; these render the body. Alert gained Supporting text on 2026-11-11 |
-| Title | text | `title` | string | the title line of a Supporting text variant, and the Alert line |
-| Message | text | `message` | string | the single line of a Callout without Supporting text |
-| Body | text | `bullets` (Callout) or `message` | string[] / string | the body under the title in Supporting text variants |
-| Icon glyph | instance swap (default info) | `customIcon` | ReactNode | Callout icon slot; the default info glyph is `icon` |
-| Warning glyph | instance swap (default `Danger` Bold) | `customIcon` | ReactNode | Alert icon slot; only needed for a glyph other than the default `Danger` Bold |
+| Type | Informative / Warning / Success | `type` | `'Informative'` (default) / `'Warning'` / `'Success'` | same casing. Renamed 2026-12-22 from Callout / Alert |
+| Illustration | false / true | `illustration` | `false` (default) / `true` | the Library bell on Warning (12px to the text), the Library pin on Informative (8px to the text). Success has none. Assets: `src/assets/emoji/bell.svg`, `pin.svg`, `pin-tall.svg` (pin with supporting text, 2px down). Informative can swap the pin for its own illustration through `customIcon` |
+| Icon | false / true | `icon` | `false` (default) / `true` | Informative: the platform `InfoIcon`. Warning: Iconsax `Danger` Bold. Success: Iconsax `TickCircle` Bold. 20px, 12px to the text. `customIcon` swaps the glyph. Icon wins over Illustration |
+| Button | false / true | `button` | `false` (default) / `true` | a Text button in the type intent; label from `buttonLabel`, handler `onButtonClick` |
+| Supporting text | false / true | n/a | `title` + `message` (every type) or `title` + `bullets` (Informative) | no 1:1 prop; these render the body |
+| Close | false / true | `onClose` | handler | renders the 24px close × at the row end |
+| Title | text | `title` | string | the title line of a Supporting text variant |
+| Message | text | `message` | string | the single line without Supporting text |
+| Body | text | `bullets` (Informative) or `message` | string[] / string | the body under the title in Supporting text variants |
+| Icon glyph | instance swap (default info) | `customIcon` | ReactNode | Informative icon slot; the default info glyph is `icon` |
+| Warning glyph | instance swap (default `Danger` Bold) | `customIcon` | ReactNode | Warning icon slot |
+| Success glyph | instance swap (default `TickCircle` Bold) | `customIcon` | ReactNode | Success icon slot |
 
 - **Figma only:** `Supporting text` as a boolean (code has no `supportingText` prop).
-- **Behaviour in code only:** the Icon + Supporting text Callout opens and closes from its title row (Figma shows it open, with `ArrowUp2`; closed, the arrow turns down).
-- **Code only:** `buttonLabel` (set on the nested Buttons instance in Figma), `onButtonClick`, `onClose` (renders a 24px close × at row end), `className`.
+- **Behaviour in code only:** Icon + Supporting text opens and closes from its title row, on every type (Figma shows it open, with `ArrowUp2`; closed, the arrow turns down).
+- **Code only:** `buttonLabel` (set on the nested Buttons instance in Figma), `onButtonClick`, `className`.
 
 **Production:**
 
 | Design system | `@web/ui` component | Props mapping | Known drift |
 |---|---|---|---|
-| Callout | _to be mapped by engineering_ | | |
-| Alert | _to be mapped by engineering_ | | |
+| Alert (Informative, Warning, Success) | _to be mapped by engineering_ | | |
 
 ### Shared spec
 
-Both types follow common practice across mature design systems (Polaris Banner, Atlassian Section message, Carbon inline notification, Apple HIG): one padding, the icon on the first line, the title and supporting text read as one group, and one action. The Callout is neutral (Text-secondary title and message, Text button); the Alert keeps every line in `--text-warning` with a Filled Warning button.
+Every type follows common practice across mature design systems (Polaris Banner, Atlassian Section message, Carbon inline notification, Apple HIG): one padding, the icon on the first line, the title and supporting text read as one group, and one action. Informative is neutral (Text-secondary title and message); Warning and Success keep every line in their type colour on their tint. Every type uses a Text button in its intent.
 
 ```
 One line:        [ icon ] [ message ...................... ] [ Action ] [ × ]
-Supporting text: [ icon ] [ Title                          ]
-                          [ Supporting text                ] [ Action ] [ × ]
+Supporting text: [ icon ] [ Title                          ] [ Action ] [ × ]
+                          [ Supporting text                ]
 ```
 
 | Part | Spec |
 |---|---|
 | Container | radius `var(--radius-sm)` (12px); padding `var(--space-sm) var(--space-m)` (12px 16px) in every variant; no border |
-| Icon | 20px; centred on a one-line row, on the first line with supporting text; 12px (`--space-sm`) to the text, also after the Alert bell. With the Callout pin or no icon the row gap is 8px (`--space-s`) |
-| Collapse (Callout, Icon + Supporting text) | the title row is a button: title, then `ArrowUp2` 16px at the row end, 12px gap; the supporting text 4px under it; the action 8px under the text, left-aligned. Closed: only the title row shows, the arrow turns 180 degrees (200ms ease-out). Opens and closes with the shared `Collapse` |
-| Title | Over supporting text: H5 (14 / 700). The one-line Alert title: Paragraph M SemiBold (14 / 600). Callout `--text-secondary`, Alert `--text-warning` |
-| Supporting text | 14px, 4px (`--space-xs`) under the title; Paragraph M Regular; Callout `--text-secondary`, Alert `--text-warning`; bullets 21px indent, 4px apart |
-| One-line message | Callout: Paragraph M Regular, `--text-secondary`. Alert: Paragraph M SemiBold, `--text-warning` |
-| Action | Callout: shared `Button hierarchy="text"`; Alert: `Button hierarchy="primary" intent="warning"`. Always 24px from the text. One line: on the far right, centred. Callout with supporting text: on the right, on the title line. Alert with supporting text: on the right, centred on the alert. Collapsible Callout: under the text |
-| Close × (`onClose`) | Optional; most banners have none. Use it only when the person can dismiss the banner. 24px round button at the row end, centred on the banner height, `--text-secondary`, `--text-primary` on hover. On the Alert type: `--text-warning` at rest and on hover. Figma: `Close=true` (Alert, Button, Supporting text; node 12985:49) |
+| Icon | 20px; centred on a one-line row, on the first line with supporting text; 12px (`--space-sm`) to the text, also after the Warning bell. With the Informative pin or no icon the row gap is 8px (`--space-s`) |
+| Collapse (Icon + Supporting text, every type) | the title row is a button: title, then `ArrowUp2` 16px at the row end, 12px gap; the supporting text 4px under it; the action 8px under the text, left-aligned. Closed: only the title row shows, the arrow turns 180 degrees (200ms ease-out). Opens and closes with the shared `Collapse` |
+| Title | Over supporting text: H5 (14 / 700). Informative `--text-secondary`, Warning `--text-warning`, Success `--text-success` |
+| Supporting text | 14px, 4px (`--space-xs`) under the title; Paragraph M Regular; in the type colour; bullets (Informative) 21px indent, 4px apart |
+| One-line message | Informative: Paragraph M Regular, `--text-secondary`. Warning and Success: Paragraph M SemiBold, in the type colour |
+| Action | shared `Button hierarchy="text"` with `intent` default / warning / success. Always 24px from the text. One line: on the far right, centred. With supporting text: on the right, on the title line. Collapsible: under the text |
+| Close × (`onClose`) | Optional; most banners have none. Use it only when the person can dismiss the banner. 24px round button at the row end, centred on the banner height. Informative: `--text-secondary`, `--text-primary` on hover. Warning and Success: the type colour at rest and on hover |
 
 ### States
 
-Alert and Callout are static, except the collapsible Callout: its title row opens and closes the text (`aria-expanded`, `aria-controls`). The action has the Button states ([buttons.md](buttons.md)); the close × fills `--page-background-hover` on hover; the title row, the action and the close × show the 2px `--focus-ring` ring on focus-visible only.
+The Alert is static, except Icon + Supporting text: its title row opens and closes the text (`aria-expanded`, `aria-controls`). The action has the Button states ([buttons.md](buttons.md)); the close × fills `--page-background-hover` on hover; the title row, the action and the close × show the 2px `--focus-ring` ring on focus-visible only.
 
 ### Tokens
 
 | Token | Used for |
 |---|---|
-| `--input-background` | Callout surface |
-| `--alert-background` (Warning-500 @ 12%) | Alert surface |
-| `--text-warning` | Alert glyph, title, message |
-| `--text-secondary` | Callout title, message, supporting text and icon; close × |
-| `--text-primary` | Close × on hover |
+| `--input-background` | Informative surface (the Informative badge tint) |
+| `--badge-warning-background` (Warning-500 @ 16%) | Warning surface (the Warning badge tint) |
+| `--badge-success-background` (Success-500 @ 16%) | Success surface (the Success badge tint) |
+| `--text-warning` | Warning glyph, title, message, close × |
+| `--text-success` | Success glyph, title, message, close × |
+| `--text-secondary` | Informative title, message, supporting text and icon; close × |
+| `--text-primary` | Informative close × on hover |
 | `--radius-sm`, `--space-sm`, `--space-m`, `--space-xs`, `--space-s` | radius, padding and icon gap, padding, title gap, row gap with an illustration or no icon |
 
 ### Accessibility
 
-- Callout text is `--text-secondary`. Alert text is `--text-warning` on its tint, which measures about 2.4:1 in light mode, under the 4.5:1 AA minimum; keep Alert copy short and paired with the warning glyph.
-- The warning glyph and the word in the title carry the meaning together; colour is never the only signal.
+- Informative text is `--text-secondary`. Warning text is `--text-warning` on its tint, which measures about 2.4:1 in light mode, under the 4.5:1 AA minimum; keep Warning copy short and paired with the warning glyph. Success has the same limit; pair it with the tick.
+- The glyph and the words carry the meaning together; colour is never the only signal.
 - The close × is a button named "Dismiss". The bell and pin illustrations are decorative (`alt=""`). The collapse arrow is decorative; the title row button carries the state through `aria-expanded`.
 
 ### Examples
@@ -189,10 +210,10 @@ Alert and Callout are static, except the collapsible Callout: its title row open
 ```tsx
 import Alert from '@/components/Alert/Alert'
 
-// Callout: one line with the info icon
+// Informative: one line with the info icon
 <Alert icon message="Learners see this change the next time they open the course." />
 
-// Collapsible Callout: icon + title + body, the text button under the text
+// Collapsible Informative: icon + title + body, the text button under the text
 <Alert
   icon
   title="What happens:"
@@ -202,34 +223,36 @@ import Alert from '@/components/Alert/Alert'
   onButtonClick={openCourse}
 />
 
-// Callout with the Library pin, one line
+// Informative with the Library pin, one line
 <Alert illustration message="Learners see this change the next time they open the course." />
 
-// Alert with the Library bell: a count of the people it affects
+// Warning with the Library bell: a count of the people it affects
 <Alert
-  type="Alert"
+  type="Warning"
   illustration
   title="266 learners can still earn CPD hours"
   message="If you turn off CPD hours, these learners do not earn hours for these courses. Hours that learners earned before do not change."
 />
 
-// Alert: warning triangle (icon), headline + explanation, Primary Warning fix button
+// Warning: headline + explanation, Text button fix on the title line
 <Alert
-  type="Alert"
-  icon
+  type="Warning"
   title="3 roles have no courses"
   message="Learners in these roles won't be assigned anything."
   button
   buttonLabel="Assign Courses"
   onButtonClick={openRoles}
 />
+
+// Success: one line with the tick
+<Alert type="Success" icon message="4 learners will pass and get their certificate" />
 ```
 
 ---
 
 ## Toast
 
-A floating feedback pill that appears after an action (save, delete, error) and auto-dismisses. Unlike Alert/Callout it is not inline: it overlays the page, hugs its content, and uses solid semantic fills with a near-white Bold label in **both modes**.
+A floating feedback pill that appears after an action (save, delete, error) and auto-dismisses. Unlike the Alert it is not inline: it overlays the page, hugs its content, and uses solid semantic fills with a near-white Bold label in **both modes**.
 
 **Code:** `import ToastContainer, { useToast } from '@/components/Toast/Toast'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, `5045:14119` (single node, no light/dark pair)
@@ -245,7 +268,7 @@ A floating feedback pill that appears after an action (save, delete, error) and 
 - Confirming a draft save, which does not earn the course-created modal
 
 **Don't use when**
-- The message must stay on screen or be read before acting → Alert or Callout (this doc)
+- The message must stay on screen or be read before acting → Alert (this doc)
 - The admin must decide → ConfirmModal ([doc](confirm-modal.md))
 - Celebrating a newly created course → the success modal on Your Courses
 - Explaining a control on hover → Tooltip (this doc)
@@ -373,7 +396,7 @@ A small dark floating label that appears on hover or focus of a trigger. The inf
 - Explaining a metric, column header or toggle through the info-icon anchor
 
 **Don't use when**
-- The content is needed to complete the task → inline text or Callout (this doc)
+- The content is needed to complete the task → inline text or an Informative Alert (this doc)
 - The content needs links or buttons → a menu or listbox ([doc](listbox.md))
 - Confirming an action → Toast (this doc)
 
@@ -480,8 +503,8 @@ import Button from '@/components/Button/Button'
 
 | State | Component | Copy |
 |---|---|---|
-| Translation in progress | `Alert type="Callout"` with `icon` | "The translation into Polski is in progress. Questions show in English until it is ready." |
+| Translation in progress | `Alert type="Informative"` with `icon` | "The translation into Polski is in progress. Questions show in English until it is ready." |
 | Translation ready | Success toast | "The Polski translation is ready" |
-| Translation failed | `Alert type="Alert"` with a title, a "Try Again" button and a close | Title "The preview did not change to Polski". Text "The translation failed. The preview is still in Français. Try again, or contact 5Mins support." |
+| Translation failed | `Alert type="Warning"` with a title, a "Try Again" button and a close | Title "The preview did not change to Polski". Text "The translation failed. The preview is still in Français. Try again, or contact 5Mins support." |
 
 The in-progress notice goes away by itself when the translation is ready. The failure warning stays until the Admin closes it or tries again.

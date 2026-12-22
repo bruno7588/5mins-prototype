@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { ArrowUp2, Danger } from 'iconsax-react'
+import { ArrowUp2, Danger, TickCircle } from 'iconsax-react'
 import InfoIcon from '../icons/InfoIcon'
 import Button from '../Button/Button'
 import Collapse from '../Collapse/Collapse'
@@ -8,7 +8,7 @@ import pinIllustration from '@/assets/emoji/pin.svg'
 import pinTallIllustration from '@/assets/emoji/pin-tall.svg'
 import './Alert.css'
 
-export type AlertType = 'Callout' | 'Alert'
+export type AlertType = 'Informative' | 'Warning' | 'Success'
 
 interface AlertProps {
   type?: AlertType
@@ -26,16 +26,17 @@ interface AlertProps {
   className?: string
 }
 
-/* Alert / Callout - Figma Library Alert 3658:32304, docs/design-system/alerts-toast.md.
+/* Alert - Figma Library Alert 3658:32304, docs/design-system/alerts-toast.md.
 
-   Figma Illustration -> `illustration`: the Library bell on an Alert, the Library pin on a
-   Callout (a Callout can swap the pin for its own illustration through customIcon).
-   Figma Icon -> `icon`: the info glyph on a Callout, the Danger (Bold) warning glyph on an
-   Alert; customIcon swaps the glyph.
-   A Callout with the info icon and supporting text opens and closes from its title row
-   (Library ArrowUp2), and its action sits under the text. */
+   Type Informative / Warning / Success: every type has the same layouts (Library).
+   Figma Illustration -> `illustration`: the pin on Informative, the bell on Warning; Success
+   has none (Informative can swap the pin for its own illustration through customIcon).
+   Figma Icon -> `icon`: the info glyph on Informative, Danger (Bold) on Warning, TickCircle
+   (Bold) on Success; customIcon swaps the glyph.
+   With the icon and supporting text, the title row opens and closes the body (Library
+   ArrowUp2), and the action sits under the text. */
 function Alert({
-  type = 'Callout',
+  type = 'Informative',
   icon = false,
   customIcon,
   illustration = false,
@@ -48,22 +49,24 @@ function Alert({
   onClose,
   className = '',
 }: AlertProps) {
-  const isAlert = type === 'Alert'
-  const hasBullets = !isAlert && bullets && bullets.length > 0
+  const isWarning = type === 'Warning'
+  const isSuccess = type === 'Success'
+  const isInformative = type === 'Informative'
+  const hasBullets = isInformative && bullets && bullets.length > 0
   const hasTitleAndMessage = !!title && !!message
-  const hasBody = hasTitleAndMessage || (!isAlert && (!!title || hasBullets))
+  const hasBody = hasTitleAndMessage || (isInformative && (!!title || hasBullets))
   const showIcon = icon || !!customIcon
-  const showIllustration = !showIcon && illustration
-  /* Only the Library's Icon=true Callout with supporting text carries the arrow. */
-  const collapsible = !isAlert && icon && hasBody && !!title && (hasTitleAndMessage || !!hasBullets)
+  const showIllustration = !showIcon && illustration && !isSuccess
+  /* The Library Icon=true variants with supporting text carry the arrow, on every type. */
+  const collapsible = icon && hasBody && !!title && (hasTitleAndMessage || !!hasBullets)
   const [open, setOpen] = useState(true)
   const bodyId = useId()
 
-  /* The action: a Text button on the Callout, a Primary Warning button on the Alert (Library). */
+  /* The action: a Text button in the type intent (Library). */
   const action = button && (
     <Button
-      hierarchy={isAlert ? 'primary' : 'text'}
-      intent={isAlert ? 'warning' : 'default'}
+      hierarchy="text"
+      intent={isWarning ? 'warning' : isSuccess ? 'success' : 'default'}
       className="alert__action"
       onClick={onButtonClick}
     >
@@ -89,7 +92,7 @@ function Alert({
     `alert--${type.toLowerCase()}`,
     hasBody && 'alert--with-body',
     showIcon && 'alert--with-icon',
-    showIllustration && isAlert && 'alert--with-illustration',
+    showIllustration && isWarning && 'alert--with-illustration',
     collapsible && 'alert--collapsible',
     className,
   ]
@@ -102,14 +105,16 @@ function Alert({
           situational drawer's guidance callout) rather than Iconsax's. */}
       {showIcon &&
         (customIcon ??
-          (isAlert ? (
+          (isWarning ? (
             <Danger size={20} variant="Bold" color="currentColor" className="alert__icon" />
+          ) : isSuccess ? (
+            <TickCircle size={20} variant="Bold" color="currentColor" className="alert__icon" />
           ) : (
             <InfoIcon size={20} color="currentColor" className="alert__icon" />
           )))}
       {showIllustration && (
         <img
-          src={isAlert ? bellIllustration : hasBody ? pinTallIllustration : pinIllustration}
+          src={isWarning ? bellIllustration : hasBody ? pinTallIllustration : pinIllustration}
           alt=""
           width={20}
           height={20}

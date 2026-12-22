@@ -382,7 +382,7 @@
 
 /* The quiz treatment from Figma 16693:47451 (light) / 17445:77087 (dark): the
    indigo quiz tint rather than the neutral callout grey, so the banner reads as
-   part of the assessment family. Doubled class so it beats .alert--callout
+   part of the assessment family. Doubled class so it beats .alert--informative
    whichever order the global bundle lands in. */
 .alert.iq-drawer__callout {
   background: var(--quiz-background);
