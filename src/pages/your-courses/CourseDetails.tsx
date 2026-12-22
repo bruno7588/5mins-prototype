@@ -594,21 +594,7 @@ function CourseDetails() {
   }
 
   /* Download Report: the enrolments as a CSV (the whole course, not the search). */
-  const downloadReport = () => {
-    const cell = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const header = ['Name', 'Email', 'Start date', 'Due date', 'Progress', 'Score', 'Status', 'Attempt', 'Completion date', 'Repeat']
-    const lines = learners.map((l) =>
-      [l.name, l.email, l.startDate, l.dueDate, `${l.progress}%`, l.score != null ? `${l.score}%` : '', STATUS_LABELS[l.status], l.attemptNo, l.completionDate, l.repeat]
-        .map(cell)
-        .join(','),
-    )
-    const url = URL.createObjectURL(new Blob([[header.map(cell).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-enrolments.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  const downloadReport = () => downloadEnrolmentReport(courseTitle)
 
   /* DS Table (table.md): the shared component owns the row-card structure, the
      horizontal scroll, the select-all checkbox column and the pinned Name
@@ -731,7 +717,7 @@ function CourseDetails() {
                 items={COURSE_MENU_ITEMS}
                 ariaLabel="More options"
                 triggerClassName="cd-icon-btn"
-                triggerContent={<MoreIcon size={20} color="var(--text-secondary)" />}
+                triggerContent={<MoreIcon size={24} color="var(--text-primary)" />}
                 onSelect={(key) => {
                   if (key === 'edit')
                     navigate('/create-course', {
@@ -1106,6 +1092,27 @@ function CourseDetails() {
       {main}
     </div>
   )
+}
+
+/** Learners enrolled on the course (mock). Course Settings uses it in the course builder too. */
+export const ENROLMENT_COUNT = learners.length
+
+/* The enrolment report as a CSV. Course Details (Download Report, Settings) and the
+   Edit Course builder's Settings tab download the same file. */
+export function downloadEnrolmentReport(courseTitle: string) {
+  const cell = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const header = ['Name', 'Email', 'Start date', 'Due date', 'Progress', 'Score', 'Status', 'Attempt', 'Completion date', 'Repeat']
+  const lines = learners.map((l) =>
+    [l.name, l.email, l.startDate, l.dueDate, `${l.progress}%`, l.score != null ? `${l.score}%` : '', STATUS_LABELS[l.status], l.attemptNo, l.completionDate, l.repeat]
+      .map(cell)
+      .join(','),
+  )
+  const url = URL.createObjectURL(new Blob([[header.map(cell).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-enrolments.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default CourseDetails

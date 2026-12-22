@@ -18,6 +18,8 @@ import type { AssessmentType } from './components/AddContentSidebar/AddContentSi
 import type { ScormFile } from './components/ScormDrawer/ScormDrawer'
 import type { CourseResource } from '@/components/ResourceCard/resources'
 import ResourcesTab from './components/ResourcesTab/ResourcesTab'
+import CourseSettings from './components/CourseSettings/CourseSettings'
+import { ENROLMENT_COUNT, downloadEnrolmentReport } from './CourseDetails'
 import { AddEventsDrawer, CourseEventsBlock, EventPreviewDrawer } from './components/CourseEvents/CourseEvents'
 import { courseEvents, getEventsState, setCourseEvents } from '@/data/events'
 import ContentDrawer from './components/ContentDrawer/ContentDrawer'
@@ -1000,7 +1002,7 @@ function CreateCourse() {
           { label: 'Details' },
           { label: 'Course Content' },
           { label: 'Resources' },
-          { label: 'Settings', disabled: true },
+          { label: 'Settings' },
         ]}
         secondaryDisabled={!canCreate}
         onSecondary={() => commit('draft')}
@@ -1060,6 +1062,15 @@ function CreateCourse() {
               onReorder={setResources}
               onAdd={() => openResource(null)}
               onRemove={handleRemoveResource}
+            />
+          )}
+          {/* The same Course Settings as the course page. Editing an existing course
+             brings its enrolments, so a Pass Score change asks first, as there. */}
+          {activeTab === 'Settings' && (
+            <CourseSettings
+              courseTitle={editing ? edit?.editCourse?.title ?? details.title : details.title}
+              enrolmentCount={editing ? ENROLMENT_COUNT : 0}
+              onDownloadReport={() => downloadEnrolmentReport(edit?.editCourse?.title ?? details.title)}
             />
           )}
         </main>

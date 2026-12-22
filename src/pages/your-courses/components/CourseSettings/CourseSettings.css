@@ -204,3 +204,9 @@
   font-weight: 700;
   line-height: 1.5;
 }
+
+/* In the course builder the settings scroll inside the content area, below the
+   builder's own header, so the sticky header pins at the top of that area. */
+.acd-content-area .cs-header {
+  top: 0;
+}
