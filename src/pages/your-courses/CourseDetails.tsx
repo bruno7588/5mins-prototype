@@ -65,6 +65,7 @@ import '../my-team/MyTeam.css'
 import CourseEventsTab from './components/CourseEvents/CourseEventsTab'
 import { courseEvents, useEventsState } from '@/data/events'
 import { passScoreOf, useCourseRules } from '@/data/courseValidity'
+import type { ImpactGroup, ImpactRow } from '@/data/passScoreImpact'
 import { cpdHoursLabel } from '@/data/cpd'
 import { closePreview } from '@/data/contentLanguage'
 
@@ -936,7 +937,7 @@ function CourseDetails() {
         ) : activeTab === 'events' ? (
           <CourseEventsTab courseTitle={courseTitle} onToast={(m) => showToast('success', m)} />
         ) : activeTab === 'settings' ? (
-          <CourseSettings courseTitle={courseTitle} enrolmentCount={learnerList.length} onDownloadReport={downloadReport} />
+          <CourseSettings courseTitle={courseTitle} enrolmentCount={learnerList.length} onDownloadReport={(changes) => downloadEnrolmentReport(courseTitle, changes)} />
         ) : (
           <section className="cd-placeholder">This tab isn’t part of this prototype yet.</section>
         )}
@@ -1138,16 +1139,47 @@ function CourseDetails() {
 /** Learners enrolled on the course (mock). Course Settings uses it in the course builder too. */
 export const ENROLMENT_COUNT = learners.length
 
+/* What a Pass Score change does to one learner, as the report says it (DES-382). */
+const REPORT_CHANGE: Record<ImpactGroup, string> = {
+  reset: 'Will fail, progress resets to 0%',
+  failed: 'Will fail',
+  lostCompletion: 'Will lose completion and certificate',
+  passed: 'Will pass and get certificate',
+}
+// Only "lose completion" adds the detail (100% to 81%); the other labels already say it.
+const reportChange = (r: ImpactRow) =>
+  !r.group ? r.change : r.group === 'lostCompletion' ? `${REPORT_CHANGE[r.group]} (${r.change})` : REPORT_CHANGE[r.group]
+
 /* The enrolment report as a CSV. Course Details (Download Report, Settings) and the
-   Edit Course builder's Settings tab download the same file. */
-export function downloadEnrolmentReport(courseTitle: string) {
+   Edit Course builder's Settings tab download the same file. From the Pass Score popup
+   it gets `changes`: the report then starts with three columns that mark each learner
+   whose result changes, and lists those learners first (Bruno, 2026-12-22). */
+export function downloadEnrolmentReport(courseTitle: string, changes?: ImpactRow[]) {
   const cell = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const header = ['Name', 'Email', 'Start date', 'Due date', 'Progress', 'Score', 'Status', 'Attempt', 'Completion date', 'Repeat']
-  const lines = learners.map((l) =>
+  const base = ['Name', 'Email', 'Start date', 'Due date', 'Progress', 'Score', 'Status', 'Attempt', 'Completion date', 'Repeat']
+  const rowOf = (l: Learner) =>
     [l.name, l.email, l.startDate, l.dueDate, `${l.progress}%`, `${l.score ?? 0}%`, STATUS_LABELS[l.status], l.attemptNo, l.completionDate, l.repeat]
-      .map(cell)
-      .join(','),
-  )
+  let header: string[] = base
+  let rows: (string | number | null)[][] = learners.map(rowOf)
+  if (changes?.length) {
+    const byName = new Map(changes.map((c) => [c.name, c]))
+    const usDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    // Demo learners the check names but the mock table does not hold (the course has 128).
+    const extra = changes
+      .filter((c) => !learners.some((l) => l.name === c.name))
+      .map((c) => [
+        c.name, `${c.name.toLowerCase().replace(/\s+/g, '.')}@email.com`, '', '', '100%', '',
+        c.group === 'passed' ? STATUS_LABELS.failed : STATUS_LABELS.completed, 1, c.group === 'passed' ? '' : usDate(c.completedOn), 'Never',
+      ])
+    const mark = (r: (string | number | null)[]) => {
+      const c = byName.get(String(r[0]))
+      return [c ? 'Yes' : 'No', c ? reportChange(c) : '', c?.group ? 'Yes' : 'No', ...r]
+    }
+    const all = [...rows, ...extra].map(mark)
+    header = ['Pass Score change', 'What changes', 'Notified', ...base]
+    rows = [...all.filter((r) => r[0] === 'Yes'), ...all.filter((r) => r[0] === 'No')]
+  }
+  const lines = rows.map((r) => r.map(cell).join(','))
   const url = URL.createObjectURL(new Blob([[header.map(cell).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url

@@ -10,15 +10,14 @@ import Dropdown from '@/components/Dropdown/Dropdown'
 import Alert from '@/components/Alert/Alert'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import ResourceCard from '@/components/ResourceCard/ResourceCard'
-import Table from '@/components/Table/Table'
 import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
 import { DEFAULT_PASS_SCORE, formatValidity, getCourseRule, passScoreOf, setCourseRule } from '@/data/courseValidity'
 import {
   CHECK_LIMIT_MS,
   CHECK_SLOW_AFTER_MS,
   checkPassScoreImpact,
-  explanationLine,
   groupLine,
+  impactFor,
   notifiedLine,
   savedToast,
   toScenario,
@@ -113,8 +112,9 @@ interface CourseSettingsProps {
   durationMinutes?: number | null
   /** Learners enrolled on the course. A Pass Score change asks first when there are any. */
   enrolmentCount?: number
-  /** Downloads the enrolment report (the same CSV as the Enrolments tab). */
-  onDownloadReport?: () => void
+  /** Downloads the enrolment report (the same CSV as the Enrolments tab). From the Pass
+      Score popup it gets the learners whose result changes, and the report marks them. */
+  onDownloadReport?: (changes?: ImpactRow[]) => void
 }
 
 function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0, onDownloadReport }: CourseSettingsProps) {
@@ -548,19 +548,24 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
   const [searchParams] = useSearchParams()
   const [check, setCheck] = useState<CheckState>({ status: 'checking' })
   const [checkSlow, setCheckSlow] = useState(false)
-  const [learnersOpen, setLearnersOpen] = useState(false)
   const checkRun = useRef(0)
 
   function startCheck() {
     const run = ++checkRun.current
     const current = () => run === checkRun.current
     const settle = (next: CheckState) => setCheck((c) => (current() && c.status === 'checking' ? next : c))
-    setCheck({ status: 'checking' })
     setCheckSlow(false)
-    setLearnersOpen(false)
+    /* The popup opens with its result in place (Bruno, 2026-12-22). Only the slow,
+       timeout and fails demos wait, to show the working and failed lines. */
+    const scenario = toScenario(searchParams.get('impact'))
+    if (scenario !== 'slow' && scenario !== 'timeout' && scenario !== 'fails') {
+      setCheck({ status: 'done', impact: impactFor(fromScore, toScore, scenario) })
+      return
+    }
+    setCheck({ status: 'checking' })
     const slowTimer = setTimeout(() => current() && setCheckSlow(true), CHECK_SLOW_AFTER_MS)
     const limitTimer = setTimeout(() => settle({ status: 'failed' }), CHECK_LIMIT_MS)
-    checkPassScoreImpact(fromScore, toScore, toScenario(searchParams.get('impact')))
+    checkPassScoreImpact(fromScore, toScore, scenario)
       .then(
         (impact) => settle({ status: 'done', impact }),
         () => settle({ status: 'failed' }),
@@ -594,11 +599,9 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
   const affected = !!impact && impact.groups.length > 0
   // Only good news (failed to passed): a Callout, not the amber Alert.
   const onlyPassed = affected && impact.groups.every((g) => g.group === 'passed')
-  const listColumns = [
-    { key: 'name', header: 'Learner', width: '1 1 200px', render: (r: ImpactRow) => r.name },
-    { key: 'completedOn', header: 'Completed on', width: '0 0 140px', render: (r: ImpactRow) => r.completedOn },
-    { key: 'change', header: 'What changes', width: '1 1 220px', render: (r: ImpactRow) => r.change },
-  ]
+  /* No learner list in the popup (Bruno, 2026-12-22): the report marks whose result
+     changes, so the popup stays short at any number of learners. */
+  const downloadReport = () => onDownloadReport?.(impact?.rows)
 
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -650,11 +653,11 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
           title="Update Pass Score"
           description={
             <>
-              Updating Pass Score will also impact the result of users who have already completed the course.{' '}
-              <Button hierarchy="link" onClick={onDownloadReport}>
+              Updating Pass Score will also change the results of learners who already completed the course.{' '}
+              <Button hierarchy="link" onClick={downloadReport}>
                 Download
               </Button>{' '}
-              current report before proceeding.
+              the report to see which learners this affects.
             </>
           }
         />
@@ -682,6 +685,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
                 <Alert
                   type={onlyPassed ? 'Callout' : 'Alert'}
                   icon
+                  className="cs-pass-alert"
                   message={
                     <>
                       {impact.groups.map((g) => (
@@ -689,26 +693,15 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
                           {groupLine(g.group, g.count)}
                         </span>
                       ))}
-                      <span className="cs-pass-line cs-pass-line--explain">{explanationLine(toScore)}</span>
                     </>
                   }
                 />
-                <div className="cs-pass-meta">
-                  <p className="cs-pass-notified">{notifiedLine(impact.notifiedCount)}</p>
-                  <Button hierarchy="text" aria-expanded={learnersOpen} onClick={() => setLearnersOpen((o) => !o)}>
-                    {learnersOpen ? 'Hide Learners' : `Show Learners (${impact.listCount})`}
-                  </Button>
-                </div>
-                <Collapse open={learnersOpen}>
-                  <div className="cs-pass-list">
-                    <Table columns={listColumns} rows={impact.rows} getRowKey={(r) => r.name} />
-                  </div>
-                </Collapse>
+                <p className="cs-pass-notified">{notifiedLine(impact.notifiedCount)}</p>
               </div>
             )}
           </Collapse>
         </div>
-        <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={onDownloadReport} />
+        <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={downloadReport} />
         <div className="confirm-modal-actions">
           <Button hierarchy="tertiary" onClick={closePassScoreModal}>
             Cancel

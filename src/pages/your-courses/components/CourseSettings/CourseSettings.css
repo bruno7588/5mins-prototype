@@ -228,21 +228,18 @@
   gap: var(--space-s);
 }
 
-/* One warning line per group, then the explanation. */
+/* Several lines: the icon sits on the first line, as the Alert with supporting text. */
+.cs-pass-alert {
+  align-items: flex-start;
+}
+
+.cs-pass-alert > svg {
+  margin-top: 0.5px; /* centres the 20px icon on the 21px first line (Alert.css) */
+}
+
+/* One warning line per group. */
 .cs-pass-line {
   display: block;
-}
-
-/* The group lines keep the Alert's weight; the explanation reads as body text. */
-.cs-pass-line--explain {
-  font-weight: 400;
-}
-
-.cs-pass-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-m);
 }
 
 .cs-pass-notified {
@@ -250,10 +247,4 @@
   font-size: var(--font-size-md);
   line-height: 1.5;
   color: var(--text-secondary);
-}
-
-/* The learner list scrolls inside the modal (D10). */
-.cs-pass-list {
-  max-height: 280px;
-  overflow-y: auto;
 }

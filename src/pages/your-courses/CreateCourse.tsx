@@ -1070,7 +1070,7 @@ function CreateCourse() {
             <CourseSettings
               courseTitle={editing ? edit?.editCourse?.title ?? details.title : details.title}
               enrolmentCount={editing ? ENROLMENT_COUNT : 0}
-              onDownloadReport={() => downloadEnrolmentReport(edit?.editCourse?.title ?? details.title)}
+              onDownloadReport={(changes) => downloadEnrolmentReport(edit?.editCourse?.title ?? details.title, changes)}
             />
           )}
         </main>

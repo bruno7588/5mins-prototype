@@ -151,11 +151,6 @@ export function groupLine(group: ImpactGroup, count: number): string {
   }
 }
 
-export const explanationLine = (to: PassScoreValue) =>
-  to == null
-    ? 'When you update, we recalculate their results against the current course content, with no Pass Score.'
-    : 'When you update, we recalculate their results against the current course content and the new Pass Score.'
-
 export const notifiedLine = (n: number) => `We will notify ${learnersText(n)} after you update.`
 
 export const savedToast = (n: number) => (n > 0 ? `Pass Score updated. We notified ${learnersText(n)}.` : 'Pass Score updated')
