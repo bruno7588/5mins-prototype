@@ -16,6 +16,9 @@ export interface CourseCompletionRule {
   /** DES-364: every CPD hours change, oldest first. A completion keeps the hours that
       were set on its completion date, so a change never moves earned hours. */
   cpdHistory?: { from: string; hours: number | null }[]
+  /** DES-382: the Pass Score saved in Course settings; null = Pass Score is off.
+      Not set = the demo default (DEFAULT_PASS_SCORE). */
+  passScore?: number | null
 }
 
 const NO_RULE: CourseCompletionRule = { validityMonths: null, certificate: false, cpdHours: null }
@@ -87,6 +90,13 @@ function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
+
+/** DES-382: the demo Pass Score every course starts with. */
+export const DEFAULT_PASS_SCORE = 80
+
+/** The course's Pass Score; null when Pass Score is off. */
+export const passScoreOf = (rule: CourseCompletionRule | undefined): number | null =>
+  rule?.passScore === undefined ? DEFAULT_PASS_SCORE : rule.passScore
 
 /** Every rule, as it is now. */
 export const getAllCourseRules = (): Record<string, CourseCompletionRule> => rules

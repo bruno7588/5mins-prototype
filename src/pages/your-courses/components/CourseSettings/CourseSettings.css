@@ -210,3 +210,50 @@
 .acd-content-area .cs-header {
   top: 0;
 }
+
+/* DES-382: the check result in the Update Pass Score modal. The region takes no room
+   when every block is closed: it pulls up by the modal gap, and each block puts it back. */
+.cs-pass-status {
+  align-self: stretch;
+  margin-top: calc(-1 * var(--space-ml));
+}
+
+.cs-pass-block {
+  padding-top: var(--space-ml);
+}
+
+.cs-pass-impact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+/* One warning line per group, then the explanation. */
+.cs-pass-line {
+  display: block;
+}
+
+/* The group lines keep the Alert's weight; the explanation reads as body text. */
+.cs-pass-line--explain {
+  font-weight: 400;
+}
+
+.cs-pass-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.cs-pass-notified {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* The learner list scrolls inside the modal (D10). */
+.cs-pass-list {
+  max-height: 280px;
+  overflow-y: auto;
+}

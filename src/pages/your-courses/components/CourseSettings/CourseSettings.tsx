@@ -1,16 +1,30 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import Button from '@/components/Button/Button'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Clock } from 'iconsax-react'
 import Checkbox from '../../../../components/Checkbox/Checkbox'
 import Toggle from '../../../../components/Toggle/Toggle'
 import InputInteger from '../../../../components/InputInteger/InputInteger'
 import Collapse from '../../../../components/Collapse/Collapse'
 import Dropdown from '@/components/Dropdown/Dropdown'
+import Alert from '@/components/Alert/Alert'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import ResourceCard from '@/components/ResourceCard/ResourceCard'
+import Table from '@/components/Table/Table'
 import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
-import { formatValidity, getCourseRule, setCourseRule } from '@/data/courseValidity'
+import { DEFAULT_PASS_SCORE, formatValidity, getCourseRule, passScoreOf, setCourseRule } from '@/data/courseValidity'
+import {
+  CHECK_LIMIT_MS,
+  CHECK_SLOW_AFTER_MS,
+  checkPassScoreImpact,
+  explanationLine,
+  groupLine,
+  notifiedLine,
+  savedToast,
+  toScenario,
+  type ImpactRow,
+  type PassScoreImpact,
+} from '@/data/passScoreImpact'
 import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, formatCpdHours, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import ToastContainer, { useToast } from '../../../../components/Toast/Toast'
 import { SETTINGS_TAB_COURSE_ID } from '@/pages/account/data/mockAudit'
@@ -64,7 +78,6 @@ const INITIAL_VALUES: Record<SettingKey, boolean> = {
   backgroundPlayback: false,
 }
 
-const INITIAL_PASS_SCORE = 80
 const INITIAL_QUIZ_ATTEMPTS = 2
 const INITIAL_MAX_ATTEMPTS = 3
 const INITIAL_DUE_DAYS = 5
@@ -112,6 +125,8 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
     certificate: rule.certificate,
     completionValidity: rule.validityMonths != null,
     awardCpd: rule.cpdHours != null,
+    // DES-382: the saved Pass Score, so the course header and a reopened tab agree.
+    enablePassScore: passScoreOf(rule) != null,
   }
   // DES-364: the hours filled in from the duration (nearest quarter hour). Null when
   // the course has no duration or it rounds to 0: the admin enters the hours.
@@ -123,7 +138,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
   const [validityAmount, setValidityAmount] = useState(initialValidity.amount)
   const [validityUnit, setValidityUnit] = useState<ValidityUnit>(initialValidity.unit)
   const [savedValidity, setSavedValidity] = useState(initialValidity)
-  const [passScore, setPassScore] = useState(INITIAL_PASS_SCORE)
+  const [passScore, setPassScore] = useState(passScoreOf(rule) ?? DEFAULT_PASS_SCORE)
   const [quizAttempts, setQuizAttempts] = useState(INITIAL_QUIZ_ATTEMPTS)
   const [maxAttempts, setMaxAttempts] = useState(INITIAL_MAX_ATTEMPTS)
   const [newAttemptDueDays, setNewAttemptDueDays] = useState(INITIAL_DUE_DAYS)
@@ -132,7 +147,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
 
   // Last-saved snapshot — a section's Update button is enabled only while it has unsaved changes.
   const [savedValues, setSavedValues] = useState<Record<SettingKey, boolean>>(initialValues)
-  const [savedPassScore, setSavedPassScore] = useState(INITIAL_PASS_SCORE)
+  const [savedPassScore, setSavedPassScore] = useState(passScoreOf(rule) ?? DEFAULT_PASS_SCORE)
   const [savedQuizAttempts, setSavedQuizAttempts] = useState(INITIAL_QUIZ_ATTEMPTS)
   const [savedMaxAttempts, setSavedMaxAttempts] = useState(INITIAL_MAX_ATTEMPTS)
   const [savedDueDays, setSavedDueDays] = useState(INITIAL_DUE_DAYS)
@@ -463,6 +478,8 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
       return next
     })
     if (hasPassScore) {
+      // DES-382: the course header reads the saved Pass Score.
+      setCourseRule(courseTitle, { passScore: values.enablePassScore ? passScore : null })
       setSavedPassScore(passScore)
       setSavedQuizAttempts(quizAttempts)
       setSavedMaxAttempts(maxAttempts)
@@ -506,27 +523,82 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
   const categoriesChanged = categories.join() !== savedCategories.join()
   const dirty = sections.some(sectionDirty) || categoriesChanged
 
-  function saveAll() {
+  /** `message`: the Update Pass Score popup's toast, in place of the plain confirmation. */
+  function saveAll(message?: string) {
     // A section's own toast (validity, auto-reset) says more; otherwise a plain confirmation.
     const toasted = sections.filter(sectionDirty).map(saveSection).some(Boolean)
     setSavedCategories(categories)
-    if (!toasted) toast.show('success', 'Course settings updated')
+    if (message) toast.show('success', message)
+    else if (!toasted) toast.show('success', 'Course settings updated')
   }
 
   // As production: a Pass Score change (value, or Pass Score on or off) on a course with
   // enrolments asks first, so the admin can download the current results.
   const [passScoreModalOpen, setPassScoreModalOpen] = useState(false)
-  const passScoreChanged = values.enablePassScore !== savedValues.enablePassScore || passScore !== savedPassScore
+  const passScoreChanged =
+    values.enablePassScore !== savedValues.enablePassScore || (values.enablePassScore && passScore !== savedPassScore)
+  const fromScore = savedValues.enablePassScore ? savedPassScore : null
+  const toScore = values.enablePassScore ? passScore : null
+
+  /* DES-382: the popup opens at once and checks whose result changes. Update Settings
+     waits for the result (D1). The working line shows after 1 second; after 10 seconds,
+     or if the check fails, the popup is today's popup and the save works (D2, D12).
+     Demo scenarios: ?impact= (src/data/passScoreImpact.ts). */
+  type CheckState = { status: 'checking' } | { status: 'done'; impact: PassScoreImpact } | { status: 'failed' }
+  const [searchParams] = useSearchParams()
+  const [check, setCheck] = useState<CheckState>({ status: 'checking' })
+  const [checkSlow, setCheckSlow] = useState(false)
+  const [learnersOpen, setLearnersOpen] = useState(false)
+  const checkRun = useRef(0)
+
+  function startCheck() {
+    const run = ++checkRun.current
+    const current = () => run === checkRun.current
+    const settle = (next: CheckState) => setCheck((c) => (current() && c.status === 'checking' ? next : c))
+    setCheck({ status: 'checking' })
+    setCheckSlow(false)
+    setLearnersOpen(false)
+    const slowTimer = setTimeout(() => current() && setCheckSlow(true), CHECK_SLOW_AFTER_MS)
+    const limitTimer = setTimeout(() => settle({ status: 'failed' }), CHECK_LIMIT_MS)
+    checkPassScoreImpact(fromScore, toScore, toScenario(searchParams.get('impact')))
+      .then(
+        (impact) => settle({ status: 'done', impact }),
+        () => settle({ status: 'failed' }),
+      )
+      .finally(() => {
+        clearTimeout(slowTimer)
+        clearTimeout(limitTimer)
+      })
+  }
 
   function requestSave() {
-    if (passScoreChanged && enrolmentCount > 0) setPassScoreModalOpen(true)
-    else saveAll()
+    if (passScoreChanged && enrolmentCount > 0) {
+      startCheck()
+      setPassScoreModalOpen(true)
+    } else saveAll()
+  }
+
+  /** Cancel: the popup closes; the field keeps the new value and nothing is saved. */
+  function closePassScoreModal() {
+    checkRun.current++
+    setPassScoreModalOpen(false)
   }
 
   function confirmPassScoreSave() {
-    setPassScoreModalOpen(false)
-    saveAll()
+    const notified = check.status === 'done' ? check.impact.notifiedCount : 0
+    closePassScoreModal()
+    saveAll(savedToast(notified))
   }
+
+  const impact = check.status === 'done' ? check.impact : null
+  const affected = !!impact && impact.groups.length > 0
+  // Only good news (failed to passed): a Callout, not the amber Alert.
+  const onlyPassed = affected && impact.groups.every((g) => g.group === 'passed')
+  const listColumns = [
+    { key: 'name', header: 'Learner', width: '1 1 200px', render: (r: ImpactRow) => r.name },
+    { key: 'completedOn', header: 'Completed on', width: '0 0 140px', render: (r: ImpactRow) => r.completedOn },
+    { key: 'change', header: 'What changes', width: '1 1 220px', render: (r: ImpactRow) => r.change },
+  ]
 
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -569,7 +641,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
       ))}
       <ConfirmModal
         open={passScoreModalOpen}
-        onClose={() => setPassScoreModalOpen(false)}
+        onClose={closePassScoreModal}
         ariaLabel="Update Pass Score"
         className="cs-pass-modal"
         closable
@@ -586,12 +658,64 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
             </>
           }
         />
+        {/* The check result. Each state opens in place (Collapse), so the popup does not jump.
+            Spacing sits inside each block, so closed blocks take no room. */}
+        <div className="cs-pass-status" aria-live="polite">
+          <Collapse open={check.status === 'checking' && checkSlow}>
+            <div className="cs-pass-block">
+              <Alert type="Callout" icon message="We check which learners this change affects." />
+            </div>
+          </Collapse>
+          <Collapse open={check.status === 'failed'}>
+            <div className="cs-pass-block">
+              <Alert type="Callout" icon message="We could not check which learners this change affects." />
+            </div>
+          </Collapse>
+          <Collapse open={!!impact && !affected}>
+            <div className="cs-pass-block">
+              <Alert type="Callout" icon message="No learner's result changes." />
+            </div>
+          </Collapse>
+          <Collapse open={affected}>
+            {impact && affected && (
+              <div className="cs-pass-block cs-pass-impact">
+                <Alert
+                  type={onlyPassed ? 'Callout' : 'Alert'}
+                  icon
+                  message={
+                    <>
+                      {impact.groups.map((g) => (
+                        <span key={g.group} className="cs-pass-line cs-pass-line--group">
+                          {groupLine(g.group, g.count)}
+                        </span>
+                      ))}
+                      <span className="cs-pass-line cs-pass-line--explain">{explanationLine(toScore)}</span>
+                    </>
+                  }
+                />
+                <div className="cs-pass-meta">
+                  <p className="cs-pass-notified">{notifiedLine(impact.notifiedCount)}</p>
+                  <Button hierarchy="text" aria-expanded={learnersOpen} onClick={() => setLearnersOpen((o) => !o)}>
+                    {learnersOpen ? 'Hide Learners' : `Show Learners (${impact.listCount})`}
+                  </Button>
+                </div>
+                <Collapse open={learnersOpen}>
+                  <div className="cs-pass-list">
+                    <Table columns={listColumns} rows={impact.rows} getRowKey={(r) => r.name} />
+                  </div>
+                </Collapse>
+              </div>
+            )}
+          </Collapse>
+        </div>
         <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={onDownloadReport} />
         <div className="confirm-modal-actions">
-          <Button hierarchy="tertiary" onClick={() => setPassScoreModalOpen(false)}>
+          <Button hierarchy="tertiary" onClick={closePassScoreModal}>
             Cancel
           </Button>
-          <Button onClick={confirmPassScoreSave}>Update Settings</Button>
+          <Button disabled={check.status === 'checking'} onClick={confirmPassScoreSave}>
+            Update Settings
+          </Button>
         </div>
       </ConfirmModal>
       <ToastContainer toasts={toast.toasts} />

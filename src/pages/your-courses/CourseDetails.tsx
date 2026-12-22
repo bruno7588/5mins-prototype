@@ -46,6 +46,7 @@ import jewelsIllustration from '../../assets/programs/jewels.svg'
 import { getProgressIllustration } from '@/assets/progress-illustrations'
 import { COURSE_TITLE } from './courseTitle'
 import CourseSettings from './components/CourseSettings/CourseSettings'
+import PassScoreNotifications from './components/PassScoreNotifications/PassScoreNotifications'
 import AssessmentsTab from './components/AssessmentsTab/AssessmentsTab'
 import SignOffTab from './components/SignOffTab/SignOffTab'
 import { SIGN_OFF_DEMO_COURSE } from '@/data/trainerSignOff'
@@ -63,7 +64,7 @@ import { Logo, learnerSideItems, teamEnrolmentsFor } from '../my-team/MyTeam'
 import '../my-team/MyTeam.css'
 import CourseEventsTab from './components/CourseEvents/CourseEventsTab'
 import { courseEvents, useEventsState } from '@/data/events'
-import { useCourseRules } from '@/data/courseValidity'
+import { passScoreOf, useCourseRules } from '@/data/courseValidity'
 import { cpdHoursLabel } from '@/data/cpd'
 import { closePreview } from '@/data/contentLanguage'
 
@@ -94,6 +95,8 @@ interface Learner {
   completionDate: string | null
   repeat: string
   completion?: ManualCompletion
+  /** DES-382: a Pass Score change removed their completion. Shows the "Completion removed" note. */
+  completionRemoved?: { completedOn: string; changedOn: string }
   /** Opened from My Team: the person's My Team profile, in place of the admin one. */
   profilePath?: string
 }
@@ -143,10 +146,10 @@ const learners: Learner[] = [
   { id: 4, name: 'Emma Thompson', email: 'emma.thompson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 50, status: 'quizzes-pending', attemptNo: 2, completionDate: null, repeat: 'Every 6 months' },
   { id: 5, name: 'Liam Johnson', email: 'liam.johnson@email.com', startDate: 'Sep 02, 2024', dueDate: 'Nov 30, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 1, completionDate: null, repeat: 'Never' },
   { id: 6, name: 'Ava Martinez', email: 'ava.martinez@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 78, status: 'failed', attemptNo: 3, completionDate: 'Oct 01, 2025', repeat: 'Every 12 months' },
-  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months' },
+  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
   { id: 8, name: 'Isabella Lewis', email: 'isabella.lewis@email.com', startDate: 'Jun 18, 2024', dueDate: 'Sep 15, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Sep 12, 2025', repeat: 'Never' },
   { id: 9, name: 'James Walker', email: 'james.walker@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Aug 30, 2025', repeat: 'Every 12 months' },
-  { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 88, score: 80, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 6 months' },
+  { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 88, score: 80, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 6 months', completionRemoved: { completedOn: '2 Mar 2026', changedOn: '7 Dec 2026' } },
 ]
 
 /* Bulk certificate download: everyone who completed the course. Deactivated
@@ -368,6 +371,24 @@ function EnrolmentStatus({ status }: Learner) {
   )
 }
 
+/* DES-382 (DEV-5685): a grey note under the progress bar for a learner whose completion
+   a Pass Score change removed. One wording for every reason, no count (D3). The note
+   is focusable, so keyboard focus and a tap open the tooltip, as hover does. */
+function CompletionRemovedNote({ completedOn, changedOn }: { completedOn: string; changedOn: string }) {
+  return (
+    <Tooltip
+      icon={false}
+      position="Top"
+      text={`They completed this course on ${completedOn}. A Pass Score change on ${changedOn} removed their completion.`}
+      className="cd-removed-tooltip"
+    >
+      <span className="cd-removed-note" tabIndex={0}>
+        Completion removed
+      </span>
+    </Tooltip>
+  )
+}
+
 function CourseDetails() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -432,7 +453,10 @@ function CourseDetails() {
   const [enrolOpen, setEnrolOpen] = useState(false)
   const user = useCurrentUser()
   const canComplete = user.role === 'admin'
-  const cpdHours = useCourseRules()[courseTitle]?.cpdHours ?? null
+  const courseRules = useCourseRules()
+  const cpdHours = courseRules[courseTitle]?.cpdHours ?? null
+  // DES-382: the saved Pass Score; null when Pass Score is off.
+  const passScore = passScoreOf(courseRules[courseTitle])
   // Opened from My Team the list is the manager's team, not every enrolment.
   const total = myTeamLearners ? learnerList.length : TOTAL
   const statShares = myTeamLearners ? teamStatShares(learnerList) : CD_STAT_SHARES
@@ -541,7 +565,7 @@ function CourseDetails() {
     setLearnerList((prev) =>
       prev.map((l) =>
         ids.has(l.id)
-          ? { ...l, status: 'completed' as LearnerStatus, progress: 100, score, completionDate: tableDate(date), completion }
+          ? { ...l, status: 'completed' as LearnerStatus, progress: 100, score, completionDate: tableDate(date), completion, completionRemoved: undefined }
           : l,
       ),
     )
@@ -584,6 +608,7 @@ function CourseDetails() {
               progress: 0,
               score: null,
               completionDate: null,
+              completionRemoved: undefined,
             }
           : l,
       ),
@@ -625,7 +650,10 @@ function CourseDetails() {
       width: '0 0 138px',
       cellClassName: 'cd-cell--progress',
       render: (row) => (
-        <ProgressBar value={row.progress} showValue label={`${row.name} progress`} />
+        <div className="cd-progress-stack">
+          <ProgressBar value={row.progress} showValue label={`${row.name} progress`} />
+          {row.completionRemoved && <CompletionRemovedNote {...row.completionRemoved} />}
+        </div>
       ),
     },
     {
@@ -637,7 +665,7 @@ function CourseDetails() {
         </span>
       ),
       width: '0 0 88px',
-      render: (row) => (row.score != null ? `${row.score}%` : <span className="cd-cell-muted">—</span>),
+      render: (row) => `${row.score ?? 0}%`,
     },
     {
       key: 'status',
@@ -765,10 +793,12 @@ function CourseDetails() {
                   {cpdHoursLabel(cpdHours)}
                 </span>
               )}
-              <span className="cd-helper-item">
-                <InfoMark size={20} />
-                Pass score: 80%
-              </span>
+              {passScore != null && (
+                <span className="cd-helper-item">
+                  <InfoMark size={20} />
+                  Pass score: {passScore}%
+                </span>
+              )}
             </div>
           </div>
 
@@ -994,6 +1024,17 @@ function CourseDetails() {
           />
         )}
 
+        {/* DES-382, prototype only: the learner notifications after a Pass Score change (?notifications=1). */}
+        <PassScoreNotifications
+          open={searchParams.get('notifications') === '1'}
+          onClose={() => {
+            const next = new URLSearchParams(searchParams)
+            next.delete('notifications')
+            setSearchParams(next, { replace: true, state: location.state })
+          }}
+          courseTitle={courseTitle}
+        />
+
         {/* Mounted only while open, so every Enrol People starts fresh. */}
         {enrolOpen && (
           <EnrolCourseModal
@@ -1103,7 +1144,7 @@ export function downloadEnrolmentReport(courseTitle: string) {
   const cell = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const header = ['Name', 'Email', 'Start date', 'Due date', 'Progress', 'Score', 'Status', 'Attempt', 'Completion date', 'Repeat']
   const lines = learners.map((l) =>
-    [l.name, l.email, l.startDate, l.dueDate, `${l.progress}%`, l.score != null ? `${l.score}%` : '', STATUS_LABELS[l.status], l.attemptNo, l.completionDate, l.repeat]
+    [l.name, l.email, l.startDate, l.dueDate, `${l.progress}%`, `${l.score ?? 0}%`, STATUS_LABELS[l.status], l.attemptNo, l.completionDate, l.repeat]
       .map(cell)
       .join(','),
   )
