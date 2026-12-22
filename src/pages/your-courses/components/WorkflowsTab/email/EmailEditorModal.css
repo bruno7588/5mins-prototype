@@ -436,7 +436,8 @@
 .eed-menu__header {
   margin: 0;
   padding: var(--space-xs) var(--space-sm);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
   font-weight: 600;
   color: var(--text-tertiary);
 }
