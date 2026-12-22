@@ -97,8 +97,8 @@
 }
 
 .cs-card-title {
-  font-size: var(--font-size-h4);
-  font-weight: 500;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
   color: var(--text-primary);
   line-height: 1.5;
 }
@@ -185,4 +185,15 @@
    so the Settings tab lets it overflow normally. */
 .cd-main:has(> .cs) {
   overflow-y: visible;
+}
+
+/* Update Pass Score modal: the same width as the other short modals (Content language). */
+.cs-pass-modal {
+  width: 600px;
+}
+
+/* The report card fills the modal width, so a long course name truncates in the card. */
+.cs-pass-modal .resource-card {
+  align-self: stretch;
+  min-width: 0;
 }

@@ -920,7 +920,7 @@ function CourseDetails() {
         ) : activeTab === 'events' ? (
           <CourseEventsTab courseTitle={courseTitle} onToast={(m) => showToast('success', m)} />
         ) : activeTab === 'settings' ? (
-          <CourseSettings courseTitle={courseTitle} />
+          <CourseSettings courseTitle={courseTitle} enrolmentCount={learnerList.length} onDownloadReport={downloadReport} />
         ) : (
           <section className="cd-placeholder">This tab isn’t part of this prototype yet.</section>
         )}

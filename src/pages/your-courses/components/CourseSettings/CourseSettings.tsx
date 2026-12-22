@@ -7,6 +7,9 @@ import Toggle from '../../../../components/Toggle/Toggle'
 import InputInteger from '../../../../components/InputInteger/InputInteger'
 import Collapse from '../../../../components/Collapse/Collapse'
 import Dropdown from '@/components/Dropdown/Dropdown'
+import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
+import ResourceCard from '@/components/ResourceCard/ResourceCard'
+import SectionHeader from '@/pages/your-courses/components/SectionHeader/SectionHeader'
 import { formatValidity, getCourseRule, setCourseRule } from '@/data/courseValidity'
 import { CPD_MIN, CPD_STEP, cpdHoursFromDuration, formatCpdHours, isValidCpdHours, useCpdEnabled } from '@/data/cpd'
 import ToastContainer, { useToast } from '../../../../components/Toast/Toast'
@@ -92,7 +95,16 @@ function validityFields(months: number | null): { amount: number; unit: Validity
 const durationText = (minutes: number) =>
   minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 
-function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: string; durationMinutes?: number | null }) {
+interface CourseSettingsProps {
+  courseTitle: string
+  durationMinutes?: number | null
+  /** Learners enrolled on the course. A Pass Score change asks first when there are any. */
+  enrolmentCount?: number
+  /** Downloads the enrolment report (the same CSV as the Enrolments tab). */
+  onDownloadReport?: () => void
+}
+
+function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0, onDownloadReport }: CourseSettingsProps) {
   const rule = getCourseRule(courseTitle)
   const cpdEnabled = useCpdEnabled()
   const initialValues: Record<SettingKey, boolean> = {
@@ -247,9 +259,9 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
               <div className="cs-setting cs-panel">
                 <Toggle size="sm" checked={values.allowReattempts} onChange={() => toggle('allowReattempts')} />
                 <div className="cs-card-body">
-                  <span className="cs-card-title">Retake quizzes and assessments</span>
+                  <span className="cs-card-title">Allow re-attempts for quizzes and assessments</span>
                   <p className="cs-card-desc">
-                    Set how many times learners can retake assessments in the course. Off = 1 attempt.
+                    Set how many times learners can attempt assessments in the course. When disabled, attempt only once.
                   </p>
                   <Collapse open={values.allowReattempts}>
                     <div className="cs-card-expand">
@@ -258,6 +270,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
                         value={quizAttempts}
                         onChange={setQuizAttempts}
                         min={1}
+                        helperText="We recommend 2-3 attempts for better learning outcomes."
                       />
                     </div>
                   </Collapse>
@@ -267,10 +280,10 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
               <div className="cs-setting cs-panel">
                 <Toggle size="sm" checked={values.autoReset} onChange={() => toggle('autoReset')} />
                 <div className="cs-card-body">
-                  <span className="cs-card-title">Re-attempt course on failure</span>
+                  <span className="cs-card-title">Auto-reset on failure</span>
                   <p className="cs-card-desc">
-                    Automatically reset a learner&apos;s progress when they fail a course, so they can re-attempt
-                    without admin intervention.
+                    When a learner fails a course, automatically reset their progress. Their start date, due date,
+                    and repeat rules do not change.
                   </p>
                   <Collapse open={values.autoReset}>
                     <div className="cs-card-expand">
@@ -500,6 +513,23 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
     if (!toasted) toast.show('success', 'Course settings updated')
   }
 
+  // As production: a Pass Score change (value, or Pass Score on or off) on a course with
+  // enrolments asks first, so the admin can download the current results.
+  const [passScoreModalOpen, setPassScoreModalOpen] = useState(false)
+  const passScoreChanged = values.enablePassScore !== savedValues.enablePassScore || passScore !== savedPassScore
+
+  function requestSave() {
+    if (passScoreChanged && enrolmentCount > 0) setPassScoreModalOpen(true)
+    else saveAll()
+  }
+
+  function confirmPassScoreSave() {
+    setPassScoreModalOpen(false)
+    saveAll()
+  }
+
+  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
   return (
     <section className="cs">
       {/* Sticky: stays at the top of the page while the settings scroll under it. */}
@@ -514,7 +544,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
             >
               Settings History
             </Button>
-            <Button disabled={!dirty || validityInvalid || cpdInvalid} onClick={saveAll}>
+            <Button disabled={!dirty || validityInvalid || cpdInvalid} onClick={requestSave}>
               Update Settings
             </Button>
           </div>
@@ -537,6 +567,25 @@ function CourseSettings({ courseTitle, durationMinutes = 20 }: { courseTitle: st
           ))}
         </div>
       ))}
+      <ConfirmModal
+        open={passScoreModalOpen}
+        onClose={() => setPassScoreModalOpen(false)}
+        ariaLabel="Update Pass Score"
+        className="cs-pass-modal"
+        closable
+      >
+        <SectionHeader
+          title="Update Pass Score"
+          description="If learners completed the course, the new Pass Score changes their results. To keep a record of the current results, download the report first."
+        />
+        <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={onDownloadReport} />
+        <div className="confirm-modal-actions">
+          <Button hierarchy="tertiary" onClick={() => setPassScoreModalOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={confirmPassScoreSave}>Update Settings</Button>
+        </div>
+      </ConfirmModal>
       <ToastContainer toasts={toast.toasts} />
     </section>
   )
