@@ -73,6 +73,13 @@ type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'events' | 'se
 
 type LearnerStatus = 'not-started' | 'in-progress' | 'quizzes-pending' | 'completed' | 'failed'
 
+/* Why a Pass Score change removed a completion (the groups in passScoreImpact). */
+type CompletionRemoved = {
+  reason: 'reset' | 'failed' | 'lostCompletion'
+  completedOn: string
+  changedOn: string
+}
+
 /* Who recorded a manual completion, and when (DES-333 AC 8). Role is the
    admin's role at the time; a manual score is never recalculated later. */
 interface ManualCompletion {
@@ -96,8 +103,9 @@ interface Learner {
   completionDate: string | null
   repeat: string
   completion?: ManualCompletion
-  /** DES-382: a Pass Score change removed their completion. Shows the "Completion removed" note. */
-  completionRemoved?: { completedOn: string; changedOn: string }
+  /** DES-382: a Pass Score change removed their completion. Shows the "Completion removed" note;
+      the reason picks the tooltip copy. */
+  completionRemoved?: CompletionRemoved
   /** Opened from My Team: the person's My Team profile, in place of the admin one. */
   profilePath?: string
 }
@@ -146,11 +154,11 @@ const learners: Learner[] = [
   { id: 3, name: 'Oliver Bennett', email: 'oliver.bennett@email.com', startDate: 'Jul 14, 2024', dueDate: 'Oct 25, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 1, completionDate: null, repeat: 'Every 12 months' },
   { id: 4, name: 'Emma Thompson', email: 'emma.thompson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 50, status: 'quizzes-pending', attemptNo: 2, completionDate: null, repeat: 'Every 6 months' },
   { id: 5, name: 'Liam Johnson', email: 'liam.johnson@email.com', startDate: 'Sep 02, 2024', dueDate: 'Nov 30, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 1, completionDate: null, repeat: 'Never' },
-  { id: 6, name: 'Ava Martinez', email: 'ava.martinez@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 78, status: 'failed', attemptNo: 3, completionDate: 'Oct 01, 2025', repeat: 'Every 12 months' },
-  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
+  { id: 6, name: 'Ava Martinez', email: 'ava.martinez@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 78, status: 'failed', attemptNo: 3, completionDate: 'Oct 01, 2025', repeat: 'Every 12 months', completionRemoved: { reason: 'failed', completedOn: '1 Oct 2025', changedOn: '7 Dec 2026' } },
+  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { reason: 'lostCompletion', completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
   { id: 8, name: 'Isabella Lewis', email: 'isabella.lewis@email.com', startDate: 'Jun 18, 2024', dueDate: 'Sep 15, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Sep 12, 2025', repeat: 'Never' },
   { id: 9, name: 'James Walker', email: 'james.walker@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Aug 30, 2025', repeat: 'Every 12 months' },
-  { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 88, score: 80, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 6 months', completionRemoved: { completedOn: '2 Mar 2026', changedOn: '7 Dec 2026' } },
+  { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 3, completionDate: null, repeat: 'Every 6 months', completionRemoved: { reason: 'reset', completedOn: '2 Mar 2026', changedOn: '7 Dec 2026' } },
 ]
 
 /* Bulk certificate download: everyone who completed the course. Deactivated
@@ -373,20 +381,26 @@ function EnrolmentStatus({ status }: Learner) {
 }
 
 /* DES-382 (DEV-5685): a grey note under the progress bar for a learner whose completion
-   a Pass Score change removed. One wording for every reason, no count (D3). The note
-   is focusable, so keyboard focus and a tap open the tooltip, as hover does. */
-function CompletionRemovedNote({ completedOn, changedOn }: { completedOn: string; changedOn: string }) {
+   a Pass Score change removed. One label for every reason (D3); the info icon's tooltip
+   says why, per reason (Figma 13000:333619). */
+const REMOVED_REASON: Record<CompletionRemoved['reason'], (changedOn: string) => string> = {
+  reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%.`,
+  failed: (on) => `The Pass Score went up on ${on}. They lost their certificate.`,
+  lostCompletion: (on) => `The course changed after they completed it. They lost their certificate on ${on}.`,
+}
+
+function CompletionRemovedNote({ reason, changedOn }: CompletionRemoved) {
   return (
-    <Tooltip
-      icon={false}
-      position="Top"
-      text={`They completed this course on ${completedOn}. A Pass Score change on ${changedOn} removed their completion.`}
-      className="cd-removed-tooltip"
-    >
-      <span className="cd-removed-note" tabIndex={0}>
-        Completion removed
-      </span>
-    </Tooltip>
+    <span className="cd-removed-note">
+      Completion removed
+      <Tooltip
+        position="Top"
+        iconSize={16}
+        iconColor="var(--text-tertiary)"
+        text={REMOVED_REASON[reason](changedOn)}
+        className="cd-removed-tooltip"
+      />
+    </span>
   )
 }
 
@@ -648,7 +662,7 @@ function CourseDetails() {
     {
       key: 'progress',
       header: 'Progress',
-      width: '0 0 138px',
+      width: '0 0 170px',
       cellClassName: 'cd-cell--progress',
       render: (row) => (
         <div className="cd-progress-stack">

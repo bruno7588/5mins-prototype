@@ -223,32 +223,25 @@
   gap: var(--space-xs);
 }
 
-/* DES-382: the progress bar with the "Completion removed" note under it. */
+/* DES-382: the progress bar with the "Completion removed" note under it (Figma 13000:333619). */
 .cd-progress-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
   min-width: 0;
   flex: 1;
 }
 
-.cd-removed-tooltip,
-.cd-removed-tooltip .tooltip__trigger {
+.cd-removed-note {
   display: inline-flex;
   align-items: center;
-}
-
-.cd-removed-note {
+  gap: var(--space-xxs);
   font-size: var(--font-size-sm);
   line-height: 1.5;
-  color: var(--text-secondary);
-  cursor: default;
-  border-radius: var(--radius-xs);
+  color: var(--text-tertiary);
 }
 
-.cd-removed-note:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.cd-removed-tooltip {
+  display: inline-flex;
 }
 
 /* Header label sitting beside an info mark */
