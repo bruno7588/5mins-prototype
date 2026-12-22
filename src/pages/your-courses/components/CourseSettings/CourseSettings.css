@@ -187,13 +187,20 @@
   overflow-y: visible;
 }
 
-/* Update Pass Score modal: the same width as the other short modals (Content language). */
+/* Update Pass Score modal: the DS Modal width. */
 .cs-pass-modal {
-  width: 600px;
+  width: 720px;
 }
 
 /* The report card fills the modal width, so a long course name truncates in the card. */
 .cs-pass-modal .resource-card {
   align-self: stretch;
   min-width: 0;
+}
+
+/* The report title is H5 here, smaller than the shared card's H4. */
+.cs-pass-modal .resource-card__title {
+  font-size: var(--font-size-h5);
+  font-weight: 700;
+  line-height: 1.5;
 }

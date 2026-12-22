@@ -576,7 +576,15 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
       >
         <SectionHeader
           title="Update Pass Score"
-          description="If learners completed the course, the new Pass Score changes their results. To keep a record of the current results, download the report first."
+          description={
+            <>
+              Updating Pass Score will also impact the result of users who have already completed the course.{' '}
+              <Button hierarchy="link" onClick={onDownloadReport}>
+                Download
+              </Button>{' '}
+              current report before proceeding.
+            </>
+          }
         />
         <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={onDownloadReport} />
         <div className="confirm-modal-actions">
