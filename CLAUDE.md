@@ -42,7 +42,8 @@ Load the matching skills yourself. Do not wait for a slash command. If a task co
 
 | Job | Skills to load |
 |---|---|
-| Any UI code (TSX or CSS) | `5mins-design-system`, `find-icon`, `design-foundations`, `apple-design` |
+| Any UI code (TSX or CSS) | `5mins-design-system`, `find-icon`, `design-foundations`, `apple-design`, `ui-polish` |
+| Polish an existing screen or component | `ui-polish`, `5mins-design-system` |
 | Motion, screen swaps, expand and collapse | `animate` |
 | UI copy or email copy | `5mins-copy-review` |
 | Build or edit a screen in Figma | `figma-conventions`, `figma:figma-use`, `figma:figma-generate-design` |
