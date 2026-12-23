@@ -70,7 +70,7 @@ import { closePreview } from '@/data/contentLanguage'
 
 type Tab = 'content' | 'enrolments' | 'assessments' | 'signoff' | 'events' | 'settings' | 'overview'
 
-type LearnerStatus = 'not-started' | 'in-progress' | 'quizzes-pending' | 'completed' | 'failed'
+type LearnerStatus = 'not-started' | 'in-progress' | 'quizzes-pending' | 'completed' | 'failed' | 'overdue'
 
 /* Why a Pass Score change removed a completion (the groups in passScoreImpact). */
 type CompletionRemoved = {
@@ -117,6 +117,7 @@ const STATUS_LABELS: Record<LearnerStatus, string> = {
   'quizzes-pending': 'Retaking Quizzes',
   completed: 'Completed',
   failed: 'Failed',
+  overdue: 'Overdue',
 }
 
 const TOTAL = 128
@@ -152,9 +153,9 @@ const learners: Learner[] = [
   { id: 2, name: 'Sophia Carter', email: 'sophia.carter@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 92, status: 'completed', attemptNo: 1, completionDate: 'Sep 25, 2025', repeat: 'Never' },
   { id: 3, name: 'Oliver Bennett', email: 'oliver.bennett@email.com', startDate: 'Jul 14, 2024', dueDate: 'Oct 25, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 1, completionDate: null, repeat: 'Every 12 months' },
   { id: 4, name: 'Emma Thompson', email: 'emma.thompson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 50, status: 'quizzes-pending', attemptNo: 2, completionDate: null, repeat: 'Every 6 months' },
-  { id: 5, name: 'Liam Johnson', email: 'liam.johnson@email.com', startDate: 'Sep 02, 2024', dueDate: 'Nov 30, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 1, completionDate: null, repeat: 'Never' },
+  { id: 5, name: 'Liam Johnson', email: 'liam.johnson@email.com', startDate: 'Sep 02, 2024', dueDate: 'Nov 30, 2025', progress: 75, score: 70, status: 'overdue', attemptNo: 1, completionDate: null, repeat: 'Never', completionRemoved: { reason: 'lostCompletion', completedOn: '12 Nov 2025', changedOn: '7 Dec 2026' } },
   { id: 6, name: 'Ava Martinez', email: 'ava.martinez@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 78, status: 'failed', attemptNo: 3, completionDate: 'Oct 01, 2025', repeat: 'Every 12 months', completionRemoved: { reason: 'failed', completedOn: '1 Oct 2025', changedOn: '7 Dec 2026' } },
-  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { reason: 'lostCompletion', completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
+  { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Jan 29, 2027', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { reason: 'lostCompletion', completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
   { id: 8, name: 'Isabella Lewis', email: 'isabella.lewis@email.com', startDate: 'Jun 18, 2024', dueDate: 'Sep 15, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Sep 12, 2025', repeat: 'Never' },
   { id: 9, name: 'James Walker', email: 'james.walker@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Aug 30, 2025', repeat: 'Every 12 months' },
   { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 3, completionDate: null, repeat: 'Every 6 months', completionRemoved: { reason: 'reset', completedOn: '2 Mar 2026', changedOn: '7 Dec 2026' } },
@@ -381,14 +382,20 @@ function EnrolmentStatus({ status }: Learner) {
 
 /* DES-382 (DEV-5685): a grey note under the progress bar for a learner whose completion
    a Pass Score change removed. One label for every reason (D3); the info icon's tooltip
-   says why, per reason (Figma 13000:333619). */
+   says why, per reason (Figma 13000:333619). A course with no certificate leaves it out. */
 const REMOVED_REASON: Record<CompletionRemoved['reason'], (changedOn: string) => string> = {
   reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%, and they lost their certificate.`,
   failed: (on) => `The Pass Score went up on ${on}. They lost their certificate.`,
   lostCompletion: (on) => `The course changed after they completed it. They lost their certificate on ${on}.`,
 }
 
-function CompletionRemovedNote({ reason, changedOn }: CompletionRemoved) {
+const REMOVED_REASON_NO_CERTIFICATE: typeof REMOVED_REASON = {
+  reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%.`,
+  failed: (on) => `The Pass Score went up on ${on}. Their score is now too low to pass.`,
+  lostCompletion: (on) => `The course changed after they completed it. They lost their completion on ${on}.`,
+}
+
+function CompletionRemovedNote({ reason, changedOn, certificate }: CompletionRemoved & { certificate: boolean }) {
   return (
     <span className="cd-removed-note">
       Completion removed
@@ -396,7 +403,7 @@ function CompletionRemovedNote({ reason, changedOn }: CompletionRemoved) {
         position="Top"
         iconSize={16}
         iconColor="var(--text-tertiary)"
-        text={REMOVED_REASON[reason](changedOn)}
+        text={(certificate ? REMOVED_REASON : REMOVED_REASON_NO_CERTIFICATE)[reason](changedOn)}
         className="cd-removed-tooltip"
       />
     </span>
@@ -469,6 +476,7 @@ function CourseDetails() {
   const canComplete = user.role === 'admin'
   const courseRules = useCourseRules()
   const cpdHours = courseRules[courseTitle]?.cpdHours ?? null
+  const hasCertificate = courseRules[courseTitle]?.certificate ?? false
   // DES-382: the saved Pass Score; null when Pass Score is off.
   const passScore = passScoreOf(courseRules[courseTitle])
   // Opened from My Team the list is the manager's team, not every enrolment.
@@ -666,7 +674,7 @@ function CourseDetails() {
       render: (row) => (
         <div className="cd-progress-stack">
           <ProgressBar value={row.progress} showValue label={`${row.name} progress`} />
-          {row.completionRemoved && <CompletionRemovedNote {...row.completionRemoved} />}
+          {row.completionRemoved && <CompletionRemovedNote {...row.completionRemoved} certificate={hasCertificate} />}
         </div>
       ),
     },
@@ -796,10 +804,12 @@ function CourseDetails() {
                 <img className="cd-helper-icon" src={jewelsIllustration} alt="" />
                 Earn 100 jewels
               </span>
-              <span className="cd-helper-item">
-                <img className="cd-helper-icon" src={getProgressIllustration('certificates')} alt="" />
-                Certificate of completion
-              </span>
+              {hasCertificate && (
+                <span className="cd-helper-item">
+                  <img className="cd-helper-icon" src={getProgressIllustration('certificates')} alt="" />
+                  Certificate of completion
+                </span>
+              )}
               {/* DES-364: shown while Award CPD is on. */}
               {cpdHours != null && (
                 <span className="cd-helper-item">

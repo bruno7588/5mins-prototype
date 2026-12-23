@@ -363,7 +363,8 @@
   white-space: nowrap;
 }
 
-.cd-status--failed {
+.cd-status--failed,
+.cd-status--overdue {
   background: var(--danger-tint);
   color: var(--text-error);
 }

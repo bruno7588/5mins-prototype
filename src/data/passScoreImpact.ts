@@ -6,7 +6,7 @@
 
    Demo scenarios (prototype only), set with ?impact= on the page URL:
    - (none)      the result depends on the change: a higher score (or Pass Score turned on)
-                 shows reset, fail and lost completion; a lower score (or turned off) shows
+                 shows reset (only when Auto-reset on failure is on), fail and lost completion; a lower score (or turned off) shows
                  lost completion and pass
    - one         one learner loses their completion
    - passed      only learners who go from failed to passed
@@ -100,8 +100,14 @@ export function summarise(rows: ImpactRow[]): PassScoreImpact {
 /** A Pass Score: a number, or null when Pass Score is off. */
 export type PassScoreValue = number | null
 
-/** The demo result for a change from `from` to `to`. */
-export function impactFor(from: PassScoreValue, to: PassScoreValue, scenario: ImpactScenario): PassScoreImpact {
+/** The demo result for a change from `from` to `to`. Progress resets only when Auto-reset
+    on failure is on; when it is off, the same learners fail and keep their progress. */
+export function impactFor(
+  from: PassScoreValue,
+  to: PassScoreValue,
+  scenario: ImpactScenario,
+  autoReset: boolean,
+): PassScoreImpact {
   if (scenario === 'nobody') return summarise([])
   if (scenario === 'one') return summarise(buildRows({ lostCompletion: 1 }))
   if (scenario === 'passed') return summarise(buildRows({ passed: 4 }))
@@ -109,7 +115,7 @@ export function impactFor(from: PassScoreValue, to: PassScoreValue, scenario: Im
   const stricter = to != null && (from == null || to > from)
   return summarise(
     stricter
-      ? buildRows({ reset: 2, failed: 3, lostCompletion: 14 }, 1)
+      ? buildRows({ ...(autoReset ? { reset: 2, failed: 3 } : { failed: 5 }), lostCompletion: 14 }, 1)
       : buildRows({ lostCompletion: 14, passed: 4 }, 1),
   )
 }
@@ -125,29 +131,37 @@ const DELAY: Record<ImpactScenario, number> = {
 }
 
 /** Stands in for the backend check. Rejects for the "fails" scenario. */
-export function checkPassScoreImpact(from: PassScoreValue, to: PassScoreValue, scenario: ImpactScenario): Promise<PassScoreImpact> {
+export function checkPassScoreImpact(
+  from: PassScoreValue,
+  to: PassScoreValue,
+  scenario: ImpactScenario,
+  autoReset: boolean,
+): Promise<PassScoreImpact> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       if (scenario === 'fails') reject(new Error('Check failed'))
-      else resolve(impactFor(from, to, scenario))
+      else resolve(impactFor(from, to, scenario, autoReset))
     }, DELAY[scenario])
   })
 }
 
 const learnersText = (n: number) => `${n} ${n === 1 ? 'learner' : 'learners'}`
 
-/** One warning line per group (recommended copy, PRD section 3). */
-export function groupLine(group: ImpactGroup, count: number): string {
+/** One warning line per group (recommended copy, PRD section 3). A course with no
+    certificate leaves the certificate out. */
+export function groupLine(group: ImpactGroup, count: number, certificate: boolean): string {
   const who = learnersText(count)
   switch (group) {
     case 'reset':
-      return `${who} will fail and lose their certificate, and their progress will reset to 0%`
+      return certificate
+        ? `${who} will fail and lose their certificate, and their progress will reset to 0%`
+        : `${who} will fail, and their progress will reset to 0%`
     case 'failed':
-      return `${who} will fail and lose their certificate`
+      return certificate ? `${who} will fail and lose their certificate` : `${who} will fail`
     case 'lostCompletion':
-      return `${who} will lose their completion and certificate`
+      return certificate ? `${who} will lose their completion and certificate` : `${who} will lose their completion`
     case 'passed':
-      return `${who} will pass and get their certificate`
+      return certificate ? `${who} will pass and get their certificate` : `${who} will pass`
   }
 }
 

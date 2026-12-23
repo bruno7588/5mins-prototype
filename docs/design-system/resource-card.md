@@ -66,7 +66,7 @@ Figma sets `Card/Resources` (`12213:3040`) and `Type thumbnail` (`12213:2984`).
 | State (Card/Resources) | Enabled / Hover / Focus | n/a | CSS `:hover` (gated on `@media (hover: hover)`), `:focus-visible` | states are CSS, not props; Focus (Web/Admin only) rings the action button |
 | Type (Type thumbnail) | PDF / Word / Excel / PowerPoint / Image / External link | `type` | `'pdf'` / `'word'` / `'excel'` / `'powerpoint'` / `'image'` / `'link'` | |
 | Title (text) | resource name | `title` | `string` | |
-| Meta (text) | e.g. "PDF • 1.1 MB" | `size` | bytes, files only | built by `resourceMeta(type, size?)` |
+| Meta (text) | e.g. "PDF • 1.1 MB" | `size`, `typeLabel` | bytes, files only; `string` | built by `resourceMeta(type, size?, label?)`; `typeLabel` replaces the type name, such as "CSV" on the Excel tile |
 | Action icon (swap) | `ImportCurve` | set by `type` | `ImportCurve` (files) / `ExportSquare` (links) | not a prop; the Remove trash icon is fixed |
 
 - **Figma only:** none.
@@ -80,6 +80,7 @@ type ResourceType = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'image' | 'link'
 interface ResourceCardProps {
   type: ResourceType
   title: string
+  typeLabel?: string        // replaces the type name in the meta line, e.g. "CSV" on the Excel tile
   size?: number             // bytes, files only → "PDF • 1.1 MB"
   device?: 'web' | 'mobile' // default 'web'
   onOpen?: () => void       // download the file / open the link

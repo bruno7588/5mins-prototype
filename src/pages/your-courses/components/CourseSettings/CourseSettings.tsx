@@ -559,13 +559,13 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
        timeout and fails demos wait, to show the working and failed lines. */
     const scenario = toScenario(searchParams.get('impact'))
     if (scenario !== 'slow' && scenario !== 'timeout' && scenario !== 'fails') {
-      setCheck({ status: 'done', impact: impactFor(fromScore, toScore, scenario) })
+      setCheck({ status: 'done', impact: impactFor(fromScore, toScore, scenario, values.autoReset) })
       return
     }
     setCheck({ status: 'checking' })
     const slowTimer = setTimeout(() => current() && setCheckSlow(true), CHECK_SLOW_AFTER_MS)
     const limitTimer = setTimeout(() => settle({ status: 'failed' }), CHECK_LIMIT_MS)
-    checkPassScoreImpact(fromScore, toScore, scenario)
+    checkPassScoreImpact(fromScore, toScore, scenario, values.autoReset)
       .then(
         (impact) => settle({ status: 'done', impact }),
         () => settle({ status: 'failed' }),
@@ -602,6 +602,8 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
   const lossGroups = impact ? impact.groups.filter((g) => g.group !== 'passed') : []
   const passGroups = impact ? impact.groups.filter((g) => g.group === 'passed') : []
   const mixed = lossGroups.length > 0 && passGroups.length > 0
+  /* Certificate in the copy: learners lose the one the saved settings gave them, and get
+     one only if the settings in this save award it. */
   /* No learner list in the popup (Bruno, 2026-12-22): the report marks whose result
      changes, so the popup stays short at any number of learners. */
   const downloadReport = () => onDownloadReport?.(impact?.rows)
@@ -694,7 +696,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
                       <>
                         {lossGroups.map((g) => (
                           <span key={g.group} className="cs-pass-line cs-pass-line--group">
-                            {groupLine(g.group, g.count)}
+                            {groupLine(g.group, g.count, savedValues.certificate)}
                           </span>
                         ))}
                         {!mixed && (
@@ -713,7 +715,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
                       <>
                         {passGroups.map((g) => (
                           <span key={g.group} className="cs-pass-line cs-pass-line--group">
-                            {groupLine(g.group, g.count)}
+                            {groupLine(g.group, g.count, values.certificate)}
                           </span>
                         ))}
                         {!mixed && (
@@ -728,7 +730,7 @@ function CourseSettings({ courseTitle, durationMinutes = 20, enrolmentCount = 0,
             )}
           </Collapse>
         </div>
-        <ResourceCard type="excel" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={downloadReport} />
+        <ResourceCard type="excel" typeLabel="CSV" title={`Enrolment report - ${courseTitle} - ${today}`} onOpen={downloadReport} />
         <div className="confirm-modal-actions">
           <Button hierarchy="tertiary" onClick={closePassScoreModal}>
             Cancel

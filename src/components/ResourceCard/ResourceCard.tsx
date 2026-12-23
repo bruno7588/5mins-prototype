@@ -35,14 +35,16 @@ export function formatSize(bytes: number): string {
 }
 
 /** The card's second line: "PDF • 1.1 MB", or "External link". */
-export function resourceMeta(type: ResourceType, size?: number): string {
-  if (type === 'link' || size === undefined) return TYPE_LABEL[type]
-  return `${TYPE_LABEL[type]} • ${formatSize(size)}`
+export function resourceMeta(type: ResourceType, size?: number, label = TYPE_LABEL[type]): string {
+  if (type === 'link' || size === undefined) return label
+  return `${label} • ${formatSize(size)}`
 }
 
 interface ResourceCardProps {
   type: ResourceType
   title: string
+  /** The file type in the meta line, when it is not the tile's own (a CSV on the Excel tile). */
+  typeLabel?: string
   /** File size in bytes; files only. */
   size?: number
   /** 'web' for the admin and learner web app (48px tile), 'mobile' for the app (40px tile). */
@@ -63,7 +65,7 @@ interface ResourceCardProps {
  * Download (or Open link) action. Same card on the admin course builder and the
  * learner course page. See docs/design-system/resource-card.md.
  */
-function ResourceCard({ type, title, size, device = 'web', onOpen, openDisabled = false, onRemove, tooltip = true, className }: ResourceCardProps) {
+function ResourceCard({ type, title, typeLabel, size, device = 'web', onOpen, openDisabled = false, onRemove, tooltip = true, className }: ResourceCardProps) {
   const isLink = type === 'link'
   const openLabel = isLink ? 'Open link' : 'Download'
   const Icon = isLink ? ExportSquare : ImportCurve
@@ -101,7 +103,7 @@ function ResourceCard({ type, title, size, device = 'web', onOpen, openDisabled 
       )}
       <div className="resource-card__info">
         <p className="resource-card__title">{title}</p>
-        <p className="resource-card__meta">{resourceMeta(type, size)}</p>
+        <p className="resource-card__meta">{resourceMeta(type, size, typeLabel)}</p>
       </div>
       <div className="resource-card__actions">
         {/* Every icon action names itself on hover, except in the mobile app. */}

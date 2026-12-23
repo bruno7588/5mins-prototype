@@ -28,6 +28,8 @@ const NO_RULE: CourseCompletionRule = { validityMonths: null, certificate: false
 const cpd = (from: string, hours: number) => ({ cpdHours: hours, cpdHistory: [{ from, hours }] })
 
 let rules: Record<string, CourseCompletionRule> = {
+  // The demo course page (COURSE_TITLE). Turn Certificate off in its settings for the no-certificate copy (DES-382).
+  'Building Company Culture A Guide for HR Teams': { validityMonths: null, certificate: true },
   // Learning Records
   'HBR Guide to Communication Success': { validityMonths: 36, certificate: true, ...cpd('2026-06-15', 0.25) },
   'Food Safety Essentials': { validityMonths: 36, certificate: true },
