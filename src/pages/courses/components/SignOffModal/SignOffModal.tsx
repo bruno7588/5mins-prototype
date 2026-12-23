@@ -106,7 +106,7 @@ function SignOffModal({ courseId, onClose, onSigned }: SignOffModalProps) {
           hierarchy="primary"
           disabled={!form.complete}
           loading={form.busy}
-          loadingLabel="Loading..."
+          loadingLabel="Loading…"
           onClick={() =>
             form.submit((r) => {
               setRecord(r)

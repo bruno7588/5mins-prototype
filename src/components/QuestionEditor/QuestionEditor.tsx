@@ -88,7 +88,7 @@ function QuestionEditor({ question, onSave, onCancel, isNew }: QuestionEditorPro
     setAnswers(prev => [...prev, makeEmptyAnswer(prev.length)])
   }
 
-  const placeholders = ['Answer A...', 'Answer B...', 'Answer C...', 'Answer D...', 'Answer E...', 'Answer F...']
+  const placeholders = ['Answer A…', 'Answer B…', 'Answer C…', 'Answer D…', 'Answer E…', 'Answer F…']
 
   return (
     <div className={`question-editor${isNew ? ' question-editor--new' : ''}`}>
@@ -99,7 +99,7 @@ function QuestionEditor({ question, onSave, onCancel, isNew }: QuestionEditorPro
           className="question-editor-textarea"
           value={text}
           onChange={e => { setText(e.target.value); setErrors([]) }}
-          placeholder="Type your question here..."
+          placeholder="Type your question here…"
           rows={2}
           onKeyDown={e => { if (e.key === 'Escape') onCancel() }}
         />

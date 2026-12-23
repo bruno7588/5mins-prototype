@@ -280,7 +280,7 @@ function NewLessonModal({ kind, onClose, onPublish }: NewLessonModalProps) {
             <div className="new-lesson-link-group">
               <InputField
                 label="Embed a link"
-                placeholder="Paste a link here..."
+                placeholder="Paste a link here…"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
               />

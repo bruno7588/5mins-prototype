@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ArrowCircleDown, ArrowCircleUp, ArrowRight } from 'iconsax-react'
 import { getProgressIllustration } from '@/assets/progress-illustrations'
 import { getRankMedal } from '@/assets/ranking-illustrations'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Avatar from '@/components/Avatar/Avatar'
 import ContentSwitcher from '@/components/ContentSwitcher/ContentSwitcher'
 import Dropdown from '@/components/Dropdown/Dropdown'
@@ -158,7 +159,7 @@ export function LeaderboardCard({ native = false }: { native?: boolean }) {
               </span>
               <span className="mp-rank__person">
                 <Avatar name={entry.name} src={entry.avatarSrc} size={32} />
-                <span className="mp-rank__name">{entry.name}</span>
+                <span className="mp-rank__name"><TruncatedText lines={2}>{entry.name}</TruncatedText></span>
               </span>
               <span className="mp-rank__score">
                 <span className="mp-rank__points">{entry.points.toLocaleString('en-GB')} pts</span>

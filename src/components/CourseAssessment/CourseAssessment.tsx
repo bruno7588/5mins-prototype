@@ -97,7 +97,7 @@ function ShortText({ prompt, variant, onSubmitted }: { prompt: string; variant: 
         <textarea
           className="ql-answer cfa-answer"
           rows={variant === 'mobile' ? 8 : 4}
-          placeholder="Write your answer..."
+          placeholder="Write your answer…"
           aria-label="Your answer"
           value={answer}
           readOnly={submitted}

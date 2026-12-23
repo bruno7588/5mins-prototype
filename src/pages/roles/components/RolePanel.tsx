@@ -551,7 +551,7 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
                   <textarea
                     className="input-field__input roles-panel-textarea-inline"
                     rows={2}
-                    placeholder="Type a job description..."
+                    placeholder="Type a job description…"
                     value={description}
                     onChange={e => {
                       setDescription(e.target.value)
@@ -633,7 +633,7 @@ function RolePanelContent({ open, mode, existingRoleNames = [], onClose, onSave,
                     <textarea
                       className="input-field__input roles-panel-textarea-inline"
                       rows={2}
-                      placeholder="Type a job description..."
+                      placeholder="Type a job description…"
                       value={description}
                       onChange={e => {
                         setDescription(e.target.value)

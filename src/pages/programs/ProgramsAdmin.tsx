@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Add, Copy, Danger, Edit2, Routing, Trash } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
 import Table, { type Column } from '../../components/Table/Table'
@@ -160,7 +161,7 @@ function ProgramsAdmin() {
               navigate(`/programs/${row.id}/overview`)
             }}
           >
-            {row.title}
+            <TruncatedText lines={2}>{row.title}</TruncatedText>
           </button>
           {row.source === '5mins' && <Badge type="informative" icon={false} label="5Mins" />}
         </span>

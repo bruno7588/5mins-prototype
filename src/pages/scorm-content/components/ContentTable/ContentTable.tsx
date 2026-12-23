@@ -10,6 +10,7 @@ import {
   Edit2,
   Trash,
 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Table, { type Column } from '@/components/Table/Table'
 import RowActionsMenu, { type RowMenuItem } from '@/components/RowActionsMenu/RowActionsMenu'
 import AddScormModal from '../../../../components/AddScormModal/AddScormModal'
@@ -181,9 +182,8 @@ function ContentTable({ variant = 'lessons' }: ContentTableProps) {
             <span
               className={`sc-content-table-filename${isScorm ? ' sc-content-table-filename--clickable' : ' sc-content-table-filename--editable'}`}
               onClick={() => isScorm ? setEditScormRow(row) : startEditing(row)}
-              title={isScorm ? 'Click to edit SCORM' : 'Click to edit'}
             >
-              {row.fileName}
+              <TruncatedText lines={2}>{row.fileName}</TruncatedText>
             </span>
           )}
         </span>

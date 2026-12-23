@@ -134,7 +134,7 @@ function LessonEditorModal({ lesson, isNew, onClose, onPublish, onQuizReviewed, 
               <input
                 className="lesson-editor-input"
                 type="text"
-                placeholder="Add a name..."
+                placeholder="Add a name…"
                 value={lessonName}
                 onChange={(e) => setLessonName(e.target.value)}
               />

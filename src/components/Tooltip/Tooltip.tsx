@@ -15,6 +15,8 @@ interface TooltipProps {
   /** Anchor icon size. Defaults to the DS 20px; 16px suits dense inline rows. */
   iconSize?: number
   disabled?: boolean
+  /** Shows the bubble without hover or focus on the trigger, e.g. while a parent has keyboard focus. */
+  open?: boolean
   children?: ReactNode
   className?: string
   /** Extra class on the portaled bubble, e.g. to change its distance from the trigger. */
@@ -29,11 +31,13 @@ function Tooltip({
   iconColor,
   iconSize = 20,
   disabled = false,
+  open = false,
   children,
   className = '',
   bodyClassName,
 }: TooltipProps) {
-  const [visible, setVisible] = useState(false)
+  const [hovered, setVisible] = useState(false)
+  const visible = hovered || open
   const triggerRef = useRef<HTMLElement | null>(null)
   const [rect, setRect] = useState<DOMRect | null>(null)
 

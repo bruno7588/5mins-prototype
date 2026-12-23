@@ -177,7 +177,7 @@ function CreateEvent() {
             <InputField
               className="eva-passcode"
               label={<>Passcode <span className="eva-optional">(optional)</span></>}
-              placeholder="Add code..."
+              placeholder="Add code…"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
             />

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MedalStar } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Badge from '@/components/Badge/Badge'
 import {
   durationLabel,
@@ -43,8 +44,8 @@ function ProgramCard({ program }: { program: ProgramDraft }) {
                 </span>
               )}
             </span>
-            <span className="hub-program-card__title">{program.title}</span>
-            <span className="hub-program-card__desc">{program.description}</span>
+            <span className="hub-program-card__title"><TruncatedText lines={2}>{program.title}</TruncatedText></span>
+            <span className="hub-program-card__desc"><TruncatedText lines={2}>{program.description}</TruncatedText></span>
           </span>
           <span className="hub-program-card__meta">
             {plural(counts.courses, 'course')} · {plural(counts.activities, 'activity', 'activities')} ·{' '}

@@ -9,6 +9,7 @@ import {
   Trash,
   Danger,
 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import AddScormModal from '../../../../components/AddScormModal/AddScormModal'
 import Table, { type Column } from '@/components/Table/Table'
 import Button from '../../../../components/Button/Button'
@@ -215,9 +216,8 @@ function ContentTable({ variant = 'lessons', onLessonClick, onAddContent, aiQuiz
           <span
             className="content-table-filename content-table-filename--clickable"
             onClick={() => isScorm ? setEditScormRow(row) : onLessonClick?.(row)}
-            title={isScorm ? 'Click to edit SCORM' : 'Click to edit lesson'}
           >
-            {row.fileName}
+            <TruncatedText lines={2}>{row.fileName}</TruncatedText>
           </span>
         </div>
       ),

@@ -126,11 +126,6 @@
 }
 
 .wsb__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   height: 72px; /* two 24px lines at 1.5 */
   margin: 0;
   font-size: var(--font-size-h2);

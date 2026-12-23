@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Add, ArrowDown, ArrowLeft2, ArrowRight2, UserAdd } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Button from '../../components/Button/Button'
 import AssignCoursesWizard from './components/AssignCoursesWizard/AssignCoursesWizard'
@@ -91,7 +92,7 @@ function YourCourses() {
                       }
                     }}
                   >
-                    {row.title}
+                    <TruncatedText lines={2}>{row.title}</TruncatedText>
                   </span>
                 </div>
                 <div className="your-courses-enrol-cell your-courses-enrol-cell--pass">

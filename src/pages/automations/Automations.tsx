@@ -18,6 +18,7 @@ import {
   ArrowLeft2,
   ArrowRight2,
 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import MoreIcon from '../../components/icons/MoreIcon'
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal'
@@ -912,7 +913,7 @@ function Automations() {
       width: '1 0 240px',
       render: (row) => (
         <span className={`automations-cell-text${row.active ? '' : ' automations-cell--muted'}`}>
-          {row.name}
+          <TruncatedText>{row.name}</TruncatedText>
         </span>
       ),
     },

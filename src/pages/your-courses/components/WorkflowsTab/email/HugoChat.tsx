@@ -166,7 +166,7 @@ function HugoChat({ type, onClose, onApply, onUndo }: Props) {
         >
           <input
             className="hugo-field__input"
-            placeholder="Ask Hugo..."
+            placeholder="Ask Hugo…"
             aria-label="Ask Hugo"
             value={input}
             onChange={(e) => setInput(e.target.value)}

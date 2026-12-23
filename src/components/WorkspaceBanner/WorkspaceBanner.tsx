@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { gsap } from 'gsap'
 import { springEase } from '@/styles/motion'
 import { ArrowLeft2, ArrowRight2, Clock, PlayCircle, Routing } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Button from '@/components/Button/Button'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import CollectionPlayIcon from '@/components/icons/CollectionPlayIcon'
@@ -272,7 +273,7 @@ function CourseSlide({
           </span>
         </div>
 
-        <h2 className="wsb__title">{course.title}</h2>
+        <h2 className="wsb__title"><TruncatedText lines={2}>{course.title}</TruncatedText></h2>
 
         <Progress value={course.progress} label="Course completion" />
       </div>
@@ -325,7 +326,7 @@ function ProgramSlide({
           </span>
         </div>
 
-        <h2 className="wsb__title">{program.title}</h2>
+        <h2 className="wsb__title"><TruncatedText lines={2}>{program.title}</TruncatedText></h2>
 
         <Progress value={program.progress} label="Program completion" />
       </div>

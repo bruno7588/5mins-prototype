@@ -10,6 +10,7 @@ import {
   Edit2,
   Trash,
 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Table, { type Column } from '@/components/Table/Table'
 import RowActionsMenu, { type RowMenuItem } from '@/components/RowActionsMenu/RowActionsMenu'
 import AddScormModal from '../../../../components/AddScormModal/AddScormModal'
@@ -165,9 +166,8 @@ function ContentTable({ variant = 'lessons', onLessonClick, onAddContent, aiQuiz
           <span
             className="qb-content-table-filename qb-content-table-filename--clickable"
             onClick={() => isScorm ? setEditScormRow(row) : onLessonClick?.(row)}
-            title={isScorm ? 'Click to edit SCORM' : 'Click to edit lesson'}
           >
-            {row.fileName}
+            <TruncatedText lines={2}>{row.fileName}</TruncatedText>
           </span>
         </span>
       ),

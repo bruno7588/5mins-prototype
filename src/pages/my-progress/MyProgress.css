@@ -524,6 +524,14 @@
 
 /* ── Smaller screens ── */
 
+/* The leaderboard column gets narrow: give the padding to the name. */
+@media (max-width: 1180px) {
+  .mp-rank__person {
+    gap: var(--space-s);
+    padding-inline: 0;
+  }
+}
+
 /* Two stat tiles per row; the cards go to one column. */
 @media (max-width: 900px) {
   .mp-stats {

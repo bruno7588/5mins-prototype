@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft2, ArrowRight2 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Checkbox from '../Checkbox/Checkbox'
 import './Table.css'
 
@@ -76,7 +77,9 @@ interface TableProps<T> {
    end in "…" instead of a cut letter. */
 function cellContent(content: ReactNode) {
   return typeof content === 'string' || typeof content === 'number' ? (
-    <span className="tbl-text">{content}</span>
+    <span className="tbl-text">
+      <TruncatedText>{content}</TruncatedText>
+    </span>
   ) : (
     content
   )

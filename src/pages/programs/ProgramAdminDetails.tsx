@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft2, ArrowRight2, Clock, Copy, Danger, Edit2, Eye, Profile, TaskSquare, TickCircle, Trash, UserCirlceAdd, UserMinus, Link21 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import MoreIcon from '@/components/icons/MoreIcon'
 import LeftSidebar from '../../components/LeftSidebar/LeftSidebar'
 import Search from '../../components/Search/Search'
@@ -484,7 +485,7 @@ function ProgramAdminDetails() {
                           <img src={getAssessmentIllustration(step.assessmentType, 'desktop')} alt="" width={40} height={40} />
                         </span>
                         <span className="pad-row__title">
-                          {step.title}
+                          <TruncatedText>{step.title}</TruncatedText>
                           <span className="pad-row__kind">Activity · {ACTIVITY_LABEL[step.assessmentType]}</span>
                         </span>
                       </>
@@ -494,7 +495,7 @@ function ProgramAdminDetails() {
                           className="pad-thumb"
                           style={{ backgroundImage: step.thumbnail ? `url(${step.thumbnail})` : undefined }}
                         />
-                        <span className="pad-row__title">{step.title}</span>
+                        <span className="pad-row__title"><TruncatedText lines={2}>{step.title}</TruncatedText></span>
                       </>
                     )}
                   </div>
@@ -612,7 +613,7 @@ function ProgramAdminDetails() {
                 >
                   <div className="pad-row__name">
                     <Avatar name={l.name} src={l.avatar} size={32} />
-                    <span className="pad-row__title pad-row__title--link">{l.name}</span>
+                    <span className="pad-row__title pad-row__title--link"><TruncatedText>{l.name}</TruncatedText></span>
                   </div>
                   <div className="pad-row__date">
                     <span className="pad-date__day">{l.enrolled.day}</span>

@@ -160,7 +160,7 @@ If you render a classic bordered grid with shared cell lines, it is wrong. Think
 | Data cell | `flex: 1`, `padding: 8px 12px`, text in `--text-primary` |
 | Pagination | flex row, `gap: 16px`, "x-y of N" label + prev/next 16px icons |
 
-Columns size by `flex: 1` and `min-width: 0` by default (equal width, content-aware via `text-overflow: ellipsis`). For fixed-width columns (e.g. an action-icon column), override `flex` on that single cell in both header and rows so they stay aligned.
+Columns size by `flex: 1` and `min-width: 0` by default (equal width, long text cut by `TruncatedText`, see [text-overflow.md](text-overflow.md)). For fixed-width columns (e.g. an action-icon column), override `flex` on that single cell in both header and rows so they stay aligned.
 
 ### Pagination footer
 

@@ -279,7 +279,7 @@ function AssessmentModal({ type, initial = null, onClose, onAdd, sidebarIcons, v
           {/* Question */}
           <InputField
             label="Question"
-            placeholder="Write your question here..."
+            placeholder="Write your question here…"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             helperText={needsQuestion ? 'Write a question to save.' : undefined}
@@ -473,7 +473,7 @@ function AssessmentModal({ type, initial = null, onClose, onAdd, sidebarIcons, v
                   <input
                     className="assessment-modal-option-input"
                     type="text"
-                    placeholder={`Write option ${index + 1} here...`}
+                    placeholder={`Write option ${index + 1} here…`}
                     value={opt}
                     onChange={(e) => handleOptionChange(index, e.target.value)}
                   />
@@ -502,7 +502,7 @@ function AssessmentModal({ type, initial = null, onClose, onAdd, sidebarIcons, v
                   <span className="assessment-modal-label-hint">(optional)</span>
                 </>
               }
-              placeholder="Write an explanation..."
+              placeholder="Write an explanation…"
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
             />

@@ -1,4 +1,5 @@
 import { PlayCircle } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import CompanyImageMotion from '@/components/CompanyImageMotion/CompanyImageMotion'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { useCompanyImage } from '@/data/companyImage'
@@ -59,7 +60,7 @@ function LessonGridCard({ title, instructor, thumbnail, durationLabel, filled, c
         />
       </div>
       <div className="lesson-grid-card__info">
-        <h3 className="lesson-grid-card__title">{title}</h3>
+        <h3 className="lesson-grid-card__title"><TruncatedText lines={3}>{title}</TruncatedText></h3>
         <p className="lesson-grid-card__meta">{instructor}</p>
       </div>
     </article>

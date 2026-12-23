@@ -33,6 +33,7 @@ Every component doc follows `_template.md`: Usage, then Figma to code. Read the 
 | `CHANGELOG.md` | Dated history removed from the docs | You need to know when or why a rule changed; not needed to build |
 | `colors.md` | Palettes, semantic surface/text tokens, light/dark values, three-amber system | Any colour decision |
 | `typography.md` | Poppins scale, weights, line heights, `--font-size-*` | Any text style |
+| `text-overflow.md` | Long text: `TruncatedText`, lines per surface, what is never cut | Any title, name, email or description that can be longer than its space |
 | `layout.md` | Spacing, radius, icon sizes, shadows, scrim | Any spacing, radius, elevation or backdrop |
 | `mobile.md` | Mobile app foundations: dark only, no hover, layout, compact type, buttons, spec map | Any mobile app screen |
 | `motion.md` | 5Mins motion rules on top of `/apple-design`: what to animate, house values, exceptions, which helper | Adding or changing any animation or transition |

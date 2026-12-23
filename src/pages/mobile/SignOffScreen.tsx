@@ -149,7 +149,7 @@ function SignOffScreen({ courseId, onClose, onSigned }: SignOffScreenProps) {
             className="m-signoff__cta"
             disabled={!form.complete}
             loading={form.busy}
-            loadingLabel="Loading..."
+            loadingLabel="Loading…"
             onClick={() =>
               form.submit((r) => {
                 setRecord(r)

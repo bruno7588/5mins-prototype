@@ -257,7 +257,7 @@ export default function Onboarding() {
             <Logo />
             <div className="onboarding__loading-body" role="status" aria-live="polite">
               <div className="onboarding__loading-text">
-                <h2 className="onboarding__title">Setting things up...</h2>
+                <h2 className="onboarding__title">Setting things up…</h2>
                 <p className="onboarding__loading-sub">
                   Your account will be ready in a moment!
                 </p>

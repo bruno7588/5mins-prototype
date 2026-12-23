@@ -171,7 +171,7 @@ function QuestionCard({
             rows={1}
             className={`st-drawer__input${errors.text ? ' st-drawer__input--error' : ''}`}
             readOnly={readOnly}
-            placeholder="Write your question here..."
+            placeholder="Write your question here…"
             value={question.text}
             onInput={(e) => autoGrow(e.currentTarget)}
             onChange={(e) => edit?.onChange({ text: e.target.value })}
@@ -244,7 +244,7 @@ function QuestionCard({
                             rows={1}
                             className="st-drawer__option-input"
                             readOnly={readOnly}
-                            placeholder={`Write option ${optionIndex + 1} here...`}
+                            placeholder={`Write option ${optionIndex + 1} here…`}
                             aria-label={`Option ${optionIndex + 1} of ${label}`}
                             value={option}
                             onInput={(e) => autoGrow(e.currentTarget)}
@@ -311,7 +311,7 @@ function QuestionCard({
                     rows={1}
                     id={`${question.id}-explanation`}
                     className="st-drawer__input"
-                    placeholder="Write an explanation..."
+                    placeholder="Write an explanation…"
                     value={question.explanation ?? ''}
                     onInput={(e) => autoGrow(e.currentTarget)}
                     onChange={(e) => edit?.onChange({ explanation: e.target.value })}

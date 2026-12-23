@@ -1,4 +1,5 @@
 import { Clock, PlayCircle, Timer1 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import type { WorkspaceCourse } from '../../pages/workspace/mockItems'
 import ProgressBar from '@/components/ProgressBar/ProgressBar'
 import { getCourseRule, useCourseRules } from '@/data/courseValidity'
@@ -43,7 +44,7 @@ function WorkspaceCourseCard({ course, onOpen }: { course: WorkspaceCourse; onOp
         />
       </div>
       <div className="ws-course-card__body">
-        <h3 className="ws-course-card__title">{course.title}</h3>
+        <h3 className="ws-course-card__title"><TruncatedText lines={3}>{course.title}</TruncatedText></h3>
         <div className="ws-course-card__meta">
           <span className="ws-course-card__metaitem">
             <PlayCircle size={16} color="var(--text-secondary)" variant="Linear" />

@@ -369,7 +369,7 @@ function SituationalTestDrawerContent({
                 id="st-title"
                 type="text"
                 className={`st-drawer__input${titleError ? ' st-drawer__input--error' : ''}`}
-                placeholder="Add a title..."
+                placeholder="Add a title…"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => setTitleBlurred(true)}

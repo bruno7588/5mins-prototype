@@ -110,10 +110,6 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--text-primary);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   /* Reserve 3 lines so all cards align */
   height: calc(1.5em * 3);
 }

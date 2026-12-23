@@ -78,7 +78,7 @@ function AddScormModal({ onClose, editRow, onPreview, onPublish }: AddScormModal
             <input
               className="add-scorm-input"
               type="text"
-              placeholder="Add a name..."
+              placeholder="Add a name…"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

@@ -77,7 +77,7 @@ Full detail is in `references/word-list.md`.
 - **The brand is "5Mins"** (or "5Mins.ai"). Never "5mins", "5 Mins" or "FiveMins". For the duration, write "5 minutes".
 - **Numbers:** numerals in UI and for stats ("3 days left", "20,000+ lessons"). Spell out only when a number opens a sentence. Ranges use an unspaced hyphen: "60-80%", "2-4 weeks".
 - **Dates:** prefer relative words in prose where they are clearer ("tomorrow", "due Friday"); use an explicit date for deadlines ("due Friday 30 May"). In tables, dates follow the design system's two-line date cell, not prose.
-- **Punctuation:** no em dashes anywhere; use a spaced hyphen ( - ) for a parenthetical break. Oxford comma. Ellipsis only for in-progress states ("Saving..."). Exclamation marks only for genuine positive moments, never in errors, warnings or neutral text.
+- **Punctuation:** no em dashes anywhere; use a spaced hyphen ( - ) for a parenthetical break. Oxford comma. Ellipsis only for in-progress states ("Saving…"), typed as the single character `…`, never three periods. Exclamation marks only for genuine positive moments, never in errors, warnings or neutral text.
 - **Terms:** "lessons" are the bite-sized units; "courses" are grouped or uploaded multi-lesson content. End users are **learners**; portal users are **admins**; the workforce is the **team** or **people**.
 
 ## Reviewing copy: the workflow
@@ -153,7 +153,7 @@ When **drafting** rather than reviewing, skip the table: write the copy directly
 | Opt-out / dismiss | Neutral: "Not Now", "Skip" | Confirmshaming, guilt |
 | Email subject | The value or action, plainly | Clickbait, ALL CAPS, emoji-stuffing |
 | Marketing headline | Outcome + proof | Feature names; empty superlatives |
-| Loading state | Present continuous + ellipsis: "Generating lessons..." | A bare spinner on long waits |
+| Loading state | Present continuous + ellipsis: "Generating lessons…" | A bare spinner on long waits |
 
 For per-surface checklists see `references/surface-guides.md`. For spelling, approved terms, the proper-noun list and words to avoid see `references/word-list.md`.
 

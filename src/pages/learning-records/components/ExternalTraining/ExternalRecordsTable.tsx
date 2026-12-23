@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Edit2, Trash } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Badge from '@/components/Badge/Badge'
 import Button from '@/components/Button/Button'
 import RowActionsMenu from '@/components/RowActionsMenu/RowActionsMenu'
@@ -67,7 +68,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
   const columns: Column<ExternalRecord>[] = [
     /* Widths add up to about 1200px (the pinned learner column is 240px at least) with Duration hidden, so the admin list fits a 1536px screen; below
        that the table scrolls, with the learner pinned and a visible scrollbar. Long
-       text truncates with the full value on hover. */
+       text takes two lines, then truncates with the full value on hover. */
     ...(showLearner
       ? [
           {
@@ -78,7 +79,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
             render: (r: ExternalRecord) => {
               const p = personById(r.personId)
               const href = learnerHref?.(r.personId) ?? null
-              const name = <span className="primary" title={p?.name}>{p?.name ?? 'Unknown'}</span>
+              const name = <span className="primary"><TruncatedText>{p?.name ?? 'Unknown'}</TruncatedText></span>
               return (
                 <span className="tbl-stack">
                   {href ? (
@@ -89,7 +90,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
                   ) : (
                     name
                   )}
-                  <span className="supporting" title={p?.email}>{p?.invited ? 'Invited' : p?.email}</span>
+                  <span className="supporting"><TruncatedText>{p?.invited ? 'Invited' : p?.email}</TruncatedText></span>
                 </span>
               )
             },
@@ -101,7 +102,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
       header: 'Course',
       width: '1 0 152px',
       cellClassName: 'lret-contain',
-      render: (r) => <span className="lret-ellipsis" title={recordTrainingName(r)}>{recordTrainingName(r)}</span>,
+      render: (r) => <TruncatedText lines={2}>{recordTrainingName(r)}</TruncatedText>,
     },
     {
       key: 'provider',
@@ -110,7 +111,7 @@ function ExternalRecordsTable({ rows, all, showLearner = true, showDuration = tr
       cellClassName: 'lret-contain',
       render: (r) =>
         recordProviderName(r) ? (
-          <span className="lret-ellipsis" title={recordProviderName(r)}>{recordProviderName(r)}</span>
+          <TruncatedText lines={2}>{recordProviderName(r)}</TruncatedText>
         ) : (
           <span className="lret-dash">–</span>
         ),

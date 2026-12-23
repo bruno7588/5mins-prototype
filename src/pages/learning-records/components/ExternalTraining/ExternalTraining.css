@@ -137,14 +137,6 @@
 }
 
 /* Long course and provider names truncate; the full value is the title tooltip. */
-.lret-ellipsis {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Course and provider cells ignore their text length when the table sizes itself, so a
    long name truncates instead of widening the table; spare width still flows to them. */
 .lret-contain {

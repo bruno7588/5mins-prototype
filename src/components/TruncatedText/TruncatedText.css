@@ -1,0 +1,19 @@
+/* TruncatedText: docs/design-system/text-overflow.md. Colour, size and weight come from the parent. */
+.tooltip-wrapper.truncated-text,
+.truncated-text > .tooltip__trigger {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  cursor: inherit;
+}
+
+.truncated-text__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--truncated-lines);
+  line-clamp: var(--truncated-lines);
+  overflow: hidden;
+  /* Lines wrap at words, so the "…" comes after a word. Only a word longer than the line breaks. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

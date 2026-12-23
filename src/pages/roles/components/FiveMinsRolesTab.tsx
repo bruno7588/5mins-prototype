@@ -177,7 +177,7 @@ function FiveMinsRolesTab({ onCopy, onCreateRole }: Props) {
           <SearchNormal1 size={20} variant="Outline" color="var(--text-tertiary)" />
           <input
             className="roles-search-input"
-            placeholder="Search roles..."
+            placeholder="Search roles…"
             value={search}
             onChange={e => handleSearch(e.target.value)}
           />

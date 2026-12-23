@@ -215,7 +215,7 @@ function MobileApp() {
               lesson={feedLessons[sheetIndex]}
               onClose={() => setSheetIndex(null)}
               onOpenLink={(url, kind) => setWebView({ url, kind })}
-              onDownload={() => showToast('success', 'Downloading...', ImportCurve)}
+              onDownload={() => showToast('success', 'Downloading…', ImportCurve)}
             />
           ) : null}
           {progressInfo ? <ProgressInfoSheet stat={progressInfo} onClose={() => setProgressInfo(null)} /> : null}
@@ -223,7 +223,7 @@ function MobileApp() {
             <CourseProgressSheet
               courseId={courseSheetId}
               onClose={() => setCourseSheetId(null)}
-              onDownload={() => showToast('success', 'Downloading...', ImportCurve)}
+              onDownload={() => showToast('success', 'Downloading…', ImportCurve)}
             />
           ) : null}
           {externalRecordId ? (

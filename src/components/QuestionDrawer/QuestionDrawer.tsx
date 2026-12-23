@@ -165,7 +165,7 @@ function QuestionDrawer({ open, question, onSave, onClose, onDelete }: QuestionD
         <div ref={el => { el?.querySelector('input')?.setAttribute('data-autofocus', '') }}>
           <InputField
             label="What is your question?"
-            placeholder="Write your question here..."
+            placeholder="Write your question here…"
             value={text}
             onChange={e => { setText(e.target.value); setErrors([]) }}
           />
@@ -235,7 +235,7 @@ function QuestionDrawer({ open, question, onSave, onClose, onDelete }: QuestionD
               className="question-drawer-explanation-input"
               value={explanation}
               onChange={e => setExplanation(e.target.value)}
-              placeholder="Add an explanation..."
+              placeholder="Add an explanation…"
               rows={3}
             />
           </div>

@@ -19,6 +19,7 @@ import {
   UserOctagon,
   MonitorMobbile,
 } from 'iconsax-react'
+import TruncatedText from '@/components/TruncatedText/TruncatedText'
 import Badge from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
 import avatarAnthonny from '../../assets/avatars/avatar-1.jpg'
@@ -616,8 +617,8 @@ function People() {
             onClick={() => navigate(`/people/${person.id}?tab=course-progress`)}
             onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/people/${person.id}?tab=course-progress`) }}
           >
-            <span className="people-name">{person.name}</span>
-            <span className="people-email">{person.email}</span>
+            <span className="people-name"><TruncatedText>{person.name}</TruncatedText></span>
+            <span className="people-email"><TruncatedText>{person.email}</TruncatedText></span>
           </div>
         </span>
       ),
@@ -628,7 +629,7 @@ function People() {
       width: '1 1 180px',
       render: (person: PersonRow) => (
         <span className="people-role-cell">
-          <span className="people-role-text">{person.role}</span>
+          <span className="people-role-text"><TruncatedText>{person.role}</TruncatedText></span>
           {person.hrisJobTitle && (
             <Tooltip
               text={`Role managed by HRIS (${person.hrisJobTitle}). Only admins can change it.`}
@@ -729,8 +730,8 @@ function People() {
         <span className="tbl-media">
           <Avatar name={person.name} size={40} />
           <div className="people-name-info">
-            <span className="people-name">{person.name}</span>
-            <span className="people-email">{person.email}</span>
+            <span className="people-name"><TruncatedText>{person.name}</TruncatedText></span>
+            <span className="people-email"><TruncatedText>{person.email}</TruncatedText></span>
           </div>
         </span>
       ),

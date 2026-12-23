@@ -110,7 +110,7 @@ Note "enrolment" takes a single L in British English. Keep this consistent with 
 - **No em dashes (-) anywhere.** For a parenthetical break use a spaced hyphen ( - ) or restructure into two sentences. Brackets are also fine.
 - **Numeric ranges** use an unspaced hyphen (see section 6).
 - **Oxford comma**: use it. "compliance, leadership, and onboarding".
-- **Ellipsis**: only for in-progress states ("Generating lessons...", "Saving..."). Not for trailing off or suspense.
+- **Ellipsis**: only for in-progress states ("Generating lessons…", "Saving…"). Type the single character `…`, never three periods. Not for trailing off or suspense.
 - **Exclamation marks**: genuine positive moments only - a passed quiz, a completed course, a streak milestone, a celebratory empty state. Never in errors, warnings, destructive confirmations, or neutral informational text. One per screen at most.
 - **Ampersand (&)**: only in registered feature names ("Roles & Mapping") and tight table headers. In running text write "and".
 - **Quotation marks**: double for quotes; British practice puts punctuation outside the quote unless it belongs to the quoted text.

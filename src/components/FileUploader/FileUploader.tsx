@@ -189,7 +189,7 @@ export function FileUploader({
               </svg>
               <span className="file-uploader__progress-text">{progress}%</span>
             </div>
-            <p className="file-uploader__body">Uploading file...</p>
+            <p className="file-uploader__body">Uploading file…</p>
           </div>
           {selectButton}
         </>

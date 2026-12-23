@@ -81,6 +81,11 @@
 }
 
 /* Program name cell — Regular weight, 2-line clamp per Figma. */
+/* The pinned column also holds a thumbnail and the 5Mins badge: 240px leaves too little for the title. */
+.programs-body :is(.tbl-cell, .tbl-head-cell).is-sticky-last {
+  min-width: 320px;
+}
+
 .programs-row-title {
   padding: 0;
   border: none;
@@ -92,9 +97,6 @@
   text-align: left;
   color: var(--text-primary);
   cursor: pointer;
-  /* Truncates rather than wraps: the cell inherits `white-space: nowrap`, so the
-     old 2-line clamp never wrapped — it just cut the title off mid-word once the
-     pinned column reached its 240px floor. */
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
