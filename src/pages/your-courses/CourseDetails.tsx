@@ -157,7 +157,7 @@ const learners: Learner[] = [
   { id: 6, name: 'Ava Martinez', email: 'ava.martinez@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 78, status: 'failed', attemptNo: 3, completionDate: 'Oct 01, 2025', repeat: 'Every 12 months', completionRemoved: { reason: 'failed', completedOn: '1 Oct 2025', changedOn: '7 Dec 2026' } },
   { id: 7, name: 'Noah Davis', email: 'noah.davis@email.com', startDate: 'Aug 27, 2024', dueDate: 'Jan 29, 2027', progress: 50, score: 65, status: 'in-progress', attemptNo: 2, completionDate: null, repeat: 'Every 12 months', completionRemoved: { reason: 'lostCompletion', completedOn: '14 Apr 2026', changedOn: '7 Dec 2026' } },
   { id: 8, name: 'Isabella Lewis', email: 'isabella.lewis@email.com', startDate: 'Jun 18, 2024', dueDate: 'Sep 15, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Sep 12, 2025', repeat: 'Never' },
-  { id: 9, name: 'James Walker', email: 'james.walker@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 100, score: 96, status: 'completed', attemptNo: 1, completionDate: 'Aug 30, 2025', repeat: 'Every 12 months' },
+  { id: 9, name: 'James Walker', email: 'james.walker@email.com', startDate: 'Aug 27, 2024', dueDate: 'Jan 29, 2027', progress: 99, score: 96, status: 'in-progress', attemptNo: 1, completionDate: null, repeat: 'Every 12 months', completionRemoved: { reason: 'lostCompletion', completedOn: '30 Aug 2026', changedOn: '7 Dec 2026' } },
   { id: 10, name: 'Mia Robinson', email: 'mia.robinson@email.com', startDate: 'Aug 27, 2024', dueDate: 'Oct 25, 2025', progress: 0, score: null, status: 'not-started', attemptNo: 3, completionDate: null, repeat: 'Every 6 months', completionRemoved: { reason: 'reset', completedOn: '2 Mar 2026', changedOn: '7 Dec 2026' } },
 ]
 
@@ -380,19 +380,23 @@ function EnrolmentStatus({ status }: Learner) {
   )
 }
 
+/* Lost completion tooltip. Same copy with or without a certificate: some of these learners never had one, and the
+   course did not always change (marked as completed by hand, or a sign-off still to do). */
+const LOST_COMPLETION_REASON = (on: string) => `The Pass Score changed on ${on}, and their completion was removed.`
+
 /* DES-382 (DEV-5685): a grey note under the progress bar for a learner whose completion
    a Pass Score change removed. One label for every reason (D3); the info icon's tooltip
    says why, per reason (Figma 13000:333619). A course with no certificate leaves it out. */
 const REMOVED_REASON: Record<CompletionRemoved['reason'], (changedOn: string) => string> = {
   reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%, and they lost their certificate.`,
   failed: (on) => `The Pass Score went up on ${on}. They lost their certificate.`,
-  lostCompletion: (on) => `The course changed after they completed it. They lost their certificate on ${on}.`,
+  lostCompletion: LOST_COMPLETION_REASON,
 }
 
 const REMOVED_REASON_NO_CERTIFICATE: typeof REMOVED_REASON = {
   reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%.`,
   failed: (on) => `The Pass Score went up on ${on}. Their score is now too low to pass.`,
-  lostCompletion: (on) => `The course changed after they completed it. They lost their completion on ${on}.`,
+  lostCompletion: LOST_COMPLETION_REASON,
 }
 
 function CompletionRemovedNote({ reason, changedOn, certificate }: CompletionRemoved & { certificate: boolean }) {
