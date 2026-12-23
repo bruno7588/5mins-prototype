@@ -10,6 +10,31 @@
         if (localStorage.getItem('5mins-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
       } catch (e) {}
     </script>
+    <style>
+      /* Stand-in for Poppins while it downloads: Arial, scaled to the space Poppins takes,
+         so the page does not move when Poppins arrives. It must stay above the Google
+         stylesheet: the later @font-face of the same name wins once it has loaded. */
+      @font-face {
+        font-family: 'Poppins'; font-weight: 400;
+        src: local('Arial'), local('ArialMT');
+        size-adjust: 110.78%; ascent-override: 94.78%; descent-override: 31.59%; line-gap-override: 9.03%;
+      }
+      @font-face {
+        font-family: 'Poppins'; font-weight: 500;
+        src: local('Arial'), local('ArialMT');
+        size-adjust: 111.97%; ascent-override: 93.78%; descent-override: 31.26%; line-gap-override: 8.93%;
+      }
+      @font-face {
+        font-family: 'Poppins'; font-weight: 600;
+        src: local('Arial Bold'), local('Arial-BoldMT');
+        size-adjust: 105.21%; ascent-override: 99.80%; descent-override: 33.27%; line-gap-override: 9.50%;
+      }
+      @font-face {
+        font-family: 'Poppins'; font-weight: 700;
+        src: local('Arial Bold'), local('Arial-BoldMT');
+        size-adjust: 106.25%; ascent-override: 98.82%; descent-override: 32.94%; line-gap-override: 9.41%;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

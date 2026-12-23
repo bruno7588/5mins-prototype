@@ -107,7 +107,7 @@ function WizardShell({ open, title, closeLabel, onClose, action, backAction, ste
                 <span className="wzs-stepper-num">{i + 1}</span>
               )}
               <span className="wzs-stepper-label">
-                {s.title}
+                <span className="reserve-weight" data-text={s.title}>{s.title}</span>
                 {s.count ? <span className="wzs-stepper-count">({s.count})</span> : null}
               </span>
             </>

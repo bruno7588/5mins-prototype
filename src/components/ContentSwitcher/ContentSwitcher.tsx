@@ -56,7 +56,7 @@ function ContentSwitcher({ items, activeKey, onChange, className = '', ariaLabel
               />
             )}
             {item.icon && <span className="switcher__icon" aria-hidden="true">{item.icon}</span>}
-            {!iconOnly && <span className="switcher__label">{item.label}</span>}
+            {!iconOnly && <span className="switcher__label reserve-weight" data-text={item.label}>{item.label}</span>}
             {item.trailingIcon && !iconOnly && <span className="switcher__icon" aria-hidden="true">{item.trailingIcon}</span>}
           </button>
         )

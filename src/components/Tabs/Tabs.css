@@ -54,6 +54,9 @@
   white-space: nowrap;
 }
 
+/* The spare width of the Bold copy sits after the text, so the first tab keeps the page edge. */
+.ds-tab__text { text-align: left; }
+
 .ds-tab__counter {
   display: inline-flex;
   align-items: center;

@@ -61,7 +61,11 @@ function Tabs({ items, activeKey, onChange, ariaLabel, className }: TabsProps) {
             onKeyDown={(e) => onKeyDown(e, i)}
           >
             <span className="ds-tab__label">
-              {tab.label}
+              {typeof tab.label === 'string' ? (
+                <span className="ds-tab__text reserve-weight" data-text={tab.label}>{tab.label}</span>
+              ) : (
+                tab.label
+              )}
               {tab.counter !== undefined && <span className="ds-tab__counter">{tab.counter}</span>}
             </span>
           </button>

@@ -260,6 +260,7 @@ button.wzs-stepper-step:hover:not(.wzs-stepper-step--locked) .wzs-stepper-num {
 }
 
 .wzs-stepper-label {
+  --reserve-weight: 500;
   display: inline-flex;
   gap: var(--space-xs);
   font-size: var(--font-size-md);

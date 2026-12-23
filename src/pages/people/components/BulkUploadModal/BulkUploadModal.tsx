@@ -703,8 +703,10 @@ function BulkUploadModal({ onClose }: BulkUploadModalProps) {
                     className={`bulk-preview-tab ${previewFilter === tab.key ? 'bulk-preview-tab--active' : ''}`}
                     onClick={() => handleFilterChange(tab.key)}
                   >
-                    {tab.label}
-                    <span className={`bulk-preview-tab-counter bulk-preview-tab-counter--${tab.color}`}>{tab.count}</span>
+                    <span className="reserve-weight" data-text={tab.label}>{tab.label}</span>
+                    <span className={`bulk-preview-tab-counter bulk-preview-tab-counter--${tab.color}`}>
+                      <span className="reserve-weight" data-text={tab.count}>{tab.count}</span>
+                    </span>
                   </button>
                 ))}
               </div>

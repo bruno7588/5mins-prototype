@@ -167,7 +167,7 @@ function EmailPreview({ open, tab, onTabChange, onClose, type, name, days, subje
         <Tabs
           className="epv-tabs"
           ariaLabel="Where it shows"
-          items={tabs.map((t) => ({ key: t.id, label: <>{t.icon}{t.label}</> }))}
+          items={tabs.map((t) => ({ key: t.id, label: <>{t.icon}<span className="reserve-weight" data-text={t.label}>{t.label}</span></> }))}
           activeKey={current}
           onChange={(key) => onTabChange(key as PreviewTab)}
         />

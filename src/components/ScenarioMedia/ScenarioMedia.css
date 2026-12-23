@@ -25,6 +25,9 @@
 .scmedia__image {
   display: block;
   width: 100%;
+  /* Holds the space of a 16:9 file until the real size is known, so the brief below does
+     not jump when the media loads. */
+  aspect-ratio: auto 16 / 9;
   max-height: 320px;
   object-fit: contain;
 }

@@ -67,7 +67,12 @@ function Chip({
       }
     >
       {customIconLeft ? customIconLeft : iconLeft && <User size={16} color={iconColor} variant="Linear" />}
-      <span className="chip__label">{label}</span>
+      <span
+        className={`chip__label${onClick ? ' reserve-weight' : ''}`}
+        data-text={onClick ? label : undefined}
+      >
+        {label}
+      </span>
       {iconRight && (
         <button
           type="button"

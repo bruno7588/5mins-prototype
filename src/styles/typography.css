@@ -32,3 +32,18 @@ h6, .h6 { font-size: var(--font-size-h6); font-weight: 700; line-height: 1.2; co
 .font-medium   { font-weight: 500; }
 .font-semibold { font-weight: 600; }
 .font-bold     { font-weight: 700; }
+
+/* Keeps a label the width of its selected weight, so going Bold on selection does not
+   move its neighbours. Put it on the label, with the same text in data-text. The hidden
+   copy takes width but no height, and screen readers skip it. The element must be a flex
+   item or a block. Medium labels set --reserve-weight: 500. */
+.reserve-weight::after {
+  content: attr(data-text);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--reserve-weight, 700);
+  white-space: nowrap;
+  pointer-events: none;
+}

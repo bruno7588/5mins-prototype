@@ -72,6 +72,16 @@ interface TableProps<T> {
   footerStart?: ReactNode
 }
 
+/* The cell is a flex box, where text-overflow does nothing: bare text needs its own box to
+   end in "…" instead of a cut letter. */
+function cellContent(content: ReactNode) {
+  return typeof content === 'string' || typeof content === 'number' ? (
+    <span className="tbl-text">{content}</span>
+  ) : (
+    content
+  )
+}
+
 export function Table<T>({
   columns,
   rows,
@@ -211,7 +221,7 @@ export function Table<T>({
                 className={stickyClass(ci, `tbl-cell${cellExtraClass(col, row) ? ` ${cellExtraClass(col, row)}` : ''}`)}
                 style={stickyStyle(ci, cellStyle(col))}
               >
-                {col.render(row)}
+                {cellContent(col.render(row))}
               </div>
             ))}
           </div>

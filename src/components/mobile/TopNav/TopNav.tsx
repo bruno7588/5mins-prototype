@@ -90,7 +90,7 @@ function Chips({ chips }: { chips: MobileTopNavChip[] }) {
           aria-pressed={chip.active}
           onClick={chip.onClick}
         >
-          {chip.label}
+          <span className="m-topnav__chip-label reserve-weight" data-text={chip.label}>{chip.label}</span>
         </button>
       ))}
     </div>

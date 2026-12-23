@@ -96,6 +96,11 @@
   white-space: nowrap;
 }
 
+.m-topnav__chip-label {
+  --reserve-weight: 500;
+  display: block;
+}
+
 .m-topnav__chip--active {
   border-color: var(--secondary-500);
   background: var(--secondary-500);

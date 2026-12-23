@@ -28,6 +28,7 @@ Data table component for the 5Mins.ai admin and learner platform. Use for any ro
 - Use `src/components/Table` for every data table; don't hand-roll one.
 - Keep the card-row structure: filled header bar, then a stack of separate bordered rounded rows with a 12px gap. No gridlines, no outer border.
 - Pass `pagination` and let the table render the "1-10 of 28" footer; it hides itself when everything fits on one page.
+- Return plain text from `render` when a cell holds only text: the table ends it in "…" if it does not fit. Set a column width that fits the usual value.
 - Give fixed-width columns (actions, status) a `width` flex value such as `'0 0 56px'`; the header cell takes the same width automatically.
 - Equal `flex: 1` columns are the default. An action-icon column takes a fixed `flex: 0 0 56px` (`.tbl-col-action`); match it in the header so columns line up.
 - For selection, pass `selectable`, `isSelected`, `onToggleRow`, `onToggleAll` and `allSelected`, and pair it with the BulkActionBar for the bulk actions. Lead with a checkbox header (select-all) and checkbox cells; apply the selected row state when checked.

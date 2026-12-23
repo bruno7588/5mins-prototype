@@ -518,6 +518,7 @@ Tab Name 0   Tab Name 0   Tab Name 0
 - Indicator (when selected) is a 2px tall bar matching the full width of the label row (text + optional counter), 4px below it: the tab's 6px bottom padding (`var(--space-xss)`) holds the gap and the bar
 - In the tab bar, items are laid out horizontally with `gap: 24px` (`var(--space-l)`), aligned to the top
 - **Mobile app:** same 24px; drop to `16px` only when the tabs would not fit the screen width (set per screen, e.g. `.m-ml__tabs`)
+- **No shift on selection:** Tabs, Chip and Content Switcher reserve the width of the Bold label (`.reserve-weight` in `typography.css`), so a selection does not move the neighbours. For a tab label that is not plain text, put the class and `data-text` on the text yourself.
 - **Counter padding:** `0 6px` horizontal; **counter height:** `20px` fixed, text centred at line-height 1; **counter border-radius:** `100px` (fully rounded pill)
 - **Tab bar bottom border:** none in the component itself; if you need a divider beneath the whole bar, add a 1px `--border` line in the parent container
 
