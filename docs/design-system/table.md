@@ -9,7 +9,7 @@ Data table component for the 5Mins.ai admin and learner platform. Use for any ro
 
 **Code:** `import Table from '@/components/Table/Table'`
 **Figma:** Library `EC26cSVe9KNTCWXvYovakw`, full table dark `7896:2624` (light `11927:7332` is an instance of it, not a component), row states `7896:2804`, header `11872:3077`, cell types `11766:619`. Colours are semantic tokens resolving per mode (see `colors.md`).
-**Last verified:** 2026-10-06
+**Last verified:** 2026-12-23
 
 ## Usage
 
@@ -47,7 +47,7 @@ Data table component for the 5Mins.ai admin and learner platform. Use for any ro
 - Don't turn cell text `--primary-button-background-hover` on hover unless the cell is actually clickable (a name that links to a profile, not a plain status cell).
 - Don't copy styles out of `Table.tsx` / `Table.css`; use the component.
 
-**Canonical spec:** header bar `var(--input-background)`, `var(--radius-sm)` (12px); row `1px solid var(--border)`, radius 12px; row gap `var(--space-sm)` (12px); cell padding `var(--space-s) var(--space-sm)` (8px 12px); Poppins Regular 14px/1.5, header `--text-secondary`, cells `--text-primary`; row hover `--input-background`; selected row `var(--selected-row)` / `var(--selected-row-hover)`; checkbox column 48px with a 24px checkbox; single-line cell text Regular 400, primary line of a two-line cell Medium 500; hovered cell text `--primary-button-background-hover`.
+**Canonical spec:** header bar `var(--input-background)`, `var(--radius-sm)` (12px); row `1px solid var(--border)`, radius 12px; row gap `var(--space-sm)` (12px); cell padding `var(--space-s) var(--space-sm)` (8px 12px); Poppins Regular 14px/1.5, header `--text-secondary`, cells `--text-primary`; row hover `--input-background`; selected row `var(--selected-row)` / `var(--selected-row-hover)`; checkbox column 36px (12px padding + a 24px checkbox), so the text starts 12px after the checkbox; a two-line cell is 60px high; single-line cell text Regular 400, primary line of a two-line cell Medium 500; hovered cell text `--primary-button-background-hover`.
 
 ## Figma to code
 
@@ -223,10 +223,10 @@ Selected rows use `var(--selected-row)` when enabled and `var(--selected-row-hov
 ### Cell states (apply within any content type)
 
 - Enabled: base styling.
-- Hover: interactive text turns `--primary-button-background-hover` (`#005862` light / `#33E2F7` dark); with a two-line stack, the whole cluster turns; action icons gain a circular `--input-background-hover` fill; row checkboxes gain a circular `--cards-background-hover` fill.
+- Hover: interactive text turns `--primary-button-background-hover` (`#005862` light / `#33E2F7` dark); with a two-line stack, the whole cluster turns (built in for `is-link` cells that use `.tbl-stack`); action icons gain a circular `--input-background-hover` fill; row checkboxes gain a circular `--cards-background-hover` fill.
 - Selected: checkbox shows the amber tick.
 - No value (rule, 2026-12-11): a cell with no value shows a dash or a "No X" label ("No expiry", "No CPD", "No pass score") in `--text-disabled`. Never `--text-tertiary` and never `--text-primary`. Use `.tbl-novalue`.
-- Read-only / disabled: text goes to `--text-disabled`; avatars and thumbnails get `mix-blend-mode: luminosity`; action icons turn `--text-disabled`.
+- Read-only / disabled: all text goes to `--text-disabled`, two-line stacks and dates included; avatars and thumbnails get `mix-blend-mode: luminosity`; action icons turn `--text-disabled`.
 - Focus-visible: every interactive cell element needs a visible `:focus-visible` indicator.
 
 ## Tokens

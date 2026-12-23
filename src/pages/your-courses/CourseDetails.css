@@ -308,7 +308,6 @@
 /* Repeat ("Every 12 months") may wrap to a second line instead of clipping. */
 .cd-cell--wrap {
   white-space: normal;
-  line-height: 1.3;
 }
 
 .cd-cell--sortable {
@@ -390,45 +389,6 @@
   color: var(--text-secondary);
 }
 
-.cd-learner-name {
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.5;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cd-learner-email {
-  font-size: var(--font-size-md);
-  color: var(--text-secondary);
-  line-height: 1.5;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Stacked dates */
-.cd-date {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-
-.cd-date-year {
-  font-size: var(--font-size-sm);
-  line-height: 1.2;
-  color: var(--text-secondary);
-}
-
-.cd-cell-muted {
-  color: var(--text-tertiary);
-}
-
-
 /* Empty + pagination */
 .cd-empty {
   padding: var(--space-xl);
@@ -451,14 +411,14 @@
   border-radius: var(--radius-xs);
 }
 
-.cd-learner-link .cd-learner-name,
-.cd-learner-link .cd-learner-email {
+.cd-learner-link .primary,
+.cd-learner-link .supporting {
   transition: color 150ms ease;
 }
 
-.cd-learner-link:hover .cd-learner-name,
-.cd-learner-link:hover .cd-learner-email {
-  color: var(--text-button-hover);
+.cd-learner-link:hover .primary,
+.cd-learner-link:hover .supporting {
+  color: var(--primary-button-background-hover);
 }
 
 .cd-learner-link:focus-visible {

@@ -397,6 +397,7 @@ Add new entries here, not in the docs.
 
 ## [table.md](table.md)
 
+- 2026-12-23: Re-verified against Figma table data (`11766:619`). The gap between a row checkbox and its text is 12px (was 24px; checkbox column 36px, was 48px). Cells are up to 60px high (was 58px, which clipped a two-line cell by 2px). Two-line text and dates turn `--text-disabled` in a disabled row, and two-line text in an `is-link` cell turns `--primary-button-background-hover` on row hover. Table dates keep the two-line code format (decision of 2026-11-19).
 - 2026-10-14: The action icon button and the row kebab trigger gained a `:focus-visible` ring.
 - 2026-10-14: Figma Table header `Checkbox` and `Icon` axes became `Show checkbox` / `Show icon` switches (gap 4px, checkbox wrapped with 8px right padding so spacing is unchanged); 6 variants deleted.
 - 2026-10-14: Figma Table row gained State=Focus (unselected and selected); Table header gained Label and Icon glyph; Table data gained Label, Supporting label, Date label, Percentage, Icon glyph, Info icon and Action icon; all Table set descriptions rewritten; no on/off axis converted.

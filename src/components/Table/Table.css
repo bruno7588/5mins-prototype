@@ -160,8 +160,10 @@
   cursor: pointer;
 }
 
-.tbl-head-cell.is-checkbox {
-  gap: var(--space-sm);
+/* The next column's 12px left padding is the gap between the checkbox and its text. */
+.tbl-head-cell.is-checkbox,
+.tbl-cell.is-checkbox {
+  padding-right: 0;
 }
 
 .tbl-head-cell.is-disabled {
@@ -205,7 +207,9 @@
   border-color: var(--selected-row-hover);
 }
 
-.tbl-row.is-disabled .tbl-cell {
+.tbl-row.is-disabled .tbl-cell,
+.tbl-row.is-disabled .tbl-stack :is(.primary, .supporting),
+.tbl-row.is-disabled .tbl-date :is(.day, .year) {
   color: var(--text-disabled);
 }
 
@@ -223,14 +227,16 @@
   padding: var(--space-s) var(--space-sm);
   color: var(--text-primary);
   font: 400 14px/1.5 'Poppins', sans-serif;
-  max-height: 58px;
+  max-height: 60px; /* a two-line cell: 8 + 21 + 2 + 21 + 8 */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tbl-row:hover .tbl-cell.is-link,
-.tbl-cell.is-hover {
+.tbl-cell.is-hover,
+.tbl-row:hover .tbl-cell.is-link .tbl-stack :is(.primary, .supporting),
+.tbl-cell.is-hover .tbl-stack :is(.primary, .supporting) {
   color: var(--primary-button-background-hover);
 }
 
@@ -399,7 +405,7 @@
 /* Row and header checkboxes sit in a 24px hit area (Figma table data cell 11766:619),
    not the standalone 32px, so a checkbox row stays one text line tall. */
 .tbl-head-cell.is-checkbox .checkbox,
-.tbl-cell.is-sticky > .checkbox {
+.tbl-cell.is-checkbox > .checkbox {
   width: 24px;
   height: 24px;
   padding: var(--space-xs);

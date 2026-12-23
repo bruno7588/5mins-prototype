@@ -345,14 +345,14 @@ function BellIcon() {
 }
 
 function StackedDate({ value }: { value: string | null }) {
-  if (!value) return <span className="cd-cell-muted">—</span>
+  if (!value) return <span className="tbl-novalue">–</span>
   const year = value.match(/\d{4}$/)?.[0] ?? ''
   const label = value.replace(/,?\s*\d{4}$/, ',')
   return (
-    <div className="cd-date">
-      <span>{label}</span>
-      <span className="cd-date-year">{year}</span>
-    </div>
+    <span className="tbl-date">
+      <span className="day">{label}</span>
+      <span className="year">{year}</span>
+    </span>
   )
 }
 
@@ -663,8 +663,8 @@ function CourseDetails() {
           onClick={() => navigate(row.profilePath ?? `/people/${row.id}?tab=course-progress`)}
           onKeyDown={(e) => { if (e.key === 'Enter') navigate(row.profilePath ?? `/people/${row.id}?tab=course-progress`) }}
         >
-          <span className="cd-learner-name">{row.name}</span>
-          <span className="cd-learner-email">{row.email}</span>
+          <span className="primary">{row.name}</span>
+          <span className="supporting">{row.email}</span>
         </span>
       ),
     },
@@ -677,7 +677,7 @@ function CourseDetails() {
       cellClassName: 'cd-cell--progress',
       render: (row) => (
         <div className="cd-progress-stack">
-          <ProgressBar value={row.progress} showValue label={`${row.name} progress`} />
+          <ProgressBar value={row.progress} width={72} showValue label={`${row.name} progress`} />
           {row.completionRemoved && <CompletionRemovedNote {...row.completionRemoved} certificate={hasCertificate} />}
         </div>
       ),
@@ -696,7 +696,7 @@ function CourseDetails() {
     {
       key: 'status',
       header: 'Status',
-      width: '0 0 150px',
+      width: '0 0 168px',
       cellClassName: 'cd-cell--status',
       render: (row) => <EnrolmentStatus {...row} />,
     },

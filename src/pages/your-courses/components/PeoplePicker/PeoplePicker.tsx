@@ -583,7 +583,7 @@ function PeoplePicker({ courseIds, courseNames, modes, initialFilters = {}, comm
           className={`tbl-row is-clickable${allSelected ? ' is-selected' : ''}`}
           onClick={() => setAllSelected((v) => !v)}
         >
-          <div className="tbl-cell ppk-all-check" onClick={(e) => e.stopPropagation()}>
+          <div className="tbl-cell is-checkbox ppk-all-check" onClick={(e) => e.stopPropagation()}>
             <Checkbox checked={allSelected} onChange={() => setAllSelected((v) => !v)} />
           </div>
           <div className="tbl-cell">

@@ -629,14 +629,15 @@
 .mt-cp__member-info {
   display: flex;
   flex-direction: column;
-  line-height: 1.4;
+  gap: var(--space-xxs);
+  line-height: 1.5;
   min-width: 0;
   cursor: pointer;
 }
 
 .mt-cp__member-info:hover .mt-cp__member-name,
 .mt-cp__member-info:hover .mt-cp__member-role {
-  color: var(--text-button-hover);
+  color: var(--primary-button-background-hover);
 }
 
 .mt-cp__member-info:focus-visible {
@@ -647,13 +648,12 @@
 
 .mt-cp__member-name {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .mt-cp__member-role {
-  font-size: var(--font-size-sm);
-  line-height: 1.2;
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
