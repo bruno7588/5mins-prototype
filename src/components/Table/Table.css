@@ -411,6 +411,12 @@
   padding: var(--space-xs);
 }
 
+/* The empty select-all box takes the header text colour. Checked, indeterminate and
+   disabled boxes keep their own. */
+.tbl-head-cell.is-checkbox .checkbox:not(.checkbox--disabled) rect {
+  stroke: var(--text-secondary);
+}
+
 /* Checkbox hover in a row is the circular --cards-background-hover disc (Figma
    table data), one step stronger than the standalone checkbox so it still reads
    over the row's own --input-background hover. */

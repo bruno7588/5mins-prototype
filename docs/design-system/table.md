@@ -174,7 +174,7 @@ Header cells carry the same `flex` widths as the row below. Text is `--text-seco
 | Type | Composition |
 |---|---|
 | Text | label only |
-| Checkbox + text | 24px select-all checkbox + label, `gap: 12px` |
+| Checkbox + text | 24px select-all checkbox + label, `gap: 12px`; the empty box outline is `--text-secondary`, as the label |
 | Text + sort | label + trailing 16px `ArrowDown`, `gap: 4px` (sortable column); hidden until hover except on the active column, rotated 180° for descending |
 | Checkbox + text + sort | all three |
 
