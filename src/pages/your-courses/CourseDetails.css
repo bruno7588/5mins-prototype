@@ -234,7 +234,7 @@
 .cd-removed-note {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xxs);
+  gap: var(--space-xs);
   font-size: var(--font-size-sm);
   line-height: 1.5;
   color: var(--text-tertiary);

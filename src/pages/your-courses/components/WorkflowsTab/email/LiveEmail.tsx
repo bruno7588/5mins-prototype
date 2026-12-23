@@ -92,11 +92,9 @@ interface Props {
   /** Text above and below the locked block, with fields already filled. */
   above: string
   below: string
-  /** The button label, in place of the locked one (DES-382 notification mocks). */
-  buttonLabel?: string
 }
 
-function LiveEmail({ locked, above, below, buttonLabel }: Props) {
+function LiveEmail({ locked, above, below }: Props) {
   const isCourse = locked === 'course'
   const unsubscribe = <p className="lmail-unsub">Unsubscribe</p>
   return (
@@ -115,7 +113,7 @@ function LiveEmail({ locked, above, below, buttonLabel }: Props) {
       <div className="lmail-body">
         <div className="lmail-text" dangerouslySetInnerHTML={{ __html: above }} />
         {locked === 'activate' && <InvitedWith />}
-        {isCourse ? <EmailCourseCard /> : <EmailButton label={buttonLabel ?? LOCKED_LABEL[locked]} />}
+        {isCourse ? <EmailCourseCard /> : <EmailButton label={LOCKED_LABEL[locked]} />}
         <div className="lmail-text" dangerouslySetInnerHTML={{ __html: below }} />
       </div>
       <div className="lmail-foot">

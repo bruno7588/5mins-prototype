@@ -46,7 +46,6 @@ import jewelsIllustration from '../../assets/programs/jewels.svg'
 import { getProgressIllustration } from '@/assets/progress-illustrations'
 import { COURSE_TITLE } from './courseTitle'
 import CourseSettings from './components/CourseSettings/CourseSettings'
-import PassScoreNotifications from './components/PassScoreNotifications/PassScoreNotifications'
 import AssessmentsTab from './components/AssessmentsTab/AssessmentsTab'
 import SignOffTab from './components/SignOffTab/SignOffTab'
 import { SIGN_OFF_DEMO_COURSE } from '@/data/trainerSignOff'
@@ -384,7 +383,7 @@ function EnrolmentStatus({ status }: Learner) {
    a Pass Score change removed. One label for every reason (D3); the info icon's tooltip
    says why, per reason (Figma 13000:333619). */
 const REMOVED_REASON: Record<CompletionRemoved['reason'], (changedOn: string) => string> = {
-  reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%.`,
+  reset: (on) => `The Pass Score went up on ${on}. Their progress reset to 0%, and they lost their certificate.`,
   failed: (on) => `The Pass Score went up on ${on}. They lost their certificate.`,
   lostCompletion: (on) => `The course changed after they completed it. They lost their certificate on ${on}.`,
 }
@@ -1038,17 +1037,6 @@ function CourseDetails() {
             onApply={applyCompletion}
           />
         )}
-
-        {/* DES-382, prototype only: the learner notifications after a Pass Score change (?notifications=1). */}
-        <PassScoreNotifications
-          open={searchParams.get('notifications') === '1'}
-          onClose={() => {
-            const next = new URLSearchParams(searchParams)
-            next.delete('notifications')
-            setSearchParams(next, { replace: true, state: location.state })
-          }}
-          courseTitle={courseTitle}
-        />
 
         {/* Mounted only while open, so every Enrol People starts fresh. */}
         {enrolOpen && (

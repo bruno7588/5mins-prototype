@@ -141,7 +141,7 @@ export function groupLine(group: ImpactGroup, count: number): string {
   const who = learnersText(count)
   switch (group) {
     case 'reset':
-      return `${who} will fail, and their progress will reset to 0%`
+      return `${who} will fail and lose their certificate, and their progress will reset to 0%`
     case 'failed':
       return `${who} will fail and lose their certificate`
     case 'lostCompletion':
