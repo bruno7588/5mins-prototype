@@ -242,9 +242,9 @@ const recordColumns: Column<LearningRecord>[] = [
       </span>
     ),
   },
-  { key: 'team', header: 'Team', width: '0 0 140px', render: (row) => row.team },
+  { key: 'team', header: 'Team', width: '0 0 160px', render: (row) => row.team },
   { key: 'region', header: 'Region', width: '0 0 140px', render: (row) => row.region },
-  { key: 'course', header: 'Course', width: '0 0 160px', render: (row) => row.course },
+  { key: 'course', header: 'Course', width: '0 0 260px', render: (row) => row.course },
   { key: 'category', header: 'Category', width: '0 0 140px', render: (row) => row.category },
   {
     key: 'enrollment',

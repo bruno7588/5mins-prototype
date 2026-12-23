@@ -66,7 +66,7 @@ function YourCourses() {
                   iconSize={16}
                 />
               </div>
-              <div className="your-courses-enrol-cell your-courses-enrol-cell--last your-courses-enrol-cell--sortable">
+              <div className="your-courses-enrol-cell your-courses-enrol-cell--last">
                 Last enrolment
                 <ArrowDown size={16} color="var(--text-secondary)" variant="Linear" />
               </div>
@@ -104,9 +104,11 @@ function YourCourses() {
                 <div className="your-courses-enrol-cell your-courses-enrol-cell--last">{lastEnrolmentLabel(row.daysAgo)}</div>
                 <div className="your-courses-enrol-cell your-courses-enrol-cell--users">
                   <span>{row.enrolledUsers}</span>
-                  <button className="your-courses-enrol-action-btn" aria-label="Enrol users">
-                    <UserAdd size={20} color="var(--text-secondary)" variant="Linear" />
-                  </button>
+                  <Tooltip text="Enrol users" position="Top" alignment="End" icon={false}>
+                    <button type="button" className="your-courses-enrol-action-btn" aria-label="Enrol users">
+                      <UserAdd size={20} color="var(--text-secondary)" variant="Linear" />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
             ))}

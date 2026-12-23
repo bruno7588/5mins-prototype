@@ -366,6 +366,11 @@
   cursor: pointer;
   transition: background 150ms ease;
 }
+.mt-cp__row-action:focus-visible,
+.mt-side__item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .mt-cp__row-action:hover {
   background: var(--cards-background-hover);
 }
@@ -641,7 +646,7 @@
 }
 
 .mt-cp__member-info:focus-visible {
-  outline: 2px solid var(--text-selected);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }

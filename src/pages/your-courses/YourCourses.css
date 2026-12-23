@@ -277,10 +277,6 @@
   white-space: nowrap;
 }
 
-.your-courses-enrol-cell--sortable {
-  cursor: pointer;
-}
-
 .your-courses-enrol-cell--users {
   width: 122px;
   flex-shrink: 0;
@@ -319,6 +315,17 @@
   transition: color 150ms ease;
 }
 
+.your-courses-enrol-course-title:focus-visible,
+.your-courses-enrol-action-btn:focus-visible,
+.your-courses-enrol-pagination-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.your-courses-enrol-course-title:focus-visible {
+  border-radius: var(--radius-xs);
+}
+
 .your-courses-enrol-course-title:hover {
   color: var(--text-button-hover);
 }
@@ -339,7 +346,8 @@
 }
 
 .your-courses-enrol-action-btn:hover {
-  background: var(--page-background-hover);
+  /* A step above the hovered row, so the circle shows on it. */
+  background: var(--input-background-hover);
 }
 
 /* Pagination */
