@@ -49,11 +49,14 @@ Load the matching skills yourself. Do not wait for a slash command. If a task co
 | UI copy or email copy | `5mins-copy-review` |
 | Build or edit a screen in Figma | `figma-conventions`, `figma:figma-use`, `figma:figma-generate-design` |
 | Implement a Figma design in code | `figma:figma-design-to-code` |
-| Send a feature to Figma | `figma-ship`, then `figma-eval`, then `ticket-sync` (if there is a ticket) |
+| Send a feature to Figma | `figma-ship`, then `figma-eval`, then `ticket-sync` (if there is a ticket), then `figma-learn` (snapshot) |
 | Check Figma coverage | `figma-eval` |
+| Learn from edits made in Figma after a delivery | `figma-learn` |
 | Check a Jira ticket against the design | `ticket-sync` |
 | PRD or spec for a Jira ticket | `jira-prd` |
-| Explore an idea or compare options | `thinking-partner` |
+| Discuss an idea or compare options in words | `thinking-partner` |
+| Explore a new look or a new UI that has no design yet (labs, UI variants) | `get-creative` (it sends UI variants to `prototype`) |
+| Tune a design by eye with live controls (DialKit), or match a reference that keeps missing | `build-a-tool` |
 | Review a plan or journey before build | `ux-auditor` agent |
 | Test a built feature | `test-feature` |
 | Name a motion effect | `animation-vocabulary` |

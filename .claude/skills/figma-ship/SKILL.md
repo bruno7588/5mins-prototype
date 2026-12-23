@@ -28,7 +28,7 @@ If the route, the flows or the section are missing, ask. Do not invent flows fro
 2. Confirm the dev server answers: `curl -s -o /dev/null -w '%{http_code}' http://localhost:5173`.
 3. **Why callout content.** Three short lines: Context, Problem to solve, Solution. Draft them from the PRD when `--ticket` is given (its Context section has the problem and the decisions), otherwise from what the user said. Show the three lines to the user with `AskUserQuestion` before spawning the agent, with an option to accept and an option to edit. Keep each line to one or two short sentences a new teammate could read in ten seconds (see the Callout copy rules in figma-conventions section 7). The Solution says what it is, never a list of controls.
 4. **Flow callout content.** For each flow: its title as given, one opening line on what the flow is, then only the rules that differ for this flow, in labelled groups (Chart, Table, Filter, Actions), per figma-conventions section 7. A spec several flows share (chart styling, motion) becomes one `Note`, not a line in every callout. Write it as bullets under labels, never paragraphs, following the "Callout copy rules" in figma-conventions section 7 (lead with the point, one idea per bullet of 15 words or fewer, `When X → Y` rules, at most five bullets per group, and never copy that a screen already shows). Draft, then cut using the "Write less" list there, and show the result in the same question.
-5. **Update or new.** Read the section first (`get_metadata`). If it already holds screens and the user asks to update them, offer: rebuild clean rows and move every old frame into an `Archive (before <date>)` frame below the new rows (recommended; nothing deleted), or edit the frames in place. Do not modify old frames without that choice.
+5. **Update or new.** Read the section first (`get_metadata`). If the section was shipped before, run `Skill: figma-learn` (Compare) before anything else. The edits it finds are Bruno's decisions: keep them in the new version, also where they differ from the prototype, and pass the report to the agent. If it already holds screens and the user asks to update them, offer: rebuild clean rows and move every old frame into an `Archive (before <date>)` frame below the new rows (recommended; nothing deleted), or edit the frames in place. Do not modify old frames without that choice.
 6. **Every state, plus edge cases (always, not only when asked).**
    - Every screen the prototype can show goes to Figma (Bruno, 2026-12-04).
    - Read the components' code and add the edge-case and situation states that engineering and Product Management need, per figma-conventions section 2 ("Every state, plus edge cases"):
@@ -62,7 +62,7 @@ The agent's brief, in full:
 
 ### The one rule above all others: 1:1 with the prototype
 
-The prototype is the source of truth. Every frame must match what the browser shows for that state: the same components, the same layout, the same spacing, the same copy, the same colours, the same states of every control. Never improvise, tidy up, rearrange, add, remove, or "improve" anything. If the library component differs from what the prototype renders, use the prototype's version and build a proposed component for it (step D). If something cannot be reproduced exactly, leave it out and say so in the report rather than substituting something close.
+The prototype is the source of truth. Every frame must match what the browser shows for that state: the same components, the same layout, the same spacing, the same copy, the same colours, the same states of every control. Never improvise, tidy up, rearrange, add, remove, or "improve" anything. The one exception is an edit in the figma-learn report: keep it as it is in Figma. If the library component differs from what the prototype renders, use the prototype's version and build a proposed component for it (step D). If something cannot be reproduced exactly, leave it out and say so in the report rather than substituting something close.
 
 ### A. Read the feature
 
@@ -149,6 +149,7 @@ In the main session: the section link, the per-state table from the agent, then 
 
 1. Run `Skill: figma-eval` on the section. If it fails, report what is missing and offer to fix it; stop here.
 2. When it passes, run `Skill: ticket-sync` with the ticket key, passing it the coverage eval's state inventory. Use `--ticket` if given; otherwise ask once for the key, and skip this step if there is none.
+3. Run `Skill: figma-learn` (Snapshot) on the section, after the last write. Do it also when coverage failed and the user accepts the gaps. Later edits in Figma are compared with this snapshot.
 
 Keep the language short and plain everywhere: in the callouts, in frame names, and in the report.
 

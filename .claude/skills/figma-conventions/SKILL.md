@@ -166,7 +166,7 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
 - **Callout copy rules** (Bruno, 2026-11-05: callouts were too verbose; readers scan, they don't read, so write for scanning). Apply to Why, Flow description and Note:
   1. **Lead with the point.** The opening line says what the flow is in 12 words or fewer. Everything after it is detail.
   2. **Bullets, not paragraphs.** Under each label, one idea per bullet, 15 words or fewer. No paragraph runs past two lines. Why lines stay one or two short sentences.
-  3. **Labels as headings.** Each group gets a label on its own line (`Rules:`, `Copy:`, `Actions:`, `Chart:`, `Table:`, `Filter:`), bullets under it, a blank line between groups. Only the groups that apply.
+  3. **Labels as headings.** Each group gets a label on its own line (`Copy:`, `Actions:`, `Chart:`, `Table:`, `Filter:`), bullets under it, a blank line between groups. Only the groups that apply. Never use a `Rules:` label: general rules are bullets directly after the opening line and a blank line.
   4. **Condition, then result.** Write rules as `When X: Y` or `X → Y` ("No one to enrol → Assign Courses disabled"), not as a sentence that explains why.
   5. **Simplified Technical English (ASD-STE100, Bruno 2026-12-07).** Keep the articles and verbs; do not write fragments that leave them out. Remove filler ("so that", "in order to", "here we"). Use the active voice and the present tense. Use one word for one meaning. Write one idea in each sentence, with 20 words maximum. Put the condition first. The full rules are in the global CLAUDE.md, "Language and writing".
   6. **No copy the screens already show** (Bruno, 2026-12-04). The designer reads it on the screen. A `Copy:` group is only for text no screen in the row shows, each string in quotes on its own bullet.
@@ -180,7 +180,6 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
   ```
   Assign courses to one person, from their profile.
 
-  Rules:
   • Person preset → one step, no stepper or Review
   • Course they already have → skipped unless its toggle is on
   • Every course skipped → Assign Courses disabled
@@ -194,7 +193,8 @@ All annotation uses the Library **Callout** component set (`Type` = `Why`, `Flow
 ## 8. Workflow for any Figma write
 
 1. Load `figma:figma-use` (and `figma:figma-generate-design` for screens, `figma:figma-generate-library` for proposed components) plus `5mins-design-system`.
-2. Inspect the target section first (read-only): existing rows, callouts, screens, proposed components. Reuse what is there; never modify a pre-existing frame you were not asked to change, duplicate it instead.
+2. Inspect the target section first (read-only): existing rows, callouts, screens, proposed components. If the section has a figma-learn baseline (`node .claude/skills/figma-learn/learn.mjs status`), run `Skill: figma-learn` (Compare) before you write, and take a new snapshot after the last write. Reuse what is there; never modify a pre-existing frame you were not asked to change, duplicate it instead.
+   Before you write a callout, read the memory file `feedback_figma_callout_examples.md` if it exists: it shows how Bruno edits callouts.
 3. List every state the prototype can reach for this flow, including the edge cases in section 2, "Every state, plus edge cases". Plan one screen per state, then map every component to the Library (section 4) before writing.
 4. Build top-down in retry-safe calls (one screen, or one row of small changes, per call). Clone an existing screen with `frame.clone()` and retext it rather than rebuilding, when a similar screen exists; it keeps every instance linked.
    - **A clone copies its mistakes (Bruno, 2026-12-15).** An existing frame is not proof of the design system: an older session can have built it wrong. Before you clone a frame or a group (for example the Valid for radio group), check it against the code that renders it. Each control must be the Library component of the React component (`<Badge onDismiss>` is a Badge with `Icon right=true`, never a Chip). Each text must use the style of the code's font size (`--font-size-md` is `Paragraph M regular (14)`). Fix the source in the clone. Do not copy the error to new screens.

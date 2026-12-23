@@ -15,6 +15,7 @@ dist
 .claude/worktrees/
 .playwright-mcp/
 .design-inspect/
+.figma-learn/
 
 # Impeccable engine binary (downloaded on first run)
 .claude/skills/impeccable/scripts/bin/

@@ -21,6 +21,8 @@ Figma is the handover for engineering and Product Management. Every screen the p
 
 Run it in a **fresh `general-purpose` subagent with `model: sonnet`**, never a fork and never the agent that built the screens. Brief it with the inputs above and this skill's path only, never with the builder's report or self-assessment ([[feedback-verifier-isolation]]). When invoked from the main session, spawn the subagent and relay its table.
 
+Before you spawn it, run `Skill: figma-learn` (Compare) in the main session. If the section has a baseline and edits, give the subagent the path of the report as an input: it lists what Bruno changed in Figma after the delivery. After the eval, continue with the Learn step.
+
 ## 1. State inventory from the code (the ground truth)
 
 Read every component the flow renders and list each state the prototype can reach. Give each one an id, a short name, its `file:line` evidence, and a type, **core** or **edge**.
@@ -61,6 +63,8 @@ A state is:
 - **Partial** when it is drawn but something is missing: one theme only, a disabled control without its tooltip or cursor, a disabled control whose cursor is not Type=Not Allowed, a cursor over a rest-state element, or stale copy.
 - **Missing** when no frame shows it.
 
+**Edits made in Figma are not defects.** If a difference is in the figma-learn report, mark the state **Covered (edited in Figma)**, never Partial or "stale copy". If the report shows a deleted frame, mark the state **Removed in Figma**, never Missing. Both count as a pass. List them under **Edited since delivery**, so Bruno can decide if the prototype changes too.
+
 Also list **orphan frames**: screens that match no reachable state, usually leftovers from an older version of the flow.
 
 ## 4. Report
@@ -76,6 +80,7 @@ Verdict: PASS | FAIL (core X/Y, edge X/Y, partial N, orphans N)
 Missing: ...
 Partial: ... (what is missing on each)
 Orphans: ... (frame ids)
+Edited since delivery: ... (state, what changed in Figma)
 Gaps (not in prototype): ...
 ```
 
